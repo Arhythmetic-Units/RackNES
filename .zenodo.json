@@ -1,0 +1,34 @@
+{
+  "title": "RackNES: A Nintendo Entertainment System Emulator for VCV Rack",
+  "upload_type": "software",
+  "description": "RackNES integrates a Nintendo Entertainment System emulator with VCV Rack, exposing clock control, game-controller inputs, emulator-state recall, and individual audio channels to a modular synthesis patch. The CV Genie expander provides voltage-controlled game-memory intervention. The GPL applies to source code. See LICENSING.md for separate terms for visual assets and third-party materials.",
+  "creators": [
+    {
+      "name": "Kauten, Christian",
+      "affiliation": "Arhythmetic Units",
+      "orcid": "0000-0002-5703-4696"
+    },
+    {
+      "name": "Matos-Rodríguez, Lejandra",
+      "affiliation": "System Delexandra"
+    }
+  ],
+  "license": "gpl-3.0-or-later",
+  "keywords": [
+    "Nintendo Entertainment System",
+    "emulation",
+    "musical interfaces",
+    "modular synthesis",
+    "chiptune",
+    "VCV Rack",
+    "C++"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://arhythmetic-units.com/research/racknes/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-report"
+    }
+  ]
+}

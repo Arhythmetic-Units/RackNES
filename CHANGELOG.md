@@ -183,3 +183,9 @@
     2026, preserving the report's historical implementation account.
 -   Update both manuals to version 2.2.1. Plugin and module identities, saved
     patches, emulation, and CV processing remain unchanged.
+
+### 2.2.2 (2026-12-22)
+
+-   Add Zenodo metadata and link Christian Kauten’s ORCID in the software
+    citation. Update manual versions and link the existing technical report
+    from the archive metadata. Plugin behavior is unchanged.

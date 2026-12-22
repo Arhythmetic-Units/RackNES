@@ -10,12 +10,15 @@ abstract: >-
 authors:
   - family-names: Kauten
     given-names: Christian
+    affiliation: Arhythmetic Units
+    orcid: "https://orcid.org/0000-0002-5703-4696"
   - family-names: Matos-Rodríguez
     given-names: Lejandra
     affiliation: System Delexandra
     email: system@delexandra.com
 repository-code: "https://github.com/Arhythmetic-Units/RackNES"
-version: "2.2.1"
+version: "2.2.2"
+date-released: "2026-12-22"
 license: GPL-3.0-or-later
 keywords:
   - Nintendo Entertainment System
@@ -32,6 +35,7 @@ preferred-citation:
     - family-names: Kauten
       given-names: Christian
       affiliation: Arhythmetic Units
+      orcid: "https://orcid.org/0000-0002-5703-4696"
     - family-names: Matos-Rodríguez
       given-names: Lejandra
       affiliation: System Delexandra
