@@ -16,6 +16,10 @@ authors:
     given-names: Lejandra
     affiliation: System Delexandra
     email: system@delexandra.com
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25516969"
+    description: Zenodo concept DOI for all software versions
 repository-code: "https://github.com/Arhythmetic-Units/RackNES"
 version: "2.2.2"
 date-released: "2026-12-22"
