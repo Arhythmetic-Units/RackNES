@@ -13,6 +13,9 @@ expansion sound is not implemented.
 The report is a repository manuscript; it has no assigned DOI or conference
 publication status.
 
+Visit the [research page](https://arhythmetic-units.com/research/racknes/)
+for the abstract, hosted PDF, and recommended citation.
+
 ## Read and build
 
 [racknes.tex](racknes.tex) is the canonical manuscript. The prose, bibliography,

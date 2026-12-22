@@ -13,8 +13,8 @@ into musical patterns. Add **CV Genie** to put game memory under voltage control
 [RackNES manual (PDF)][RackNES] | [CV Genie manual (PDF)][CVGenie] |
 [Changelog](CHANGELOG.md)
 
-Read the [**technical report (PDF)**][Whitepaper] for the architecture and
-implementation details. [BibTeX citation](whitepaper/CITATION.bib).
+Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
+for the architecture and implementation details. [BibTeX citation](whitepaper/CITATION.bib).
 
 ## RackNES
 
@@ -171,7 +171,7 @@ That silent title-card fixture supplies the branded display shown above.
 ## Citation
 
 The technical report, [**RackNES: A Voltage-Controlled NES Emulator as a Musical
-Instrument**][Whitepaper], describes the project's foundations, related
+Instrument**][research], describes the project's foundations, related
 work, architecture, and implementation. Its [standalone LaTeX source](whitepaper/racknes.tex)
 includes the bibliography and architecture diagram. [Download the latest-release
 PDF][Whitepaper] or follow the [local build instructions](whitepaper/README.md).
@@ -190,7 +190,7 @@ same BibTeX entry.
   month       = oct,
   type        = {Technical report},
   note        = {Manuscript version 2, dated October 14, 2026; repository manuscript},
-  url         = {https://github.com/Arhythmetic-Units/RackNES/tree/master/whitepaper},
+  url         = {https://arhythmetic-units.com/research/racknes/},
 }
 ```
 
@@ -238,6 +238,7 @@ The software license does not grant the same permissions for the artwork.
 [LicenseBadge]: https://img.shields.io/badge/source%20license-GPL--3.0--or--later-blue
 [RackNES]: https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES.pdf
 [CVGenie]: https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/CVGenie.pdf
+[research]: https://arhythmetic-units.com/research/racknes/
 [Whitepaper]: https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES-whitepaper.pdf
 [anlexmatos]: https://github.com/anlexmatos
 [SimpleNES]: https://github.com/amhndu/SimpleNES
