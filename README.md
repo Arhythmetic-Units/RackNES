@@ -8,6 +8,10 @@ into musical patterns. Add **CV Genie** to put game memory under voltage control
 [![Latest GitHub Release][ReleaseBadge]][LatestRelease]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
 [![Source License: GPL-3.0-or-later][LicenseBadge]](LICENSING.md)
+[![DOI][zenodo-badge]][zenodo]
+
+[zenodo-badge]: https://zenodo.org/badge/DOI/10.5281/zenodo.25516969.svg
+[zenodo]: https://doi.org/10.5281/zenodo.25516969
 
 **[Get it on VCV Library][VCVLibrary]** |
 [RackNES manual (PDF)][RackNES] | [CV Genie manual (PDF)][CVGenie] |
@@ -193,6 +197,8 @@ same BibTeX entry.
   url         = {https://arhythmetic-units.com/research/racknes/},
 }
 ```
+
+The [Zenodo software archive][zenodo] links all releases under one DOI.
 
 When referencing the software, link to this repository and identify the version
 or commit used. The report documents RackNES 2.1.0 at source revision
