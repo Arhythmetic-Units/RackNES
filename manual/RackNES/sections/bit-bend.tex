@@ -1,0 +1,51 @@
+\manualchapter{Circuit bending with Bit Bend}{sec:bit-bend}
+Attach Bit Bend to either side of RackNES or to the outer edge of either
+Genie. Keep the modules touching. Bit Bend works without a game map.
+With both Genies, use either order below.
+
+\begin{center}
+\textbf{Bit Bend} $\mid$ Input Genie $\mid$ RackNES $\mid$ Output Genie \\
+Input Genie $\mid$ RackNES $\mid$ Output Genie $\mid$ \textbf{Bit Bend}
+\end{center}
+
+\begin{minipage}[t]{.33\textwidth}
+\vspace{0pt}\includegraphics[width=\linewidth]{img/BitBend.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{.62\textwidth}
+\vspace{0pt}
+\subsection{Try a palette glitch}
+Load a game, lower the volume and press SAVE on RackNES.
+Click the top display and choose Palette RAM. Set Chance to 100\%
+and Burst to 32. Press BEND. The red bits flip across the palette.
+A game can repaint them immediately. Try repeated gates for rhythmic
+flashes or choose RESTORE to return to SAVE.
+
+\subsection{Choose what changes}
+Video RAM affects background tiles and attributes. Sprite RAM changes
+objects. CPU RAM can derail a game or affect progress. Keep a separate
+copy of important cartridge saves. Choose APU writes to bend the next
+pulse, triangle or noise register writes. A new sound burst replaces
+any pending one.
+
+\subsection{Shape a burst}
+Click bits 7 through 0 to select them. FLIP inverts selected bits.
+FORCE 0 clears them and FORCE 1 sets them. Unlit bits stay intact.
+Chance rolls once per trigger. Burst affects 1--32 consecutive bytes
+from a random starting point, wrapping within the target.
+The two CV inputs add to the knob settings. At +10~V they add
+100 percentage points or 31 bytes. Negative voltages subtract.
+Values clamp at the limits.
+\end{minipage}
+
+\subsection{Time the recovery}
+Both trigger jacks fire at 2~V and rearm at 0.1~V or below. RESTORE wins
+if both fire together. With an empty SAVE slot, the first successful
+nonempty bend captures one recovery point. Subsequent bends preserve it.
+An existing SAVE may take you much further back. Input Genie writes
+follow the bend or restore, then Output Genie reads. Hang permits all three.
+
+\subsection{Change the video signal}
+Click the lower display for Composite, S-Video, RGB, Monochrome or
+Color bleed. These affect the next rendered frame independently of BEND.
+Disconnecting restores Composite and cancels pending sound writes.
+Memory changes remain until overwritten or restored.

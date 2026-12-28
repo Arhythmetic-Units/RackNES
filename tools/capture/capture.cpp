@@ -312,6 +312,7 @@ int main(int argc, char** argv) {
     plugin.addModel(modelRackNES);
     plugin.addModel(modelInputGenie);
     plugin.addModel(modelOutputGenie);
+    plugin.addModel(modelBitBend);
     plugin_instance = &plugin;
     if (!glfwInit()) {
         std::cerr << "Capture requires an active graphical desktop and OpenGL\n";
@@ -321,7 +322,7 @@ int main(int argc, char** argv) {
     try {
         capture_host::open_window(context);
         check_display_lifecycle();
-        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie}) {
+        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie, modelBitBend}) {
             auto module = model->createModule();
             module->id = 1;
             context.engine->addModule(module);
@@ -329,7 +330,8 @@ int main(int argc, char** argv) {
             settings::preferDarkPanels = false;
             std::unique_ptr<ModuleWidget> widget(model->createModuleWidget(module));
             const bool is_nes = model == modelRackNES;
-            const std::string name = is_nes ? "RackNES" : "CVGenie";
+            const std::string name = is_nes ? "RackNES" :
+                model == modelBitBend ? "BitBend" : "CVGenie";
             const std::string file = model == modelOutputGenie ? "OutputGenie" : name;
             check_panel_theme(widget.get(), name);
             if (widget->box.size != Vec(is_nes ? 570.f : 180.f, 380.f))

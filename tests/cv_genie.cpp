@@ -6,6 +6,7 @@
 #include "../src/CVGenie.cpp"
 
 Plugin* plugin_instance = nullptr;
+Model* modelBitBend = nullptr;
 static Model racknesModel;
 Model* modelRackNES = &racknesModel;
 using Genie = CVGenie<8, 0>;

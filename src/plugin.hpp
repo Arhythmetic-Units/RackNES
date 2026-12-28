@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include "rack.hpp"
+#include "nes/bend.hpp"
 
 using namespace rack;
 
@@ -28,10 +29,26 @@ extern Plugin* plugin_instance;
 extern Model *modelRackNES;
 extern Model *modelInputGenie;
 extern Model *modelOutputGenie;
+extern Model *modelBitBend;
+
+/// One sample of Bit Bend control, tagged at each Rack buffer flip.
+struct BendMessage {
+    int64_t source = -1;
+    int64_t frame = -2;
+    unsigned filter = 0;
+    bool restore = false;
+    NES::Bend burst;
+
+    bool fresh(Module* neighbor, int64_t now) const {
+        return neighbor && !neighbor->isBypassed() &&
+            source == neighbor->id && frame == now - 1;
+    }
+};
 
 /// Both Genies send eight address/value pairs. Reads use only the address.
 /// Source and frame prevent replay after a move or bypass.
 struct GenieRequest {
+    BendMessage bend;
     uint16_t pairs[16] = {};
     uint64_t romIdentity = 0;  // Payload CRC plus one, or zero for an empty slot.
     int64_t source = -1;

@@ -16,6 +16,7 @@
 
 Plugin* plugin_instance = nullptr;
 #include "../src/CVGenie.cpp"
+#include "../src/BitBend.cpp"
 
 /// Drive the UI worker to completion before the next engine boundary.
 static void load_rom(RackNES& module, const std::string& path) {
@@ -31,6 +32,7 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "sram.hpp"
 #include "ntsc.hpp"
 #include "accuracy.hpp"
+#include "bit_bend.hpp"
 
 /// Verify the published identity against an independent CRC of PRG + CHR.
 static void check_rom_identity() {
@@ -963,6 +965,11 @@ int main(int argc, char** argv) {
     check_keyboard();
     check_rom_identity();
     check_output_genie();
+    check_bend_targets();
+    for (bool onLeft : {false, true}) {
+        check_bit_bend(false, onLeft);
+        check_bit_bend(true, onLeft);
+    }
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

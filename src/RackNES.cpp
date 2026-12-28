@@ -532,8 +532,29 @@ struct RackNES : Module {
         receiver.messageFlipRequested = true;
     }
 
-    /// Sample after writes and before Hang or CPU stepping.
+    /// Accept direct commands or one hop through the correctly oriented Genie.
+    const BendMessage* bendCommand(Expander& side, Model* relay, int64_t frame) {
+        auto* neighbor = side.module;
+        if (!neighbor || (neighbor->model != relay && neighbor->model != modelBitBend))
+            return nullptr;
+        const auto* request = static_cast<const GenieRequest*>(side.consumerMessage);
+        if (neighbor->model == relay && request->romIdentity != emulator.rom_identity())
+            return nullptr;
+        const auto& bend = request->bend;
+        return bend.fresh(neighbor, frame) ? &bend : nullptr;
+    }
+
+    /// Apply one bend before writes, then sample before Hang or CPU stepping.
     void processExpanders(int64_t frame) {
+        const auto* bend = bendCommand(leftExpander, modelInputGenie, frame);
+        if (!bend) bend = bendCommand(rightExpander, modelOutputGenie, frame);
+        if (bend) {
+            emulator.select_filter(bend->filter);
+            if (bend->restore) emulator.restore();
+            else if (bend->burst.count) emulator.bend(bend->burst);
+        } else {
+            emulator.disconnect_bend();
+        }
         processGenie(leftExpander, true, frame);
         processGenie(rightExpander, false, frame);
     }

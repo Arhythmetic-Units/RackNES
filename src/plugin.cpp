@@ -27,4 +27,5 @@ void init(Plugin* instance) {
     instance->addModel(modelRackNES);
     instance->addModel(modelInputGenie);
     instance->addModel(modelOutputGenie);
+    instance->addModel(modelBitBend);
 }

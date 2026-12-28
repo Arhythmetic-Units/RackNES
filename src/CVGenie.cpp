@@ -74,6 +74,8 @@ struct CVGenie : Module {
 
     /// Rack flips replies into this module's consumer buffer between samples.
     GenieReply replies[2];
+    /// The outer edge only receives Bit Bend commands.
+    GenieRequest incoming[2];
     std::atomic<bool> triggerOnChange[8];
 
     /// A negative byte establishes a fresh baseline on the next valid reply.
@@ -125,6 +127,9 @@ struct CVGenie : Module {
         auto& side = INPUTS ? rightExpander : leftExpander;
         side.producerMessage = &replies[0];
         side.consumerMessage = &replies[1];
+        auto& outer = INPUTS ? leftExpander : rightExpander;
+        outer.producerMessage = &incoming[0];
+        outer.consumerMessage = &incoming[1];
         if (OUTPUTS) {
             for (int row = 0; row < OUTPUTS; row++)
                 configOutput<RowPortInfo>(OUTPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
@@ -236,6 +241,16 @@ struct CVGenie : Module {
         auto& receiver = INPUTS ? parent->leftExpander : parent->rightExpander;
         auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
         if (!request) return;
+        // Relay independently of map selection, before either row path.
+        auto& outer = INPUTS ? leftExpander : rightExpander;
+        auto* neighbor = outer.module;
+        const auto& bend = static_cast<const GenieRequest*>(outer.consumerMessage)->bend;
+        request->bend = {};
+        if (neighbor && neighbor->model == modelBitBend && bend.fresh(neighbor, args.frame)) {
+            request->bend = bend;
+            request->bend.source = id;
+            request->bend.frame = args.frame;
+        }
         request->romIdentity = rom;
         request->source = id;
         request->frame = args.frame;
