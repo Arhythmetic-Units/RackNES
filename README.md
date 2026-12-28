@@ -133,7 +133,8 @@ Both expanders use named assignments without typed codes or raw addresses.
 2.  Add **RackNES** from the module browser. Connect **MIX** to your audio
     output through a mixer or attenuator, starting at a low listening level.
     Leave the clock and channel controls at their defaults.
-3.  Right-click RackNES and open **Load bundled example**. Choose
+3.  Right-click RackNES and open **Load bundled ROM**. The menu groups
+    cartridges by use. A checkmark shows which one is loaded. Choose
     [Orbit 16](demos/orbit-16/README.md) for an instant sequence,
     [Breakbeat Bandit](demos/breakbeat-bandit/README.md) to chop drums,
     [Radio 1985](demos/radio-1985/README.md) to tune six shortwave stations,

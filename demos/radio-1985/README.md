@@ -1,6 +1,6 @@
 # Radio 1985
 
-Choose **Load bundled example > Radio 1985** in RackNES and connect MIX.
+Choose **Load bundled ROM > Radio 1985** in RackNES and connect MIX.
 Night Drive starts immediately. Click the screen to tune the receiver.
 The [cartridge](Radio1985.nes) also runs as a standalone NTSC NROM game.
 

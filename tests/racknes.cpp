@@ -32,6 +32,35 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "ntsc.hpp"
 #include "accuracy.hpp"
 
+/// Exercise the native submenu without a window or a rendering context.
+static void check_bundled_menu() {
+    std::unique_ptr<RackNES> module(new RackNES);
+    ui::Menu menu;
+    appendBundledROMs(&menu, module.get());
+    std::vector<std::string> titles;
+    std::vector<std::string> labels;
+    unsigned separators = 0;
+    for (auto* child : menu.children) {
+        if (auto* label = dynamic_cast<ui::MenuLabel*>(child)) labels.push_back(label->text);
+        else if (auto* item = dynamic_cast<ui::MenuItem*>(child)) titles.push_back(item->text);
+        else {
+            assert(dynamic_cast<ui::MenuSeparator*>(child));
+            ++separators;
+        }
+    }
+    assert((labels == std::vector<std::string>{
+        "Instruments", "Generative & sound design", "Games & experiences"}));
+    assert(separators == 2);
+    size_t visible = 0;
+    for (const auto& rom : bundledROMs) {
+        if (!rom.name) continue;
+        assert(std::count(titles.begin(), titles.end(), rom.name) == 1);
+        ++visible;
+    }
+    assert(titles.size() == visible);
+    for (const auto& entry : romMenu) assert(*entry.description);
+}
+
 /// Verify the published identity against an independent CRC of PRG + CHR.
 static void check_rom_identity() {
     const char* path = ".build/identity.nes";
@@ -390,7 +419,13 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     if (name) assert(rom.name && std::string(rom.name) == name);
     else assert(!rom.name);
     assert(std::string(rom.file) == file);
-    load_rom(*nes, rom.path());
+    const auto* expected = name ? &rom : nullptr;
+    nes->requestROM(rom.path());
+    nes->loading.wait();
+    nes->pollROM();
+    assert(!nes->activeBundledROM.load());
+    nes->handleNewROM();
+    assert(nes->activeBundledROM.load() == expected);
     assert(nes->emulator.rom_identity() == uint64_t(crc) + 1);
     nes->emulator.get_memory_buffer()[address] = 3;
     nes->emulator.save();
@@ -401,6 +436,7 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     restored->dataFromJson(saved);
     assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     assert(restored->emulator.get_rom_path() == rom.path());
+    assert(restored->activeBundledROM.load() == expected);
     assert(restored->emulator.get_memory_buffer()[address] == 6);
     restored->emulator.restore();
     assert(restored->emulator.get_memory_buffer()[address] == 3);
@@ -408,9 +444,15 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
         assert(hasPath(json_object_get(saved, key), uri));
     json_decref(saved);
 
+    load_rom(*restored, ".build/missing-bundled.nes");
+    assert(restored->activeBundledROM.load() == expected);
+    restored->onReset();
+    assert(!restored->activeBundledROM.load());
+
     // An externally loaded copy with identical bytes keeps its original path.
     const auto external = std::string("../") + file;
     load_rom(*nes, external);
+    assert(!nes->activeBundledROM.load());
     saved = nes->dataToJson();
     assert(hasPath(json_object_get(saved, "emulator"), external.c_str()));
     json_decref(saved);
@@ -1407,6 +1449,7 @@ int main(int argc, char** argv) {
     context.engine = new engine::Engine;
     context.event = new widget::EventState;
     contextSet(&context);
+    check_bundled_menu();
     check_keyboard();
     check_trash_dash_forms();
     check_trash_dash_jumps();

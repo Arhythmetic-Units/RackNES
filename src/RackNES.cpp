@@ -57,6 +57,42 @@ static constexpr BundledROM bundledROMs[] = {
     {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"}
 };
 
+/// Menu order is independent of the patch registry and its hidden revisions.
+struct ROMMenuEntry {
+    const char* name;
+    const char* description;
+    const char* category;
+
+    /// Only offer titles registered in this build.
+    const BundledROM* cartridge() const {
+        for (const auto& rom : bundledROMs) {
+            if (rom.name && std::strcmp(rom.name, name) == 0) return &rom;
+        }
+        return nullptr;
+    }
+};
+
+static constexpr ROMMenuEntry romMenu[] = {
+    {"Orbit 16", "Sequencer", "Instruments"},
+    {"Pulse Bay", "Synth & looper", "Instruments"},
+    {"Bit Crusher", "Drum machine", "Instruments"},
+    {"Breakbeat Bandit", "Beat slicer", "Instruments"},
+    {"Chaos Cartridge", "Generative CV", "Generative & sound design"},
+    {"Noise Department", "Sound effects", "Generative & sound design"},
+    {"Radio 1985", "Shortwave radio", "Generative & sound design"},
+    {"Raster Dreams", "Audio adventure", "Games & experiences"},
+    {"Trash Dash", "Platformer", "Games & experiences"}
+};
+
+/// Resolve plugin paths off the engine thread, including file-dialog loads.
+static const BundledROM* bundledROMForPath(const std::string& path) {
+    if (!plugin_instance) return nullptr;
+    for (const auto& rom : bundledROMs) {
+        if (rom.name && rom.path() == path) return &rom;
+    }
+    return nullptr;
+}
+
 static json_t* cartridgeData(json_t* state) {
     return json_object_get(state, "cartridge");
 }
@@ -267,11 +303,14 @@ struct RackNES : Module {
     struct ROMRequest {
         unsigned epoch;
         std::unique_ptr<NES::Cartridge> game;
+        const BundledROM* bundled = nullptr;
         uint16_t radioSeed = 0;
         bool valid = false;
     };
     using Request = std::unique_ptr<ROMRequest>;
     std::future<Request> loading;
+    /// Publish only installed cartridges. Registry entries have static lifetime.
+    std::atomic<const BundledROM*> activeBundledROM{nullptr};
     std::string last_path;
     std::string queued_path;
     std::atomic<unsigned> epoch{0};
@@ -428,6 +467,7 @@ struct RackNES : Module {
         if (!result) return;
         if (result->game) {
             last_path = result->game->get_rom_path();
+            result->bundled = bundledROMForPath(last_path);
             delete pending.exchange(result.release());
         } else if (result->valid) {
             mapper_not_found_signal = true;
@@ -445,6 +485,7 @@ struct RackNES : Module {
         if (request->epoch == epoch.load()) {
             invalidateSRAM();
             auto* previous = emulator.install_game(request->game.release());
+            activeBundledROM.store(request->bundled);
             // Only fresh Radio 1985 loads receive a seed. Saved games resume
             // the receiver's own generator from RAM.
             if (request->radioSeed) {
@@ -644,6 +685,7 @@ struct RackNES : Module {
     void onReset() override {
         invalidateSRAM();
         emulator.remove_game();
+        activeBundledROM.store(nullptr);
         sram->publish(emulator);
         epoch.fetch_add(1);
         delete pending.exchange(nullptr);
@@ -709,6 +751,7 @@ struct RackNES : Module {
             return;
         }
         sram->publish(emulator);
+        activeBundledROM.store(bundledROMForPath(emulator.get_rom_path()));
         json_t* backup_data = json_object_get(rootJ, "backup");
         const bool restored = emulator.read_backup(backup_data);
         rom_reload_failed_signal = backup_data && !restored &&
@@ -719,6 +762,23 @@ struct RackNES : Module {
 // ---------------------------------------------------------------------------
 // MARK: Widget
 // ---------------------------------------------------------------------------
+
+/// Build one submenu, skipping absent titles and empty categories.
+static void appendBundledROMs(ui::Menu* menu, RackNES* instance) {
+    const char* category = nullptr;
+    for (const auto& entry : romMenu) {
+        const auto* rom = entry.cartridge();
+        if (!rom) continue;
+        if (!category || std::strcmp(category, entry.category)) {
+            if (category) menu->addChild(new MenuSeparator);
+            category = entry.category;
+            menu->addChild(createMenuLabel(category));
+        }
+        menu->addChild(createCheckMenuItem(rom->name, entry.description,
+            [instance, rom]() { return instance->activeBundledROM.load() == rom; },
+            [instance, rom]() { instance->requestROM(rom->path()); }));
+    }
+}
 
 /// A menu item for loading ROMs into the emulator.
 struct ROMMenuItem : MenuItem {
@@ -1069,19 +1129,14 @@ struct RackNESWidget : ThemedWidget {
         menu->addChild(new MenuSeparator);
         menu->addChild(construct<ROMMenuItem>(
             &ROMMenuItem::text,
-            "Load ROM",
+            "Load ROM...",
             &ROMMenuItem::module,
             static_cast<RackNES*>(this->module)
         ));
         auto* instance = static_cast<RackNES*>(module);
         if (instance) {
-            menu->addChild(createSubmenuItem("Load bundled example", "", [instance](ui::Menu* examples) {
-                for (const auto& rom : bundledROMs) {
-                    if (!rom.name) continue;
-                    examples->addChild(createMenuItem(rom.name, "", [instance, rom]() {
-                        instance->requestROM(rom.path());
-                    }));
-                }
+            menu->addChild(createSubmenuItem("Load bundled ROM", "", [instance](ui::Menu* examples) {
+                appendBundledROMs(examples, instance);
             }));
         }
         appendSRAMMenu(menu, instance ? instance->sram : nullptr);

@@ -1,6 +1,6 @@
 # Trash Dash
 
-Right-click RackNES and choose **Load bundled example > Trash Dash**.
+Right-click RackNES and choose **Load bundled ROM > Trash Dash**.
 Click the screen and press **Enter** to start. Use **A** and **D** to move,
 **O** to jump and **P** to run or dash. Press **Right Shift** at the title
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
