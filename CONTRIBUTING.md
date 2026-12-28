@@ -178,6 +178,21 @@ snapshot copies still have a cost. Document limitations touched by a change.
 Prefer fixes in first-party integration code over bundled libraries, and
 explain any necessary library changes while retaining upstream notices.
 
+### Launcher ROM
+
+Run `python3 demos/launcher/build.py` with cc65's `ca65` and `ld65` on
+`PATH` to rebuild the committed NROM cartridge. The plugin build uses the
+committed binary. Keep its URI versioned when changing CPU addresses used
+by saved states.
+
+The launcher and **Load bundled ROM** follow `romMenu` order and skip
+entries absent from `bundledROMs`. Use at most 20 characters from the launcher font per title.
+RackNES writes the count at `$03FE` and the padded names at `$0400`.
+The ROM reads both controllers and writes a one-based selection at
+`$03FF`. Only the launcher forwards that byte to the UI at a frame
+boundary. The UI resolves it against the catalog and uses the regular
+background ROM loader. No ROM supplies a filesystem path.
+
 ### Build Boundaries
 
 The root [Makefile](Makefile) delegates compilation and packaging to Rack's
