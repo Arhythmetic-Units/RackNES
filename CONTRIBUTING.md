@@ -101,9 +101,14 @@ runtime search paths and sanitizer limitations.
     and MMC2.
 -   `src/nes/apu.hpp`: RackNES audio wrapper; `src/nes/apu/` contains the
     bundled sound-emulation code. `src/nes/ntsc/` contains the NTSC filter.
+-   `src/widget/racknes_panel.hpp` defines the RackNES geometry, labels and
+    cached NanoVG artwork for both themes. Use `RackNESLayout` for positions
+    shared by the artwork and the live controls in `src/RackNES.cpp`.
+    New modules save `widePanel: true` (48 HP). Missing or false selects 38 HP
+    at widget creation so existing patches retain their expander positions.
 -   `src/widget/display.hpp`, `src/components.hpp`, and `src/theme.hpp`:
     display rendering, custom controls, and panel themes. `res/` holds the
-    panel and component SVG assets.
+    CV Genie panels, RackNES wordmark and component SVG assets.
 -   `manual/RackNES/` and `manual/CVGenie/`: LaTeX user manuals and artwork.
     `patches/debugCVGenie.vcv` is an existing integration/debug patch.
 -   `whitepaper/racknes.tex`: standalone technical report, with supporting
