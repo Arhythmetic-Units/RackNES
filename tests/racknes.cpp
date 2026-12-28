@@ -110,6 +110,94 @@ static void check_live_state() {
     }
 }
 
+/// Exercise the actual display handlers, selection changes and controller bytes.
+static void check_keyboard() {
+    std::unique_ptr<RackNES> module(new RackNES);
+    PlayDisplay display(Vec(), nullptr, Vec(1, 1), Vec(1, 1));
+    widget::EventContext click;
+    Widget::ButtonEvent button;
+    button.context = &click;
+    button.button = GLFW_MOUSE_BUTTON_LEFT;
+    button.action = GLFW_PRESS;
+    button.mods = 0;
+    display.onButton(button);
+    assert(!click.target);  // Browser preview.
+    display.instance = module.get();
+    button.button = GLFW_MOUSE_BUTTON_RIGHT;
+    display.onButton(button);
+    assert(!click.target);
+    button.button = GLFW_MOUSE_BUTTON_LEFT;
+    display.onButton(button);
+    assert(click.target == &display);
+    APP->event->setSelectedWidget(click.target);
+    auto key = [&](int code, int action, int mods) {
+        widget::EventContext context;
+        Widget::SelectKeyEvent event;
+        event.context = &context;
+        event.key = code;
+        event.action = action;
+        event.mods = mods;
+        display.onSelectKey(event);
+        return context.target == &display;
+    };
+    auto check = [&](int p1, int p2) {
+        module->processCV();
+        assert(*module->emulator.get_controller(0) == p1);
+        assert(*module->emulator.get_controller(1) == p2);
+    };
+    check(0, 0);
+    assert(!key(GLFW_KEY_Q, GLFW_PRESS, 0));
+    assert(!key(GLFW_KEY_Z, GLFW_PRESS, RACK_MOD_CTRL));
+    assert(!key(GLFW_KEY_Z, GLFW_RELEASE, 0));
+    int mask = 0;
+    for (int code : {GLFW_KEY_X, GLFW_KEY_Z, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+                     GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT}) {
+        assert(key(code, GLFW_PRESS, 0));
+        assert(key(code, GLFW_REPEAT, 0));
+        mask = (mask << 1) | 1;
+        check(mask, 0);
+    }
+    assert(key(GLFW_KEY_X, GLFW_RELEASE, RACK_MOD_CTRL));
+    check(254, 0);
+    APP->event->setSelectedWidget(nullptr);
+    check(0, 0);
+
+    auto mapping = module->getMapping();
+    mapping.player = 1;
+    module->setMapping(mapping);
+    APP->event->setSelectedWidget(&display);
+    display.learning = 0;
+    assert(key(GLFW_KEY_Z, GLFW_PRESS, 0));
+    check(0, 0);
+    assert(module->getMapping().keys[1] == GLFW_KEY_X);
+    assert(key(GLFW_KEY_Z, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_LEFT, GLFW_PRESS, GLFW_MOD_SHIFT));
+    check(0, 65);
+    auto& gate = module->inputs[RackNES::INPUT_PLAYER2_A];
+    gate.setVoltage(5.f);
+    module->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    check(8, 65);
+    assert(key(GLFW_KEY_ESCAPE, GLFW_PRESS, 0));
+    assert(!APP->event->getSelectedWidget());
+    check(8, 1);
+    gate.setVoltage(0.f);
+    check(8, 0);
+
+    json_t* saved = module->dataToJson();
+    module->setMapping(KeyboardMapping{});
+    module->dataFromJson(saved);
+    assert(module->getMapping().player == 1 && module->getMapping().keys[0] == GLFW_KEY_Z);
+    json_t* keys = json_object_get(json_object_get(saved, "keyboard"), "keys");
+    json_array_set_new(keys, 0, json_integer(GLFW_KEY_X));
+    module->dataFromJson(saved);
+    assert(module->getMapping().keys == KeyboardMapping{}.keys);
+    json_object_del(saved, "keyboard");
+    module->setMapping(mapping);
+    module->dataFromJson(saved);
+    assert(module->getMapping().player == 0);
+    json_decref(saved);
+}
+
 /// Preserve held buttons and the unread portion of a controller stream.
 static void check_controller_state() {
     NES::Controller source, restored;
@@ -666,6 +754,7 @@ int main(int argc, char** argv) {
     context.engine = new engine::Engine;
     context.event = new widget::EventState;
     contextSet(&context);
+    check_keyboard();
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

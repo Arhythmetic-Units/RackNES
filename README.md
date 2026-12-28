@@ -92,11 +92,17 @@ no game-memory CV outputs.
     Leave the clock and channel controls at their defaults.
 3.  Right-click RackNES and choose **Load ROM**, or drop a `.nes` file
     onto the panel. Supply your own compatible ROM; the module starts empty.
-4.  Use Player 1 **Start**, **Select**, directions, and **A/B** to reach a
-    part of the game that makes sound. Panel buttons and input gates act
-    as the NES controllers.
+4.  Click the screen to play as Player 1. Use the arrow keys to move,
+    **X** for A, **Z** for B, **Enter** for Start, and **Right Shift** for
+    Select. A green border shows keyboard focus. Press **Esc** or click
+    elsewhere to release it.
 5.  Press **SAVE** at an interesting moment, let the game continue, then
     press **LOAD** to return to it.
+
+Right-click RackNES and open **Keyboard** to choose Player 2 or remap a
+button. Select the button, then press a letter, digit, arrow, Shift, Enter,
+or Space. Reusing a key swaps the two assignments. The patch remembers your
+choices. Panel buttons and gates still work while you play.
 
 This README describes the current checkout. VCV Library builds and the
 latest-release PDF manuals can lag behind it; see the [changelog](CHANGELOG.md)

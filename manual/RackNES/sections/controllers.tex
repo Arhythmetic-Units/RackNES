@@ -3,15 +3,22 @@ Each player has eight momentary buttons and eight matching CV inputs:
 \textbf{Up, Down, Left, Right, Select, Start, B, A} from top to bottom.
 Player 1 is on the left edge and Player 2 on the right.
 
-\subsection{Hold a button with a gate}
-A controller button is pressed while either its panel button or its CV gate
-is high. Release both to release the virtual button. A held gate is a held
-button, not a stream of repeated presses. For repeated presses, use a pulse
-train with a low interval between pulses.
+\subsection{Play with the keyboard}
+Click the screen to play as Player 1. A green border shows which screen
+has focus. Use the arrows to move, \textbf{X} for A, \textbf{Z} for B,
+\textbf{Enter} for Start, and \textbf{Right Shift} for Select.
+Press \textbf{Esc}, click elsewhere, or switch windows to release the keys.
 
-Both players are available simultaneously. The game decides whether Player 2
-is active, and what simultaneous or opposing directions mean. RackNES does
-not turn these inputs into keyboard or physical gamepad mappings.
+Right-click RackNES and open \textbf{Keyboard} to switch players or remap
+a button. Choose a button and press a letter, digit, arrow, Shift, Enter,
+or Space. Reusing a key swaps assignments. The patch remembers the player
+and keys. \textbf{Restore defaults} resets both.
+
+\subsection{Hold a button with a gate}
+A button stays pressed while its key, panel button, or gate is held.
+Release all three to let go. For repeated presses, use a pulse train with
+a low interval between pulses. The game decides when Player 2 is active
+and how to handle opposing directions.
 
 \subsection{Thresholds and timing}
 The controller, SAVE, LOAD, HANG, and RESET CV inputs use hysteresis:
