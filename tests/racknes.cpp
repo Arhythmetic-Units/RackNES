@@ -31,6 +31,7 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "mmc3.hpp"
 #include "sram.hpp"
 #include "ntsc.hpp"
+#include "accuracy.hpp"
 
 /// Exercise the UI/engine boundary with an original looping test cartridge.
 static void check_live_state() {
@@ -643,6 +644,11 @@ int main(int argc, char** argv) {
     check_controller_state();
     check_blip_sample_reads();
     check_ppu_reset();
+    check_palette_aliases();
+    check_nametable_aliases();
+    check_ppudata_boundary();
+    check_dcp();
+    check_rom_payloads();
     check_ntsc_palette_range();
     check_mmc1_chr_banks();
     check_mmc1_work_ram();

@@ -82,6 +82,17 @@ static void check_sram_domains() {
                 if (variant == 6) bad[11] = 0x70;     // CHR NVRAM / dirty header
                 if (variant == 7) bad[12] = 1;
                 if (variant == 8) bad.push_back(0);   // unknown trailing domain
+                if (variant == 3) {
+                    // A trainer must not displace an eligible cartridge.
+                    sram_write_fixture(path, image);
+                    assert(emulator.load_game(path));
+                    assert(emulator.import_sram(pattern.data(), pattern.size()));
+                    sram_write_fixture(path, bad);
+                    assert(!emulator.load_game(path));
+                    assert(emulator.export_sram(actual.data(), actual.size()));
+                    assert(actual == pattern);
+                    continue;
+                }
                 sram_write_fixture(path, bad);
                 assert(emulator.load_game(path));
                 assert(emulator.persistent_size() == 0);

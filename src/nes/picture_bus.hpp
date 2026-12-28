@@ -5,6 +5,9 @@
 //  Copyright (c) 2019 Christian Kauten. All rights reserved.
 //
 
+// Nametable and palette aliases adapted from nes-py 301da52f7f75de38 (MIT).
+// See docs/licenses/THIRD-PARTY.txt for the upstream notice.
+
 #ifndef NES_PICTURE_BUS_HPP
 #define NES_PICTURE_BUS_HPP
 
@@ -28,6 +31,17 @@ class PictureBus {
     std::vector<NES_Byte> palette = std::vector<NES_Byte>(0x20);
     /// a pointer to the mapper on the cartridge
     ROM::Mapper* mapper = nullptr;
+
+    /// The four $3F1x background entries mirror the corresponding $3F0x entries.
+    static NES_Byte palette_index(NES_Address address) {
+        const NES_Byte index = address & 0x1F;
+        return index >= 16 && index % 4 == 0 ? index - 16 : index;
+    }
+
+    /// Ignore bit 12 so $3000-$3EFF uses the same mapping as $2000-$2EFF.
+    std::size_t nametable_index(NES_Address address) const {
+        return name_tables[(address >> 10) & 3] + (address & 0x3FF);
+    }
 
  public:
     PictureBus() { ram.reserve(0x1000); }
@@ -58,20 +72,9 @@ class PictureBus {
     /// @return the byte located at the given address
     ///
     NES_Byte read(NES_Address address) {
-        if (address < 0x2000) {
-            return mapper->readCHR(address);
-        } else if (address < 0x3eff) {  // Name tables up to 0x3000, then mirrored up to 0x3ff
-            if (address < 0x2400)  // NT0
-                return ram[name_tables[0] + (address & 0x3ff)];
-            else if (address < 0x2800)  // NT1
-                return ram[name_tables[1] + (address & 0x3ff)];
-            else if (address < 0x2c00)  // NT2
-                return ram[name_tables[2] + (address & 0x3ff)];
-            else  // NT3
-                return ram[name_tables[3] + (address & 0x3ff)];
-        } else if (address < 0x3fff) {
-            return palette[address & 0x1f];
-        }
+        if (address < 0x2000) return mapper->readCHR(address);
+        if (address < 0x3F00) return ram[nametable_index(address)];
+        if (address < 0x4000) return palette[palette_index(address)];
         return 0;
     }
 
@@ -81,23 +84,9 @@ class PictureBus {
     /// @param value the byte to write to the given address
     ///
     void write(NES_Address address, NES_Byte value) {
-        if (address < 0x2000) {
-            mapper->writeCHR(address, value);
-        } else if (address < 0x3eff) {  // Name tables up to 0x3000, then mirrored up to 0x3ff
-            if (address < 0x2400)  // NT0
-                ram[name_tables[0] + (address & 0x3ff)] = value;
-            else if (address < 0x2800)  // NT1
-                ram[name_tables[1] + (address & 0x3ff)] = value;
-            else if (address < 0x2c00)  // NT2
-                ram[name_tables[2] + (address & 0x3ff)] = value;
-            else  // NT3
-                ram[name_tables[3] + (address & 0x3ff)] = value;
-        } else if (address < 0x3fff) {
-            if (address == 0x3f10)
-                palette[0] = value;
-            else
-                palette[address & 0x1f] = value;
-        }
+        if (address < 0x2000) mapper->writeCHR(address, value);
+        else if (address < 0x3F00) ram[nametable_index(address)] = value;
+        else if (address < 0x4000) palette[palette_index(address)] = value;
     }
 
     /// Set the mapper pointer to a new value.
@@ -121,7 +110,7 @@ class PictureBus {
     inline NES_Byte read_palette(NES_Byte address) const {
         // Palette RAM supplies six color bits. Legacy snapshots may retain
         // upper bits; never pass them to the 64-entry NTSC lookup table.
-        return palette[address] & 0x3F;
+        return palette[palette_index(address)] & 0x3F;
     }
 
     /// Update the mirroring and name table from the mapper.

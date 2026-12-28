@@ -507,6 +507,18 @@ void CPU::cycle(MainBus &bus, bool irq_pending) {
     }
     // read the opcode from the bus and lookup the number of cycles
     NES_Byte op = bus.read(register_PC++);
+    // DCP absolute,X adapted from nes-py 301da52f7f75de38 (MIT).
+    // See docs/licenses/THIRD-PARTY.txt. Seven cycles even on a page crossing.
+    if (op == 0xDF) {
+        const NES_Address address = read_address(bus, register_PC) + register_X;
+        register_PC += 2;
+        const NES_Byte value = bus.read(address) - 1;
+        bus.write(address, value);
+        flags.bits.C = register_A >= value;
+        set_ZN(register_A - value);
+        skip_cycles += OPERATION_CYCLES[op];
+        return;
+    }
     // Using short-circuit evaluation, call the other function only if the
     // first failed. ExecuteImplied must be called first and ExecuteBranch
     // must be before ExecuteType0

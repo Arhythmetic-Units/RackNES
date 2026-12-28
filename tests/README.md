@@ -114,6 +114,11 @@ complete emulator or UI validation.
     palette JSON restoration. This synthetic backdrop fixture reproduces an
     unsafe filter-input path found while investigating issue #45; it does not
     establish correct Bubble Bobble gameplay.
+-   Emulator accuracy: four-screen nametable mirrors, palette aliases, PPUDATA
+    buffering across the palette boundary and 14-bit wrap, and seven-cycle
+    DCP absolute,X with and without page crossing. Synthetic mapper 0--3
+    fixtures check invalid headers, trainers, unsupported size encodings,
+    short PRG/CHR reads, and preservation of live RAM and SAVE on failure.
 -   Playback safety: Blip_Buffer bulk, one-sample, stereo, and direct-reader
     paths agree on positive and negative PCM, including overlapping buffer
     compaction. PPU reset clears sprite-hit status and stale buffered reads.
