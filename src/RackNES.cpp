@@ -30,6 +30,7 @@
 #include "widget/display.hpp"
 #include "nes/emulator.hpp"
 #include "theme.hpp"
+#include "widget/racknes_panel.hpp"
 #include "sram_transfer.hpp"
 
 /// Only these plugin assets have portable patch identifiers.
@@ -694,12 +695,18 @@ struct RackNES : Module {
         publishScreen();
     }
 
+    // Read before widget construction so legacy patches retain Genie adjacency.
+    // Loading a preset into a mounted module must not change its footprint.
+    bool compact_panel = false;
+    bool panel_mounted = false;
+
     /// @brief Convert the module's state to a JSON object.
     ///
     /// @returns a pointer to a new json_t object with the module's state
     ///
     json_t* dataToJson() override {
         json_t* rootJ = json_object();
+        json_object_set_new(rootJ, "widePanel", json_boolean(!compact_panel));
         json_object_set_new(rootJ, "keyboard", getMapping().toJson());
         json_object_set_new(rootJ, "emulator", emulator.dataToJson());
         if (emulator.has_backup()) json_object_set_new(rootJ, "backup", emulator.backup_json());
@@ -722,6 +729,8 @@ struct RackNES : Module {
     /// @param rootJ a pointer to a json_t with state data for this module
     ///
     void dataFromJson(json_t* rootJ) override {
+        if (!panel_mounted)
+            compact_panel = !json_is_true(json_object_get(rootJ, "widePanel"));
         // Keep the caller's JSON untouched, including any saved snapshot.
         std::unique_ptr<json_t, decltype(&json_decref)> resolved(nullptr, json_decref);
         for (const auto& rom : bundledROMs) {
@@ -976,11 +985,8 @@ struct PlayDisplay : Display {
     }
 };
 
-/// The basename for the RackNES panel files.
-const char BASENAME[] = "res/RackNES";
-
 /// The widget structure that lays out the panel of the module and the UI menus.
-struct RackNESWidget : ThemedWidget {
+struct RackNESWidget : ModuleWidget {
     /// a pointer to the display to render the NES screen to
     PlayDisplay* display = nullptr;
 
@@ -988,92 +994,65 @@ struct RackNESWidget : ThemedWidget {
     ///
     /// @param module the module to create a widget for
     ///
-    RackNESWidget(RackNES* module) : ThemedWidget(BASENAME) {
+    explicit RackNESWidget(RackNES* module) {
         setModule(module);
+        const RackNESLayout layout(module && module->compact_panel);
+        if (module) module->panel_mounted = true;
+        setPanel(new RackNESPanel(layout));
         addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, RackNES::INPUT_LINK));
-        addChild(createLight<GenieLink>(Vec(561.5f, 46.5f), module, RackNES::OUTPUT_LINK));
-        // setup the display for the NES screen
+        addChild(createLight<GenieLink>(Vec(layout.width - 8.5f, 46.5f), module, RackNES::OUTPUT_LINK));
         display = new PlayDisplay(
-            Vec(157, 18),                                         // screen position
-            module ? module->readScreen() : nullptr,             // pixel buffer
-            Vec(NES::Emulator::WIDTH, NES::Emulator::HEIGHT),     // buffer size
-            Vec(NES::Emulator::WIDTH_NES, NES::Emulator::HEIGHT)  // image size
+            layout.screen.pos, module ? module->readScreen() : nullptr,
+            Vec(NES::Emulator::WIDTH, NES::Emulator::HEIGHT), layout.screen.size
         );
         display->instance = module;
         addChild(display);
-        // panel screws
-        addChild(createWidget<ScrewSilver>(Vec(7 * RACK_GRID_WIDTH, 0)));
-        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 8 * RACK_GRID_WIDTH, 0)));
-        addChild(createWidget<ScrewSilver>(Vec(7 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 8 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-        // clock controls
-        addOutput(createOutput<PJ301MPort>(Vec(116, 49), module, RackNES::OUTPUT_CLOCK));
-        addParam(createParam<Rogan3PSNES>(Vec(107, 91), module, RackNES::PARAM_CLOCK));
-        addParam(createParam<Rogan1PRed>(Vec(114, 151), module, RackNES::PARAM_CLOCK_ATT));
-        addInput(createInput<PJ301MPort>(Vec(116, 213), module, RackNES::INPUT_CLOCK));
-        // emulator controls
-        addInput(createInput<PJ301MPort>(Vec(421, 48), module, RackNES::INPUT_SAVE));
-        addInput(createInput<PJ301MPort>(Vec(421, 103), module, RackNES::INPUT_LOAD));
-        addInput(createInput<PJ301MPort>(Vec(421, 158), module, RackNES::INPUT_HANG));
-        addInput(createInput<PJ301MPort>(Vec(421, 213), module, RackNES::INPUT_RESET));
-        addParam(createParam<NESSwitchVertical>(Vec(454, 40), module, RackNES::PARAM_SAVE));
-        addParam(createParam<NESSwitchVertical>(Vec(454, 95), module, RackNES::PARAM_LOAD));
-        addParam(createParam<NESSwitchVertical>(Vec(454, 150), module, RackNES::PARAM_HANG));
-        addParam(createParam<NESSwitchVertical>(Vec(454, 205), module, RackNES::PARAM_RESET));
-        // global knobs
-        addOutput(createOutput<PJ301MPort>(Vec(162, 279), module, RackNES::OUTPUT_CH + 0));
-        addOutput(createOutput<PJ301MPort>(Vec(206, 279), module, RackNES::OUTPUT_CH + 1));
-        addOutput(createOutput<PJ301MPort>(Vec(250, 279), module, RackNES::OUTPUT_CH + 2));
-        addOutput(createOutput<PJ301MPort>(Vec(294, 279), module, RackNES::OUTPUT_CH + 3));
-        addOutput(createOutput<PJ301MPort>(Vec(338, 279), module, RackNES::OUTPUT_CH + 4));
-        addOutput(createOutput<PJ301MPort>(Vec(382, 279), module, RackNES::OUTPUT_MIX));
-        addParam(createParam<Rogan2PRed>(Vec(158, 321), module, RackNES::PARAM_CH + 0));
-        addParam(createParam<Rogan2PRed>(Vec(202, 321), module, RackNES::PARAM_CH + 1));
-        addParam(createParam<Rogan2PRed>(Vec(246, 321), module, RackNES::PARAM_CH + 2));
-        addParam(createParam<Rogan2PRed>(Vec(290, 321), module, RackNES::PARAM_CH + 3));
-        addParam(createParam<Rogan2PRed>(Vec(334, 321), module, RackNES::PARAM_CH + 4));
-        addParam(createParam<Rogan2PRed>(Vec(378, 321), module, RackNES::PARAM_MIX));
-        // player 1 inputs
-        addInput(createInput<PJ301MPort>(Vec(62, 22),  module, RackNES::INPUT_PLAYER1_UP));
-        addInput(createInput<PJ301MPort>(Vec(62, 68),  module, RackNES::INPUT_PLAYER1_DOWN));
-        addInput(createInput<PJ301MPort>(Vec(62, 114), module, RackNES::INPUT_PLAYER1_LEFT));
-        addInput(createInput<PJ301MPort>(Vec(62, 160), module, RackNES::INPUT_PLAYER1_RIGHT));
-        addInput(createInput<PJ301MPort>(Vec(62, 206), module, RackNES::INPUT_PLAYER1_SELECT));
-        addInput(createInput<PJ301MPort>(Vec(62, 252), module, RackNES::INPUT_PLAYER1_START));
-        addInput(createInput<PJ301MPort>(Vec(62, 289), module, RackNES::INPUT_PLAYER1_B));
-        addInput(createInput<PJ301MPort>(Vec(62, 335), module, RackNES::INPUT_PLAYER1_A));
-        // player 1 buttons
-        addParam(createParam<CKD6>(Vec(24, 13),  module, RackNES::PARAM_PLAYER1_UP));
-        addParam(createParam<CKD6>(Vec(24, 59),  module, RackNES::PARAM_PLAYER1_DOWN));
-        addParam(createParam<CKD6>(Vec(24, 105), module, RackNES::PARAM_PLAYER1_LEFT));
-        addParam(createParam<CKD6>(Vec(24, 152), module, RackNES::PARAM_PLAYER1_RIGHT));
-        addParam(createParam<CKD6>(Vec(24, 199), module, RackNES::PARAM_PLAYER1_SELECT));
-        addParam(createParam<CKD6>(Vec(24, 244), module, RackNES::PARAM_PLAYER1_START));
-        addParam(createParam<CKD6_NES_Red>(Vec(24, 290), module, RackNES::PARAM_PLAYER1_B));
-        addParam(createParam<CKD6_NES_Red>(Vec(24, 336), module, RackNES::PARAM_PLAYER1_A));
-        // player 2 inputs
-        addInput(createInput<PJ301MPort>(Vec(482, 22),  module, RackNES::INPUT_PLAYER2_UP));
-        addInput(createInput<PJ301MPort>(Vec(482, 68),  module, RackNES::INPUT_PLAYER2_DOWN));
-        addInput(createInput<PJ301MPort>(Vec(482, 114), module, RackNES::INPUT_PLAYER2_LEFT));
-        addInput(createInput<PJ301MPort>(Vec(482, 160), module, RackNES::INPUT_PLAYER2_RIGHT));
-        addInput(createInput<PJ301MPort>(Vec(482, 206), module, RackNES::INPUT_PLAYER2_SELECT));
-        addInput(createInput<PJ301MPort>(Vec(482, 252), module, RackNES::INPUT_PLAYER2_START));
-        addInput(createInput<PJ301MPort>(Vec(482, 289), module, RackNES::INPUT_PLAYER2_B));
-        addInput(createInput<PJ301MPort>(Vec(482, 335), module, RackNES::INPUT_PLAYER2_A));
-        // player 2 buttons
-        addParam(createParam<CKD6>(Vec(515, 13),  module, RackNES::PARAM_PLAYER2_UP));
-        addParam(createParam<CKD6>(Vec(515, 59),  module, RackNES::PARAM_PLAYER2_DOWN));
-        addParam(createParam<CKD6>(Vec(515, 105), module, RackNES::PARAM_PLAYER2_LEFT));
-        addParam(createParam<CKD6>(Vec(515, 152), module, RackNES::PARAM_PLAYER2_RIGHT));
-        addParam(createParam<CKD6>(Vec(515, 199), module, RackNES::PARAM_PLAYER2_SELECT));
-        addParam(createParam<CKD6>(Vec(515, 244), module, RackNES::PARAM_PLAYER2_START));
-        addParam(createParam<CKD6_NES_Red>(Vec(515, 290), module, RackNES::PARAM_PLAYER2_B));
-        addParam(createParam<CKD6_NES_Red>(Vec(515, 336), module, RackNES::PARAM_PLAYER2_A));
+
+        addOutput(createOutputCentered<PJ301MPort>(layout.clock(), module, RackNES::OUTPUT_CLOCK));
+        addParam(createParamCentered<Rogan3PSNES>(layout.rate(), module, RackNES::PARAM_CLOCK));
+        addParam(createParamCentered<Rogan1PRed>(layout.amount(), module, RackNES::PARAM_CLOCK_ATT));
+        addInput(createInputCentered<PJ301MPort>(layout.mod(), module, RackNES::INPUT_CLOCK));
+        for (int row = 0; row < 4; ++row) {
+            const float y = layout.stateY(row);
+            addInput(createInputCentered<PJ301MPort>(
+                Vec(layout.bank(1) - 10, y + 3), module, RackNES::INPUT_SAVE + row));
+            addParam(createParamCentered<NESSwitchVertical>(
+                Vec(layout.bank(1) + 18, y - 2), module, RackNES::PARAM_SAVE + row));
+        }
+
+        for (int side = 0; side < 2; ++side) {
+            const float x = layout.player(side);
+            const float offset = side ? -16 : 16;
+            const int input = side ? RackNES::INPUT_PLAYER2_A : RackNES::INPUT_PLAYER1_A;
+            const int param = side ? RackNES::PARAM_PLAYER2_A : RackNES::PARAM_PLAYER1_A;
+            for (int row = 0; row < 8; ++row) {
+                const float y = layout.playerY(row);
+                const int button = layout.button(row).offset;
+                addInput(createInputCentered<PJ301MPort>(
+                    Vec(x + offset, y + 5), module, input + button));
+                const Vec center(x - offset, y);
+                if (button < 2)
+                    addParam(createParamCentered<CKD6_NES_Red>(center, module, param + button));
+                else
+                    addParam(createParamCentered<CKD6>(center, module, param + button));
+            }
+            for (int row = 0; row < 3; ++row) {
+                const int channel = side * 3 + row;
+                const bool mix = channel == NES::APU::NUM_CHANNELS;
+                const float y = layout.channelY(row);
+                addOutput(createOutputCentered<PJ301MPort>(
+                    Vec(layout.bank(side) - 16, y + 3), module,
+                    mix ? RackNES::OUTPUT_MIX : RackNES::OUTPUT_CH + channel));
+                addParam(createParamCentered<Rogan2PRed>(
+                    Vec(layout.bank(side) + 15, y), module,
+                    mix ? RackNES::PARAM_MIX : RackNES::PARAM_CH + channel));
+            }
+        }
     }
 
     /// Complete acknowledged transfers on the UI, including disk errors.
     void step() override {
-        ThemedWidget::step();
+        ModuleWidget::step();
         if (!module) return;
         auto* instance = static_cast<RackNES*>(module);
         instance->pollROM();
