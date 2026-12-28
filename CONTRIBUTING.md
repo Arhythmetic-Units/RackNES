@@ -227,9 +227,9 @@ disables sanitizers. The separate
 [instrumentation workflow](.github/workflows/instrumentation.yml) runs Linux
 Clang sanitizer and coverage jobs. Coverage focuses on the exercised Rack
 integration sources, excluding the bundled libraries and prebuilt Rack host.
-Both test workflows run on pull requests and pushes to `master` (including
+Both test workflows run on pull requests and pushes to `main` (including
 merges), with manual dispatch available. Tag pushes do not rerun tests; create
-release tags from tested commits on `master`.
+release tags from tested commits on `main`.
 See the test guide for triggers, SDK versions, and report artifacts.
 
 The [publication workflow](.github/workflows/manuals.yml) builds and validates
@@ -350,7 +350,7 @@ or an eligible workflow dispatch before release. The current Rack matrix covers
 Linux x64, macOS arm64, and Windows x64; it does not validate macOS x64.
 
 For publication, date the changelog and integrate the final release content
-into `master`, which the public changelog and report links reference. Create
+into `main`, which the public changelog and report links reference. Create
 a new `v<version>` tag at the tested release commit. Verify the tag resolves to
 the intended full commit hash and that its `plugin.json` version matches.
 Never reuse or move a published tag. Publish the GitHub release with its change
@@ -399,7 +399,7 @@ does not update the VCV Library automatically.
     ```
 
 3.  Commit only the intended files, push your branch to your fork, and open a
-    pull request against `master`. Describe the problem, resulting behavior,
+    pull request against `main`. Describe the problem, resulting behavior,
     related issue, and validation commands and results.
 4.  Include OS, compiler, Rack/SDK versions, and fixture details when relevant.
     Include screenshots for visual changes. Distinguish a successful build,

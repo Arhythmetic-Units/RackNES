@@ -160,7 +160,7 @@ Keep review images and generated PDFs untracked.
 ## CI And Release Assets
 
 [Manuals and white paper](../.github/workflows/manuals.yml) builds both manuals
-and the standalone white paper on relevant pull requests and pushes to `master`,
+and the standalone white paper on relevant pull requests and pushes to `main`,
 version-tag pushes, published releases, and manual dispatch. Runtime artwork
 and capture-tool changes also trigger PDF validation; CI consumes the reviewed
 PNG assets and does not regenerate screenshots. It checks manual

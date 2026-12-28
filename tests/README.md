@@ -38,14 +38,14 @@ temporary ROM fixtures before running the suites.
 
 [Rack plugin and regression tests](../.github/workflows/rack-tests.yml) builds
 the plugin and runs both headless fixtures on Linux x64, macOS arm64, and
-Windows x64. It runs on pull requests, pushes to `master`, and
+Windows x64. It runs on pull requests, pushes to `main`, and
 manual dispatch. Rack SDK 2.6.3 archives and the Windows runtime are verified
 against SHA-256 checksums, following Fourier's workflow. The Windows installer
 is extracted without running it. These matrix runs disable sanitizers.
 
 [Coverage and sanitizers](../.github/workflows/instrumentation.yml) runs separate
 Linux Clang 18 jobs for AddressSanitizer/UndefinedBehaviorSanitizer and LLVM
-coverage on pull requests, `master` pushes, and manual dispatch. The jobs use
+coverage on pull requests, `main` pushes, and manual dispatch. The jobs use
 fresh temporary build directories, retain logs and reports for 14 days, and
 fail on compiler, assertion, or sanitizer errors. Coverage reports focus on
 `RackNES.cpp`, `CVGenie.cpp`, `GameMaps.hpp`, and `theme.hpp`; they exclude the

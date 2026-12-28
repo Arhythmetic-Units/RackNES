@@ -56,7 +56,7 @@ submit the manuscript.
 
 The [publication workflow](../.github/workflows/manuals.yml) builds and validates
 the report alongside the user manuals on relevant pull requests, pushes to
-`master`, version tags, published releases, and manual dispatch. The PDF is
+`main`, version tags, published releases, and manual dispatch. The PDF is
 retained in the `publication-pdfs` artifact for 14 days. Published-release events
 and dispatches for an existing release also attach **RackNES-whitepaper.pdf**;
 tag pushes alone do not publish assets. All three PDFs are required; historical

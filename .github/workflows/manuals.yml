@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['manual/**', 'whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
   push:
-    branches: [master]
+    branches: [main]
     tags: ['v*', '[0-9]*']
     paths: ['manual/**', 'whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
   release:
@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: pdfs-${{ github.event_name }}-${{ inputs.tag || github.event.release.tag_name || github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 jobs:
   build:

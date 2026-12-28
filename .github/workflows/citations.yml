@@ -10,7 +10,7 @@ name: Citations
       - .github/scripts/check_citations.py
       - .github/workflows/citations.yml
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - README.md
       - CITATION.cff
