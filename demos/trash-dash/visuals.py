@@ -1,6 +1,5 @@
-"""Trash Dash title, readable counters and boss sprites. GPL-3.0-or-later."""
+"""Trash Dash counters and boss sprites. GPL-3.0-or-later."""
 from PIL import Image, ImageDraw, ImageFilter
-import art
 
 
 def outlined(source):
@@ -9,50 +8,6 @@ def outlined(source):
     out.paste(1, mask=mask.filter(ImageFilter.MaxFilter(3)))
     out.paste(source, mask=mask)
     return out
-
-
-def title_card(glyph, tile):
-    canvas = Image.new('L', (256,240))
-    def line(y, text, scale):
-        width = len(text)*8*scale
-        for i,c in enumerate(text):
-            g = glyph(c).resize((8*scale,8*scale),Image.Resampling.NEAREST)
-            canvas.paste(g,(128-width//2+i*8*scale,y))
-    line(24,'TRASH DASH',3)
-    for x in range(8,247,16):
-        canvas.paste(art.grid(['..222...', '.23332..','2333332.', '.23332..','..222...']), (x,8))
-    mascot = Image.new('L',(24,24))
-    mascot.paste(art.tail(),(4,8))
-    hero = art.raccoon(0)
-    mascot.paste(hero,(8,0),hero.point(lambda x: 255 if x else 0))
-    portrait = mascot.resize((72,72),Image.Resampling.NEAREST)
-    d = ImageDraw.Draw(portrait)
-    d.rectangle((34,24,64,34),1)
-    for x in (40,56):
-        d.ellipse((x-3,25,x+3,33),1)
-        d.rectangle((x-2,26,x,28),3)
-        d.point((x+2,31),3)
-    d.ellipse((39,33,57,45),3)
-    d.polygon([(44,35),(51,35),(48,38)],1)
-    d.arc((43,37,48,41),0,180,1)
-    d.arc((48,37,53,41),0,180,1)
-    canvas.paste(portrait,(88,56))
-    for x,y in [(40,64),(64,96),(32,112),(184,72),(208,104),(216,56)]:
-        canvas.paste(cookie(),(x,y))
-    line(144,'START',2)
-    line(176,'SELECT 1P 2P',2)
-    line(208,'A JUMP B DASH',2)
-    tiles, table = [], bytearray()
-    for y in range(0,240,8):
-        for x in range(0,256,8):
-            t = tile(canvas.crop((x,y,x+8,y+8)))
-            if t not in tiles:
-                tiles.append(t)
-            table.append(tiles.index(t))
-    for i in range(64):
-        table.append(85*(i%4) if i<8 else 0)
-    assert len(tiles)<=256
-    return table,b''.join(tiles).ljust(4096,b'\0')
 
 
 def cookie():

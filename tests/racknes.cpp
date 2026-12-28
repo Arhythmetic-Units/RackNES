@@ -564,6 +564,54 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     plugin_instance = nullptr;
 }
 
+/// Skip only the title wait. Drive the demo and interruption through Rack
+/// to verify that simulated button edges cannot leak into a new co-op run.
+static void check_trash_dash_title() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    run(24000);
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, duo = 2, lives = 5, cookies = 7, flag = 9;
+    const int x = 46, camera = 54, shield = 56, partner = 128;
+    const int idleLo = 0x480, idleHi = 0x481, demo = 0x482;
+    auto almostIdle = [&]() {
+        assert(!ram[mode] && !ram[demo]);
+        ram[idleLo] = 254;
+        ram[idleHi] = 1;
+    };
+    almostIdle();
+    run(16000);
+    assert(ram[demo] && ram[mode] == 1 && ram[x] > 40);
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(1.f);
+    run(6400);
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(0.f);
+    run(3200);
+    assert(ram[duo] == 1);
+    almostIdle();
+    run(56000);
+    assert(ram[demo] && ram[camera] && ram[shield] && ram[x + partner] > 16);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    // Sample the fresh room before switchHero swaps the two X registers.
+    const auto deadline = args.frame + 8000;
+    while (ram[mode] == 1 && args.frame < deadline) run(1);
+    assert(!ram[demo] && ram[mode] == 0);
+    while (ram[mode] != 1 && args.frame < deadline) run(1);
+    assert(!ram[demo] && ram[mode] == 1 && ram[duo] == 1);
+    assert(ram[lives] == 4 && !ram[cookies] && !ram[flag] && !ram[camera]);
+    assert(ram[x] == 40 && ram[x + partner] == 16);
+    assert(!ram[shield] && !ram[shield + partner]);
+}
+
 /// Probe both ends of Clover Run's first overhead board at column 38.
 /// In each case the player starts directly below the board, rising.
 static void check_trash_dash_jumps() {
@@ -1602,6 +1650,7 @@ int main(int argc, char** argv) {
     check_launcher();
     check_trash_dash_forms();
     check_trash_dash_quill();
+    check_trash_dash_title();
     check_trash_dash_jumps();
     const auto checkPreviousDash = [](const char* uri, const char* path, uint32_t crc) {
         const auto* rom = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
@@ -1611,6 +1660,7 @@ int main(int argc, char** argv) {
     };
     checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
     checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
+    checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
@@ -1629,8 +1679,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-wild",
-                        "demos/trash-dash/TrashDash.nes", 0xD624B6B8, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-showtime",
+                        "demos/trash-dash/TrashDash.nes", 0x4638FB8B, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

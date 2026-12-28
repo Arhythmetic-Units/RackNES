@@ -9,32 +9,7 @@ draw:
     stx oam
     lda mode
     bne gameDraw
-    set sy,179
-    set ink,3
-    lda duo
-    beq :+
-    ; Flank START with the two playable raccoons in co-op.
-    set sx,56
-    set sy,138
-    set pattern,96
-    set ink,0
-    ldx #3
-    jsr rows
-    set sx,184
-    set sy,138
-    set pattern,96
-    set ink,65
-    ldx #3
-    jsr rows
-    set sy,179
-    set ink,3
-    set sx,178
-    jmp cursor
-:
-    set sx,130
-cursor:
-    lda #138
-    jmp sprite
+    jmp titleSprites
 gameDraw:
     cmp #1
     beq :+

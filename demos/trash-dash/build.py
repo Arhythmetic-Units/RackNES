@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw
 import art
 import visuals
+import marquee
 import score
 from courses import BONUS, DENS, FINISH, STAGES
 
@@ -72,7 +73,7 @@ def graphics():
         for j in range(4):
             x, y = 8*(j%2), 8*(j//2)
             sprites[slot+j] = tile(image.crop((x,y,x+8,y+8)))
-    title, title_tiles = visuals.title_card(glyph,tile)
+    title, title_tiles = marquee.title_card(glyph,tile)
     sprites.extend([bytes(16)]*(256-len(sprites)))
     banks = bytearray()
     for phase in range(4):
@@ -93,6 +94,15 @@ def graphics():
             for y in (0, 8):
                 for x in (0, 8):
                     banks.extend(tile(image.crop((x, y, x+8, y+8))))
+    # Title-only facial animation in the first sprite slot.
+    assert len(banks) <= 44 * 1024
+    banks = banks.ljust(44 * 1024, b'\0')
+    for shape in [
+        '03333000 33333300 33333300 33333300 03333000 00000000 00000022 00000022',
+        '00000000 00000000 00000000 02222220 22000022 00000000 00000000 00000000',
+        '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
+    ]:
+        banks.extend(arcade['icon'](shape))
     return banks, title
 
 
@@ -198,6 +208,19 @@ THEMES = [0,0,0,1,1,1,2,2,3]
 TRACKS = [0,1,0,2,4,2,3,4,5]
 
 
+def attract(filename):
+    """Run lengths and controller masks from the first course of a tested replay."""
+    rows = [tuple(map(int, line.split())) for line in (HERE/filename).read_text().splitlines()]
+    start = next(i for i, (_, p1, _) in enumerate(rows) if p1 & 128)
+    result = bytearray()
+    for (frame, p1, p2), (following, _, _) in zip(rows[start:], rows[start+1:]):
+        if not p1:
+            break
+        result.extend((following-frame, p1, p2))
+    result.append(0)
+    return result
+
+
 def build():
     chrdata, title = graphics()
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
@@ -207,7 +230,8 @@ def build():
     assert len(levels)==9*16384
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
-        for name, data in [('names',names.encode()), ('tiles',chrdata), ('title',title),
+        for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
+                           ('names',names.encode()), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:
