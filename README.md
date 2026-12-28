@@ -59,10 +59,13 @@ through its own effects chain.
 
 CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
-of **System Delexandra**. Both expanders use the same ten game maps, including
+of **System Delexandra**. Both expanders use the same 100 game maps, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
-manual for the full game list and cartridge limitations.
+manual for the full list and [mapping sources](docs/game-maps.md) for exact
+cartridges. Try the per-channel timers in **Super Mario Bros. 2**, **Super
+Mario Bros. 3**, or **Mega Man 3**. Use Output Genie to hear a timer's rhythm
+through a change trigger before experimenting with writes.
 
 <p align="center">
   <img alt="CV Genie input expander"

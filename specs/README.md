@@ -13,6 +13,7 @@ evidence in the owning spec, then archive it using [the agent workflow][flow].
 | [008](008-mmc5-implementation.md) | MMC5 implementation subset, validation, and final manual/report updates | Under 001 | Freeze board profiles before bus/PPU integration; preserve base audio. |
 | [009](009-fme7-implementation.md) | FME-7 / Sunsoft 5B mapper subset, validation, and final manual/report updates | Under 001 | Integrate banked RAM and CPU-cycle IRQs; defer expansion sound. |
 
+[Spec 010](archive/010-cv-genie-100.md) expands both Genies to 100 maps.
 Specs 002 and 003 are complete and retained in [the archive](archive/).
 [Spec 004](archive/004-sram-import-export.md) is complete and archived;
 [#52][i52] remains open for SRAM workflow feedback and native dialog checks.

@@ -206,8 +206,11 @@
 
 ### 2.3.1 (unreleased)
 
+-   Expand both CV Genie selectors to 100 games and sort their menus
+    alphabetically. Preserve saved game and assignment IDs. Add channel timers
+    for Super Mario Bros. 2, Super Mario Bros. 3 and Mega Man 3.
 -   Both CV Genie expanders select a map when you attach them or load
-    a recognized ROM. All ten maps support detection by ROM contents. See
+    a recognized ROM. All 100 maps support detection by ROM contents. See
     [recognized revisions](docs/game-maps.md#automatic-map-selection).
     Click the game display to override the choice or select a compatible map
     for an unknown ROM. Patches retain manual choices for the same ROM and
