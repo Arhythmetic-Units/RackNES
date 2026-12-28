@@ -57,7 +57,9 @@ for the run-up. A brief trigger can miss a poll.
 -   **Rainbow mushroom.** Your raccoon gets a big round belly and a second
     jump. One hit shrinks you back to normal. The extra fluff leaves your
     speed and hitbox unchanged. In solo play you turn green. In co-op
-    you keep your color and get a green star.
+    you keep your color and get a green star. Each raccoon keeps its own
+    mushroom form through doors, secret dens and course clears. A retry
+    or lost team life resets the form. Boss arenas always grant a shield.
     Tap A again in midair or tap B on the ground to fire a star.
 -   **Trash bag.** A crown, orbiting stars and a TRASH countdown mark
     four seconds of Trash Mode at normal speed. Run through enemies and

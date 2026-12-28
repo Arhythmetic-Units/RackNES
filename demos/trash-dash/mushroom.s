@@ -92,3 +92,37 @@ tailRight:
     jmp tailPos
 tailOffscreen:
     rts
+
+; A den door can be triggered during either player's movement pass.
+; Save in controller order before loadRoom clears both working sets.
+rememberForms:
+    ldx player
+    lda shield
+    sta roomForms,x
+    txa
+    eor #1
+    tax
+    lda shield+partner
+    sta roomForms,x
+    set player,0
+    rts
+
+restoreForms:
+    ; Boss arenas still grant a shield to both players on every attempt.
+    lda shield
+    bne grantPartner
+    ; Only doors (playing) and course clears carry the mushroom forward.
+    ; New games, retries and team wipes start with the usual small form.
+    lda mode
+    cmp #1
+    beq carryForms
+    cmp #4
+    bne noCarry
+carryForms:
+    lda roomForms
+    sta shield
+    lda roomForms+1
+grantPartner:
+    sta shield+partner
+noCarry:
+    rts
