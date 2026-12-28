@@ -1,0 +1,379 @@
+; Signed X speed in 32nds, Y in sixteenths. Sweep one pixel at a time.
+physics:
+    lda immune
+    beq :+
+    dec immune
+:
+    lda jumpbuf
+    beq :+
+    dec jumpbuf
+:
+    lda edge
+    and #1
+    beq :+
+    set jumpbuf,5
+:
+    lda ground
+    beq acceleration
+    dec ground
+    lda jumpbuf
+    beq acceleration
+    set jumpbuf,0
+    set ground,0
+    set vy,$a6
+    set fx,1
+acceleration:
+    lda dash
+    beq walking
+    lda dashDir
+    sta dir
+    lda #6
+    sta steps
+    jmp xStep
+walking:
+    set limit,56
+    lda input
+    and #2
+    beq :+
+    set limit,96
+:
+    lda input
+    bmi right
+    and #64
+    bne left
+    lda ground
+    beq horizontal
+    lda vx
+    beq horizontal
+    bmi brakeLeft
+    cmp #5
+    bcc stop
+    sbc #5
+    jmp velocity
+brakeLeft:
+    clc
+    adc #5
+    bmi velocity
+stop:
+    lda #0
+    beq velocity
+right:
+    set facing,0
+    lda vx
+    bmi brakeLeft
+    cmp limit
+    bcs :+
+    adc #3
+    cmp limit
+    bcc velocity
+:
+    lda limit
+    jmp velocity
+left:
+    set facing,64
+    lda vx
+    beq :+
+    bpl slowRight
+:
+    eor #255
+    sec
+    adc #0
+    clc
+    adc #3
+    cmp limit
+    bcc :+
+    lda limit
+:
+    eor #255
+    clc
+    adc #1
+    jmp velocity
+slowRight:
+    cmp #5
+    bcc stop
+    sbc #5
+velocity:
+    sta vx
+horizontal:
+    lda vx
+    clc
+    adc fracx
+    pha
+    and #31
+    sta fracx
+    ldx #1
+    pla
+    bpl :+
+    ldx #$ff
+    eor #255
+    clc
+    adc #32
+:
+    stx dir
+    lsr
+    lsr
+    lsr
+    lsr
+    lsr
+    sta steps
+    beq vertical
+xStep:
+    lda dir
+    bmi moveLeft
+    lda px
+    clc
+    adc #14
+    jmp side
+moveLeft:
+    lda px
+    beq wall
+    clc
+    adc #1
+side:
+    sta probeX
+    lda py
+    sta probeY
+    jsr solid
+    bcs wall
+    lda py
+    clc
+    adc #15
+    sta probeY
+    jsr solid
+    bcs wall
+    lda px
+    clc
+    adc dir
+    ldx section
+    cpx #7
+    bne scrolling
+    cmp #241
+    bcs wall
+    bcc onScreen
+scrolling:
+    cmp #113
+    bcc onScreen
+    inc fine
+    lda fine
+    cmp #16
+    bcc more
+    set fine,0
+    inc cam
+    lda cam
+    cmp #64
+    bne :+
+    jsr rollWindow
+:
+    lda cam
+    clc
+    adc #17
+    sta col
+    set pending,1
+    jmp more
+onScreen:
+    sta px
+more:
+    dec steps
+    bne xStep
+    jmp vertical
+wall:
+    set vx,0
+    set fracx,0
+
+vertical:
+    lda dash
+    beq gravity
+    dec dash
+    set vy,0
+    set fracy,0
+    jmp progress
+gravity:
+    lda vy
+    bpl falling
+    lda spring
+    bne floatUp
+    lda input
+    and #1
+    beq falling
+floatUp:
+    lda vy
+    clc
+    adc #3
+    jmp integrate
+falling:
+    lda vy
+    bmi cutJump
+    cmp #96
+    bcs integrate
+    jmp fast
+cutJump:
+    clc
+    adc #11
+    jmp integrate
+fast:
+    clc
+    adc #7
+integrate:
+    sta vy
+    clc
+    adc fracy
+    pha
+    and #15
+    sta fracy
+    ldx #1
+    pla
+    bpl :+
+    ldx #$ff
+    eor #255
+    clc
+    adc #16
+:
+    stx dir
+    lsr
+    lsr
+    lsr
+    lsr
+    sta steps
+    bne yStep
+    jmp progress
+yStep:
+    lda dir
+    bmi up
+    lda py
+    clc
+    adc #16
+    jmp testY
+up:
+    lda py
+    cmp #25
+    bcs testUp
+    jmp ceiling
+testUp:
+    sec
+    sbc #1
+testY:
+    sta probeY
+    lda px
+    clc
+    adc #2
+    sta probeX
+    jsr solid
+    bcs surface
+    lda px
+    clc
+    adc #13
+    sta probeX
+    jsr solid
+    bcs surface
+    lda py
+    clc
+    adc dir
+    sta py
+    cmp #224
+    bcc :+
+    jmp die
+:
+    dec steps
+    bne yStep
+    jmp progress
+surface:
+    lda dir
+    bmi head
+    set extraJump,0
+    set dashed,0
+    lda block
+    cmp #8
+    bne land
+    set spring,1
+    set ground,0
+    set vy,$92
+    set fx,73
+    jmp progress
+land:
+    set ground,5
+    jmp ceiling
+head:
+    ; Only timber can break. The amber den entrance is permanent.
+    lda shield
+    beq ceiling
+    lda block
+    cmp #5
+    bne ceiling
+    cpy #9
+    bne ceiling
+    ldx world
+    lda #2
+    sta $300,x
+    lda pending
+    sta delayed
+    stx col
+    set pending,1
+    set fx,217
+ceiling:
+    set spring,0
+    set vy,0
+    set fracy,0
+progress:
+    lda px
+    clc
+    adc fine
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc cam
+    jmp route
+clear:
+    set fx,145
+    set mode,4
+    set timer,95
+    rts
+die:
+    set mode,3
+    set timer,72
+    set fx,169
+    rts
+
+solid:
+    lda probeX
+    clc
+    adc fine
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc cam
+    sta world
+    jsr address
+    lda probeY
+    lsr
+    lsr
+    lsr
+    lsr
+    tay
+    cpy #15
+    bcs air
+    lda (ptr),y
+    sta block
+    beq air
+    cmp #8
+    beq solidTile
+    cmp #6
+    bcs air
+    cmp #5
+    bne :+
+    cpy #9
+    bne :+
+    ldx world
+    lda $300,x
+    cmp #2
+    beq air
+:
+solidTile:
+    sec
+    rts
+air:
+    clc
+    rts

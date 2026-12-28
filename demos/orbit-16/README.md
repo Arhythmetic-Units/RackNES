@@ -35,9 +35,10 @@ Pulse 2 through a delay and take the remaining voices from Mix.
 
 ## CV Genie
 
-Right-click RackNES and choose **Load bundled example**. Both Genies detect
-Orbit 16. Click each row to assign a control on the left or a signal on the
-right. The two columns below suggest one patch. Rows can be assigned freely.
+Right-click RackNES and choose **Load bundled example > Orbit 16**.
+Both Genies detect Orbit 16. Click each row to assign a control on the left or
+a signal on the right. The two columns below suggest one patch. Rows can be
+assigned freely.
 
 | Input Genie | Control | Output Genie |
 | --- | --- | --- |

@@ -72,7 +72,7 @@ static void check_orbit() {
     output.leftExpander.module = nes.get();
     nes->leftExpander.module = &input;
     input.rightExpander.module = nes.get();
-    load_rom(*nes, orbitPath());
+    load_rom(*nes, bundledROMs[0].path());
     assert(nes->emulator.has_game());
     Module::ProcessArgs args = {};
     args.sampleRate = 48000;
@@ -143,14 +143,50 @@ static void check_orbit() {
     nes->emulator.save();
     auto* saved = nes->dataToJson();
     for (auto key : {"emulator", "backup"})
-        assert(hasPath(json_object_get(saved, key), ORBIT_URI));
+        assert(hasPath(json_object_get(saved, key), "racknes://orbit-16"));
     plugin.path = "../.";
     std::unique_ptr<RackNES> restored(new RackNES);
     restored->dataFromJson(saved);
     assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
-    assert(restored->emulator.get_rom_path() == orbitPath());
+    assert(restored->emulator.get_rom_path() == bundledROMs[0].path());
     assert(restored->emulator.get_memory_buffer()[0x60] == 137);
-    assert(hasPath(json_object_get(saved, "emulator"), ORBIT_URI));
+    assert(hasPath(json_object_get(saved, "emulator"), "racknes://orbit-16"));
+    json_decref(saved);
+    plugin_instance = nullptr;
+}
+
+/// Preserve distinct live and SAVE values when the plugin moves.
+static void check_bundled_state(const BundledROM& rom, const char* name, const char* uri,
+                                const char* file, uint32_t crc, unsigned address) {
+    Plugin plugin;
+    plugin.path = "..";
+    plugin_instance = &plugin;
+    std::unique_ptr<RackNES> nes(new RackNES);
+    assert(std::string(rom.name) == name);
+    assert(std::string(rom.file) == file);
+    load_rom(*nes, rom.path());
+    assert(nes->emulator.rom_identity() == uint64_t(crc) + 1);
+    nes->emulator.get_memory_buffer()[address] = 3;
+    nes->emulator.save();
+    nes->emulator.get_memory_buffer()[address] = 6;
+    auto* saved = nes->dataToJson();
+    plugin.path = "../.";
+    std::unique_ptr<RackNES> restored(new RackNES);
+    restored->dataFromJson(saved);
+    assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
+    assert(restored->emulator.get_rom_path() == rom.path());
+    assert(restored->emulator.get_memory_buffer()[address] == 6);
+    restored->emulator.restore();
+    assert(restored->emulator.get_memory_buffer()[address] == 3);
+    for (auto key : {"emulator", "backup"})
+        assert(hasPath(json_object_get(saved, key), uri));
+    json_decref(saved);
+
+    // An externally loaded copy with identical bytes keeps its original path.
+    const auto external = std::string("../") + file;
+    load_rom(*nes, external);
+    saved = nes->dataToJson();
+    assert(hasPath(json_object_get(saved, "emulator"), external.c_str()));
     json_decref(saved);
     plugin_instance = nullptr;
 }
@@ -1065,6 +1101,8 @@ int main(int argc, char** argv) {
     check_rom_identity();
     check_output_genie();
     check_orbit();
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash",
+                        "demos/trash-dash/TrashDash.nes", 0x9B45D6DF, 0x05);  // P1 lives
     check_bend_targets();
     for (bool onLeft : {false, true}) {
         check_bit_bend(false, onLeft);

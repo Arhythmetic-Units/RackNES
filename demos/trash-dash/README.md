@@ -1,0 +1,87 @@
+# Trash Dash
+
+Right-click RackNES and choose **Load bundled example > Trash Dash**.
+Click the screen and press **Enter** to start. Use **A** and **D** to move,
+**O** to jump and **P** to run or dash. Press **Right Shift** at the title
+to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
+directly in an NES emulator.
+
+Take a raccoon through three worlds of three courses each. Follow the
+cookies to the glowing exit. Each course spans about 23 screens with two
+checkpoint flags, one hidden den and no time limit. The third course in each
+world ends in a boss arena with its own checkpoint.
+
+## Controls
+
+-   On controller one, press Select at the title to switch between one
+    and two players. Press Start to play, pause or resume.
+-   Move with Left and Right. Hold B to run. The camera limits how far
+    you can backtrack.
+-   Tap A for a short hop or hold it to jump higher. Bounce off ladybugs
+    and wasps. Avoid the prickly hedgehogs.
+-   Tap B in midair to dash once before landing. If you are holding B
+    to run, release it and press again.
+-   While paused, press B on the active controller to toggle music.
+    Sound effects stay on. In solo play, press A to retry with the lives
+    and cookies you had at the checkpoint. Select on controller one
+    returns to the title. Press Start after the game ends.
+
+Two players take turns after each lost life or cleared course. Each keeps
+separate progress, lives and cookies. The first to beat the final boss
+wins. On RackNES, give A a sustained gate for long jumps and keep B high
+for the run-up. A brief trigger can miss a poll.
+
+## Secrets And Power-Ups
+
+-   **Hidden den.** Before the first flag, look for an amber block marked
+    with a star on a high path. Stand on it and hold Down. Reach the
+    den's exit for an extra life and a shortcut to the first flag.
+-   **Rainbow mushroom.** Turn green, absorb one hit and gain a second
+    jump. Tap A again in midair or tap B on the ground to fire a star.
+-   **Trash bag.** A crown, orbiting stars and a TRASH countdown mark
+    four seconds of Trash Mode at normal speed. Run through enemies and
+    pull nearby cookies toward you. Pits still cost a life.
+-   **Cookies.** Collect cookies and defeat enemies for an extra life
+    every 50 points, up to nine lives.
+
+## Bosses
+
+Watch for the exclamation mark before an attack. The number beside BOSS
+shows hits remaining. Stomp the charging beetle, catch the owl at the
+bottom of its dive and wait for the boar to lower its spikes after landing.
+
+## Build And Replay
+
+Run from the repository root with Python 3.10 or newer, Pillow and the
+cc65 tools `ca65` and `ld65` on PATH. No reference ROMs are required.
+
+```shell
+python3 demos/trash-dash/build.py
+```
+
+The [generator](build.py) combines [courses](courses.py), [music](score.py),
+[art](art.py), [additional graphics](visuals.py) and helpers from
+[Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
+The [6502 program](main.s) and [linker layout](cartridge.cfg) target
+NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
+
+The [full replay](clear.txt) reaches YOU WIN in world 3. The
+[den replay](den.txt) visits the first secret and returns with five lives.
+Both use the replay format described in the repository's `tests/README.md`.
+To capture them on macOS, run these commands in a full RackNES checkout
+with a prepared Rack tree two directories above the plugin.
+
+```shell
+make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
+mkdir -p build/trash-dash
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 21120 \
+    demos/trash-dash/clear.txt
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash/TrashDash.nes build/trash-dash/den 48000 900 \
+    demos/trash-dash/den.txt
+```
+
+The game source, artwork, music and ROM are provided under
+[GPL-3.0-or-later](../../LICENSE). Include the corresponding source when
+distributing the cartridge.

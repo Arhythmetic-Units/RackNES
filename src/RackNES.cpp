@@ -31,12 +31,21 @@
 #include "theme.hpp"
 #include "sram_transfer.hpp"
 
-/// Resolve only this known asset. External cartridges keep their original paths.
-static std::string orbitPath() {
-    return asset::plugin(plugin_instance, "demos/orbit-16/Orbit16.nes");
-}
+/// Only these plugin assets have portable patch identifiers.
+struct BundledROM {
+    const char* name;
+    const char* uri;
+    const char* file;
 
-static const char* const ORBIT_URI = "racknes://orbit-16";
+    std::string path() const {
+        return asset::plugin(plugin_instance, file);
+    }
+};
+
+static constexpr BundledROM bundledROMs[] = {
+    {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
+    {"Trash Dash", "racknes://trash-dash", "demos/trash-dash/TrashDash.nes"}
+};
 
 static json_t* cartridgeData(json_t* state) {
     return json_object_get(state, "cartridge");
@@ -653,11 +662,16 @@ struct RackNES : Module {
         json_object_set_new(rootJ, "keyboard", getMapping().toJson());
         json_object_set_new(rootJ, "emulator", emulator.dataToJson());
         if (emulator.has_backup()) json_object_set_new(rootJ, "backup", emulator.backup_json());
-        if (plugin_instance && emulator.get_rom_path() == orbitPath()) {
+        if (!plugin_instance) return rootJ;
+        for (const auto& rom : bundledROMs) {
+            const auto path = rom.path();
+            if (emulator.get_rom_path() != path) continue;
             for (auto key : {"emulator", "backup"}) {
-                auto* cartridge = cartridgeData(json_object_get(rootJ, key));
-                if (cartridge) json_object_set_new(cartridge, "rom_path", json_string(ORBIT_URI));
+                auto* state = json_object_get(rootJ, key);
+                if (hasPath(state, path))
+                    json_object_set_new(cartridgeData(state), "rom_path", json_string(rom.uri));
             }
+            break;
         }
         return rootJ;
     }
@@ -669,18 +683,21 @@ struct RackNES : Module {
     void dataFromJson(json_t* rootJ) override {
         // Keep the caller's JSON untouched, including any saved snapshot.
         std::unique_ptr<json_t, decltype(&json_decref)> resolved(nullptr, json_decref);
-        if (plugin_instance && hasPath(json_object_get(rootJ, "emulator"), ORBIT_URI)) {
+        for (const auto& rom : bundledROMs) {
+            if (!plugin_instance || !hasPath(json_object_get(rootJ, "emulator"), rom.uri)) continue;
             resolved.reset(json_deep_copy(rootJ));
             if (!resolved) {
                 rom_reload_failed_signal = true;
                 return;
             }
             rootJ = resolved.get();
+            const auto path = rom.path();
             for (auto key : {"emulator", "backup"}) {
                 auto* state = json_object_get(rootJ, key);
-                if (hasPath(state, ORBIT_URI))
-                    json_object_set_new(cartridgeData(state), "rom_path", json_string(orbitPath().c_str()));
+                if (hasPath(state, rom.uri))
+                    json_object_set_new(cartridgeData(state), "rom_path", json_string(path.c_str()));
             }
+            break;
         }
         setMapping(KeyboardMapping::fromJson(json_object_get(rootJ, "keyboard")));
         json_t* emulator_data = json_object_get(rootJ, "emulator");
@@ -1045,8 +1062,12 @@ struct RackNESWidget : ThemedWidget {
         ));
         auto* instance = static_cast<RackNES*>(module);
         if (instance) {
-            menu->addChild(createMenuItem("Load bundled example", "Orbit 16", [instance]() {
-                instance->requestROM(orbitPath());
+            menu->addChild(createSubmenuItem("Load bundled example", "", [instance](ui::Menu* examples) {
+                for (const auto& rom : bundledROMs) {
+                    examples->addChild(createMenuItem(rom.name, "", [instance, rom]() {
+                        instance->requestROM(rom.path());
+                    }));
+                }
             }));
         }
         appendSRAMMenu(menu, instance ? instance->sram : nullptr);

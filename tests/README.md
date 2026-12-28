@@ -2,8 +2,9 @@
 
 These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
-framework. The Orbit 16 test uses the bundled cartridge. No external ROM or graphical
-Rack session is required.
+framework. Orbit 16 and Trash Dash checks load the cartridges and
+restore patches and snapshots after the plugin path changes. No external ROM
+or graphical Rack session is required.
 
 Bit Bend checks cover all five targets, NTSC rendering, recovery, held
 triggers, stale messages and both ends of the chain with both Genies. Tests

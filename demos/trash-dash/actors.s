@@ -1,0 +1,476 @@
+; Actor origins are stored with the terrain, independent of camera motion.
+draw:
+    lda #255
+    ldx #0
+:
+    sta $200,x
+    inx
+    bne :-
+    stx oam
+    lda mode
+    bne gameDraw
+    set sy,179
+    set ink,3
+    lda duo
+    beq :+
+    set sx,178
+    jmp cursor
+:
+    set sx,130
+cursor:
+    lda #138
+    jmp sprite
+gameDraw:
+    cmp #1
+    beq :+
+    jmp overlay
+:
+    lda py
+    cmp #36
+    bcc drawHero
+    jsr hud
+drawHero:
+    lda shot
+    beq :+
+    lda shotX
+    sta sx
+    lda shotY
+    sta sy
+    lda #138
+    jsr sprite
+:
+    lda immune
+    and #4
+    bne label
+    lda px
+    sta sx
+    lda py
+    sec
+    sbc #9
+    sta sy
+    lda player
+    ldx shield
+    beq :+
+    lda #2
+:
+    ldx rush
+    beq :+
+    lda anim
+    lsr
+    lsr
+    lsr
+    and #3
+:
+    ora facing
+    sta ink
+    lda #96
+    ldx ground
+    bne :+
+    lda #114
+    jmp hero
+:
+    ldx vx
+    beq hero
+    lda anim
+    and #8
+    beq :+
+    lda #102
+    jmp hero
+:
+    lda #108
+hero:
+    sta pattern
+    ldx #3
+    jsr rows
+    jsr tail
+    lda rush
+    beq :+
+    jsr aura
+    jmp label
+:
+    jsr trail
+    jsr sparks
+label:
+    lda section
+    cmp #7
+    bne objects
+    jmp bossDraw
+
+objects:
+    lda cam
+    sta actor
+    lda #0
+    sec
+    sbc fine
+    sta origin
+    set count,16
+objectLoop:
+    lda origin
+    cmp #241
+    bcs skip
+    ldx actor
+    lda $380,x
+    bne skip
+    txa
+    jsr address
+    ldy #15
+    lda (ptr),y
+    beq skip
+    pha
+    and #$f0
+    sta kind
+    pla
+    asl
+    asl
+    asl
+    asl
+    sec
+    sbc #1
+    sta sy
+    lda origin
+    sta sx
+    jsr object
+skip:
+    inc actor
+    lda origin
+    clc
+    adc #16
+    sta origin
+    dec count
+    bne objectLoop
+    rts
+
+object:
+    lda kind
+    cmp #$50
+    bcc :+
+    jmp pickup
+:
+    cmp #$10
+    bne :+
+    jsr magnet
+:
+    lda kind
+    cmp #$20
+    beq patrol
+    cmp #$30
+    bne overlap
+    jsr wobble
+    asl
+    clc
+    adc sy
+    sta sy
+    jmp overlap
+patrol:
+    jsr wobble
+    clc
+    adc sx
+    sta sx
+    cmp #241
+    bcc overlap
+    rts
+overlap:
+    lda shot
+    beq body
+    lda kind
+    cmp #$10
+    beq body
+    lda shotX
+    sec
+    sbc sx
+    clc
+    adc #6
+    cmp #21
+    bcs body
+    lda shotY
+    sec
+    sbc sy
+    clc
+    adc #6
+    cmp #21
+    bcs body
+    set shot,0
+    jmp grab
+body:
+    lda sx
+    sec
+    sbc px
+    clc
+    adc #13
+    cmp #27
+    bcs show
+    lda sy
+    sec
+    sbc py
+    clc
+    adc #14
+    cmp #30
+    bcs show
+    lda kind
+    cmp #$10
+    beq grab
+    ldx rush
+    bne grab
+    ldx dash
+    bne grab
+    cmp #$40
+    beq hurt
+    lda vy
+    bmi hurt
+    lda py
+    clc
+    adc #7
+    cmp sy
+    bcs hurt
+    set vy,$bf
+    set ground,0
+grab:
+    jsr sparkle
+    ldx actor
+    inc $380,x
+    jsr collect
+    lda kind
+    cmp #$10
+    beq :+
+    set fx,49
+:
+    rts
+hurt:
+    lda immune
+    bne show
+    lda shield
+    bne :+
+    jmp die
+:
+    set shield,0
+    set immune,96
+    set fx,97
+gone:
+    rts
+show:
+    lda kind
+    cmp #$10
+    bne enemy
+    set ink,3
+    set pattern,218
+    ldx #2
+    jmp rows
+enemy:
+    lsr
+    lsr
+    clc
+    adc #112
+    sta pattern
+    lda anim
+    and #8
+    beq :+
+    lda pattern
+    sec
+    sbc #120
+    sta pattern
+:
+    set ink,1
+    lda kind
+    cmp #$30
+    bne :+
+    set ink,3
+:
+    ldx #2
+    jmp rows
+
+wobble:
+    lda anim
+    lsr
+    and #31
+    cmp #16
+    bcc :+
+    eor #31
+:
+    sec
+    sbc #7
+    rts
+
+collect:
+    set fx,25
+    ldx player
+    inc gems,x
+    lda gems,x
+    cmp #50
+    bcc :+
+    lda #0
+    sta gems,x
+    lda lives,x
+    cmp #9
+    bcs :+
+    inc lives,x
+:
+    rts
+
+rows:
+    lda sx
+    sta temp
+row:
+    lda ink
+    and #64
+    beq :+
+    lda pattern
+    ora #1
+    jsr sprite
+    lda pattern
+    jmp second
+:
+    lda pattern
+    jsr sprite
+    lda pattern
+    ora #1
+second:
+    jsr nextSprite
+    inc pattern
+    inc pattern
+    lda temp
+    sta sx
+    lda sy
+    clc
+    adc #8
+    sta sy
+    dex
+    bne row
+    rts
+nextSprite:
+    pha
+    lda sx
+    clc
+    adc #8
+    sta sx
+    pla
+sprite:
+    ldy oam
+    sta $201,y
+    lda sy
+    sta $200,y
+    lda ink
+    sta $202,y
+    lda sx
+    sta $203,y
+    tya
+    clc
+    adc #4
+    sta oam
+    rts
+
+; A charged raccoon can tap B to send one star across the screen.
+fire:
+    lda shot
+    bne travel
+    lda dash
+    bne quiet
+    lda shield
+    beq quiet
+    lda edge
+    and #2
+    beq quiet
+    lda px
+    clc
+    adc #4
+    sta shotX
+    lda py
+    clc
+    adc #5
+    sta shotY
+    set fx,193
+    set shot,6
+    lda facing
+    beq travel
+    set shot,$fa
+travel:
+    lda shotX
+    clc
+    adc shot
+    sta shotX
+    cmp #237
+    bcs expire
+    clc
+    adc #3
+    sta probeX
+    lda shotY
+    sta probeY
+    jsr solid
+    bcc quiet
+expire:
+    set shot,0
+quiet:
+    rts
+
+; Sparkles fan out behind a sprint. Draw them after the player for OAM priority.
+trail:
+    lda dash
+    bne streak
+    lda vx
+    cmp #96
+    bne quietTrail
+streak:
+    lda px
+    cmp #38
+    bcc quietTrail
+    ldx #2
+:
+    lda px
+    sec
+    sbc distance,x
+    sta sx
+    lda anim
+    lsr
+    clc
+    adc distance,x
+    and #15
+    clc
+    adc py
+    sec
+    sbc #6
+    sta sy
+    txa
+    clc
+    adc #1
+    sta ink
+    lda #138
+    jsr sprite
+    dex
+    bpl :-
+quietTrail:
+    rts
+distance: .byte 9,19,31
+
+tail:
+    lda px
+    ldx facing
+    bne leftTail
+    cmp #4
+    bcc noTail
+    sec
+    sbc #4
+    jmp tailPos
+leftTail:
+    clc
+    adc #12
+tailPos:
+    sta sx
+    lda anim
+    lsr
+    lsr
+    lsr
+    and #3
+    clc
+    adc py
+    sec
+    sbc #2
+    sta sy
+    lda #12
+    jsr sprite
+    lda sy
+    clc
+    adc #8
+    sta sy
+    lda #13
+    jsr sprite
+noTail:
+    rts

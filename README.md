@@ -146,13 +146,17 @@ an empty SAVE slot and preserves an existing one.
 2.  Add **RackNES** from the module browser. Connect **MIX** to your audio
     output through a mixer or attenuator, starting at a low listening level.
     Leave the clock and channel controls at their defaults.
-3.  Right-click RackNES and choose **Load bundled example** to start
-    [Orbit 16](demos/orbit-16/README.md), a generative synth. For your own
-    cartridge, choose **Load ROM** or drop a `.nes` file onto the panel.
+3.  Right-click RackNES and open **Load bundled example**. Choose
+    [Orbit 16](demos/orbit-16/README.md) for an instant sequence
+    or [Trash Dash](demos/trash-dash/README.md) for a raccoon platformer.
+    For your own cartridge, choose **Load ROM** or drop a `.nes` file onto
+    the panel.
 4.  Click the screen to play as Player 1. Use **WASD** to move,
     **O** for A, **P** for B, **Enter** for Start, and **Right Shift** for
     Select. A green border shows keyboard focus. Press **Esc** or click
     elsewhere to release it.
+    In Trash Dash, press **Enter** to start, **O** to jump and **P** to
+    run. Release and tap **P** in midair to dash.
 5.  Press **SAVE** at an interesting moment, let the game continue, then
     press **LOAD** to return to it.
 

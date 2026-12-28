@@ -1,0 +1,196 @@
+"""Build Trash Dash from original source and pixel art. SPDX-License-Identifier: GPL-3.0-or-later"""
+from pathlib import Path
+from random import Random
+import runpy
+import subprocess
+from tempfile import TemporaryDirectory
+
+from PIL import Image, ImageDraw
+import art
+import visuals
+import score
+from courses import BONUS, DENS, STAGES
+
+HERE = Path(__file__).resolve().parent
+arcade = runpy.run_path(str(HERE.parent/'acid-arcade/build.py'))
+tile = arcade['moth']['tile']
+glyph = arcade['glyph']
+
+
+def graphics():
+    sprites = [tile(glyph(chr(i))) for i in range(96)]
+    frames = [art.raccoon(i) for i in range(4)]
+    frames.extend(art.enemy(i) for i in range(3))
+    frames.append(Image.new('L', (16, 16)))  # Reserved sprite slot.
+    for image in frames:
+        for y in range(0, image.height, 8):
+            for x in range(0, 16, 8):
+                sprites.append(tile(image.crop((x, y, x+8, y+8))))
+    for shape in ['00111100 01322210 13221221 12122211 12222122 12122221 01221210 00111100',
+                  '02200220 23322332 23222222 22222222 02222220 00222200 00022000 00000000',
+                  '00033000 00033000 00022000 33222233 33222233 00022000 00033000 00033000']:
+        sprites.append(arcade['icon'](shape))
+    sprites.extend(arcade['icon'](s) for s in [
+        '00111100 01233210 12311321 13131331 13123331 12333321 01233210 00111100',
+        '01111100 01333310 01322231 01311110 01310000 01310000 01310000 01110000',
+    ])
+    for i in range(3):
+        im = art.enemy(i, True)
+        for j in range(4):
+            x, y = 8*(j%2), 8*(j//2)
+            sprites[4*i+j] = tile(im.crop((x,y,x+8,y+8)))
+    for i, im in enumerate((art.mushroom(), art.trash())):
+        for j in range(4):
+            x, y = 8*(j%2), 8*(j//2)
+            sprites[17+4*i+j] = tile(im.crop((x,y,x+8,y+8)))
+    sprites[12] = tile(art.tail().crop((0,0,8,8)))
+    sprites[13] = tile(art.tail().crop((0,8,8,16)))
+    # Tiny status icons for the dash, second jump and rush meter.
+    for i, shape in enumerate([
+        '00000000 12001200 13201320 01320132 13201320 12001200 00000000 00000000',
+        '00022000 00233200 02333320 23022032 00022000 00022000 00022000 00000000',
+        '00000000 11111111 13333331 12222221 12222221 11111111 00000000 00000000',
+        '00000000 11111111 10000001 10000001 10000001 11111111 00000000 00000000'
+    ]):
+        sprites[25+i] = arcade['icon'](shape)
+    sprites[30] = arcade["icon"]("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
+    sprites[31] = arcade["icon"]("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
+    sprites[29] = arcade['icon']('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
+    title, title_tiles = visuals.title_card(glyph,tile)
+    sprites.extend([bytes(16)]*(256-len(sprites)))
+    banks = bytearray()
+    for phase in range(4):
+        for im in art.metatiles(phase):
+            for y in (0, 8):
+                for x in (0, 8):
+                    banks.extend(tile(im.crop((x, y, x+8, y+8))))
+
+        banks.extend(b''.join(sprites).ljust(4096, b'\0'))
+    banks.extend(visuals.game_banks(sprites,glyph,tile))
+    banks.extend(title_tiles)
+    return banks, title
+
+
+def course(level):
+    """Six scrolling stretches followed by a den and a locked boss arena."""
+    rng = Random(400+level)
+    cells = [bytearray(16) for _ in range(512)]
+    colors = [bytearray(16) for _ in cells]
+
+    def put(x, y, number, color):
+        cells[x][y] = number
+        colors[x][y] = color
+
+    def stamp(x, y, w, h, start, color):
+        for j in range(h):
+            for i in range(w):
+                put(x+i, y+j, start+j*w+i, color)
+
+    floor = [13]*512
+    objects, bridges, springs = [], [], []
+    for section, line in enumerate(STAGES[level][1]+[BONUS[level]]):
+        for token in line.split():
+            split = next(i for i,c in enumerate(token) if c.islower())
+            x = 64*section+int(token[:split])
+            cmd = token[split]
+            args = [int(d, 16) for d in token[split+1:]]
+            if cmd == 'g':
+                width = args[0]
+                floor[x:x+width] = [15]*width
+            elif cmd == 'r':
+                height, width = args
+                floor[x:x+width] = [13-height]*width
+            elif cmd == 's':
+                springs.append(x)
+            elif cmd == 'p':
+                row, width = args
+                bridges.append((x,row,width))
+                if section == 6:
+                    objects.append((x+1,1,row-2))
+            else:
+                kind = 'cbwhmt'.index(cmd)+1
+                y = args[0] if args else floor[x]-(3 if kind == 3 else 1)
+                objects.append((x,kind,y))
+    theme = THEMES[level]
+    for start, stop in [(0,384),(384,432),(448,464)]:
+        for x in range(start,stop):
+            for y in range(2,12):
+                if rng.randrange(11)==0:
+                    put(x,y,7,0)
+        if theme in (0,2):
+            for x in range(start+1,stop-13,38):
+                stamp(x+4,3,6,2,50,0)
+                stamp(x,3,4,3,10,0)
+                stamp(x+10,3,4,3,10,0)
+                if x+26 < stop:
+                    stamp(x+22,2+rng.randrange(3),4,3,10,0)
+        else:
+            for x in range(start+9,stop-3,64):
+                stamp(x,2,4,3,10,0)
+        x = start
+        while x+4 <= stop:
+            if len(set(floor[x:x+4])) == 1 and 10 <= floor[x] <= 13:
+                stamp(x,floor[x]-4,4,4,22,1)
+                x += rng.choice((6,8,10))
+            else:
+                x += 1
+    for x,y in enumerate(floor):
+        if y == 15:
+            continue
+        if cells[x][y-1] in (0,7) and rng.randrange(3):
+            put(x,y-1,rng.choice((6,6,9)),1)
+        for j in range(y,15):
+            put(x,j,1 if j == y else 2,2)
+    for x,y,w in bridges:
+        for i in range(x,x+w):
+            put(i,y,5,3)
+    for x in springs:
+        assert floor[x] < 15
+        put(x,floor[x],8,3)
+    for x,kind,y in objects:
+        assert cells[x][y] not in (1,2,5,8), (level,x,y)
+        assert cells[x][15] == 0
+        cells[x][15] = 16*kind+y
+    # A single amber leaf marks the loose board. Down drops through.
+    dx, dy = DENS[level]
+    assert cells[64+dx][dy] == 5
+    put(64+dx,dy,3,3)
+    for x in (130,258):
+        put(x,11,62,3)
+        put(x,12,63,3)
+    stamp(373,9,3,4,38,3)
+    stamp(425,9,3,4,38,3)
+    attrs = bytearray()
+    for x in range(0,512,2):
+        for y in range(0,16,2):
+            attrs.append(sum(colors[x+i][y+j] << (2*i+4*j)
+                             for i in range(2) for j in range(2)))
+    return b''.join(cells)+attrs+score.song(TRACKS[level])+bytes(5120)
+
+
+THEMES = [0,0,0,1,1,1,2,2,3]
+TRACKS = [0,1,0,2,4,2,3,4,5]
+
+
+def build():
+    chrdata, title = graphics()
+    names = ''.join(''.join(word.center(8) for word in name.upper().split())
+                    for name, _ in STAGES)
+    assert len(names) == 144
+    levels = b''.join(course(i) for i in range(9))
+    assert len(levels)==9*16384
+    with TemporaryDirectory() as folder:
+        tmp = Path(folder)
+        for name, data in [('names',names.encode()), ('tiles',chrdata), ('title',title),
+                           ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
+                           ('entrance',bytes(x for x,y in DENS)),
+                           ('height',bytes(y*16-16 for x,y in DENS))]:
+            (tmp/name).write_bytes(data)
+        subprocess.run(['ca65','--bin-include-dir',folder,'main.s','-o',str(tmp/'game.o')],
+                       cwd=HERE,check=True)
+        subprocess.run(['ld65','-C','cartridge.cfg',str(tmp/'game.o'),'-o','TrashDash.nes'],
+                       cwd=HERE,check=True)
+
+
+if __name__ == '__main__':
+    build()

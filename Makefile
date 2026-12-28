@@ -8,7 +8,14 @@ SOURCES += $(wildcard src/nes/mappers/*.cpp)
 SOURCES += $(wildcard src/nes/apu/*.cpp)
 SOURCES += $(wildcard src/nes/ntsc/*.c)
 
-DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res demos/orbit-16/Orbit16.nes
+DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res
+DISTRIBUTABLES += demos/orbit-16/Orbit16.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDash.nes
+# Include the cartridge's corresponding source and shared graphics helpers.
+DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)
+DISTRIBUTABLES += demos/trash-dash/cartridge.cfg demos/trash-dash/README.md
+DISTRIBUTABLES += demos/trash-dash/clear.txt demos/trash-dash/den.txt
+DISTRIBUTABLES += demos/acid-arcade/build.py demos/hex-moth/build.py
 
 RACK_DIR ?= ../..
 include $(RACK_DIR)/plugin.mk
