@@ -12,12 +12,19 @@ struct BitBend : Module {
         TARGET, ENUMS(BIT, 8), MODE, CHANCE, BURST, BEND, RESTORE, FILTER, NUM_PARAMS
     };
     enum InputIds { CHANCE_CV, BURST_CV, BEND_GATE, RESTORE_GATE, NUM_INPUTS };
+    enum LightIds { ENUMS(LEFT_LINK, 2), ENUMS(RIGHT_LINK, 2), NUM_LIGHTS };
+    BendStatus replies[2][2];
+
     /// Independent button and jack edges for Bend and Restore.
     dsp::SchmittTrigger gates[2];
     dsp::BooleanTrigger buttons[2];
 
     BitBend() {
-        config(NUM_PARAMS, NUM_INPUTS, 0, 0);
+        config(NUM_PARAMS, NUM_INPUTS, 0, NUM_LIGHTS);
+        leftExpander.producerMessage = &replies[0][0];
+        leftExpander.consumerMessage = &replies[0][1];
+        rightExpander.producerMessage = &replies[1][0];
+        rightExpander.consumerMessage = &replies[1][1];
         configSwitch(TARGET, 0, 4, 0, "Target",
             {"Video RAM", "Palette RAM", "Sprite RAM", "CPU RAM", "APU writes"});
         for (int i = 0; i < 8; ++i)
@@ -62,6 +69,13 @@ struct BitBend : Module {
         else if (left && !left->isBypassed() &&
                  (left->model == modelRackNES || left->model == modelOutputGenie))
             receiver = &left->rightExpander;
+        const bool toRight = right && receiver == &right->leftExpander;
+        auto& side = toRight ? rightExpander : leftExpander;
+        const auto& status = *static_cast<const BendStatus*>(side.consumerMessage);
+        const bool fresh = receiver && status.source == side.module->id &&
+            status.frame == args.frame - 1;
+        setGenieLink(&lights[LEFT_LINK], fresh && !toRight, status.ready);
+        setGenieLink(&lights[RIGHT_LINK], fresh && toRight, status.ready);
         if (!receiver) return;
         auto* request = static_cast<GenieRequest*>(receiver->producerMessage);
         if (!request) return;
@@ -188,6 +202,8 @@ struct BitBendWidget : ThemedWidget {
         for (float x : {22.5f, 157.5f})
             for (float y : {7.5f, 372.5f})
                 addChild(createWidgetCentered<ScrewSilver>(Vec(x, y)));
+        addChild(createLight<ReverseLink>(Vec(0.5f, 46.5f), module, BitBend::LEFT_LINK));
+        addChild(createLight<GenieLink>(Vec(171.5f, 46.5f), module, BitBend::RIGHT_LINK));
         auto* labels = new BendLabels;
         labels->module = module;
         labels->box.size = box.size;

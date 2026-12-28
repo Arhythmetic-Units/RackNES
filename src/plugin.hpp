@@ -62,8 +62,34 @@ struct GenieReply {
     int64_t source = -1;
     int64_t frame = -1;
     bool ready = false;
+    bool bendReady = false;  // RackNES accepted this side's bend with a ROM loaded.
     uint16_t address[8] = {};
     uint8_t value[8] = {};
 };
+
+/// Return the receiving edge's status through Bit Bend's own double buffer.
+struct BendStatus {
+    int64_t source = -1;
+    int64_t frame = -2;
+    bool ready = false;
+};
+
+/// Only acknowledge the edge Bit Bend actually drives, including between systems.
+inline const BendMessage* acknowledgeBend(Module::Expander& side, bool left,
+                                         int64_t id, int64_t frame, bool ready) {
+    auto* neighbor = side.module;
+    if (!neighbor || neighbor->model != modelBitBend) return nullptr;
+    const auto& bend = static_cast<const GenieRequest*>(side.consumerMessage)->bend;
+    if (!bend.fresh(neighbor, frame)) return nullptr;
+    auto& receiver = left ? neighbor->rightExpander : neighbor->leftExpander;
+    auto* status = static_cast<BendStatus*>(receiver.producerMessage);
+    if (status) {
+        status->source = id;
+        status->frame = frame;
+        status->ready = ready;
+        receiver.messageFlipRequested = true;
+    }
+    return &bend;
+}
 
 #endif  // RACKNES_PLUGIN_HPP

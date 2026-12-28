@@ -113,6 +113,11 @@ Attach **Bit Bend** to either side of RackNES or the outside edge of
 either Genie. Keep both Genies touching RackNES. Either order works
 without a game map for Bit Bend.
 
+The arrows beside Bit Bend point toward RackNES. Dim means disconnected,
+amber means the link is waiting, and green means RackNES has a ROM and
+is receiving Bit Bend commands. A Genie's outer arrows can be green while
+its RackNES arrows stay amber until you select a map.
+
 -   **Bit Bend | CV Genie (Input) | RackNES | CV Genie (Output)**
 -   **CV Genie (Input) | RackNES | CV Genie (Output) | Bit Bend**
 

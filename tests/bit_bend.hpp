@@ -95,6 +95,8 @@ static void check_bit_bend(bool relay, bool onLeft) {
         if (hasOutput) output.process(args);
         nes->processExpanders(args.frame);
         if (hasInput) input.process(args);
+        flip(bend.leftExpander);
+        flip(bend.rightExpander);
         flip(input.leftExpander);
         flip(input.rightExpander);
         flip(output.leftExpander);
@@ -103,6 +105,21 @@ static void check_bit_bend(bool relay, bool onLeft) {
         flip(nes->rightExpander);
         ++args.frame;
     };
+    auto checkLink = [](Module& module, int first, bool waiting, bool ready) {
+        assert(module.lights[first].getBrightness() == (waiting ? 1.f : 0.f));
+        assert(module.lights[first + 1].getBrightness() == (ready ? 1.f : 0.f));
+    };
+    auto checkSeam = [&](bool waiting, bool ready) {
+        checkLink(bend, onLeft ? BitBend::RIGHT_LINK : BitBend::LEFT_LINK, waiting, ready);
+        checkLink(bend, onLeft ? BitBend::LEFT_LINK : BitBend::RIGHT_LINK, false, false);
+        if (!relay)
+            checkLink(*nes, onLeft ? RackNES::INPUT_LINK : RackNES::OUTPUT_LINK, waiting, ready);
+        else if (onLeft) checkLink(input, InputGenie::BEND_LINK, waiting, ready);
+        else checkLink(output, OutputGenie::BEND_LINK, waiting, ready);
+    };
+    for (int i = 0; i < 5; ++i) step();
+    checkSeam(true, false);
+    assert(nes->lights[RackNES::OUTPUT_REVERSE].getBrightness() == (!relay && !onLeft));
     const char* path = ".build/bend.nes";
     sram_write_fixture(path, sram_image(2));
     load_rom(*nes, path);
@@ -114,6 +131,9 @@ static void check_bit_bend(bool relay, bool onLeft) {
     step();
     bend.params[BitBend::BEND].setValue(1);
     for (int i = 0; i < 4; ++i) step();
+    checkSeam(false, true);
+    if (hasInput) checkLink(input, InputGenie::LINK, true, false);
+    if (hasOutput) checkLink(output, OutputGenie::LINK, true, false);
     assert(!nes->emulator.has_backup());
     bend.params[BitBend::BEND].setValue(0);
     bend.inputs[BitBend::CHANCE_CV].setVoltage(10.f);
@@ -145,6 +165,7 @@ static void check_bit_bend(bool relay, bool onLeft) {
     step();
     bend.params[BitBend::BEND].setValue(1);
     for (int i = 0; i < 5; ++i) step();
+    checkSeam(false, true);
     if (hasInput) assert(ram[14] == 6);
     if (relay) {
         assert(input.lights[InputGenie::LINK + 1].getBrightness() == 1.f);
@@ -167,6 +188,11 @@ static void check_bit_bend(bool relay, bool onLeft) {
     nes->processExpanders(args.frame++);
     side.module = previous;
     nes->processExpanders(args.frame);
+    auto& edge = relay ? (onLeft ? input.leftExpander : output.rightExpander) : side;
+    edge.module = nullptr;
+    (onLeft ? bend.rightExpander : bend.leftExpander).module = nullptr;
+    for (int i = 0; i < 5; ++i) step();
+    checkSeam(false, false);
     assert(std::count(ram, ram + 2048, 0) == 2048);
 }
 
