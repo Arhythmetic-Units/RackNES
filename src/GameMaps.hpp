@@ -174,12 +174,14 @@ enum GameIds {
     ORBIT_16 = 100,
     RADIO_1985 = 101,
     BREAKBEAT_BANDIT = 102,
+    CHAOS_CARTRIDGE = 103,
     NUM_GAMES
 };
 
 /// Preserve the development catalog's saved ID while slot 101
 /// is reserved for another cartridge. Menu indices remain contiguous.
 static constexpr int RADIO_PATCH_ID = 103;
+static constexpr int CHAOS_PATCH_ID = 105;
 
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
 inline int gameForCRC(uint32_t crc) {
@@ -290,6 +292,7 @@ inline int gameForCRC(uint32_t crc) {
         case 0x8096F1A8: return BREAKBEAT_BANDIT;
         case 0x66DCBAC3: return RADIO_1985;
         case 0x1D6DECCC: return THE_ROCKETEER;
+        case 0x79D675C6: return CHAOS_CARTRIDGE;
         default: return -1;
     }
 }
@@ -1139,6 +1142,49 @@ static const GameParameter RADIO_OUTPUTS[] = {
     {0x77, 0, 15, "Noise Level"}
 };
 
+/// Chaos Cartridge latches controls on the NES side and publishes completed
+/// iterations separately. See demos/chaos-cartridge/main.s.
+static const GameParameter CHAOS_INPUTS[] = {
+    {0x60, 0, 7, "Engine", Mapping::Stepped},
+    {0x61, 0, 255, "Rate", Mapping::Stepped},
+    {0x62, 0, 255, "Chaos", Mapping::Stepped},
+    {0x63, 0, 255, "Shape", Mapping::Stepped},
+    {0x64, 0, 255, "Coupling", Mapping::Stepped},
+    {0x65, 0, 255, "Bias", Mapping::Stepped},
+    {0x66, 0, 1, "Clock", Mapping::Trigger},
+    {0x67, 0, 1, "Reset", Mapping::Trigger},
+    {0x68, 0, 255, "Seed", Mapping::Stepped},
+    {0x69, 0, 1, "Freeze", Mapping::Gate},
+    {0x6A, 0, 1, "Reseed", Mapping::Trigger},
+    {0x6B, 0, 1, "Single Step", Mapping::Trigger},
+    {0x6C, 0, 7, "Scale", Mapping::Stepped},
+    {0x6D, 0, 11, "Root", Mapping::Stepped},
+    {0x6E, 0, 2, "Audio Mode", Mapping::Stepped},
+    {0x6F, 0, 1, "Impulse", Mapping::Trigger}
+};
+
+static const GameParameter CHAOS_OUTPUTS[] = {
+    {0x70, 0, 255, "X"},
+    {0x71, 0, 255, "Y"},
+    {0x72, 0, 255, "Z"},
+    {0x73, 0, 255, "W"},
+    {0x74, 0, 255, "Energy"},
+    {0x75, 48, 94, "Pitch", Mapping::Pitch},
+    {0x76, 0, 1, "Event A", true},
+    {0x77, 0, 1, "Event B", true},
+    {0x78, 0, 1, "Probe 1", true},
+    {0x79, 0, 1, "Probe 2", true},
+    {0x7A, 0, 1, "Probe 3", true},
+    {0x7B, 0, 1, "Probe 4", true},
+    {0x7C, 0, 1, "Probe 5", true},
+    {0x7D, 0, 1, "Probe 6", true},
+    {0x7E, 0, 1, "Probe 7", true},
+    {0x7F, 0, 1, "Probe 8", true},
+    {0x80, 0, 255, "Event A Count"},
+    {0x81, 0, 255, "Event B Count"},
+    {0x82, 0, 255, "Step Count"}
+};
+
 /// Keep each title with its array and derive the length at compile time.
 struct GameDefinition {
     const char* name;
@@ -1254,9 +1300,11 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"The Rocketeer", THE_ROCKETEER_PARAMETERS},
     {"Orbit 16", ORBIT_INPUTS},
     {"Radio 1985", RADIO_INPUTS},
-    {"Breakbeat Bandit", BANDIT_INPUTS}
+    {"Breakbeat Bandit", BANDIT_INPUTS},
+    {"Chaos Cartridge", CHAOS_INPUTS}
 };
 
+static constexpr GameDefinition chaosOutput{"Chaos Cartridge", CHAOS_OUTPUTS};
 static constexpr GameDefinition banditOutput{"Breakbeat Bandit", BANDIT_OUTPUTS};
 static constexpr GameDefinition radioOutput{"Radio 1985", RADIO_OUTPUTS};
 static constexpr GameDefinition orbitOutput{"Orbit 16", ORBIT_OUTPUTS};
@@ -1267,6 +1315,7 @@ struct GameMap {
     explicit GameMap(bool isOutput = false) : output(isOutput) { }
 
     const GameDefinition& definition(int id) const {
+        if (output && id == CHAOS_CARTRIDGE) return chaosOutput;
         if (output && id == RADIO_1985) return radioOutput;
         if (output && id == BREAKBEAT_BANDIT) return banditOutput;
         return output && id == ORBIT_16 ? orbitOutput : games[id];

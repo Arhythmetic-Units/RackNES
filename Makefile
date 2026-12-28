@@ -9,6 +9,9 @@ SOURCES += $(wildcard src/nes/apu/*.cpp)
 SOURCES += $(wildcard src/nes/ntsc/*.c)
 
 DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res
+DISTRIBUTABLES += demos/chaos-cartridge/ChaosCartridge.nes demos/chaos-cartridge/README.md
+DISTRIBUTABLES += demos/chaos-cartridge/build.py demos/chaos-cartridge/cartridge.cfg
+DISTRIBUTABLES += $(wildcard demos/chaos-cartridge/*.s)
 DISTRIBUTABLES += demos/radio-1985/Radio1985.nes demos/radio-1985/main.s
 DISTRIBUTABLES += demos/radio-1985/build.py demos/radio-1985/cartridge.cfg demos/radio-1985/README.md
 DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBandit.nes

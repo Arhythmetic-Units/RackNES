@@ -304,6 +304,116 @@ static void check_synth_genies() {
     send(5, 5.f);
     run(2400);
     assert(volts(5) == 0.f && volts(7) == 0.f && volts(3) == 10.f);
+
+    load_rom(*nes, bundledROMs[6].path());
+    run(12000);
+    ram = nes->emulator.get_memory_buffer();
+    assert(input.gameMap.gameId == CHAOS_CARTRIDGE);
+    assert(output.gameMap.gameId == CHAOS_CARTRIDGE);
+    assert(input.gameMap.getNumCheats() == 16 && output.gameMap.getNumCheats() == 19);
+    // Logistic defaults to 7.5 steps per second. Editing growth by one
+    // unit should leave the shared Rate and the selected engine alone.
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x60] == 1);
+    const int before = ram[0x82];
+    run(48000);
+    assert(ram[0x82] - before == 7 || ram[0x82] - before == 8);
+    press(RackNES::INPUT_PLAYER1_START);
+    press(RackNES::INPUT_PLAYER1_DOWN);
+    const auto growth = ram[0x62];
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x60] == 1 && ram[0x62] == growth + 1 && ram[0x61] == 192);
+    press(RackNES::INPUT_PLAYER1_START);
+    const float lab[] = {0.f, 0.f, 7.f, 5.f, 3.f, 5.f, 0.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, lab[row]);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(2400);
+    auto pulse = [&](int row) {
+        send(row, 5.f);
+        run(48);
+        send(row, 0.f);
+        run(2352);
+    };
+    auto state = [&]() {
+        return std::vector<uint8_t>(ram + 0x70, ram + 0x76);
+    };
+    for (int system = 0; system < 8; ++system) {
+        send(0, 10.f * system / 7);
+        run(3200);
+        pulse(7);
+        assert(ram[0x60] == system && !ram[0x61] && ram[0x82] == 1);
+        const auto initial = state();
+        for (int i = 0; i < 8; ++i) {
+            pulse(6);
+            assert(ram[0x82] == i + 2);
+            for (int row = 0; row < 5; ++row)
+                assert(std::abs(volts(row) - ram[0x70 + row] * 10.f / 255) < 0.001f);
+            assert(volts(5) == (ram[0x75] - 60) / 12.f);
+            assert(!volts(6) && !volts(7));
+        }
+        const auto sequence = state();
+        assert(sequence != initial);
+        pulse(7);
+        assert(state() == initial);
+        for (int i = 0; i < 8; ++i) pulse(6);
+        assert(state() == sequence);
+    }
+    // The eight Automata probes form X in most-significant-bit order.
+    send(0, 20.f / 7);
+    for (int row = 0; row < 8; ++row) output.selectElement(row, 8 + row);
+    run(3200);
+    for (int i = 0; i < 8; ++i) {
+        pulse(6);
+        for (int row = 0; row < 8; ++row)
+            assert(volts(row) == ((ram[0x70] & (128 >> row)) ? 10.f : 0.f));
+    }
+    input.selectElement(2, 9);  // Freeze
+    send(2, 5.f);
+    send(1, 10.f);
+    run(2400);
+    const int held = ram[0x82];
+    pulse(6);
+    assert(ram[0x82] == held);
+    input.selectElement(6, 11);  // Single Step bypasses Freeze.
+    run(1600);
+    pulse(6);
+    assert(ram[0x82] == held + 1);
+    send(2, 0.f);
+    run(4800);
+    assert(ram[0x82] >= held + 6);
+
+    // Clock a locked eight-bit register, then transpose while stopped.
+    input.selectElement(2, 2);
+    send(2, 0.f);
+    send(1, 0.f);
+    send(0, 50.f / 7);
+    output.selectElement(0, 5);
+    output.selectElement(1, 18);
+    run(4000);
+    pulse(7);
+    const auto pattern = ram[0x70];
+    for (int i = 0; i < 8; ++i) pulse(6);
+    assert(ram[0x70] == pattern && ram[0x82] == 9);
+    assert(std::abs(volts(1) - 90.f / 255) < 0.001f);
+    const float base = volts(0);
+    input.selectElement(3, 13);
+    send(3, 10.f);
+    input.selectElement(4, 14);
+    send(4, 10.f);
+    run(2400);
+    assert(ram[0x6E] == 2 && std::abs(volts(0) - base - 11.f / 12) < 0.001f);
+    pulse(6);
+    assert(ram[0x82] == 10);  // Silent still advances.
+    for (int row = 0; row < 8; ++row) input.inputs[row].channels = 0;
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x60] == 6);
+    press(RackNES::INPUT_PLAYER1_SELECT);
+    assert(ram[0x6E] == 0);
     plugin_instance = nullptr;
 }
 
@@ -1270,6 +1380,8 @@ int main(int argc, char** argv) {
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
+    check_bundled_state(bundledROMs[6], "Chaos Cartridge", "racknes://chaos-cartridge",
+                        "demos/chaos-cartridge/ChaosCartridge.nes", 0x79D675C6, 0x68);
     check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
     check_bundled_state(bundledROMs[3], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",

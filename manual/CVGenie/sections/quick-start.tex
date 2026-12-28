@@ -109,3 +109,17 @@ Rewind & Noise Level & Includes drums and interference \\
 Try \textbf{Trigger on byte change} on Nearest Station to strike a drum
 each time the dial crosses into a new station's range. Use Station Lock
 as a gate to hear the same sweep as six separate windows of sound.
+
+\subsection{Clock Chaos Cartridge}
+Choose \textbf{Chaos Cartridge} in RackNES. Set Engine to 7.14~V for
+Register, Rate to 0~V for external clocking and Chaos to 0~V for a
+repeating pattern. Trigger Clock. Connect Pitch to a V/oct input and
+enable \textbf{Trigger on byte change} on Step Count to fire an envelope.
+Raise Chaos briefly to mutate the pattern. Reset replays the current seed.
+
+Engine selects Lorenz, Logistic, Automata, Particles, Walk, Register,
+Pendulum or Swarm. X, Y, Z and W follow their state. Energy measures
+movement. Event A and B are gates. Use their counters for separate
+triggers on consecutive steps. For eight drum gates, set Engine to
+2.86~V for Automata and assign Probe 1 through Probe 8. Shape rotates
+the probes. Freeze blocks clocks while Single Step still advances.

@@ -16,6 +16,10 @@ Map 103 is [Radio 1985](../demos/radio-1985/README.md#cv-genie).
 The [receiver](../demos/radio-1985/main.s) reads `$60-$67` and publishes
 tuning, signal and audio state at `$70-$77`.
 
+Map 105 is [Chaos Cartridge](../demos/chaos-cartridge/README.md#cv-genie).
+The [simulation](../demos/chaos-cartridge/main.s) reads controls at
+`$60-$6F` and publishes values, gates and counters at `$70-$82`.
+
 ## Automatic Map Selection
 
 RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
@@ -27,6 +31,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Map | Release | CRC-32 |
 | --- | --- | --- |
 | Breakbeat Bandit | Bundled sampler, original | `4CD04D58`, `8096F1A8` |
+| Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Super Mario Bros. | World | `D445F698` |
