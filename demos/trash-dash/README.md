@@ -69,11 +69,30 @@ for the run-up. A brief trigger can miss a poll.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 
+## Woodland Creatures
+
+-   Ladybugs patrol the turf and wasps bob in the air. Hedgehogs always
+    have their spikes out. Dash through them or fire a star.
+-   Wait for a frog to land or run under it mid-hop. A crayfish holds
+    its claws up at the ends of its run, then bolts across the trail.
+-   Watch the bats swoop and pass underneath as they climb. Look down
+    into the gaps for puffers before you leap. Both make good bounce pads.
+-   A thorn bulb flashes gold just before its spikes open. Stomp the
+    flower while it's soft or dash through the spikes.
+
 ## Bosses
 
 Watch for the exclamation mark before an attack. The number beside BOSS
-shows hits remaining. Stomp the charging beetle, catch the owl at the
-bottom of its dive and wait for the boar to lower its spikes after landing.
+shows hits remaining. Each boss changes its next attack after a hit.
+
+-   **Beetle.** Jump the charge, then watch for a hop at center stage.
+    On its last charge it brakes in the middle before lunging again.
+-   **Snow owl.** Stomp at the bottom of the dive. Later it hovers longer
+    and marks a raccoon's position with a second exclamation mark. Step
+    away from that spot before the feather drops.
+-   **Boar.** Wait for the spikes to go down after the final landing.
+    Jump over the ground wave. Later it hops twice and eventually sends
+    a wave from both landings.
 
 ## Build And Replay
 
@@ -114,6 +133,7 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
 Older bundled patches reopen with their original terrain. The
 [alternating version](TrashDashClassic.nes) is from commit `9893508`
 and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
+The [first den counter version](TrashDashDens.nes) is from `6c37247`.
 Load Trash Dash from the menu to start the revised courses.
 
 The game source, artwork, music and ROM are provided under

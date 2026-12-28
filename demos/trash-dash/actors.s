@@ -238,6 +238,10 @@ skip:
 
 object:
     lda kind
+    cmp #$70
+    bcc :+
+    jmp critter
+:
     cmp #$50
     bcc :+
     jmp pickup
@@ -315,6 +319,11 @@ body:
     bne grab
     cmp #$40
     beq hurt
+    cmp #$a0
+    bne :+
+    ldx critterPose
+    bne hurt
+:
     lda vy
     bmi hurt
     lda py
@@ -359,6 +368,10 @@ show:
     ldx #2
     jmp rows
 enemy:
+    cmp #$70
+    bcc :+
+    jmp drawCritter
+:
     lsr
     lsr
     clc

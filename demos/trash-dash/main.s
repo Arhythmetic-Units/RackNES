@@ -111,6 +111,12 @@ roomForms: .res 2
 denCount: .res 1
 savedProbe: .res 1
 candidateX: .res 1
+critterPose: .res 1
+bossPhase: .res 1
+hazardX: .res 1
+hazardY: .res 1
+hazardTile: .res 1
+.assert * <= $80, lderror, "Player registers overlap shared memory"
 
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
@@ -568,6 +574,7 @@ column:
 .include "boss.s"
 .include "physics.s"
 .include "actors.s"
+.include "critters.s"
 .include "hud.s"
 .include "powers.s"
 .include "music.s"

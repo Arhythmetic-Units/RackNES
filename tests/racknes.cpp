@@ -602,6 +602,49 @@ static void check_trash_dash_jumps() {
     }
 }
 
+/// Trigger the owl checkpoint, bait its quill and leave P2 in the marked lane.
+static void check_trash_dash_quill() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    const auto run = [&]() {
+        assert(args.frame < 128000);
+        nes->process(args);
+        ++args.frame;
+    };
+    while (args.frame < 24000) run();
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, duo = 2, stage = 3, checkpoint = 9, timer = 17;
+    const int x = 46, shield = 56, partner = 128, tick = 102, kind = 105;
+    const int phase = 124, target = 125, tile = 127;
+    ram[duo] = 1;
+    ram[stage] = 5;
+    ram[checkpoint] = 7;
+    ram[mode] = 3;  // Retry
+    ram[timer] = 1;
+    while (ram[mode] != 1 || ram[tick] < 4) run();
+    assert(ram[kind] == 1 && ram[phase] == 3);
+    ram[phase] = 2;
+    const auto waitForTurn = [&](int turn) {
+        while (ram[tick] < turn) run();
+        // bossStep increments the tick before updating the projectile and
+        // exchanging both sets of player registers for collision checks.
+        for (int sample = 0; sample < 300; ++sample) run();
+    };
+    waitForTurn(31);
+    assert(ram[tile] == 30 && ram[target] == ram[x] + 4);
+    ram[x + partner] = ram[x];
+    ram[x] = 8;
+    waitForTurn(60);
+    assert(ram[tile] == 25 && ram[target] == ram[x + partner] + 4);
+    assert(ram[shield] && ram[shield + partner]);
+    waitForTurn(97);
+    assert(!ram[tile] && ram[shield] && !ram[shield + partner]);
+}
+
 /// Exercise the cartridge's real clear countdown and room loader. Stop when
 /// play resumes, before the co-op movement passes can swap working registers.
 static void check_trash_dash_forms() {
@@ -1558,12 +1601,16 @@ int main(int argc, char** argv) {
     check_keyboard();
     check_launcher();
     check_trash_dash_forms();
+    check_trash_dash_quill();
     check_trash_dash_jumps();
-    const auto* previousDash = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
-        [](const BundledROM& rom) { return std::string(rom.uri) == "racknes://trash-dash-coop"; });
-    assert(previousDash != std::end(bundledROMs));
-    check_bundled_state(*previousDash, nullptr, "racknes://trash-dash-coop",
-                        "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027, 0x05);
+    const auto checkPreviousDash = [](const char* uri, const char* path, uint32_t crc) {
+        const auto* rom = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
+            [uri](const BundledROM& entry) { return std::string(entry.uri) == uri; });
+        assert(rom != std::end(bundledROMs));
+        check_bundled_state(*rom, nullptr, uri, path, crc, 0x05);
+    };
+    checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
+    checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
@@ -1582,8 +1629,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-dens",
-                        "demos/trash-dash/TrashDash.nes", 0x4735E849, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-wild",
+                        "demos/trash-dash/TrashDash.nes", 0xD624B6B8, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {
