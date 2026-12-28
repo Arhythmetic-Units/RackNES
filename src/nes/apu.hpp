@@ -10,6 +10,7 @@
 
 #include <jansson.h>
 #include "common.hpp"
+#include "bend.hpp"
 #include "apu/Nes_Apu.h"
 #include "apu/apu_snapshot.h"
 
@@ -22,6 +23,8 @@ class APU {
     Blip_Buffer buffer[Nes_Apu::osc_count];
     /// The NES APU instance to synthesize sound with
     Nes_Apu apu;
+    /// Transient injection, never part of a saved machine.
+    Bend pending;
 
  public:
     /// the number of channels on the APU
@@ -38,11 +41,15 @@ class APU {
         }
     }
 
+    void arm_bend(const Bend& bend) { pending = bend; }
+    void cancel_bend() { pending.count = 0; }
+
     void save(apu_snapshot_t& state) const { apu.save_snapshot(&state); }
 
     void restore(const apu_snapshot_t& state) {
         // load_snapshot resets the oscillators. Clear only pending samples.
         for (auto& channel : buffer) channel.clear(false);
+        pending = {};
         apu.load_snapshot(state);
     }
 
@@ -87,6 +94,7 @@ class APU {
 
     /// @brief Reset the APU.
     inline void reset() {
+        pending = {};
         apu.reset();
         for (std::size_t i = 0; i < Nes_Apu::osc_count; i++)
             buffer[i].clear(false);
@@ -104,6 +112,12 @@ class APU {
     /// @oaram value the value to write to the register
     ///
     inline void write(NES_Address addr, NES_Byte value) {
+        // Leave DMC, channel enables and the frame sequencer alone.
+        if (pending.count > 0 && addr >= 0x4000 && addr <= 0x400F &&
+            addr != 0x4009 && addr != 0x400D) {
+            value = pending.apply(value);
+            --pending.count;
+        }
         apu.write_register(1, addr, value);
     }
 
@@ -153,6 +167,7 @@ class APU {
         if (json_data) {
             apu_snapshot_t snapshot = {};
             snapshot.dataFromJson(json_data);
+            pending = {};
             apu.load_snapshot(snapshot);
         }
     }

@@ -89,7 +89,7 @@ runtime search paths and sanitizer limitations.
 
 -   `src/plugin.cpp` and `src/plugin.hpp`: plugin initialization and model
     registration. The plugin slug is `KautenjaDSP-RackNES`; the registered
-    module slugs are `RackNES`, `InputGenie`, and `OutputGenie`.
+    module slugs are `RackNES`, `InputGenie`, `OutputGenie`, and `BitBend`.
 -   `src/RackNES.cpp`: controls, audio processing, emulator ownership,
     save/restore, patch JSON, expander consumption, and panel integration.
 -   `src/CVGenie.cpp` and `src/GameMaps.hpp`: expander processing, game-specific
@@ -128,6 +128,11 @@ RackNES consumes eight requested addresses and replies with addresses and
 bytes after input writes, before Hang and emulation. Each direction takes one
 host sample. Output Genie checks the source ID, frame and address before
 using a reply. Zero addresses mark inactive rows.
+
+Bit Bend sends a frame-tagged message directly to RackNES or through
+Output Genie on the left. Each hop costs one host sample. RackNES applies
+the bend or restore before Input Genie writes. The PPU selects immutable
+NTSC tables prepared at construction. Preserve the default composite path.
 
 ### Processing And Ownership
 

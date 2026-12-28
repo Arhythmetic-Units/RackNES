@@ -71,6 +71,7 @@ struct CVGenie : Module {
 
     /// Rack flips replies into this module's consumer buffer between samples.
     GenieReadReply replies[2];
+    GenieReadRequest incoming[2];
     std::atomic<bool> triggerOnChange[8];
 
     /// A negative byte establishes a fresh baseline on the next valid reply.
@@ -120,6 +121,8 @@ struct CVGenie : Module {
         for (int row = 0; row < INPUTS; row++)
             configInput<RowPortInfo>(INPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
         if (OUTPUTS) {
+            leftExpander.producerMessage = &incoming[0];
+            leftExpander.consumerMessage = &incoming[1];
             rightExpander.producerMessage = &replies[0];
             rightExpander.consumerMessage = &replies[1];
             for (int row = 0; row < OUTPUTS; row++)
@@ -222,7 +225,17 @@ struct CVGenie : Module {
                 changes[row] = {};
             outputs[OUTPUT_MEMVAL + row].setVoltage(voltage);
         }
-        if (request) parent->leftExpander.messageFlipRequested = true;
+        if (!request) return;
+        // Forward only a fresh Bit Bend message, never another Genie.
+        request->bend = {};
+        auto* neighbor = leftExpander.module;
+        const auto& bend = static_cast<GenieReadRequest*>(leftExpander.consumerMessage)->bend;
+        if (neighbor && neighbor->model == modelBitBend && bend.fresh(neighbor, args.frame)) {
+            request->bend = bend;
+            request->bend.source = id;
+            request->bend.frame = args.frame;
+        }
+        parent->leftExpander.messageFlipRequested = true;
     }
 
     /// Process a sample, emitting at most one address/value pair per row.

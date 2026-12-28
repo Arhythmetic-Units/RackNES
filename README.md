@@ -3,7 +3,8 @@
 **An NES as if it were designed by Bob Moog.** A voltage-controlled Nintendo
 Entertainment System emulator for VCV Rack 2, by **Arhythmetic Units**. Play
 with your keyboard or gates, reshape game time with CV, and turn saved
-moments into musical patterns. Add **CV Genie** to read and write game memory.
+moments into musical patterns. Add **CV Genie** to read and write game memory
+or **Bit Bend** to glitch graphics and sound.
 
 [![Latest GitHub Release][ReleaseBadge]][LatestRelease]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
@@ -86,6 +87,26 @@ The selector chooses a memory map. It cannot load or identify a ROM.
 Both expanders use named assignments without typed codes or raw addresses.
 
 [Explore the CV Genie manual][CVGenie]
+
+## Bit Bend
+
+<img align="right" alt="Bit Bend circuit-bending expander"
+     src="manual/RackNES/img/BitBend.png" height="280px">
+
+Put **Bit Bend** on the left of RackNES. With both Genies, arrange the
+modules **Bit Bend | CV Genie (Output) | RackNES | CV Genie (Input)**.
+
+Try **Palette RAM** with Chance at 100% and Burst at 32. Turn on a few
+bits and clock **Bend** to flip them across the palette. Patch a slower
+division to **Restore** to revisit RackNES's SAVE. The first bend fills
+an empty SAVE slot and preserves an existing one.
+
+-   Target background, palette, sprite or CPU memory, or bend upcoming
+    pulse, triangle and noise register writes. CPU changes can stall a game.
+-   Switch the lower display between Composite, S-Video, RGB, Monochrome
+    and Color bleed independently of memory changes.
+
+<br clear="right">
 
 ## Get Started
 

@@ -5,7 +5,7 @@
   "license": "GPL-3.0-or-later",
   "name": "RackNES",
   "brand": "ArhythmeticUnits",
-  "description": "A Nintendo Entertainment System emulator with keyboard and CV control, plus CV Genie input and output expanders",
+  "description": "A Nintendo Entertainment System emulator with keyboard and CV control, plus CV Genie and Bit Bend expanders",
   "author": "Christian Kauten",
   "authorEmail": "arhythmetic.units@gmail.com",
   "authorUrl": "https://github.com/Kautenja",
@@ -48,6 +48,14 @@
       "tags": [
         "Expander"
       ]
+    },
+    {
+      "slug": "BitBend",
+      "name": "Bit Bend",
+      "description": "Bend NES graphics, RAM and sound writes with triggers and CV. Select an NTSC filter.",
+      "keywords": "circuit bending glitch video corruption",
+      "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES.pdf",
+      "tags": ["Expander", "Visual"]
     }
   ]
 }

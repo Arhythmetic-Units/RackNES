@@ -4,6 +4,10 @@ These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
 framework. No game ROM or graphical Rack session is required.
 
+Bit Bend checks cover all five targets, NTSC rendering, recovery, held
+triggers, stale messages and the full chain with both Genies. The tests
+simulate Rack buffer flips between samples using the production modules.
+
 ## Run
 
 From the repository root, using the prepared Rack tree at `../..`:

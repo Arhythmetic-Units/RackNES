@@ -16,6 +16,7 @@
 
 Plugin* plugin_instance = nullptr;
 #include "../src/CVGenie.cpp"
+#include "../src/BitBend.cpp"
 
 /// Drive the UI worker to completion before the next engine boundary.
 static void load_rom(RackNES& module, const std::string& path) {
@@ -31,6 +32,7 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "sram.hpp"
 #include "ntsc.hpp"
 #include "accuracy.hpp"
+#include "bit_bend.hpp"
 
 /// Exercise both production expanders with Rack's end-of-sample buffer flips.
 static void check_output_genie() {
@@ -875,6 +877,9 @@ int main(int argc, char** argv) {
     contextSet(&context);
     check_keyboard();
     check_output_genie();
+    check_bend_targets();
+    check_bit_bend(false);
+    check_bit_bend(true);
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

@@ -496,6 +496,19 @@ struct RackNES : Module {
 
     /// Process messages to/from expander modules.
     void processExpanders(int64_t frame) {
+        auto* reader = leftExpander.module;
+        auto* request = static_cast<GenieReadRequest*>(leftExpander.consumerMessage);
+        const bool connected = reader &&
+            (reader->model == modelOutputGenie || reader->model == modelBitBend);
+        const auto& bend = request->bend;
+        if (connected && bend.fresh(reader, frame)) {
+            emulator.select_filter(bend.filter);
+            if (bend.restore) emulator.restore();
+            else if (bend.burst.count) emulator.bend(bend.burst);
+        } else {
+            emulator.disconnect_bend();
+        }
+        // Input writes take priority over bends. Output reads both changes.
         if (rightExpander.module) {  // an expander exists to the right
             // check if the expander is an Input Genie
             if (rightExpander.module->model == modelInputGenie) {
@@ -514,12 +527,10 @@ struct RackNES : Module {
         }
 
         // Sample after Input Genie writes and before Hang or CPU stepping.
-        auto* reader = leftExpander.module;
         if (!reader || reader->model != modelOutputGenie) return;
         auto& receiver = reader->rightExpander;
         auto* reply = static_cast<GenieReadReply*>(receiver.producerMessage);
         if (!reply) return;
-        auto* request = static_cast<GenieReadRequest*>(leftExpander.consumerMessage);
         const auto* ram = emulator.has_game() ? emulator.get_memory_buffer() : nullptr;
         reply->source = id;
         reply->frame = frame;

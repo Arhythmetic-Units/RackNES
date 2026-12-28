@@ -224,3 +224,5 @@
     Keyboard > Restore defaults to return to Player 1 and the default keys.
 -   Add CV Genie (Output) to the left of RackNES. Read eight game variables
     as voltages, gates or change triggers alongside CV Genie (Input).
+-   Add Bit Bend for triggered memory and sound register changes, SAVE
+    recovery and five video filters. Connect directly or through Output Genie.

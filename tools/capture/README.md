@@ -1,6 +1,6 @@
 # Production Panel Captures
 
-This optional desktop tool renders the real RackNES and Input Genie widgets
+This optional desktop tool renders the RackNES, Genie and Bit Bend widgets
 against Rack 2. It uses the production module code, SVGs, controls, fonts, and
 NES/NTSC display path. Fourier's native panel inspector inspired the harness;
 Fourier is not a dependency. It opens no audio device and loads no user patch.
@@ -29,8 +29,8 @@ Use the same SDK/architecture for every build. Remove the ignored
 `tools/capture/.build/` directory before changing SDK or compiler flags.
 The target compiles the harness, generates the original ROM, renders both
 light and dark themes, and losslessly crops the light captures to the
-tracked `manual/*/img/Panel.png` and `manual/CVGenie/img/Output.png` assets.
-Inspect all three PNGs before committing.
+tracked `manual/*/img/Panel.png`, `manual/CVGenie/img/Output.png` and
+`manual/RackNES/img/BitBend.png` assets. Inspect all four PNGs before committing.
 `make -C tools/capture capture` renders without overwriting tracked PNGs.
 
 Captures use an 800 by 420 logical-pixel canvas, with a module at (10, 20).
