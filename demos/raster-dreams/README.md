@@ -1,6 +1,6 @@
 # Raster Dreams
 
-Choose **Load bundled example > Raster Dreams** in RackNES. A white diamond
+Choose **Load bundled ROM > Raster Dreams** in RackNES. A white diamond
 floats in a sea of moving contours. Somewhere beyond it, eight sleeping
 creatures are calling. Wake them in any order. There is no time limit.
 

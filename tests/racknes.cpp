@@ -32,6 +32,35 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "ntsc.hpp"
 #include "accuracy.hpp"
 
+/// Exercise the native submenu without a window or a rendering context.
+static void check_bundled_menu() {
+    std::unique_ptr<RackNES> module(new RackNES);
+    ui::Menu menu;
+    appendBundledROMs(&menu, module.get());
+    std::vector<std::string> titles;
+    std::vector<std::string> labels;
+    unsigned separators = 0;
+    for (auto* child : menu.children) {
+        if (auto* label = dynamic_cast<ui::MenuLabel*>(child)) labels.push_back(label->text);
+        else if (auto* item = dynamic_cast<ui::MenuItem*>(child)) titles.push_back(item->text);
+        else {
+            assert(dynamic_cast<ui::MenuSeparator*>(child));
+            ++separators;
+        }
+    }
+    assert((labels == std::vector<std::string>{
+        "Instruments", "Generative & sound design", "Games & experiences"}));
+    assert(separators == 2);
+    size_t visible = 0;
+    for (const auto& rom : bundledROMs) {
+        if (!rom.name) continue;
+        assert(std::count(titles.begin(), titles.end(), rom.name) == 1);
+        ++visible;
+    }
+    assert(titles.size() == visible);
+    for (const auto& entry : romMenu) assert(*entry.description);
+}
+
 /// Verify the published identity against an independent CRC of PRG + CHR.
 static void check_rom_identity() {
     const char* path = ".build/identity.nes";
@@ -404,7 +433,7 @@ static void check_launcher() {
         port.setVoltage(0.f);
         run(2400);
     };
-    assert(nes->launcher && nes->emulator.get_rom_path() == launcherROM.path());
+    assert(nes->isLauncher() && nes->emulator.get_rom_path() == launcherROM.path());
     run(12000);
     // Both the logo and highlighted row should be visible after boot.
     const auto* pixels = nes->readScreen();
@@ -416,14 +445,14 @@ static void check_launcher() {
         assert(bright > 40);
     }
     auto* ram = nes->emulator.get_memory_buffer();
-    assert(ram[0x3fe] == visibleROMs() && ram[0] == 0);
+    assert(ram[0x3fe] == nes->title_count && ram[0] == 0);
     assert(nes->outputs[RackNES::OUTPUT_MIX].getVoltage() == 0.f);
     ram[0x3ff] = 255;
     run(1600);
     nes->pollROM();
     assert(!nes->loading.valid() && !nes->pending.load());
     press(RackNES::INPUT_PLAYER2_UP);
-    assert(ram[0] == visibleROMs() - 1);
+    assert(ram[0] == nes->title_count - 1);
     auto* state = nes->dataToJson();
     assert(hasPath(json_object_get(state, "emulator"), launcherROM.uri));
     nes.reset(new RackNES);
@@ -431,13 +460,14 @@ static void check_launcher() {
     json_decref(state);
     nes->onAdd({});
     ram = nes->emulator.get_memory_buffer();
-    assert(nes->launcher && ram[0] == visibleROMs() - 1);
+    assert(nes->isLauncher() && ram[0] == nes->title_count - 1);
     press(RackNES::INPUT_PLAYER1_DOWN);
     assert(ram[0] == 0);
 
     unsigned index = 0;
-    for (const auto& rom : bundledROMs) {
-        if (!rom.name) continue;
+    for (const auto& entry : romMenu) {
+        const auto* rom = entry.cartridge();
+        if (!rom) continue;
         if (index) {
             load_rom(*nes, launcherROM.path());
             run(12000);
@@ -452,7 +482,7 @@ static void check_launcher() {
         if (nes->loading.valid()) nes->loading.wait();
         nes->pollROM();
         run(3200);
-        assert(!nes->launcher && nes->emulator.get_rom_path() == rom.path());
+        assert(nes->activeBundledROM.load() == rom && nes->emulator.get_rom_path() == rom->path());
         assert(!*nes->emulator.get_controller(0) && !*nes->emulator.get_controller(1));
         button.setValue(0.f);
         run(32);
@@ -462,11 +492,12 @@ static void check_launcher() {
         assert(!nes->launch_request.load());
         ++index;
     }
+    assert(index == nes->title_count && index > 0);
     state = nes->dataToJson();
     nes.reset(new RackNES);
     nes->dataFromJson(state);
     nes->onAdd({});
-    assert(!nes->launcher && nes->emulator.has_game());
+    assert(!nes->isLauncher() && nes->emulator.has_game());
     json_object_set_new(cartridgeData(json_object_get(state, "emulator")),
                         "rom_path", json_string("missing.nes"));
     nes.reset(new RackNES);
@@ -479,7 +510,7 @@ static void check_launcher() {
     nes->dataFromJson(state);
     json_decref(state);
     nes->onAdd({});
-    assert(!nes->launcher && !nes->emulator.has_game());
+    assert(!nes->isLauncher() && !nes->emulator.has_game());
     plugin_instance = nullptr;
 }
 
@@ -493,7 +524,13 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     if (name) assert(rom.name && std::string(rom.name) == name);
     else assert(!rom.name);
     assert(std::string(rom.file) == file);
-    load_rom(*nes, rom.path());
+    const auto* expected = name ? &rom : nullptr;
+    nes->requestROM(rom.path());
+    nes->loading.wait();
+    nes->pollROM();
+    assert(!nes->activeBundledROM.load());
+    nes->handleNewROM();
+    assert(nes->activeBundledROM.load() == expected);
     assert(nes->emulator.rom_identity() == uint64_t(crc) + 1);
     nes->emulator.get_memory_buffer()[address] = 3;
     nes->emulator.save();
@@ -504,6 +541,7 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     restored->dataFromJson(saved);
     assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     assert(restored->emulator.get_rom_path() == rom.path());
+    assert(restored->activeBundledROM.load() == expected);
     assert(restored->emulator.get_memory_buffer()[address] == 6);
     restored->emulator.restore();
     assert(restored->emulator.get_memory_buffer()[address] == 3);
@@ -511,9 +549,15 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
         assert(hasPath(json_object_get(saved, key), uri));
     json_decref(saved);
 
+    load_rom(*restored, ".build/missing-bundled.nes");
+    assert(restored->activeBundledROM.load() == expected);
+    restored->onReset();
+    assert(!restored->activeBundledROM.load());
+
     // An externally loaded copy with identical bytes keeps its original path.
     const auto external = std::string("../") + file;
     load_rom(*nes, external);
+    assert(!nes->activeBundledROM.load());
     saved = nes->dataToJson();
     assert(hasPath(json_object_get(saved, "emulator"), external.c_str()));
     json_decref(saved);
@@ -1510,6 +1554,7 @@ int main(int argc, char** argv) {
     context.engine = new engine::Engine;
     context.event = new widget::EventState;
     contextSet(&context);
+    check_bundled_menu();
     check_keyboard();
     check_launcher();
     check_trash_dash_forms();

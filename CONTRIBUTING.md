@@ -185,8 +185,8 @@ Run `python3 demos/launcher/build.py` with cc65's `ca65` and `ld65` on
 committed binary. Keep its URI versioned when changing CPU addresses used
 by saved states.
 
-The launcher and **Load bundled example** share the named entries in
-`bundledROMs`. Use at most 20 characters from the launcher font per title.
+The launcher and **Load bundled ROM** follow `romMenu` order and skip
+entries absent from `bundledROMs`. Use at most 20 characters from the launcher font per title.
 RackNES writes the count at `$03FE` and the padded names at `$0400`.
 The ROM reads both controllers and writes a one-based selection at
 `$03FF`. Only the launcher forwards that byte to the UI at a frame

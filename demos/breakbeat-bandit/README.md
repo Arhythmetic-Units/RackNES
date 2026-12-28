@@ -1,6 +1,6 @@
 # Breakbeat Bandit
 
-Choose **Load bundled example > Breakbeat Bandit** in RackNES. Connect
+Choose **Load bundled ROM > Breakbeat Bandit** in RackNES. Connect
 **MIX** or patch **DMC** directly. The break starts at 164 BPM. The ROM
 plays 16 original drum slices on one DMC voice. Each hit cuts off the last.
 The sounds are synthesized at build time. There is no live audio input.

@@ -137,7 +137,8 @@ Both expanders use named assignments without typed codes or raw addresses.
     controller to browse and **A** or **Start** to launch. Panel buttons
     and CV gates both work. For keyboard control, click the screen and use
     **W/S** and **Enter**. Right-click for **Return to launcher** or
-    **Load bundled example**. Choose
+    **Load bundled ROM**. The menu groups cartridges by use and marks the
+    loaded title with a checkmark. Choose
     [Orbit 16](demos/orbit-16/README.md) for an instant sequence,
     [Breakbeat Bandit](demos/breakbeat-bandit/README.md) to chop drums,
     [Radio 1985](demos/radio-1985/README.md) to tune six shortwave stations,
