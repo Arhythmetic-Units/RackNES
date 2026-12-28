@@ -15,14 +15,14 @@ using Genie = CVGenie<8, 0>;
 struct Fixture {
     Genie genie;
     Module parent;
-    uint16_t messages[2][16] = {};
+    GenieRequest messages[2];
     Module::ProcessArgs args = {};
 
     Fixture() {
         parent.model = modelRackNES;
-        parent.rightExpander.producerMessage = messages[0];
-        parent.rightExpander.consumerMessage = messages[1];
-        genie.leftExpander.module = &parent;
+        parent.leftExpander.producerMessage = &messages[0];
+        parent.leftExpander.consumerMessage = &messages[1];
+        genie.rightExpander.module = &parent;
         assert(genie.requestedElement[0].is_lock_free());
         args.sampleRate = 48000.f;
         args.sampleTime = 1.f / args.sampleRate;
@@ -36,12 +36,12 @@ struct Fixture {
 
     uint16_t* process() {
         genie.process(args);
-        return static_cast<uint16_t*>(parent.rightExpander.producerMessage);
+        return static_cast<GenieRequest*>(parent.leftExpander.producerMessage)->pairs;
     }
 
     void flip() {
-        std::swap(parent.rightExpander.producerMessage,
-                  parent.rightExpander.consumerMessage);
+        std::swap(parent.leftExpander.producerMessage,
+                  parent.leftExpander.consumerMessage);
     }
 };
 

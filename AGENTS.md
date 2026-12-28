@@ -63,9 +63,10 @@ Follow the [architecture guidance](CONTRIBUTING.md#architecture) when changing
 module identities, saved JSON, game maps, or expander messages. Do not renumber
 existing Rack IDs, rename slugs, or reorder serialized game/location indices
 without an intentional compatibility plan and verification with existing
-patches. Preserve Input Genie's placement to RackNES's right, eight address/value
-pairs, and address-zero sentinel. Review buffer ownership, message flips,
-memory bounds, and disconnected inputs together.
+patches. Preserve Input Genie's placement to RackNES's left, eight address/value
+pairs, and address-zero sentinel. Keep Output Genie on the right.
+Review buffer ownership, message flips, memory bounds, and disconnected inputs
+together.
 
 ## Correctness And Real-Time Behavior
 

@@ -51,10 +51,19 @@ struct BitBend : Module {
     void process(const ProcessArgs& args) override {
         const bool bend = triggered(0);
         const bool restore = triggered(1);
-        auto* next = rightExpander.module;
-        if (!next || (next->model != modelRackNES && next->model != modelOutputGenie) ||
-            next->isBypassed()) return;
-        auto* request = static_cast<GenieReadRequest*>(next->leftExpander.producerMessage);
+        // Only the outward-facing Genie port owns a request buffer.
+        // Prefer the chain to our right if placed between two systems.
+        auto* right = rightExpander.module;
+        auto* left = leftExpander.module;
+        Expander* receiver = nullptr;
+        if (right && !right->isBypassed() &&
+            (right->model == modelRackNES || right->model == modelInputGenie))
+            receiver = &right->leftExpander;
+        else if (left && !left->isBypassed() &&
+                 (left->model == modelRackNES || left->model == modelOutputGenie))
+            receiver = &left->rightExpander;
+        if (!receiver) return;
+        auto* request = static_cast<GenieRequest*>(receiver->producerMessage);
         if (!request) return;
         *request = {};
         auto& message = request->bend;
@@ -75,7 +84,7 @@ struct BitBend : Module {
                 burst.start = random::u32();
             }
         }
-        next->leftExpander.messageFlipRequested = true;
+        receiver->messageFlipRequested = true;
     }
 };
 

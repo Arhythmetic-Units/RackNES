@@ -65,25 +65,30 @@ of **System Delexandra**. Both expanders use the same ten game maps, including
 manual for the full game list and cartridge limitations.
 
 <p align="center">
-  <img alt="CV Genie output expander with contrasting jack surrounds"
-       src="manual/CVGenie/img/Output.png" height="380px">
-  <img alt="RackNES between the two expanders"
-       src="manual/RackNES/img/Panel.png" height="380px">
   <img alt="CV Genie input expander"
        src="manual/CVGenie/img/Panel.png" height="380px">
+  <img alt="RackNES between the two expanders"
+       src="manual/RackNES/img/Panel.png" height="380px">
+  <img alt="CV Genie output expander"
+       src="manual/CVGenie/img/Output.png" height="380px">
 </p>
 
--   **Read on the left.** Put **CV Genie (Output)** against RackNES's left
+-   **Write on the left.** Put **CV Genie (Input)** against RackNES's left
+    edge. Use 0-10 V for continuous entries or rising triggers for toggles.
+-   **Read on the right.** Put **CV Genie (Output)** against RackNES's right
     edge. Each of eight rows sends 0-10 V for a continuous value or a gate
     for a toggle. Choose **Trigger on byte change** in a row menu for a
     1 ms pulse whenever its sampled value changes.
--   **Write on the right.** Put **CV Genie (Input)** against RackNES's right
-    edge. Use 0-10 V for continuous entries or rising triggers for toggles.
 -   **Use both together.** Select the running game separately on each
     expander, then assign named elements to rows. Try patching Player Coins
     through a change trigger to a drum while an LFO controls player position.
 
-The selector chooses a memory map. It cannot load or identify a ROM.
+**Upgrading an older patch?** Move Input Genie from the right to the left
+of RackNES. Its cables and assignments stay with the module.
+
+The arrows at each seam are dim when disconnected, amber while waiting for
+a ROM or a map, and green when both are present. Green does not verify that
+the map matches the ROM. The selector cannot load or identify a ROM.
 Both expanders use named assignments without typed codes or raw addresses.
 
 [Explore the CV Genie manual][CVGenie]

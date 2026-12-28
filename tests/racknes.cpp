@@ -43,10 +43,10 @@ static void check_output_genie() {
     OutputGenie output;
     input.model = modelInputGenie;
     output.model = modelOutputGenie;
-    nes->leftExpander.module = &output;
-    output.rightExpander.module = nes.get();
-    nes->rightExpander.module = &input;
-    input.leftExpander.module = nes.get();
+    nes->rightExpander.module = &output;
+    output.leftExpander.module = nes.get();
+    nes->leftExpander.module = &input;
+    input.rightExpander.module = nes.get();
     input.selectGame(PLUMBER);
     output.triggerOnChange[7].store(true);
     json_t* unassigned = output.dataToJson();
@@ -71,15 +71,24 @@ static void check_output_genie() {
         input.process(args);
         nes->processExpanders(args.frame);
         output.process(args);
-        flip(nes->leftExpander);
         flip(nes->rightExpander);
-        flip(output.rightExpander);
+        flip(nes->leftExpander);
+        flip(output.leftExpander);
+        flip(input.rightExpander);
         ++args.frame;
+    };
+    auto link = [](Module& module, int first, bool waiting, bool ready) {
+        assert(module.lights[first].getBrightness() == (waiting ? 1.f : 0.f));
+        assert(module.lights[first + 1].getBrightness() == (ready ? 1.f : 0.f));
     };
     auto volts = [&](int row) { return output.outputs[row].getVoltage(); };
     for (int i = 0; i < 3; ++i) step();
     assert(volts(0) == 0.f && volts(7) == 0.f);
 
+    link(input, InputGenie::LINK, true, false);
+    link(output, OutputGenie::LINK, true, false);
+    link(*nes, RackNES::INPUT_LINK, true, false);
+    link(*nes, RackNES::OUTPUT_LINK, true, false);
     const char* path = ".build/output-genie.nes";
     sram_write_fixture(path, sram_image(2));
     load_rom(*nes, path);
@@ -90,6 +99,17 @@ static void check_output_genie() {
     step();
     for (int row = 0; row < 7; row++) assert(volts(row) == 5.f);
     assert(volts(7) == 0.f && ram[0x0e] == 6);
+    link(input, InputGenie::LINK, false, true);
+    link(output, OutputGenie::LINK, false, true);
+    link(*nes, RackNES::INPUT_LINK, false, true);
+    link(*nes, RackNES::OUTPUT_LINK, false, true);
+    input.selectGame(-1);
+    step();
+    step();
+    link(input, InputGenie::LINK, true, false);
+    link(*nes, RackNES::INPUT_LINK, true, false);
+    link(*nes, RackNES::OUTPUT_LINK, false, true);
+    input.selectGame(PLUMBER);
     input.selectElement(0, 0);
     input.inputs[0].channels = 1;
     input.inputs[0].setVoltage(10.f);
@@ -131,17 +151,37 @@ static void check_output_genie() {
     step();
     step();
     assert(volts(0) == 10.f);
-    output.rightExpander.module = nullptr;
+    output.leftExpander.module = nullptr;
     output.process(args);
     assert(volts(0) == 0.f);
 
-    auto* request = static_cast<GenieReadRequest*>(nes->leftExpander.consumerMessage);
-    request->address[0] = 0x800;
-    request->address[1] = 0xffff;
-    request->address[2] = 0x7ff;
+    auto* request = static_cast<GenieRequest*>(nes->rightExpander.consumerMessage);
+    request->pairs[0] = 0x800;
+    request->pairs[2] = 0xffff;
+    request->pairs[4] = 0x7ff;
     nes->processExpanders(args.frame);
-    auto* reply = static_cast<GenieReadReply*>(output.rightExpander.producerMessage);
+    auto* reply = static_cast<GenieReply*>(output.leftExpander.producerMessage);
     assert(!reply->address[0] && !reply->address[1] && reply->address[2] == 0x7ff);
+
+    // A backwards pair must neither light up nor send data into the wrong buffer.
+    input.rightExpander.module = nullptr;
+    input.leftExpander.module = nes.get();
+    output.rightExpander.module = nes.get();
+    nes->leftExpander.module = &output;
+    nes->rightExpander.module = &input;
+    input.inputs[0].channels = 1;
+    ram[0x0e] = 3;
+    for (int i = 0; i < 3; ++i) {
+        ++args.frame;
+        input.process(args);
+        output.process(args);
+        nes->processExpanders(args.frame);
+    }
+    assert(ram[0x0e] == 3 && volts(0) == 0.f);
+    link(input, InputGenie::LINK, false, false);
+    link(output, OutputGenie::LINK, false, false);
+    link(*nes, RackNES::INPUT_LINK, false, false);
+    link(*nes, RackNES::OUTPUT_LINK, false, false);
 }
 
 /// Exercise the UI/engine boundary with an original looping test cartridge.
@@ -878,8 +918,10 @@ int main(int argc, char** argv) {
     check_keyboard();
     check_output_genie();
     check_bend_targets();
-    check_bit_bend(false);
-    check_bit_bend(true);
+    for (bool onLeft : {false, true}) {
+        check_bit_bend(false, onLeft);
+        check_bit_bend(true, onLeft);
+    }
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {
@@ -936,10 +978,12 @@ int main(int argc, char** argv) {
             assert(held[0] == 73 && held[NES::Emulator::SCREEN_BYTES - 1] == 29);
         }
         assert(module->readScreen()[0] == 20);
-        Module genie;
+        InputGenie genie;
         genie.model = modelInputGenie;
-        module->rightExpander.module = &genie;
-        auto* message = static_cast<uint16_t*>(module->rightExpander.consumerMessage);
+        module->leftExpander.module = &genie;
+        auto* writes = static_cast<GenieRequest*>(module->leftExpander.consumerMessage);
+        writes->frame = 0;
+        auto* message = writes->pairs;
         auto* ram = module->emulator.get_memory_buffer();
         message[0] = 0x0046;
         message[1] = 2;
@@ -951,9 +995,13 @@ int main(int argc, char** argv) {
         message[7] = 7;
         message[8] = 0x0046;
         message[9] = 1;  // A later row wins when addresses coincide.
-        module->processExpanders(0);
+        module->processExpanders(1);
         assert(ram[0x46] == 1 && ram[0x7FF] == 255);
         for (int row = 0; row < 8; row++) assert(message[2 * row] == 0);
+        message[0] = 0x46;
+        ram[0x46] = 3;
+        module->processExpanders(2);
+        assert(ram[0x46] == 3);  // Stale writes cannot replay.
         module.reset();
     }
     std::puts("RackNES: controller state, mapper headers/CHR/AxROM/MMC2/MMC3, IRQs, MMC1 RAM/host, palette/NTSC, snapshots, failed loads, and RAM bounds passed");

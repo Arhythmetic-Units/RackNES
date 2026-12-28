@@ -222,7 +222,10 @@
     for Select. Press Esc to release focus. Panel buttons and gates stay
     active. The patch saves the player and key assignments. Choose
     Keyboard > Restore defaults to return to Player 1 and the default keys.
--   Add CV Genie (Output) to the left of RackNES. Read eight game variables
+-   **Breaking placement change.** Move CV Genie (Input) to the left of
+    RackNES in existing patches. The two panels now have mirrored rows,
+    direction labels and paired arrows that show connection status.
+-   Add CV Genie (Output) to the right of RackNES. Read eight game variables
     as voltages, gates or change triggers alongside CV Genie (Input).
 -   Add Bit Bend for triggered memory and sound register changes, SAVE
     recovery and five video filters. Connect directly or through Output Genie.

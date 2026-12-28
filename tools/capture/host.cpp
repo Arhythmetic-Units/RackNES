@@ -16,6 +16,7 @@ namespace capture_host {
 using namespace rack;
 
 void initialize(Context& context) {
+    settings::threadCount = 1;
     context.engine = new engine::Engine;
     context.engine->setSampleRate(48000.f);
     context.event = new widget::EventState;

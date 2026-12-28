@@ -53,7 +53,7 @@ static void check_bend_targets() {
     assert(render(99) == composite);
 }
 
-static void check_bit_bend(bool relay) {
+static void check_bit_bend(bool relay, bool onLeft) {
     std::unique_ptr<RackNES> nes(new RackNES);
     BitBend bend;
     OutputGenie output;
@@ -64,12 +64,23 @@ static void check_bit_bend(bool relay) {
     output.model = modelOutputGenie;
     output.id = 92;
     input.model = modelInputGenie;
-    nes->rightExpander.module = &input;
-    input.leftExpander.module = nes.get();
-    output.rightExpander.module = nes.get();
-    output.leftExpander.module = &bend;
-    nes->leftExpander.module = relay ? static_cast<Module*>(&output) : &bend;
-    bend.rightExpander.module = relay ? static_cast<Module*>(&output) : nes.get();
+    input.id = 93;
+    nes->id = 94;
+    auto connect = [](Module& left, Module& right) {
+        left.rightExpander.module = &right;
+        right.leftExpander.module = &left;
+    };
+    const bool hasInput = relay || !onLeft;
+    const bool hasOutput = relay || onLeft;
+    if (hasInput) connect(input, *nes);
+    if (hasOutput) connect(*nes, output);
+    if (onLeft) {
+        if (relay) connect(bend, input);
+        else connect(bend, *nes);
+    } else {
+        if (relay) connect(output, bend);
+        else connect(*nes, bend);
+    }
     input.selectGame(PLUMBER);
     input.selectElement(0, 0);
     output.selectGame(PLUMBER);
@@ -85,9 +96,11 @@ static void check_bit_bend(bool relay) {
     };
     auto step = [&]() {
         bend.process(args);
-        if (relay) output.process(args);
+        if (hasOutput) output.process(args);
         nes->processExpanders(args.frame);
-        input.process(args);
+        if (hasInput) input.process(args);
+        flip(input.leftExpander);
+        flip(input.rightExpander);
         flip(output.leftExpander);
         flip(output.rightExpander);
         flip(nes->leftExpander);
@@ -131,7 +144,11 @@ static void check_bit_bend(bool relay) {
     step();
     bend.params[BitBend::BEND].setValue(1);
     for (int i = 0; i < 5; ++i) step();
-    assert(ram[14] == 6);
+    if (hasInput) assert(ram[14] == 6);
+    if (relay) {
+        assert(input.lights[InputGenie::LINK + 1].getBrightness() == 1.f);
+        assert(output.lights[OutputGenie::LINK + 1].getBrightness() == 1.f);
+    }
     if (relay) assert(output.outputs[0].getVoltage() == 5.f);
     nes->emulator.restore();
     assert(std::count(ram, ram + 2048, 0) == 2048);
@@ -142,9 +159,12 @@ static void check_bit_bend(bool relay) {
     ram[14] = 0;
     bend.params[BitBend::BEND].setValue(1);
     step();
-    nes->leftExpander.module = nullptr;
+    if (relay) step();
+    auto& side = onLeft ? nes->leftExpander : nes->rightExpander;
+    auto* previous = side.module;
+    side.module = nullptr;
     nes->processExpanders(args.frame++);
-    nes->leftExpander.module = relay ? static_cast<Module*>(&output) : &bend;
+    side.module = previous;
     nes->processExpanders(args.frame);
     assert(std::count(ram, ram + 2048, 0) == 2048);
 }
