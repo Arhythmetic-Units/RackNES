@@ -59,7 +59,7 @@ through its own effects chain.
 CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
 of **System Delexandra**. Both expanders support Orbit 16, Breakbeat Bandit,
-Radio 1985 and 100 games, including
+Radio 1985, Raster Dreams and 100 games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact
@@ -90,6 +90,11 @@ through a change trigger before experimenting with writes.
 120 BPM at normal speed. On Output Genie, patch **Lead Pitch** to a V/oct
 input and **Lead Gate** to an envelope. All three pitches use 0 V for C4.
 [See all eight inputs and outputs](demos/orbit-16/README.md#cv-genie).
+
+**Try Raster Dreams.** Follow pairs of sonar tones through a sea of sleeping
+creatures. Each one adds a part to the music. Patch **In Reach** to **Impulse**
+to wake them as you pass.
+[Explore the controls and outputs](demos/raster-dreams/README.md#cv-genie).
 
 **Try Radio 1985.** Each load varies the music and reception.
 Sweep **Dial** with a slow 0-10 V LFO. Send **Station
@@ -132,6 +137,7 @@ Both expanders use named assignments without typed codes or raw addresses.
     [Orbit 16](demos/orbit-16/README.md) for an instant sequence,
     [Breakbeat Bandit](demos/breakbeat-bandit/README.md) to chop drums,
     [Radio 1985](demos/radio-1985/README.md) to tune six shortwave stations,
+    [Raster Dreams](demos/raster-dreams/README.md) to explore by ear,
     or [Trash Dash](demos/trash-dash/README.md) for a raccoon platformer.
     For your own cartridge, choose **Load ROM** or drop a `.nes` file onto
     the panel.

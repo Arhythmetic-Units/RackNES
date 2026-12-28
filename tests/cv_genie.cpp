@@ -337,9 +337,10 @@ void check_catalog() {
         "The Rocketeer",
         "Orbit 16",
         "Radio 1985",
-        "Breakbeat Bandit"
+        "Breakbeat Bandit",
+        "Raster Dreams"
     };
-    static_assert(NUM_GAMES == 103, "Update the catalog coverage checks");
+    static_assert(NUM_GAMES == 104, "Update the catalog coverage checks");
     static_assert(sizeof(expected_names) / sizeof(*expected_names) == NUM_GAMES,
         "Check every saved game ID");
     assert(games[PLUMBER].count == 53 && games[TUNIC].count == 55);
@@ -421,6 +422,8 @@ void check_catalog() {
                 assert(message[1] == parameter->maximum);
             }
             json_t* saved = f.genie.dataToJson();
+            if (game == RASTER_DREAMS)
+                assert(json_integer_value(json_object_get(saved, "Game")) == 104);
             if (game == RADIO_1985)
                 assert(json_integer_value(json_object_get(saved, "Game")) == 103);
             Fixture restored;
@@ -490,7 +493,7 @@ void check_rom_selection() {
         0x8927FD4C, 0xB3783F2A, 0xAA20F73D, 0x86670C93, 0xFDF4569B,
         0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
         0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC, 0xB976907C, 0x66DCBAC3,
-        0x4CD04D58
+        0x4CD04D58, 0x5C3AC50C
     };
     static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;
@@ -520,7 +523,7 @@ void check_rom_selection() {
         output.process(f.args);
         assert(output.gameMap.gameId == static_cast<int>(game));
         assert(read.pairs[0] == 0);
-        for (unsigned index = 0; index < games[game].count; ++index) {
+        for (unsigned index = 0; index < output.gameMap.getNumCheats(); ++index) {
             const auto& parameter = *output.gameMap.getParameter(index);
             output.selectElement(0, index);
             sample->address[0] = parameter.address;
@@ -553,7 +556,7 @@ void check_rom_selection() {
     json_decref(override_data);
     output.process(f.args);
     assert(output.gameMap.gameId == MEGA_MAN_3 && read.pairs[0] == 0x073B);
-    assert(f.genie.gameMap.gameId == BREAKBEAT_BANDIT);
+    assert(f.genie.gameMap.gameId == RASTER_DREAMS);
     sample->romIdentity = 1;
     output.process(f.args);
     assert(output.gameMap.gameId == -1 && read.pairs[0] == 0);

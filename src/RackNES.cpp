@@ -50,7 +50,10 @@ static constexpr BundledROM bundledROMs[] = {
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     // Existing snapshots resume at addresses in the original program.
     {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"},
-    {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"}
+    {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"},
+    {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
+    {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
+    {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"}
 };
 
 static json_t* cartridgeData(json_t* state) {

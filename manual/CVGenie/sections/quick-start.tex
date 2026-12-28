@@ -109,3 +109,36 @@ Rewind & Noise Level & Includes drums and interference \\
 Try \textbf{Trigger on byte change} on Nearest Station to strike a drum
 each time the dial crosses into a new station's range. Use Station Lock
 as a gate to hear the same sweep as six separate windows of sound.
+
+\subsection{Explore Raster Dreams}
+Patch two slow 0--10~V LFOs at different rates to X and Y. The white
+diamond stays centered as you travel. When the particle ring brightens,
+send a trigger to Impulse to wake a creature. Connect In Reach to Impulse
+to let the patch do this on its own.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Output & Signal \\
+\midrule
+In Reach & High near a sleeping creature \\
+Awakened & One video frame per discovery \\
+Awake Count & 1.25~V per creature, up to 10~V \\
+All Awake & High after the eighth discovery until restart \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Patch Awakened to an envelope and Awake Count to a filter cutoff.
+Motion X and Motion Y include your controller movements. Energy falls
+from 10~V after each sonar call. Each creature adds a part to the music
+on DMC. Listen to the full arrangement after the last discovery, then
+press Start to put the creatures back to sleep.
+
+Scene selects a pitch register and clock subdivision. Palette changes
+colors. Depth and Warp adjust the size and spacing of the particle ring.
+Rate sets the speed of the animation and its Phase, Sine and Cosine
+outputs. At 5~V the animation stops and you can still navigate by ear.
+Cycle fires at each phase wrap. Event fires on subdivisions and sonar
+calls. Both gates last one video frame.

@@ -304,6 +304,79 @@ static void check_synth_genies() {
     send(5, 5.f);
     run(2400);
     assert(volts(5) == 0.f && volts(7) == 0.f && volts(3) == 10.f);
+
+    load_rom(*nes, bundledROMs[6].path());
+    run(12000);
+    ram = nes->emulator.get_memory_buffer();
+    assert(input.gameMap.gameId == RASTER_DREAMS && output.gameMap.gameId == RASTER_DREAMS);
+    const float raster[] = {10.f, 10.f, 5.f, 0.f, 10.f, 0.f, 10.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, raster[row]);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(18000);
+    assert(ram[0x60] == 7 && ram[0x61] == 15 && ram[0x62] == 8);
+    assert(!ram[0x63] && ram[0x64] == 255 && !ram[0x65] && ram[0x66] == 255);
+    const auto phase = ram[0x70];
+    run(3200);
+    assert(ram[0x70] == phase && !volts(6) && !volts(7));
+    for (int row = 0; row < 5; ++row)
+        assert(std::abs(volts(row) - ram[0x70 + row] * 10.f / 255) < 0.001f);
+    send(7, 5.f);
+    run(1600);
+    assert(volts(5) > 9.f);
+    run(28000);
+    assert(!volts(5) && !ram[0x67]);  // Held high through the entire decay.
+    send(2, 10.f);
+    int wraps = 0;
+    int events = 0;
+    bool wasCycle = false;
+    bool wasEvent = false;
+    for (int i = 0; i < 40000; ++i) {
+        sample();
+        if (volts(6) && !wasCycle) ++wraps;
+        if (volts(7) && !wasEvent) ++events;
+        wasCycle = volts(6);
+        wasEvent = volts(7);
+    }
+    assert(wraps >= 1 && wraps <= 2 && events >= 12 && events <= 13);
+    send(2, 0.f);
+    run(1600);
+    const auto reverse = ram[0x70];
+    run(1600);
+    assert(ram[0x70] == static_cast<uint8_t>(reverse - 16));
+
+    // Visit every eye through the two position cables. Only a fresh ping
+    // within reach should light a diamond, even with the tide stopped.
+    send(2, 5.f);
+    for (int row = 0; row < 4; ++row) output.selectElement(row, 8 + row);
+    const int sites[][2] = {
+        {158, 109}, {198, 41}, {74, 53}, {26, 113},
+        {94, 164}, {42, 224}, {158, 220}, {230, 160}
+    };
+    for (int i = 0; i < 8; ++i) {
+        send(7, 0.f);
+        send(3, sites[i][0] * 10.f / 255);
+        send(4, sites[i][1] * 10.f / 255);
+        run(2400);
+        assert(volts(1) == 10.f && volts(0) == i * 1.25f);
+        send(7, 5.f);
+        int highSamples = 0;
+        for (int j = 0; j < 2400; ++j) {
+            sample();
+            if (volts(2)) ++highSamples;
+        }
+        assert(highSamples >= 780 && highSamples <= 820);
+        assert(volts(1) == 0.f && volts(0) == (i + 1) * 1.25f);
+        assert(volts(3) == (i == 7 ? 10.f : 0.f));
+    }
+    press(RackNES::INPUT_PLAYER1_START);
+    run(1600);
+    assert(!volts(0) && !volts(3));
+
     plugin_instance = nullptr;
 }
 
@@ -1301,6 +1374,14 @@ int main(int argc, char** argv) {
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
+    check_bundled_state(bundledROMs[6], "Raster Dreams", "racknes://raster-dreams-score",
+                        "demos/raster-dreams/RasterDreams.nes", 0x5C3AC50C, 0x65);
+    check_bundled_state(bundledROMs[7], nullptr, "racknes://raster-dreams-sonar",
+                        "demos/raster-dreams/RasterDreamsSonar.nes", 0xE1D03BE8, 0x65);
+    assert(gameForCRC(0xE1D03BE8) == RASTER_DREAMS);
+    check_bundled_state(bundledROMs[8], nullptr, "racknes://raster-dreams",
+                        "demos/raster-dreams/RasterDreamsClassic.nes", 0x65258BA5, 0x65);
+    assert(gameForCRC(0x65258BA5) == RASTER_DREAMS);
     check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
     check_bundled_state(bundledROMs[3], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",

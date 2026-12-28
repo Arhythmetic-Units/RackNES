@@ -15,6 +15,13 @@ DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBandit.nes
 DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBanditClassic.nes
 DISTRIBUTABLES += demos/breakbeat-bandit/main.s demos/breakbeat-bandit/build.py
 DISTRIBUTABLES += demos/breakbeat-bandit/cartridge.cfg demos/breakbeat-bandit/README.md
+DISTRIBUTABLES += demos/raster-dreams/check.py
+DISTRIBUTABLES += demos/raster-dreams/RasterDreamsSonar.nes demos/raster-dreams/sonar.cfg
+DISTRIBUTABLES += demos/raster-dreams/RasterDreamsClassic.nes
+DISTRIBUTABLES += demos/raster-dreams/classic/main.s demos/raster-dreams/classic/cartridge.cfg
+DISTRIBUTABLES += demos/raster-dreams/classic/build.py
+DISTRIBUTABLES += demos/raster-dreams/RasterDreams.nes demos/raster-dreams/main.s
+DISTRIBUTABLES += demos/raster-dreams/build.py demos/raster-dreams/cartridge.cfg demos/raster-dreams/README.md
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
 # Include the cartridge's corresponding source and shared graphics helpers.
