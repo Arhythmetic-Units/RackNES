@@ -40,6 +40,8 @@ class ROM {
     /// Exact-size SRAM eligibility for supported battery-backed layouts.
     bool raw_sram_supported = false;
 
+    uint32_t payload_crc = 0;
+
     /// the path to the ROM file on disk
     std::string rom_path;
     /// the PRG ROM
@@ -98,11 +100,26 @@ class ROM {
         prg_rom.resize(header[4] * 0x4000);
         if (!file.read(reinterpret_cast<char*>(prg_rom.data()), prg_rom.size())) return false;
         chr_rom.resize(header[5] * 0x2000);
-        return chr_rom.empty() ||
-            file.read(reinterpret_cast<char*>(chr_rom.data()), chr_rom.size());
+        if (!chr_rom.empty() &&
+            !file.read(reinterpret_cast<char*>(chr_rom.data()), chr_rom.size())) return false;
+
+        // Compute CRC-32 once during preparation, excluding the iNES header.
+        uint32_t crc = 0xFFFFFFFFu;
+        for (const auto* data : {&prg_rom, &chr_rom}) {
+            for (auto byte : *data) {
+                crc ^= byte;
+                for (int bit = 0; bit < 8; ++bit)
+                    crc = (crc >> 1) ^ ((crc & 1) ? 0xEDB88320u : 0u);
+            }
+        }
+        payload_crc = ~crc;
+        return true;
     }
 
  public:
+    /// CRC-32 of the declared PRG and CHR bytes in file order.
+    uint32_t get_payload_crc() const { return payload_crc; }
+
     /// Structural preflight only. Mapper support is checked by Cartridge.
     static bool is_valid_rom(const std::string& path) {
         std::ifstream file(path, std::ios::binary);

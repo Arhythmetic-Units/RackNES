@@ -143,6 +143,11 @@ class Emulator {
     ///
     inline bool has_game() const { return cartridge != nullptr; }
 
+    /// Zero for an empty slot, otherwise the payload CRC plus one.
+    uint64_t rom_identity() const {
+        return cartridge ? uint64_t(cartridge->get_payload_crc()) + 1 : 0;
+    }
+
     /// Engine-side SRAM interface; UI code must use the bounded mailbox.
     void invalidate_sram_requests() { ++cartridge_generation; }
     uint64_t get_cartridge_generation() const { return cartridge_generation; }

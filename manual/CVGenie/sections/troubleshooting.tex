@@ -1,9 +1,16 @@
 \manualchapter{Troubleshooting and further reading}{sec:troubleshooting}
 \begin{description}
+\item[The game runs but the display says No Game Selected.]
+Place Input against the left edge of RackNES or Output against the right.
+Compare your revision
+with the \hyperref[sec:maps]{supported releases}. If you know the map is
+compatible, click the display and choose it manually.
+\item[The display shows a different game.]
+A saved or manual choice can override detection. Click the display to
+correct it. To start over, initialize CV Genie. This clears all rows.
 \item[Nothing changes in the game.]
-Put Input Genie immediately to the left of RackNES, load a game, select the
-matching map, and assign the connected row. Check that the scene uses the
-chosen variable. Some values are quickly overwritten by game logic.
+Check the row assignment and cable. Try active play instead of a menu.
+Some values are quickly overwritten by game logic.
 \item[The rows became Unassigned after changing games.]
 Each map has its own set of elements. Choose assignments from the new map;
 existing cables can stay connected while rows are inactive.

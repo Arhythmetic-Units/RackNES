@@ -73,6 +73,26 @@ enum GameIds {
     NUM_GAMES
 };
 
+/// No-Intro headerless (.unh) CRC-32 values for original US cartridges
+/// and Super Mario Bros. (World). See libretro-database/metadat/no-intro.
+inline int gameForCRC(uint32_t crc) {
+    switch (crc) {
+        case 0xD445F698: return PLUMBER;
+        case 0x3FE272FB:
+        case 0xEAF7ED72: return TUNIC;
+        case 0x6EE4BB0A: return MEGA_MAN;
+        case 0x0FCFC04D: return MEGA_MAN_2;
+        case 0x0AC1AA8F:
+        case 0xB668C7FC: return CASTLEVANIA;
+        case 0xC471E42D: return CASTLEVANIA_2;
+        case 0xF6035030: return CONTRA;
+        case 0x70080810: return METROID;
+        case 0x7C4A72D8: return NINJA_GAIDEN;
+        case 0x1394F57E: return TETRIS;
+        default: return -1;
+    }
+}
+
 /// the number of parameters for each supported game
 static constexpr unsigned PARAMETER_COUNTS[NUM_GAMES] = {
     53, 55, 10, 7, 5, 5, 10, 7, 5, 5

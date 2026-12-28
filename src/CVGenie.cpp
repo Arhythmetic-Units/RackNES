@@ -51,6 +51,8 @@ struct CVGenie : Module {
 
     /// Container for maps of game-specific memory locations
     GameMap gameMap;
+    /// Engine-owned binding. A manual or legacy selection can precede a ROM.
+    uint64_t boundROM = 0;
     /// Engine-owned selections, published atomically for UI labels and menus.
     std::atomic<int> memLoc[8];
 
@@ -172,6 +174,7 @@ struct CVGenie : Module {
 
     /// Reset module to initialized state.
     void onReset() final {
+        boundROM = 0;
         gameMap.setGame(-1);
         clearRows();
         for (auto& mode : triggerOnChange) mode.store(false);
@@ -207,13 +210,21 @@ struct CVGenie : Module {
 
     /// Exchange a request and reply without reading another module's live state.
     void process(const ProcessArgs& args) final {
-        processSelections();
         auto& side = INPUTS ? rightExpander : leftExpander;
         auto* parent = side.module;
         const bool connected = parent && parent->model == modelRackNES && !parent->isBypassed();
         const auto* reply = static_cast<const GenieReply*>(side.consumerMessage);
-        const bool ready = connected && reply->source == parent->id &&
-            reply->frame == args.frame - 1 && reply->ready && gameMap.gameId.load() >= 0;
+        const bool fresh = connected && reply->source == parent->id &&
+            reply->frame == args.frame - 1;
+        const uint64_t rom = fresh ? reply->romIdentity : 0;
+        if (rom && rom != boundROM) {
+            // Preserve an explicit preselection or legacy patch on first attachment.
+            if (boundROM || gameMap.gameId.load() < 0)
+                selectGame(gameForCRC(static_cast<uint32_t>(rom - 1)));
+            boundROM = rom;
+        }
+        processSelections();
+        const bool ready = fresh && reply->ready && gameMap.gameId.load() >= 0;
         setGenieLink(&lights[LINK], connected, ready);
         if (!connected) {
             for (int row = 0; row < OUTPUTS; row++) {
@@ -225,6 +236,7 @@ struct CVGenie : Module {
         auto& receiver = INPUTS ? parent->leftExpander : parent->rightExpander;
         auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
         if (!request) return;
+        request->romIdentity = rom;
         request->source = id;
         request->frame = args.frame;
         request->selected = gameMap.gameId.load() >= 0;
@@ -278,6 +290,8 @@ struct CVGenie : Module {
         processSelections();
         json_t* rootJ = json_object();
         json_object_set_new(rootJ, "Game", json_integer(gameMap.gameId.load()));
+        if (boundROM)
+            json_object_set_new(rootJ, "ROM CRC32", json_integer(boundROM - 1));
         json_t* memLocationsJ = json_array();
         for (int i = 0; i < 8; i++) {
             json_t* locationJ = json_object();
@@ -300,6 +314,10 @@ struct CVGenie : Module {
         const json_int_t game = json_integer_value(gameJ);
         if (game < (OUTPUTS ? -1 : 0) || game >= NUM_GAMES) return;
         selectGame(static_cast<int>(game));
+        json_t* crc = json_object_get(rootJ, "ROM CRC32");
+        if (json_is_integer(crc) && json_integer_value(crc) >= 0 &&
+            json_integer_value(crc) <= UINT32_MAX)
+            boundROM = static_cast<uint64_t>(json_integer_value(crc)) + 1;
         json_t* locationsJ = json_object_get(rootJ, "Memory Locations");
         for (int row = 0; row < 8; row++) {
             json_t* locationJ = json_array_get(locationsJ, row);

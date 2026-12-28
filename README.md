@@ -78,16 +78,24 @@ manual for the full game list and cartridge limitations.
     edge. Each of eight rows sends 0-10 V for a continuous value or a gate
     for a toggle. Choose **Trigger on byte change** in a row menu for a
     1 ms pulse whenever its sampled value changes.
--   **Use both together.** Select the running game separately on each
-    expander, then assign named elements to rows. Try patching Player Coins
+-   **Use both together.** Check the detected game on each expander,
+    then assign named elements to rows. Try patching Player Coins
     through a change trigger to a drum while an LFO controls player position.
+
+**Automatic game selection.** Both expanders select a map when you attach
+them or load a [recognized cartridge](docs/game-maps.md#automatic-map-selection).
+RackNES checks the ROM contents, so renaming the file has no effect.
+If you see **No Game Selected**, click the top display to choose a compatible
+map. You can override either expander independently. A patch remembers your
+choice for that ROM. Switching maps clears all eight assignments on that
+expander. Reloading the same ROM keeps them.
 
 **Upgrading an older patch?** Move Input Genie from the right to the left
 of RackNES. Its cables and assignments stay with the module.
 
 The arrows at each seam are dim when disconnected, amber while waiting for
 a ROM or a map, and green when both are present. Green does not verify that
-the map matches the ROM. The selector cannot load or identify a ROM.
+the map matches the ROM.
 Both expanders use named assignments without typed codes or raw addresses.
 
 [Explore the CV Genie manual][CVGenie]
@@ -142,7 +150,7 @@ CV Genie's curated game maps are separate from RackNES's broader ROM support.
 | Play alongside a sequencer | Send a repeating gate to Player 1 A. Click the screen and steer with WASD. Leave O released so the gate can pulse A. |
 | Repeat a game moment | Press SAVE, then send slow triggers to LOAD. Each trigger restores the one stored machine state. |
 | Drive a sequencer from the game | Route CLK through a clock divider. Changing emulation speed changes the frame-clock output too. |
-| Move a game element with CV | Load Super Mario Bros., attach CV Genie, select the matching map, and assign Player Horizontal Screen Position to a row. Sweep a 0-10 V source slowly. |
+| Move a game element with CV | Load Super Mario Bros., attach CV Genie, check the game display, and assign Player Horizontal Screen Position to a row. Sweep a 0-10 V source slowly. |
 
 The clock CV input changes execution speed; it does not synchronize to
 incoming tempo pulses or provide calibrated pitch tracking. SAVE/LOAD

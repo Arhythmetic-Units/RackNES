@@ -63,6 +63,11 @@ complete emulator or UI validation.
     randomize/reset, finite and non-finite voltage inputs, nonzero endpoints,
     ordinary and descending toggles, one write per edge across buffer flips,
     saved toggle state, malformed JSON, and oversized location arrays.
+-   Automatic map selection: the Genie fixture supplies all 12 recognized
+    checksums and an unknown checksum. It checks map changes, manual choices,
+    legacy patches, and stale row requests. The RackNES fixture checks the
+    PRG and CHR checksum of a synthetic cartridge, publication on load and
+    patch restore, failed replacement, reset, and stale write rejection.
 -   Patch compatibility: restore the existing Genie data from
     `patches/debugCVGenie.vcv`, preserving its game and location indices. The
     fixture's audio settings and ROM path are not used. Generated legacy JSON

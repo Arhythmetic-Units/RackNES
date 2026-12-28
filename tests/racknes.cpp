@@ -32,6 +32,28 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "ntsc.hpp"
 #include "accuracy.hpp"
 
+/// Verify the published identity against an independent CRC of PRG + CHR.
+static void check_rom_identity() {
+    const char* path = ".build/identity.nes";
+    auto image = sram_image(0);
+    image.back() = 99;
+    sram_write_fixture(path, image);
+    std::unique_ptr<RackNES> module(new RackNES);
+    load_rom(*module, path);
+    const uint64_t expected = 0x1067A8ABULL + 1;
+    assert(module->emulator.rom_identity() == expected);
+    module->pollROM();
+    load_rom(*module, ".build/missing-identity.nes");
+    assert(module->emulator.rom_identity() == expected);
+    json_t* patch = module->dataToJson();
+    module->onReset();
+    assert(module->emulator.rom_identity() == 0);
+    module->dataFromJson(patch);
+    json_decref(patch);
+    assert(module->emulator.rom_identity() == expected);
+    assert(std::remove(path) == 0);
+}
+
 /// Exercise both production expanders with Rack's end-of-sample buffer flips.
 static void check_output_genie() {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -92,6 +114,12 @@ static void check_output_genie() {
     load_rom(*nes, path);
     auto* ram = nes->emulator.get_memory_buffer();
     ram[0x0e] = 6;
+    step();
+    assert(volts(0) == 0.f);
+    step();
+    // The first request carrying the new ROM identity must reach RackNES
+    // and its reply must reach the output before any voltage is published.
+    assert(volts(0) == 0.f);
     step();
     assert(volts(0) == 0.f);
     step();
@@ -160,6 +188,25 @@ static void check_output_genie() {
     nes->processExpanders(args.frame);
     auto* reply = static_cast<GenieReply*>(output.leftExpander.producerMessage);
     assert(!reply->address[0] && !reply->address[1] && reply->address[2] == 0x7ff);
+
+    // Both sides follow a fresh reply. Reject stale frames and wrong senders.
+    output.leftExpander.module = nes.get();
+    auto* inputReply = static_cast<GenieReply*>(input.rightExpander.consumerMessage);
+    auto* outputReply = static_cast<GenieReply*>(output.leftExpander.consumerMessage);
+    inputReply->romIdentity = outputReply->romIdentity = 0xF6035030ULL + 1;
+    inputReply->frame = args.frame - 2;
+    outputReply->source = nes->id + 1;
+    input.process(args);
+    output.process(args);
+    assert(input.gameMap.gameId == PLUMBER && output.gameMap.gameId == TUNIC);
+    inputReply->frame = outputReply->frame = args.frame - 1;
+    inputReply->source = outputReply->source = nes->id;
+    input.process(args);
+    output.process(args);
+    assert(input.gameMap.gameId == CONTRA && output.gameMap.gameId == CONTRA);
+    assert(input.memLoc[0] == -1 && output.memLoc[0] == -1 && volts(0) == 0.f);
+    assert(output.triggerOnChange[7].load());
+    output.leftExpander.module = nullptr;
 
     // A backwards pair must neither light up nor send data into the wrong buffer.
     input.rightExpander.module = nullptr;
@@ -914,6 +961,7 @@ int main(int argc, char** argv) {
     context.event = new widget::EventState;
     contextSet(&context);
     check_keyboard();
+    check_rom_identity();
     check_output_genie();
     {
         std::unique_ptr<RackNES> module(new RackNES);
@@ -978,6 +1026,12 @@ int main(int argc, char** argv) {
         writes->frame = 0;
         auto* message = writes->pairs;
         auto* ram = module->emulator.get_memory_buffer();
+        writes->romIdentity = 1;
+        message[0] = 0x0046;
+        message[1] = ram[0x46] ^ 1;
+        module->processExpanders(1);
+        assert(message[0] == 0 && ram[0x46] != message[1]);
+        writes->romIdentity = module->emulator.rom_identity();
         message[0] = 0x0046;
         message[1] = 2;
         message[2] = 0x07FF;

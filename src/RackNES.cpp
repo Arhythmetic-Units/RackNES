@@ -502,7 +502,9 @@ struct RackNES : Module {
         const bool connected = neighbor && !neighbor->isBypassed() &&
             neighbor->model == (writing ? modelInputGenie : modelOutputGenie);
         auto* request = static_cast<GenieRequest*>(side.consumerMessage);
-        const bool fresh = connected && request->source == neighbor->id &&
+        const uint64_t rom = emulator.rom_identity();
+        const bool fresh = connected && request->romIdentity == rom &&
+            request->source == neighbor->id &&
             request->frame == frame - 1;
         const bool ready = fresh && request->selected && emulator.has_game();
         setGenieLink(&lights[writing ? INPUT_LINK : OUTPUT_LINK], connected, ready);
@@ -511,6 +513,7 @@ struct RackNES : Module {
         auto& receiver = writing ? neighbor->rightExpander : neighbor->leftExpander;
         auto* reply = static_cast<GenieReply*>(receiver.producerMessage);
         if (!reply) return;
+        reply->romIdentity = rom;
         reply->source = id;
         reply->frame = frame;
         reply->ready = ready;

@@ -7,7 +7,7 @@
 \subsection{Patch a jump}
 Place Output Genie immediately against the \textbf{right edge of RackNES}.
 Look for \textbf{OUTPUT} above the rows. The eight jacks sit on the right.
-Select the running game in the top display. In Super Mario Bros., choose
+Check the detected game in the top display. In Super Mario Bros., choose
 \textbf{Player Vertical Screen Position} on a row. Patch its jack to a
 filter cutoff and jump. Invert the voltage if the sweep goes the wrong way.
 
@@ -27,7 +27,8 @@ and snapshot restores can trigger too. Rapid pulses can merge.
 \subsection{Timing and patch recall}
 RackNES samples requested bytes once per host sample after Input Genie
 writes, even during Hang. New assignments take two samples to reach the
-jack. Changes between readings can be missed. Unassigned rows, a missing
+jack. After a ROM change, allow two more samples for map detection.
+Changes between readings can be missed. Unassigned rows, a missing
 ROM or a missing neighbor give 0~V once the link updates.
 
 Rack saves the map, assignments and change switches. Switches stay with

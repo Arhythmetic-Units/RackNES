@@ -120,8 +120,17 @@ reordering the maps can silently change a restored patch's behavior.
 
 Preserve the CV Genie adjacency and message contract: Input Genie sits directly
 to RackNES's left and sends eight address/value pairs through Rack's expander
-buffers. Address zero denotes an empty message. Review producer/consumer
-ownership, message flips, memory bounds, and disconnected inputs together.
+buffers. Address zero denotes an empty message. During ROM preparation,
+compute CRC-32 over PRG followed by CHR. RackNES publishes the installed
+identity in each reply. Both Genies echo it in their requests so RackNES
+can reject reads and writes queued for a different ROM. Map matches
+use the [headerless cartridge checksums](docs/game-maps.md#automatic-map-selection).
+The optional CV Genie JSON field `ROM CRC32` stores the unsigned checksum.
+Keep the saved game and rows on first attachment when a legacy patch lacks
+this field. The expander's internal identity adds one to reserve zero for an
+empty cartridge slot. Keep this encoding out of patch files.
+Review producer/consumer ownership, message flips, memory bounds, and
+disconnected inputs together.
 
 Output Genie sits directly to the right. Each receiver owns two buffers.
 Both sides tag requests and replies with the sender ID and host frame.
@@ -269,8 +278,10 @@ For integration changes, exercise the affected items in Rack:
 -   Both controllers, clock knob/CV extremes, frame-clock output, five
     individual channels, MIX routing, and host sample-rate changes.
 -   Save/load, coincident save/reset/load, hang, module reset, and patch reopen.
--   CV Genie attached/detached, game/location selection, disconnected inputs,
-    continuous and toggle inputs, and restored selections.
+-   CV Genie attached before and after loading a recognized game. Assign a
+    row, reload the same game, then switch to a different map and an unknown
+    ROM. Check the display, row clearing, manual override, and patch reopen.
+    Test continuous and toggle inputs, disconnected cables, and detachment.
 
 Use user-provided ROMs or redistributable test/homebrew fixtures. Record the
 fixture revision, mapper, Rack/SDK version, platform, sample rate, settings,

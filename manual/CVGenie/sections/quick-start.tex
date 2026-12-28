@@ -10,8 +10,8 @@ Each has eight rows and its own game selector. Both use named elements.
 \hyperref[sec:maps]{Supported games} for the built-in game list.
 \item Place CV Genie \textbf{immediately to the left of RackNES}, touching
 it in the same row. There must be no module or empty space between them.
-\item Click the top display and select the game that is actually running
-in RackNES.
+\item Check the top display. Genie selects recognized games automatically.
+Click the display to choose a map manually if needed.
 \item Click a row's display and choose a \textbf{Game Element}. For a first
 Super Mario Bros. experiment, try \textbf{Player Horizontal Screen Position}.
 \item Connect an adjustable \textbf{0--10 V} source to that row. Start near
@@ -28,8 +28,8 @@ Before a game is selected, all rows are inactive. Changing the game clears
 all assignments so you can choose elements from the new map.
 
 \subsection{What a game map means}
-The top selector chooses a table of addresses. It neither loads a ROM nor
-detects which game RackNES is running. Map labels describe intended game
+The top selector chooses a table of addresses. Load ROMs in RackNES.
+Map labels describe intended game
 variables, but the game can overwrite those variables or interpret them
 differently in another scene or ROM revision. Make a RackNES SAVE snapshot
 before experimenting and disconnect Genie inputs before restoring it.

@@ -1,17 +1,21 @@
 \manualchapter{Changing games and saving patches}{sec:state}
-\subsection{Change the game map}
-Select the new game in the top display and load the matching ROM in RackNES.
-Changing to a different map clears all eight row assignments and resets their
-toggles. Choose new Game Elements to enable the rows you want to use. Cables
-can remain connected while rows are Unassigned.
+\subsection{Follow the game in RackNES}
+Attach Genie before or after loading a ROM. For example, load Super Mario
+Bros. and assign a row to player position. Reloading the same ROM keeps the
+row. Load a recognized Zelda cartridge and the display changes to
+\textbf{The Legend of Zelda}. All eight rows become \textbf{Unassigned}
+and their toggles reset. Cables can stay connected while you choose new
+elements. If a load fails, the previous game and its assignments remain.
 
-Selecting the same game again leaves existing assignments intact. Choosing
-a different element in a row starts that row's toggle sequence afresh.
-The game selector does not load or identify ROMs automatically.
+\subsection{Choose a map manually}
+Click the top display to override the detected map or choose a compatible
+map when you see \textbf{No Game Selected}. Your choice stays with this ROM.
+When you switch to another ROM, Genie checks it again. An unknown ROM
+clears the previous map. Selecting the same map preserves assignments.
 
 \subsection{Initialize and Randomize}
-Rack's \textbf{Initialize} action clears the game, all assignments, and the
-row toggles. Inputs remain inactive until you select a game and assign rows.
+Rack's \textbf{Initialize} clears all rows and toggles, then checks the
+current ROM again. Inputs remain inactive until you assign rows.
 
 \textbf{Randomize} assigns a random element to each row from the current
 map and resets the toggles. With no game selected, it does nothing. It
@@ -20,7 +24,13 @@ entries. Disconnect inputs first if you want to inspect the random choices
 before applying them to the game.
 
 \subsection{What a Rack patch preserves}
-Input Genie saves its game, eight assignments and each row's toggle choice.
+Each Genie saves its own map, rows and ROM checksum. Input saves toggle
+choices and Output saves change switches. Reopening the patch with the
+same ROM restores each override. A choice made before the first ROM loads,
+including a selection from a patch without a checksum, takes priority for
+that first ROM.
+Check the display before connecting CV.
+
 Rack also saves your cables and external CV settings. The next detected
 rising edge continues the saved toggle sequence. A high gate already present
 when a row is initialized does not count as a new edge; return it low and
@@ -37,6 +47,5 @@ and toggle choices. A connected continuous row keeps writing after LOAD.
 Disconnect it or select Unassigned before restoring a snapshot when you
 want to inspect the saved state without further modification.
 
-For repeatable experiments, save a Rack patch with the correct ROM path,
-the intended Genie map, and your CV settings. To start an individual toggle
-sequence again, set its row to Unassigned and reselect the element.
+To restart a toggle sequence, set its row to Unassigned and reselect the
+element.
