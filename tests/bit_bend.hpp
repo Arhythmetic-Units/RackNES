@@ -81,10 +81,6 @@ static void check_bit_bend(bool relay, bool onLeft) {
         if (relay) connect(output, bend);
         else connect(*nes, bend);
     }
-    input.selectGame(PLUMBER);
-    input.selectElement(0, 0);
-    output.selectGame(PLUMBER);
-    output.selectElement(0, 0);
     output.outputs[0].channels = 1;
     Module::ProcessArgs args = {};
     args.sampleRate = 48000.f;
@@ -139,6 +135,11 @@ static void check_bit_bend(bool relay, bool onLeft) {
     assert(std::count(ram, ram + 2048, 0) == 2048);
     bend.params[BitBend::RESTORE].setValue(0);
     bend.inputs[BitBend::BEND_GATE].setVoltage(0.f);
+    // Forwarding also works before either Genie has a selected map.
+    input.selectGame(PLUMBER);
+    input.selectElement(0, 0);
+    output.selectGame(PLUMBER);
+    output.selectElement(0, 0);
     input.inputs[0].channels = 1;
     input.inputs[0].setVoltage(5.f);
     step();

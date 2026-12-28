@@ -206,6 +206,13 @@
 
 ### 2.3.1 (unreleased)
 
+-   Both CV Genie expanders select a map when you attach them or load
+    a recognized ROM. All ten maps support detection by ROM contents. See
+    [recognized revisions](docs/game-maps.md#automatic-map-selection).
+    Click the game display to override the choice or select a compatible map
+    for an unknown ROM. Patches retain manual choices for the same ROM and
+    preserve selections from older patches. Switching maps clears assignments
+    and toggles. RackNES discards pending writes from the previous cartridge.
 -   Correct nametable and palette mirroring, including the ends of both
     address ranges. Fix buffered PPUDATA reads at the palette boundary and
     wrap CPU video accesses to the 14-bit PPU address space.
@@ -228,4 +235,4 @@
 -   Add CV Genie (Output) to the right of RackNES. Read eight game variables
     as voltages, gates or change triggers alongside CV Genie (Input).
 -   Add Bit Bend for triggered memory and sound register changes, SAVE
-    recovery and five video filters. Connect directly or through Output Genie.
+    recovery and five video filters. Connect directly or through either Genie.

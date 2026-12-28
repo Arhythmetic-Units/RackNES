@@ -359,6 +359,64 @@ void check_catalog() {
     assert(games[TETRIS][1].maximum == 19);
 }
 
+void check_rom_selection() {
+    const uint32_t crc[] = {
+        0xD445F698, 0x3FE272FB, 0x6EE4BB0A, 0x0FCFC04D, 0x0AC1AA8F,
+        0xC471E42D, 0xF6035030, 0x70080810, 0x7C4A72D8, 0x1394F57E
+    };
+    Fixture f;
+    auto* reply = static_cast<GenieReply*>(f.genie.rightExpander.consumerMessage);
+    reply->source = f.parent.id;
+    reply->frame = f.args.frame - 1;
+    f.connect(0, 5.f);
+    for (size_t game = 0; game < sizeof(crc) / sizeof(crc[0]); ++game) {
+        reply->romIdentity = uint64_t(crc[game]) + 1;
+        assert(f.process()[0] == 0);
+        assert(f.genie.gameMap.gameId == static_cast<int>(game));
+        f.genie.selectElement(0, 0);
+        f.process();
+        assert(f.genie.memLoc[0] == 0);
+        assert(f.messages[0].romIdentity == reply->romIdentity);
+    }
+    reply->romIdentity = 0xB668C7FCULL + 1;
+    f.process();
+    assert(f.genie.gameMap.gameId == CASTLEVANIA);
+    f.genie.requestedGame = TUNIC;
+    f.process();
+    f.genie.selectElement(0, 1);
+    f.genie.toggleState[0] = true;
+    json_t* saved = f.genie.dataToJson();
+    f.genie.dataFromJson(saved);
+    f.process();
+    assert(f.genie.gameMap.gameId == TUNIC && f.genie.memLoc[0] == 1);
+    assert(f.genie.toggleState[0]);
+    reply->romIdentity = 0xEAF7ED72ULL + 1;
+    f.process();
+    assert(f.genie.memLoc[0] == 1 && f.genie.toggleState[0]);
+    reply->romIdentity = 1;  // Unknown payload with CRC zero.
+    assert(f.process()[0] == 0);
+    assert(f.genie.gameMap.gameId == -1 && f.genie.memLoc[0] == -1);
+    assert(!f.genie.toggleState[0]);
+    f.genie.requestedGame = METROID;
+    f.process();
+    assert(f.genie.gameMap.gameId == METROID);
+    f.genie.onReset();
+    f.process();
+    assert(f.genie.gameMap.gameId == -1);
+    json_object_del(saved, "ROM CRC32");
+    f.genie.dataFromJson(saved);
+    json_decref(saved);
+    f.process();
+    assert(f.genie.gameMap.gameId == TUNIC && f.genie.memLoc[0] == 1);
+    reply->romIdentity = uint64_t(crc[PLUMBER]) + 1;
+    f.genie.requestedElement[0].store({TUNIC, 1});
+    assert(f.process()[0] == 0);
+    assert(f.genie.gameMap.gameId == PLUMBER && f.genie.memLoc[0] == -1);
+    f.genie.onReset();
+    f.process();
+    assert(f.genie.gameMap.gameId == PLUMBER);
+}
+
 int main() {
     // Rack's menu child cleanup uses the context's event state.
     Context context;
@@ -371,5 +429,6 @@ int main() {
     check_patch_compatibility();
     check_enemy_headings();
     check_catalog();
+    check_rom_selection();
     std::puts("CV Genie: selection, voltage, toggle, expander, and patch checks passed");
 }

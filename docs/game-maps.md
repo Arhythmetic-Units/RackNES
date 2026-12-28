@@ -6,6 +6,33 @@ RAM controls, not a promise of gameplay validation on every ROM revision.
 The [implementation spec](../specs/archive/003-cv-genie-game-catalog.md) records scope
 and completion evidence. No ROMs or disassembly code are bundled here.
 
+## Automatic Map Selection
+
+RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
+The iNES header, trailing bytes, and filename do not enter the checksum.
+For CHR RAM cartridges, only the PRG ROM contributes. Compare against the
+headerless `.unh` entries in the [No-Intro NES catalog](https://github.com/libretro/libretro-database/blob/master/metadat/no-intro/Nintendo%20-%20Nintendo%20Entertainment%20System.dat).
+A checksum for the entire `.nes` file includes the header and will differ.
+
+| Map | Release | CRC-32 |
+| --- | --- | --- |
+| Super Mario Bros. | World | `D445F698` |
+| The Legend of Zelda | USA, USA Rev 1 | `3FE272FB`, `EAF7ED72` |
+| Mega Man | USA | `6EE4BB0A` |
+| Mega Man 2 | USA | `0FCFC04D` |
+| Castlevania | USA, USA Rev 1 | `0AC1AA8F`, `B668C7FC` |
+| Castlevania II: Simon's Quest | USA | `C471E42D` |
+| Contra | USA | `F6035030` |
+| Metroid | USA | `70080810` |
+| Ninja Gaiden | USA | `7C4A72D8` |
+| Tetris (Nintendo) | USA | `1394F57E` |
+
+The checksum selects a candidate map. Verify the RAM layout separately when
+adding a revision. Keep `gameForCRC` in [GameMaps.hpp](../src/GameMaps.hpp),
+the table above, and the [selection checks](../tests/cv_genie.cpp) in sync.
+Reuse the existing game ID for revisions with the same layout. Never infer
+a match from a filename, mapper number, or similar title.
+
 ## Selection And Quality Bar
 
 The initial expansion favors familiar action franchises and Nintendo Tetris

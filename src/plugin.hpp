@@ -50,6 +50,7 @@ struct BendMessage {
 struct GenieRequest {
     BendMessage bend;
     uint16_t pairs[16] = {};
+    uint64_t romIdentity = 0;  // Payload CRC plus one, or zero for an empty slot.
     int64_t source = -1;
     int64_t frame = -1;
     bool selected = false;
@@ -57,6 +58,7 @@ struct GenieRequest {
 
 /// RackNES echoes link status and, for reads, the sampled addresses and bytes.
 struct GenieReply {
+    uint64_t romIdentity = 0;  // Payload CRC plus one, or zero for an empty slot.
     int64_t source = -1;
     int64_t frame = -1;
     bool ready = false;

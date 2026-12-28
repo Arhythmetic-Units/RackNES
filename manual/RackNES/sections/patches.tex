@@ -29,8 +29,9 @@ part of the gate. Reduce the attenuverter for gentler changes, or make it
 negative to slow the game during each gate.
 
 \subsection{Add CV Genie}
-Place \textbf{CV Genie (Input)} immediately to the left of RackNES. Select
-the matching game and assign the memory locations you want to control.
+Place \textbf{CV Genie (Input)} immediately to the left of RackNES. Genie
+selects recognized games automatically. Check the map or choose one manually,
+then assign the memory locations you want to control.
 Unassigned rows remain inactive, even with CV connected. Genie can alter game data such as position, palette, or the
 Zelda sound-driver state. Its separate manual lists the maps and the
 important setup limitations. RackNES accepts only the directly adjacent
@@ -38,4 +39,4 @@ input Genie; a chain of Genies does not extend the eight inputs.
 
 Place \textbf{CV Genie (Output)} against the right edge to read eight game
 variables as voltages, gates or change triggers. Both expanders can run at
-once. Choose the matching map independently on each.
+once. Each follows the ROM and accepts its own manual override.
