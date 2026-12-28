@@ -1,4 +1,4 @@
-\manualchapter{Panel and placement}{sec:panel}
+\manualchapter{Input panel and placement}{sec:panel}
 \begin{minipage}[t]{.37\textwidth}
 \vspace{0pt}\resizebox{\textwidth}{!}{\input{figures/panel-layout.tex}}
 \end{minipage}\hfill
@@ -25,12 +25,16 @@ Use external CV utilities to scale and offset a source. Leave unused rows
 Unassigned. The eight rows are equivalent; the top is row 1, the bottom row 8.
 \end{minipage}
 
-\subsection{One adjacent expander}
-Only the Genie touching RackNES's right edge communicates with it. A Genie
-to the left, on another rack row, or behind a second Genie has no direct
-connection. There is no cable for the expander link and no link-status light.
-The module has eight monophonic inputs; each reads only the first channel
-of a polyphonic cable.
+\subsection{Input placement}
+In older patches, move \textbf{Input Genie to the left of RackNES}.
+Cables and assignments stay with the module. Each input reads only the
+first channel. Place Output Genie on the right. Leave no gaps.
+
+\subsection{Paired arrows}
+Follow the arrows from Input through RackNES to Output. Dim arrows mean
+no active link. Amber means the modules are connected but need a ROM or
+game selection. Green means both are present. Check the map yourself:
+the arrows cannot tell if it matches the game.
 
 \subsection{Panel themes}
 CV Genie and RackNES follow Rack's \textbf{View > Use dark panels if available}

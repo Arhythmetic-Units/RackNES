@@ -28,8 +28,9 @@ make -C tools/capture screenshots RACK_DIR=/absolute/path/to/Rack-SDK PYTHON=/ab
 Use the same SDK/architecture for every build. Remove the ignored
 `tools/capture/.build/` directory before changing SDK or compiler flags.
 The target compiles the harness, generates the original ROM, renders both
-light and dark themes, and losslessly crops the light captures to the two
-tracked `manual/*/img/Panel.png` assets. Inspect both PNGs before committing.
+light and dark themes, and losslessly crops the light captures to the
+tracked `manual/*/img/Panel.png` and `manual/CVGenie/img/Output.png` assets.
+Inspect all three PNGs before committing.
 `make -C tools/capture capture` renders without overwriting tracked PNGs.
 
 Captures use an 800 by 420 logical-pixel canvas, with a module at (10, 20).
@@ -55,6 +56,11 @@ events, recreation, and deletion. Context events are simulated against the
 live renderer; this is not a full OS graphics-context replacement test.
 Additional Genie captures show a long assignment's hover help and its menu.
 These use a saved Mario map selection without running a commercial ROM.
+
+The separate `Linked-*.ppm` captures exercise both links in the Rack engine.
+The input has a map selected and the output has none, so their paired arrows
+should be green and amber respectively. All rows stay unassigned. The harness
+checks that separating the modules turns off both pairs.
 
 On macOS, a sandbox without desktop access can prevent GLFW from initializing
 or stall in the OS window service; run the capture in a normal desktop terminal

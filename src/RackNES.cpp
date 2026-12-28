@@ -145,6 +145,8 @@ struct RackNES : Module {
         NUM_OUTPUTS
     };
     enum LightIds {
+        ENUMS(INPUT_LINK, 2),
+        ENUMS(OUTPUT_LINK, 2),
         NUM_LIGHTS
     };
 
@@ -234,8 +236,9 @@ struct RackNES : Module {
     /// a clock divider for running CV acquisition slower than audio rate
     dsp::ClockDivider cvDivider;
 
-    /// messages from CV Genie expander
-    uint16_t rightMessages[2][8][2] = {};
+    /// Read requests from Output Genie and writes from Input Genie.
+    GenieRequest leftMessages[2];
+    GenieRequest rightMessages[2];
 
     /// Initialize a new Nintendo Entertainment System (NES) module.
     RackNES() {
@@ -310,8 +313,10 @@ struct RackNES : Module {
         emulator.set_clock_rate(768000);
         emulator.set_sample_rate(APP->engine->getSampleRate());
         // initialize expander messages
-        rightExpander.producerMessage = rightMessages[0];
-        rightExpander.consumerMessage = rightMessages[1];
+        leftExpander.producerMessage = &leftMessages[0];
+        leftExpander.consumerMessage = &leftMessages[1];
+        rightExpander.producerMessage = &rightMessages[0];
+        rightExpander.consumerMessage = &rightMessages[1];
     }
 
     ~RackNES() override {
@@ -491,35 +496,43 @@ struct RackNES : Module {
         emulator.set_controllers(player1 | (keys & 0xff), player2 | (keys >> 8));
     }
 
-    /// Process messages to/from expander modules.
-    void processExpanders() {
-        if (rightExpander.module) {  // an expander exists to the right
-            // check if the expander is an Input Genie
-            if (rightExpander.module->model == modelInputGenie) {
-                // Get message from the Input Genie
-                uint16_t *message = reinterpret_cast<uint16_t*>(rightExpander.consumerMessage);
-                // Write requested values from message to requested memory locations
-                for (int i = 0; i < 16; i += 2) {
-                    // Genie addresses refer to the NES's 2 KiB internal RAM.
-                    const uint16_t address = message[i];
-                    if (address > 0 && address < 0x800)
-                        emulator.get_memory_buffer()[address] = static_cast<uint8_t>(message[i + 1]);
-                    // Consume invalid messages too, so they cannot be replayed.
-                    message[i] = 0;
-                }
-            }
-            /// TODO: Output Genie
-            /* // check if the expander is an Output Genie
-            else if (rightExpander.module->model == modelOutputGenie) {
-                // get producer message from RackNES in order to fill it and flip it into a consumer message for RackNES
-                uint16_t *message = (uint16_t*) rightExpander.module->leftExpander.producerMessage;
-                // iterate over all of the Output Genie's memory location selectors
-                for (int i = 0; i < 8; i++) {
-                    // check if the selector has been assigned
+    /// Consume the previous sample's request and return status to the same side.
+    void processGenie(Expander& side, bool writing, int64_t frame) {
+        auto* neighbor = side.module;
+        const bool connected = neighbor && !neighbor->isBypassed() &&
+            neighbor->model == (writing ? modelInputGenie : modelOutputGenie);
+        auto* request = static_cast<GenieRequest*>(side.consumerMessage);
+        const bool fresh = connected && request->source == neighbor->id &&
+            request->frame == frame - 1;
+        const bool ready = fresh && request->selected && emulator.has_game();
+        setGenieLink(&lights[writing ? INPUT_LINK : OUTPUT_LINK], connected, ready);
+        if (!connected) return;
 
-                }
-            } */
+        auto& receiver = writing ? neighbor->rightExpander : neighbor->leftExpander;
+        auto* reply = static_cast<GenieReply*>(receiver.producerMessage);
+        if (!reply) return;
+        reply->source = id;
+        reply->frame = frame;
+        reply->ready = ready;
+        auto* ram = emulator.get_memory_buffer();
+        for (int row = 0; row < 8; row++) {
+            const uint16_t address = request->pairs[2 * row];
+            const bool valid = fresh && address > 0 && address < 0x800;
+            if (writing) {
+                if (valid) ram[address] = static_cast<uint8_t>(request->pairs[2 * row + 1]);
+                request->pairs[2 * row] = 0;
+            } else {
+                reply->address[row] = ready && valid ? address : 0;
+                reply->value[row] = ready && valid ? ram[address] : 0;
+            }
         }
+        receiver.messageFlipRequested = true;
+    }
+
+    /// Sample after writes and before Hang or CPU stepping.
+    void processExpanders(int64_t frame) {
+        processGenie(leftExpander, true, frame);
+        processGenie(rightExpander, false, frame);
     }
 
     /// Process a sample.
@@ -529,7 +542,7 @@ struct RackNES : Module {
         if (cvDivider.process())
             processCV();
         // process expanders at every sample step
-        processExpanders();
+        processExpanders(args.frame);
 
         sram->process(emulator);
 
@@ -811,6 +824,8 @@ struct RackNESWidget : ThemedWidget {
     ///
     RackNESWidget(RackNES* module) : ThemedWidget(BASENAME) {
         setModule(module);
+        addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, RackNES::INPUT_LINK));
+        addChild(createLight<GenieLink>(Vec(561.5f, 46.5f), module, RackNES::OUTPUT_LINK));
         // setup the display for the NES screen
         display = new PlayDisplay(
             Vec(157, 18),                                         // screen position

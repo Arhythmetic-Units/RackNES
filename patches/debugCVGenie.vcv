@@ -63,7 +63,7 @@
       "version": "1.1.6",
       "model": "MIDIToCVInterface",
       "params": [],
-      "rightModuleId": 157,
+      "rightModuleId": 158,
       "data": {
         "channels": 1,
         "polyMode": 0,
@@ -120,7 +120,7 @@
           "value": 0.0
         }
       ],
-      "leftModuleId": 158,
+      "leftModuleId": 157,
       "rightModuleId": 2,
       "data": {
         "lissajous": 0,
@@ -250,8 +250,8 @@
           "value": 0.0
         }
       ],
-      "leftModuleId": 5,
-      "rightModuleId": 158,
+      "leftModuleId": 158,
+      "rightModuleId": 7,
       "data": {
         "emulator": {
           "cartridge": {
@@ -378,7 +378,7 @@
         }
       },
       "pos": [
-        8,
+        20,
         0
       ]
     },
@@ -388,8 +388,8 @@
       "version": "1.4.3",
       "model": "InputGenie",
       "params": [],
-      "leftModuleId": 157,
-      "rightModuleId": 7,
+      "leftModuleId": 5,
+      "rightModuleId": 157,
       "data": {
         "Game": 0,
         "Memory Locations": [
@@ -420,7 +420,7 @@
         ]
       },
       "pos": [
-        46,
+        8,
         0
       ]
     }

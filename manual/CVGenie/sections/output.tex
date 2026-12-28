@@ -1,0 +1,35 @@
+\manualchapter{Read game memory with CV Genie (Output)}{sec:output}
+\begin{minipage}[t]{.34\textwidth}
+\vspace{0pt}\includegraphics[width=\linewidth]{img/Output.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{.61\textwidth}
+\vspace{0pt}
+\subsection{Patch a jump}
+Place Output Genie immediately against the \textbf{right edge of RackNES}.
+Look for \textbf{OUTPUT} above the rows. The eight jacks sit on the right.
+Select the running game in the top display. In Super Mario Bros., choose
+\textbf{Player Vertical Screen Position} on a row. Patch its jack to a
+filter cutoff and jump. Invert the voltage if the sweep goes the wrong way.
+
+\subsection{Read a value or gate}
+A continuous row sends 0~V at the first byte endpoint and 10~V at the
+second. Values between them scale linearly and values outside clamp to
+the nearest end. A toggle sends 10~V only when the byte equals the second
+endpoint, otherwise 0~V. Hover over the jack for details.
+
+\subsection{Trigger a drum}
+Assign \textbf{Player Coins} to another row and enable \textbf{Trigger on
+byte change} in that row's menu. The first reading sets a baseline.
+Each subsequent change starts or extends a 10~V pulse for 1~ms. Decreases
+and snapshot restores can trigger too. Rapid pulses can merge.
+\end{minipage}
+
+\subsection{Timing and patch recall}
+RackNES samples requested bytes once per host sample after Input Genie
+writes, even during Hang. New assignments take two samples to reach the
+jack. Changes between readings can be missed. Unassigned rows, a missing
+ROM or a missing neighbor give 0~V once the link updates.
+
+Rack saves the map, assignments and change switches. Switches stay with
+their rows across reassignments. Initialize clears them. A patch reload
+starts fresh without replaying old pulses.

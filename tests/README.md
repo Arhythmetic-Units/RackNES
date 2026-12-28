@@ -55,6 +55,10 @@ complete emulator or UI validation.
 
 ## Coverage
 
+-   Output Genie: both production expanders with sample-by-sample flips,
+    read-after-write ordering, bounds, scaling, descending gates, change
+    triggers, patch restore, reassignment, wrong-side placement, paired link
+    lights and disconnection.
 -   CV Genie: inactive and invalid selections, UI selection handoffs, map changes,
     randomize/reset, finite and non-finite voltage inputs, nonzero endpoints,
     ordinary and descending toggles, one write per edge across buffer flips,

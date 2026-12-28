@@ -3,7 +3,7 @@
 **An NES as if it were designed by Bob Moog.** A voltage-controlled Nintendo
 Entertainment System emulator for VCV Rack 2, by **Arhythmetic Units**. Play
 with your keyboard or gates, reshape game time with CV, and turn saved
-moments into musical patterns. Add **CV Genie** to control game memory with CV.
+moments into musical patterns. Add **CV Genie** to read and write game memory.
 
 [![Latest GitHub Release][ReleaseBadge]][LatestRelease]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
@@ -56,30 +56,39 @@ through its own effects chain.
 
 ## CV Genie
 
-Go beyond the controllers. CV Genie is a Game Genie-inspired input expander,
-developed by [Lejandra Matos-Rodríguez][anlexmatos] of **System Delexandra**,
-that writes CV into game memory.
-Its eight rows expose named game elements from ten built-in maps, including
+CV Genie connects Rack voltages and NES memory in both directions. The
+original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
+of **System Delexandra**. Both expanders use the same ten game maps, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full game list and cartridge limitations.
 
 <p align="center">
-  <img alt="CV Genie input expander with a game selector and eight assignment rows"
+  <img alt="CV Genie input expander"
        src="manual/CVGenie/img/Panel.png" height="380px">
+  <img alt="RackNES between the two expanders"
+       src="manual/RackNES/img/Panel.png" height="380px">
+  <img alt="CV Genie output expander"
+       src="manual/CVGenie/img/Output.png" height="380px">
 </p>
 
--   **Choose what to control.** Select the running game, then assign a game
-    element to each row, such as player position or an inventory value.
--   **Modulate or toggle.** Use 0-10 V for continuous entries and rising
-    triggers for entries marked as toggles. Each element has its own range.
--   **Connect by placement.** Put **CV Genie (Input)** immediately to the
-    right of RackNES, touching it in the same row.
+-   **Write on the left.** Put **CV Genie (Input)** against RackNES's left
+    edge. Use 0-10 V for continuous entries or rising triggers for toggles.
+-   **Read on the right.** Put **CV Genie (Output)** against RackNES's right
+    edge. Each of eight rows sends 0-10 V for a continuous value or a gate
+    for a toggle. Choose **Trigger on byte change** in a row menu for a
+    1 ms pulse whenever its sampled value changes.
+-   **Use both together.** Select the running game separately on each
+    expander, then assign named elements to rows. Try patching Player Coins
+    through a change trigger to a drum while an LFO controls player position.
 
-The game selector chooses a memory map; it does not load or detect a ROM.
-CV Genie provides named assignments rather than typed Game Genie codes or
-an arbitrary-address editor. The available expander writes memory; it has
-no game-memory CV outputs.
+**Upgrading an older patch?** Move Input Genie from the right to the left
+of RackNES. Its cables and assignments stay with the module.
+
+The arrows at each seam are dim when disconnected, amber while waiting for
+a ROM or a map, and green when both are present. Green does not verify that
+the map matches the ROM. The selector cannot load or identify a ROM.
+Both expanders use named assignments without typed codes or raw addresses.
 
 [Explore the CV Genie manual][CVGenie]
 

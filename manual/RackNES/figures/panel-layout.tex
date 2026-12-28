@@ -28,6 +28,8 @@
   % Soft group fields separate the controllers, timing, state, and audio.
   \draw[panel,draw=manualInk!35,fill=white,rounded corners=5pt]
     (0,0) rectangle (570,380);
+  \foreach \x in {2,563}
+    \fill[manualInk] (\x,48)--(\x+5,51)--(\x,55)--cycle;
   \path[group] (12,12) rectangle (92,368);
   \path[group] (478,12) rectangle (558,368);
   \path[group] (98,28) rectangle (151,258);

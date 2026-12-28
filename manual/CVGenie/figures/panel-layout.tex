@@ -1,9 +1,11 @@
-% Spatial guide to InputGenieWidget in src/CVGenie.cpp.
+% Spatial guide to GenieWidget in src/CVGenie.cpp.
 \begin{tikzpicture}[x=1pt,y=-1pt]
   \draw[panel,rounded corners=3pt] (0,0) rectangle (180,380);
-  \draw[panel] (9.5,13) rectangle (170,36);
-  \node[label] at (90,25) {GAME SELECTION};
-  \PanelBadge{-13}{25}{1}
+  \draw[panel] (9.5,22) rectangle (172,45);
+  \node[label] at (90,33) {GAME SELECTION};
+  \PanelBadge{-13}{33}{1}
+  \node[label] at (90,51) {INPUT};
+  \fill[manualInk] (173,48)--(178,51)--(173,55)--cycle;
   \foreach \i in {0,...,7} {
     \pgfmathsetmacro{\y}{69+38.5*\i}
     \PanelJack{26}{\y}

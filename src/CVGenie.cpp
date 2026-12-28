@@ -22,14 +22,6 @@
 #include "GameMaps.hpp"
 #include "theme.hpp"
 
-/// Describe byte endpoints in their mapped order, including descending toggles.
-static std::string elementDescription(const GameParameter* parameter) {
-    if (!parameter) return "Unassigned: no memory writes";
-    return parameter->toggle
-        ? string::f("Trigger toggle: %d / %d", parameter->minimum, parameter->maximum)
-        : string::f("Continuous 0-10 V: %d to %d", parameter->minimum, parameter->maximum);
-}
-
 // ---------------------------------------------------------------------------
 // MARK: Module
 // ---------------------------------------------------------------------------
@@ -53,6 +45,7 @@ struct CVGenie : Module {
         NUM_OUTPUTS
     };
     enum LightIds {
+        ENUMS(LINK, 2),
         NUM_LIGHTS
     };
 
@@ -77,12 +70,40 @@ struct CVGenie : Module {
     std::atomic<int> requestedGame{-2};
     std::atomic<SelectionRequest> requestedElement[8];
 
+    /// Rack flips replies into this module's consumer buffer between samples.
+    GenieReply replies[2];
+    std::atomic<bool> triggerOnChange[8];
+
+    /// A negative byte establishes a fresh baseline on the next valid reply.
+    struct ChangeDetector {
+        int previous = -1;
+        dsp::PulseGenerator pulse;
+    };
+    ChangeDetector changes[8];
+
+    /// Describe the two byte endpoints in map order, including descending gates.
+    static std::string elementDescription(const GameParameter* parameter) {
+        if (OUTPUTS) {
+            if (!parameter) return "Unassigned: 0 V";
+            return parameter->toggle
+                ? string::f("Gate: 10 V at %d, otherwise 0 V", parameter->maximum)
+                : string::f("Continuous: %d to %d maps to 0-10 V",
+                    parameter->minimum, parameter->maximum);
+        }
+        if (!parameter) return "Unassigned: no memory writes";
+        return parameter->toggle
+            ? string::f("Trigger toggle: %d / %d", parameter->minimum, parameter->maximum)
+            : string::f("Continuous 0-10 V: %d to %d", parameter->minimum, parameter->maximum);
+    }
+
     /// Build hover text on the UI thread from published selections and static maps.
     std::string rowDescription(int row) const {
         const auto* parameter = gameMap.getParameter(memLoc[row].load());
         if (!parameter) return elementDescription(nullptr);
         std::string text = parameter->name + "\n" + elementDescription(parameter);
-        if (parameter->toggle)
+        if (OUTPUTS && triggerOnChange[row].load())
+            return parameter->name + "\nByte change: 10 V trigger for 1 ms";
+        if (INPUTS && parameter->toggle)
             text += "\nTrigger at 2 V; rearm at 0.1 V or below.";
         return text;
     }
@@ -99,6 +120,13 @@ struct CVGenie : Module {
         config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
         for (int row = 0; row < INPUTS; row++)
             configInput<RowPortInfo>(INPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
+        auto& side = INPUTS ? rightExpander : leftExpander;
+        side.producerMessage = &replies[0];
+        side.consumerMessage = &replies[1];
+        if (OUTPUTS) {
+            for (int row = 0; row < OUTPUTS; row++)
+                configOutput<RowPortInfo>(OUTPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
+        }
         onReset();
     }
 
@@ -106,6 +134,7 @@ struct CVGenie : Module {
     void clearRows() {
         for (int row = 0; row < 8; row++) {
             memLoc[row].store(-1);
+            changes[row] = {};
             toggleState[row] = false;
             cvTrigger[row].reset();
         }
@@ -125,6 +154,7 @@ struct CVGenie : Module {
         const int nextElement = gameMap.getParameter(id) ? id : -1;
         if (memLoc[row].load() == nextElement) return;
         memLoc[row].store(nextElement);
+        changes[row] = {};
         toggleState[row] = false;
         cvTrigger[row].reset();
     }
@@ -144,6 +174,7 @@ struct CVGenie : Module {
     void onReset() final {
         gameMap.setGame(-1);
         clearRows();
+        for (auto& mode : triggerOnChange) mode.store(false);
         requestedGame.store(-2);
         for (auto& request : requestedElement) request.store({-1, -2});
     }
@@ -158,13 +189,63 @@ struct CVGenie : Module {
             selectElement(row, static_cast<int>(random::uniform() * count));
     }
 
-    /// Process a sample, emitting at most one address/value pair per row.
+    /// Convert a mapped byte or detect a change between consecutive valid samples.
+    float readVoltage(int row, const GameParameter& parameter, uint8_t value, float dt) {
+        auto& change = changes[row];
+        if (triggerOnChange[row].load()) {
+            if (change.previous >= 0 && change.previous != value)
+                change.pulse.trigger(0.001f);
+            change.previous = value;
+            return change.pulse.process(dt) ? 10.f : 0.f;
+        }
+        change = {};
+        if (parameter.toggle) return value == parameter.maximum ? 10.f : 0.f;
+        const int span = parameter.maximum - parameter.minimum;
+        if (!span) return 0.f;
+        return clamp(10.f * (value - parameter.minimum) / span, 0.f, 10.f);
+    }
+
+    /// Exchange a request and reply without reading another module's live state.
     void process(const ProcessArgs& args) final {
         processSelections();
-        if (INPUTS != 8 || !leftExpander.module ||
-            leftExpander.module->model != modelRackNES) return;
-        auto* message = static_cast<uint16_t*>(leftExpander.module->rightExpander.producerMessage);
-        if (!message) return;
+        auto& side = INPUTS ? rightExpander : leftExpander;
+        auto* parent = side.module;
+        const bool connected = parent && parent->model == modelRackNES && !parent->isBypassed();
+        const auto* reply = static_cast<const GenieReply*>(side.consumerMessage);
+        const bool ready = connected && reply->source == parent->id &&
+            reply->frame == args.frame - 1 && reply->ready && gameMap.gameId.load() >= 0;
+        setGenieLink(&lights[LINK], connected, ready);
+        if (!connected) {
+            for (int row = 0; row < OUTPUTS; row++) {
+                changes[row] = {};
+                outputs[OUTPUT_MEMVAL + row].setVoltage(0.f);
+            }
+            return;
+        }
+        auto& receiver = INPUTS ? parent->leftExpander : parent->rightExpander;
+        auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
+        if (!request) return;
+        request->source = id;
+        request->frame = args.frame;
+        request->selected = gameMap.gameId.load() >= 0;
+        receiver.messageFlipRequested = true;
+        auto* message = request->pairs;
+        if (INPUTS) return processInputs(message);
+        for (int row = 0; row < OUTPUTS; row++) {
+            const auto* parameter = gameMap.getParameter(memLoc[row].load());
+            const uint16_t address = parameter ? parameter->address : 0;
+            message[2 * row] = address;
+            float voltage = 0.f;
+            if (ready && address && reply->address[row] == address)
+                voltage = readVoltage(row, *parameter, reply->value[row], args.sampleTime);
+            else
+                changes[row] = {};
+            outputs[OUTPUT_MEMVAL + row].setVoltage(voltage);
+        }
+    }
+
+    /// Produce at most one write per input row.
+    void processInputs(uint16_t* message) {
         for (int row = 0; row < 8; row++) {
             // Never replay a previous write when this sample has no event.
             message[2 * row] = 0;
@@ -190,7 +271,6 @@ struct CVGenie : Module {
             message[2 * row] = parameter->address;
             message[2 * row + 1] = value;
         }
-        leftExpander.module->rightExpander.messageFlipRequested = true;
     }
 
     /// Convert the module's state to a JSON object.
@@ -202,7 +282,10 @@ struct CVGenie : Module {
         for (int i = 0; i < 8; i++) {
             json_t* locationJ = json_object();
             json_object_set_new(locationJ, "Location", json_integer(memLoc[i].load()));
-            json_object_set_new(locationJ, "Toggle State", json_boolean(toggleState[i]));
+            if (OUTPUTS)
+                json_object_set_new(locationJ, "Trigger On Change", json_boolean(triggerOnChange[i].load()));
+            else
+                json_object_set_new(locationJ, "Toggle State", json_boolean(toggleState[i]));
             json_array_append_new(memLocationsJ, locationJ);
         }
         json_object_set_new(rootJ, "Memory Locations", memLocationsJ);
@@ -215,7 +298,7 @@ struct CVGenie : Module {
         json_t* gameJ = json_object_get(rootJ, "Game");
         if (!json_is_integer(gameJ)) return;
         const json_int_t game = json_integer_value(gameJ);
-        if (game < 0 || game >= NUM_GAMES) return;
+        if (game < (OUTPUTS ? -1 : 0) || game >= NUM_GAMES) return;
         selectGame(static_cast<int>(game));
         json_t* locationsJ = json_object_get(rootJ, "Memory Locations");
         for (int row = 0; row < 8; row++) {
@@ -223,6 +306,8 @@ struct CVGenie : Module {
             json_t* indexJ = json_object_get(locationJ, "Location");
             if (!json_is_integer(indexJ)) continue;
             const json_int_t index = json_integer_value(indexJ);
+            if (OUTPUTS)
+                triggerOnChange[row].store(json_is_true(json_object_get(locationJ, "Trigger On Change")));
             if (index < 0 || index >= gameMap.getNumCheats()) continue;
             selectElement(row, static_cast<int>(index));
             toggleState[row] = json_is_true(json_object_get(locationJ, "Toggle State"));
@@ -306,6 +391,12 @@ struct ElementChoice : LedDisplayChoice {
 		ui::Menu* menu = createMenu();
         /// add a label to the top of the menu
 		menu->addChild(createMenuLabel("Game Element"));
+        if (TModule::NUM_OUTPUTS) {
+            auto* mode = &module->triggerOnChange[SELECTOR_ID];
+            menu->addChild(createBoolMenuItem("Trigger on byte change", "",
+                [mode]() { return mode->load(); },
+                [mode](bool enabled) { mode->store(enabled); }));
+        }
         // Keep labels and requests tied to the map shown when this menu opens.
         const int gameId = module->gameMap.gameId.load();
         GameMap menuMap;
@@ -320,7 +411,7 @@ struct ElementChoice : LedDisplayChoice {
 			item->text = menuMap.getName(i);
             /// add a checkmark if an item is previously selected
             const auto* parameter = menuMap.getParameter(i);
-            item->rightText = parameter ? elementDescription(parameter) : "";
+            item->rightText = parameter ? TModule::elementDescription(parameter) : "";
             if (item->elementId == module->memLoc[SELECTOR_ID].load())
                 item->rightText += " " + std::string(CHECKMARK_STRING);
             /// add the item to the menu
@@ -437,138 +528,94 @@ struct GenieGameSelectorWidget : LedDisplay {
 };
 
 /// The panel path shared by both Genie widgets.
-const char BASENAME[] = "res/CVGenie";
+const char GENIE_BASENAME[] = "res/CVGenie";
 
-/// The widget structure that lays out the panel of an Input Genie and the UI menus.
-struct InputGenieWidget : ThemedWidget {
-    typedef CVGenie<8, 0> TInputGenie;
-
-    /// Create a new Input Genie widget for the given Input Genie module.
-    ///
-    /// @param module the module to create a widget for
-    ///
-    explicit InputGenieWidget(TInputGenie* module) : ThemedWidget(BASENAME) {
-        setModule(module);
-        // panel screws
-        addChild(createWidget<ScrewSilver>(Vec(15, 0)));
-		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 0)));
-		addChild(createWidget<ScrewSilver>(Vec(15, 365)));
-		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 365)));
-        // game selector
-        GenieGameSelectorWidget<TInputGenie>* gameSelectorWidget = createWidget<GenieGameSelectorWidget<TInputGenie>>(Vec(9.507, 22));
-        gameSelectorWidget->box.size = mm2px(Vec(55.f, 7.809f));
-        gameSelectorWidget->setModule(module);
-        addChild(gameSelectorWidget);
-        // memory location selectors
-        GenieMemorySelectorWidget<TInputGenie, 0>* memSelectorWidget0 = createWidget<GenieMemorySelectorWidget<TInputGenie, 0>>(Vec(66.5895, 58.397));
-        memSelectorWidget0->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget0->setModule(module);
-        addChild(memSelectorWidget0);
-        GenieMemorySelectorWidget<TInputGenie, 1>* memSelectorWidget1 = createWidget<GenieMemorySelectorWidget<TInputGenie, 1>>(Vec(66.5895, 96.842));
-        memSelectorWidget1->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget1->setModule(module);
-        addChild(memSelectorWidget1);
-        GenieMemorySelectorWidget<TInputGenie, 2>* memSelectorWidget2 = createWidget<GenieMemorySelectorWidget<TInputGenie, 2>>(Vec(66.5895, 135.283));
-        memSelectorWidget2->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget2->setModule(module);
-        addChild(memSelectorWidget2);
-        GenieMemorySelectorWidget<TInputGenie, 3>* memSelectorWidget3 = createWidget<GenieMemorySelectorWidget<TInputGenie, 3>>(Vec(66.5895, 173.728));
-        memSelectorWidget3->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget3->setModule(module);
-        addChild(memSelectorWidget3);
-        GenieMemorySelectorWidget<TInputGenie, 4>* memSelectorWidget4 = createWidget<GenieMemorySelectorWidget<TInputGenie, 4>>(Vec(66.5895, 212.173));
-        memSelectorWidget4->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget4->setModule(module);
-        addChild(memSelectorWidget4);
-        GenieMemorySelectorWidget<TInputGenie, 5>* memSelectorWidget5 = createWidget<GenieMemorySelectorWidget<TInputGenie, 5>>(Vec(66.5895, 250.614));
-        memSelectorWidget5->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget5->setModule(module);
-        addChild(memSelectorWidget5);
-        GenieMemorySelectorWidget<TInputGenie, 6>* memSelectorWidget6 = createWidget<GenieMemorySelectorWidget<TInputGenie, 6>>(Vec(66.5895, 289.059));
-        memSelectorWidget6->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget6->setModule(module);
-        addChild(memSelectorWidget6);
-        GenieMemorySelectorWidget<TInputGenie, 7>* memSelectorWidget7 = createWidget<GenieMemorySelectorWidget<TInputGenie, 7>>(Vec(66.5895, 327.504));
-        memSelectorWidget7->box.size = mm2px(Vec(34.f, 7.809f));
-        memSelectorWidget7->setModule(module);
-        addChild(memSelectorWidget7);
-        // inputs
-        addInput(createInput<PJ301MPort>(Vec(14.007, 57.397), module, TInputGenie::INPUT_MEMVAL + 0));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 96.842), module, TInputGenie::INPUT_MEMVAL + 1));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 135.283), module, TInputGenie::INPUT_MEMVAL + 2));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 173.728), module, TInputGenie::INPUT_MEMVAL + 3));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 212.173), module, TInputGenie::INPUT_MEMVAL + 4));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 250.614), module, TInputGenie::INPUT_MEMVAL + 5));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 289.059), module, TInputGenie::INPUT_MEMVAL + 6));
-        addInput(createInput<PJ301MPort>(Vec(14.007, 327.504), module, TInputGenie::INPUT_MEMVAL + 7));
+/// Contrast backing distinguishes outputs in live panels and browser previews.
+struct GenieOutputPort : PJ301MPort {
+    void draw(const DrawArgs& args) override {
+        nvgBeginPath(args.vg);
+        nvgRoundedRect(args.vg, -3.f, -3.f, box.size.x + 6.f, box.size.y + 6.f, 4.f);
+        nvgFillColor(args.vg, settings::preferDarkPanels ? nvgRGB(220, 220, 220) : nvgRGB(30, 30, 30));
+        nvgFill(args.vg);
+        PJ301MPort::draw(args);
     }
 };
 
-Model* modelInputGenie = createModel<CVGenie<8, 0>, InputGenieWidget>("InputGenie");
+/// Pixel lettering between the map display and the first assignment.
+struct GenieLabel : widget::TransparentWidget {
+    bool input = false;
 
-/// The widget structure that lays out the panel of an Output Genie and the UI menus.
-struct OutputGenieWidget : ThemedWidget {
-    typedef CVGenie<0, 8> TOutputGenie;
-
-    /// Create a new Output Genie widget for the given Output Genie module.
-    ///
-    /// @param module the module to create a widget for
-    ///
-    explicit OutputGenieWidget(TOutputGenie* module) : ThemedWidget(BASENAME) {
-        setModule(module);
-        // panel screws
-        addChild(createWidget<ScrewSilver>(Vec(15, 0)));
-		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 0)));
-		addChild(createWidget<ScrewSilver>(Vec(15, 365)));
-		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 365)));
-        // game selector
-        GenieGameSelectorWidget<TOutputGenie>* gameSelectorWidget = createWidget<GenieGameSelectorWidget<TOutputGenie>>(Vec(9.507, 13));
-        gameSelectorWidget->box.size = mm2px(Vec(55.f, 7.809f));
-        gameSelectorWidget->setModule(module);
-        addChild(gameSelectorWidget);
-        // memory location selectors
-        GenieMemorySelectorWidget<TOutputGenie, 0>* memSelectorWidget0 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 0>>(Vec(14.007, 58.397));
-        memSelectorWidget0->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget0->setModule(module);
-        addChild(memSelectorWidget0);
-        GenieMemorySelectorWidget<TOutputGenie, 1>* memSelectorWidget1 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 1>>(Vec(14.007, 96.842));
-        memSelectorWidget1->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget1->setModule(module);
-        addChild(memSelectorWidget1);
-        GenieMemorySelectorWidget<TOutputGenie, 2>* memSelectorWidget2 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 2>>(Vec(14.007, 135.283));
-        memSelectorWidget2->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget2->setModule(module);
-        addChild(memSelectorWidget2);
-        GenieMemorySelectorWidget<TOutputGenie, 3>* memSelectorWidget3 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 3>>(Vec(14.007, 173.728));
-        memSelectorWidget3->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget3->setModule(module);
-        addChild(memSelectorWidget3);
-        GenieMemorySelectorWidget<TOutputGenie, 4>* memSelectorWidget4 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 4>>(Vec(14.007, 212.173));
-        memSelectorWidget4->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget4->setModule(module);
-        addChild(memSelectorWidget4);
-        GenieMemorySelectorWidget<TOutputGenie, 5>* memSelectorWidget5 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 5>>(Vec(14.007, 250.614));
-        memSelectorWidget5->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget5->setModule(module);
-        addChild(memSelectorWidget5);
-        GenieMemorySelectorWidget<TOutputGenie, 6>* memSelectorWidget6 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 6>>(Vec(14.007, 289.059));
-        memSelectorWidget6->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget6->setModule(module);
-        addChild(memSelectorWidget6);
-        GenieMemorySelectorWidget<TOutputGenie, 7>* memSelectorWidget7 = createWidget<GenieMemorySelectorWidget<TOutputGenie, 7>>(Vec(14.007, 327.504));
-        memSelectorWidget7->box.size = mm2px(Vec(33.f, 7.809f));
-        memSelectorWidget7->setModule(module);
-        addChild(memSelectorWidget7);
-        // outputs
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 58.397), module, TOutputGenie::OUTPUT_MEMVAL + 0));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 96.842), module, TOutputGenie::OUTPUT_MEMVAL + 1));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 135.283), module, TOutputGenie::OUTPUT_MEMVAL + 2));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 173.728), module, TOutputGenie::OUTPUT_MEMVAL + 3));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 212.173), module, TOutputGenie::OUTPUT_MEMVAL + 4));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 250.614), module, TOutputGenie::OUTPUT_MEMVAL + 5));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 289.059), module, TOutputGenie::OUTPUT_MEMVAL + 6));
-        addOutput(createOutput<PJ301MPort>(Vec(129.5895, 327.504), module, TOutputGenie::OUTPUT_MEMVAL + 7));
+    void draw(const DrawArgs& args) override {
+        auto vg = args.vg;
+        const NVGcolor ink = settings::preferDarkPanels ? nvgRGB(236, 236, 236) : nvgRGB(24, 24, 24);
+        // Seven rows of five pixels for I, N, P, U, T and O.
+        static const uint8_t glyphs[][7] = {
+            {31, 4, 4, 4, 4, 4, 31}, {17, 25, 25, 21, 19, 19, 17},
+            {30, 17, 17, 30, 16, 16, 16}, {17, 17, 17, 17, 17, 17, 14},
+            {31, 4, 4, 4, 4, 4, 4}, {14, 17, 17, 17, 17, 17, 14}
+        };
+        static const int in[] = {0, 1, 2, 3, 4};
+        static const int out[] = {5, 3, 4, 2, 3, 4};
+        const int count = input ? 5 : 6;
+        const float start = input ? 74.f : 70.f;
+        nvgBeginPath(vg);
+        nvgRect(vg, 11, 3, start - 16, 1);
+        nvgRect(vg, 185 - start, 3, start - 16, 1);
+        for (int i = 0; i < count; i++) {
+            const auto* glyph = glyphs[input ? in[i] : out[i]];
+            for (int y = 0; y < 7; y++)
+                for (int x = 0; x < 5; x++)
+                    if (glyph[y] & (16 >> x)) nvgRect(vg, start + 7 * i + x, y, 1, 1);
+        }
+        nvgFillColor(vg, ink);
+        nvgFill(vg);
     }
 };
 
-Model* modelOutputGenie = createModel<CVGenie<0, 8>, OutputGenieWidget>("OutputGenie");
+/// Mirror the rows so both banks of cables sit outside the displays.
+template <class TModule>
+struct GenieWidget : ThemedWidget {
+    template <int ROW>
+    void addRow(TModule* module, float y) {
+        auto* selector = createWidget<GenieMemorySelectorWidget<TModule, ROW>>(Vec(TModule::NUM_OUTPUTS ? 13.f : 66.5895f, y));
+        selector->box.size = mm2px(Vec(34.f, 7.809f));
+        selector->setModule(module);
+        addChild(selector);
+        const Vec pos(TModule::NUM_OUTPUTS ? 142.f : 14.007f, ROW == 0 ? 57.397 : y);
+        if (TModule::NUM_OUTPUTS)
+            addOutput(createOutput<GenieOutputPort>(pos, module, TModule::OUTPUT_MEMVAL + ROW));
+        else
+            addInput(createInput<PJ301MPort>(pos, module, TModule::INPUT_MEMVAL + ROW));
+    }
+
+    explicit GenieWidget(TModule* module) : ThemedWidget(GENIE_BASENAME) {
+        setModule(module);
+        addChild(createWidget<ScrewSilver>(Vec(15, 0)));
+        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 0)));
+        addChild(createWidget<ScrewSilver>(Vec(15, 365)));
+        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 365)));
+        auto* game = createWidget<GenieGameSelectorWidget<TModule>>(Vec(9.507, 22));
+        game->box.size = mm2px(Vec(55.f, 7.809f));
+        game->setModule(module);
+        addChild(game);
+        auto* label = createWidget<GenieLabel>(Vec(0, 48));
+        label->box.size = Vec(180, 7);
+        label->input = TModule::NUM_INPUTS != 0;
+        addChild(label);
+        const float edge = TModule::NUM_INPUTS ? 171.5f : 0.5f;
+        addChild(createLight<GenieLink>(Vec(edge, 46.5f), module, TModule::LINK));
+        addRow<0>(module, 58.397);
+        addRow<1>(module, 96.842);
+        addRow<2>(module, 135.283);
+        addRow<3>(module, 173.728);
+        addRow<4>(module, 212.173);
+        addRow<5>(module, 250.614);
+        addRow<6>(module, 289.059);
+        addRow<7>(module, 327.504);
+    }
+};
+
+using InputGenie = CVGenie<8, 0>;
+using OutputGenie = CVGenie<0, 8>;
+Model* modelInputGenie = createModel<InputGenie, GenieWidget<InputGenie>>("InputGenie");
+Model* modelOutputGenie = createModel<OutputGenie, GenieWidget<OutputGenie>>("OutputGenie");

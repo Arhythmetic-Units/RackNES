@@ -26,5 +26,5 @@ void init(Plugin* instance) {
     plugin_instance = instance;
     instance->addModel(modelRackNES);
     instance->addModel(modelInputGenie);
-    // instance->addModel(modelOutputGenie);
+    instance->addModel(modelOutputGenie);
 }
