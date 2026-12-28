@@ -133,6 +133,12 @@ outputs. Hang returns after control and expander processing, holding outputs
 while those inputs continue to work. Coincident snapshot controls run in
 save, reset, then restore order.
 
+The selected display handles keyboard events. The UI and patch I/O share
+the keyboard mapping under a mutex. The engine reads only an atomic word
+of held keys, one byte per player, and combines it with panel and gate
+states in `processCV()`. Patch JSON stores the mapping and selected player.
+Keyboard focus belongs to the widget.
+
 The emulator coordinates CPU, PPU, APU, controllers, and cartridge mapping.
 Clock modulation changes emulation speed; preserve its relationship to host
 sample rate and the APU buffer clock. Five individual audio outputs feed MIX

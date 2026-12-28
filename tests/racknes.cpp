@@ -147,17 +147,17 @@ static void check_keyboard() {
     };
     check(0, 0);
     assert(!key(GLFW_KEY_Q, GLFW_PRESS, 0));
-    assert(!key(GLFW_KEY_Z, GLFW_PRESS, RACK_MOD_CTRL));
-    assert(!key(GLFW_KEY_Z, GLFW_RELEASE, 0));
+    assert(!key(GLFW_KEY_P, GLFW_PRESS, RACK_MOD_CTRL));
+    assert(!key(GLFW_KEY_P, GLFW_RELEASE, 0));
     int mask = 0;
-    for (int code : {GLFW_KEY_X, GLFW_KEY_Z, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
-                     GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT}) {
+    for (int code : {GLFW_KEY_O, GLFW_KEY_P, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+                     GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D}) {
         assert(key(code, GLFW_PRESS, 0));
         assert(key(code, GLFW_REPEAT, 0));
         mask = (mask << 1) | 1;
         check(mask, 0);
     }
-    assert(key(GLFW_KEY_X, GLFW_RELEASE, RACK_MOD_CTRL));
+    assert(key(GLFW_KEY_O, GLFW_RELEASE, RACK_MOD_CTRL));
     check(254, 0);
     APP->event->setSelectedWidget(nullptr);
     check(0, 0);
@@ -167,11 +167,11 @@ static void check_keyboard() {
     module->setMapping(mapping);
     APP->event->setSelectedWidget(&display);
     display.learning = 0;
-    assert(key(GLFW_KEY_Z, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_P, GLFW_PRESS, 0));
     check(0, 0);
-    assert(module->getMapping().keys[1] == GLFW_KEY_X);
-    assert(key(GLFW_KEY_Z, GLFW_PRESS, 0));
-    assert(key(GLFW_KEY_LEFT, GLFW_PRESS, GLFW_MOD_SHIFT));
+    assert(module->getMapping().keys[1] == GLFW_KEY_O);
+    assert(key(GLFW_KEY_P, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_A, GLFW_PRESS, GLFW_MOD_SHIFT));
     check(0, 65);
     auto& gate = module->inputs[RackNES::INPUT_PLAYER2_A];
     gate.setVoltage(5.f);
@@ -186,15 +186,25 @@ static void check_keyboard() {
     json_t* saved = module->dataToJson();
     module->setMapping(KeyboardMapping{});
     module->dataFromJson(saved);
-    assert(module->getMapping().player == 1 && module->getMapping().keys[0] == GLFW_KEY_Z);
+    assert(module->getMapping().player == 1 && module->getMapping().keys[0] == GLFW_KEY_P);
     json_t* keys = json_object_get(json_object_get(saved, "keyboard"), "keys");
-    json_array_set_new(keys, 0, json_integer(GLFW_KEY_X));
+    json_array_set_new(keys, 0, json_integer(GLFW_KEY_O));
     module->dataFromJson(saved);
     assert(module->getMapping().keys == KeyboardMapping{}.keys);
+    // Patches saved with the original layout retain their physical keys.
+    const std::array<int, 8> original{{
+        GLFW_KEY_X, GLFW_KEY_Z, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+        GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT
+    }};
+    for (int i = 0; i < 8; ++i)
+        json_array_set_new(keys, i, json_integer(original[i]));
+    module->dataFromJson(saved);
+    assert(module->getMapping().keys == original);
     json_object_del(saved, "keyboard");
     module->setMapping(mapping);
     module->dataFromJson(saved);
     assert(module->getMapping().player == 0);
+    assert(module->getMapping().keys == KeyboardMapping{}.keys);
     json_decref(saved);
 }
 

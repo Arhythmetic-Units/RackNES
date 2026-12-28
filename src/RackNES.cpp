@@ -64,8 +64,8 @@ struct CVButtonTrigger {
 struct KeyboardMapping {
     int player = 0;
     std::array<int, 8> keys{{
-        GLFW_KEY_X, GLFW_KEY_Z, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
-        GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT
+        GLFW_KEY_O, GLFW_KEY_P, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+        GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D
     }};
 
     static bool accepts(int key) {

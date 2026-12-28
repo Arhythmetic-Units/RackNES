@@ -102,6 +102,7 @@ several places where comments or the former manuals overstated the behavior.
 | Manual topic | Implementation to inspect |
 | --- | --- |
 | Knob ranges, defaults, gates, 16-sample acquisition | `src/RackNES.cpp`: constructor, `CVButtonTrigger`, `processCV` |
+| Keyboard focus, defaults, remapping, patch settings | `src/RackNES.cpp`: `KeyboardMapping`, `PlayDisplay`, `RackNES::handleKey` |
 | Clock scaling and whole-cycle execution | `src/RackNES.cpp`: `getClockSpeed`, `process`; `src/nes/common.hpp` |
 | CLK waveform, snapshot contents, ROM restoration | `src/nes/emulator.hpp` |
 | Audio scaling and buffered sample handling | `src/nes/emulator.hpp`: `get_audio_voltage`; `src/nes/apu.hpp` |

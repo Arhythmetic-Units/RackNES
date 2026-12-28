@@ -12,7 +12,7 @@ this slot, so you can change the mix or speed while reusing a game moment.
 
 Snapshots are not sample-accurate audio loops. The frame-counter phase and
 queued audio samples are not serialized with the machine state. Controller
-inputs also continue to update, so different gates after a restore can lead
+inputs also continue to update, so different keys or gates after LOAD can lead
 the game in a different direction. Discontinuities at a load can click;
 shape an external VCA if you need smoother transitions.
 
@@ -41,8 +41,6 @@ If SAVE, RESET, and LOAD rise in the same control update, RackNES processes
 them in that order. SAVE captures the pre-reset state and LOAD restores it.
 This avoids replacing the saved moment with the just-reset one.
 
-Saving the Rack patch includes the current emulator state and the SAVE slot
-if one exists. Keep the ROM at its original path for both to restore.
-A saved patch is the way to retain your session; there is no separate
-snapshot-file import/export menu. Raw cartridge SRAM can be exchanged
-separately through the commands described on page~\pageref{sec:sram}.
+Save the Rack patch to keep the game, SAVE slot, and keyboard settings.
+Keep the ROM at its original path. LOAD leaves the key assignments unchanged.
+Only raw cartridge SRAM has separate file commands (p.~\pageref{sec:sram}).

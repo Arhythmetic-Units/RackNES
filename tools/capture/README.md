@@ -45,7 +45,9 @@ then validates ROM initialization, a frame heartbeat, nonblank video, every
 component framebuffer, and GL success. It waits up to 160 draw passes for
 Rack's component caches; incomplete rendering fails the command. Genie shows
 No Game Selected and eight Unassigned rows. The ROM has no Genie game map.
-The harness checks light and dark defaults at widget construction, toggles
+The harness clicks the RackNES display through Rack's event system, presses
+O for Player 1 A, and checks that the hidden window releases the key on the
+next widget step. It checks light and dark defaults at construction, toggles
 Rack's global preference light/dark/light on existing modules and null-module
 browser previews, and verifies their selected production SVGs. It also
 checks display image reuse, retry after allocation failure, cleanup on context

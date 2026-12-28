@@ -244,7 +244,7 @@ static void check_keyboard_focus(RackNESWidget* panel) {
     events->handleButton(center, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
     events->handleButton(center, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
     if (events->getSelectedWidget() != panel->display ||
-        !events->handleKey(Vec(), GLFW_KEY_X, 0, GLFW_PRESS, 0))
+        !events->handleKey(Vec(), GLFW_KEY_O, 0, GLFW_PRESS, 0))
         throw std::runtime_error("RackNES display failed to capture keyboard input");
     auto* module = static_cast<RackNES*>(panel->module);
     module->processCV();
@@ -254,7 +254,7 @@ static void check_keyboard_focus(RackNESWidget* panel) {
     module->processCV();
     if (events->getSelectedWidget() || *module->emulator.get_controller(0))
         throw std::runtime_error("RackNES kept a key held after window focus loss");
-    events->handleKey(Vec(), GLFW_KEY_X, 0, GLFW_RELEASE, 0);
+    events->handleKey(Vec(), GLFW_KEY_O, 0, GLFW_RELEASE, 0);
     events->rootWidget = root;
     std::cout << "Keyboard click, play and focus loss passed\n";
 }

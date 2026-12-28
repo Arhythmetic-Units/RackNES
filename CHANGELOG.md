@@ -218,5 +218,7 @@
 -   Fix compiler warnings in the panel widgets and APU period table. Use the
     macOS 11 deployment target for Apple Silicon builds with older Rack SDKs.
 -   Click the RackNES screen to play either controller with a keyboard.
-    Choose a player and remap keys in the Keyboard menu. Panel buttons
-    and gates remain active.
+    Use WASD to move, O for A, P for B, Enter for Start, and Right Shift
+    for Select. Press Esc to release focus. Panel buttons and gates stay
+    active. The patch saves the player and key assignments. Choose
+    Keyboard > Restore defaults to return to Player 1 and the default keys.

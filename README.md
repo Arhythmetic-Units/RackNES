@@ -2,8 +2,8 @@
 
 **An NES as if it were designed by Bob Moog.** A voltage-controlled Nintendo
 Entertainment System emulator for VCV Rack 2, by **Arhythmetic Units**. Play
-the controllers with gates, reshape game time with CV, and turn saved moments
-into musical patterns. Add **CV Genie** to put game memory under voltage control.
+with your keyboard or gates, reshape game time with CV, and turn saved
+moments into musical patterns. Add **CV Genie** to control game memory with CV.
 
 [![Latest GitHub Release][ReleaseBadge]][LatestRelease]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
@@ -35,8 +35,9 @@ through its own effects chain.
 
 -   **Control game time.** Change emulation speed with the clock knob and
     CV attenuverter. Use the frame-clock output to drive downstream modules.
--   **Play with gates.** Automate both NES controllers, reset the game, or
-    hold execution with Hang.
+-   **Play with keys and gates.** Click the screen to play either controller
+    from your keyboard. Use gates to automate both players, reset the game,
+    or hold execution with Hang.
 -   **Revisit a moment.** SAVE captures one emulator snapshot; LOAD returns
     to it. Repeated triggers can retrace a phrase or sound effect while you
     change the controls around it.
@@ -92,8 +93,8 @@ no game-memory CV outputs.
     Leave the clock and channel controls at their defaults.
 3.  Right-click RackNES and choose **Load ROM**, or drop a `.nes` file
     onto the panel. Supply your own compatible ROM; the module starts empty.
-4.  Click the screen to play as Player 1. Use the arrow keys to move,
-    **X** for A, **Z** for B, **Enter** for Start, and **Right Shift** for
+4.  Click the screen to play as Player 1. Use **WASD** to move,
+    **O** for A, **P** for B, **Enter** for Start, and **Right Shift** for
     Select. A green border shows keyboard focus. Press **Esc** or click
     elsewhere to release it.
 5.  Press **SAVE** at an interesting moment, let the game continue, then
@@ -102,7 +103,8 @@ no game-memory CV outputs.
 Right-click RackNES and open **Keyboard** to choose Player 2 or remap a
 button. Select the button, then press a letter, digit, arrow, Shift, Enter,
 or Space. Reusing a key swaps the two assignments. The patch remembers your
-choices. Panel buttons and gates still work while you play.
+choices. To switch a saved layout to WASD and O/P, choose **Restore defaults**.
+This also selects Player 1. Panel buttons and gates still work while you play.
 
 This README describes the current checkout. VCV Library builds and the
 latest-release PDF manuals can lag behind it; see the [changelog](CHANGELOG.md)
@@ -128,7 +130,7 @@ CV Genie's curated game maps are separate from RackNES's broader ROM support.
 | Try This | Patch It Like This |
 | --- | --- |
 | Give percussion its own effects | Keep MIX connected and route NOI through a filter or delay. Connecting NOI removes that voice from MIX. |
-| Automate a controller | Send a repeating gate to Player 1 A. High holds the button; low releases it. |
+| Play alongside a sequencer | Send a repeating gate to Player 1 A. Click the screen and steer with WASD. Leave O released so the gate can pulse A. |
 | Repeat a game moment | Press SAVE, then send slow triggers to LOAD. Each trigger restores the one stored machine state. |
 | Drive a sequencer from the game | Route CLK through a clock divider. Changing emulation speed changes the frame-clock output too. |
 | Move a game element with CV | Load Super Mario Bros., attach CV Genie, select the matching map, and assign Player Horizontal Screen Position to a row. Sweep a 0-10 V source slowly. |

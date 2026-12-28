@@ -76,6 +76,9 @@ complete emulator or UI validation.
     ROM replacement, frame ownership, and expander RAM boundaries and row
     precedence. Clock totals cover 44.1 through 192 kHz. Controller checks
     restore held buttons and partially read streams and ignore malformed bytes.
+    Keyboard checks cover default keys, simultaneous presses, shortcuts,
+    focus release, gate overlap, player selection, remapping, and restoration
+    of saved layouts, including the original arrow keys and X/Z.
     Synthetic cartridge headers check NES 2.0 format detection, legacy byte-8
     handling, and rejection of high mapper IDs without aliasing IDs 0--3 or
     continuing patch restoration in an empty or active emulator. CHR-ROM

@@ -4,15 +4,19 @@ Each player has eight momentary buttons and eight matching CV inputs:
 Player 1 is on the left edge and Player 2 on the right.
 
 \subsection{Play with the keyboard}
-Click the screen to play as Player 1. A green border shows which screen
-has focus. Use the arrows to move, \textbf{X} for A, \textbf{Z} for B,
-\textbf{Enter} for Start, and \textbf{Right Shift} for Select.
+Click the screen to give it keyboard focus. A green border marks the
+active screen. By default, you control Player 1. Use \textbf{W} for Up,
+\textbf{A} for Left, \textbf{S} for Down, and \textbf{D} for Right.
+Press \textbf{O} for A, \textbf{P} for B, \textbf{Enter} for Start, and
+\textbf{Right Shift} for Select.
 Press \textbf{Esc}, click elsewhere, or switch windows to release the keys.
 
 Right-click RackNES and open \textbf{Keyboard} to switch players or remap
 a button. Choose a button and press a letter, digit, arrow, Shift, Enter,
 or Space. Reusing a key swaps assignments. The patch remembers the player
-and keys. \textbf{Restore defaults} resets both.
+and keys. \textbf{Restore defaults} selects Player 1 and the keys above.
+While the screen has focus, mapped keys go to the game before Rack's
+computer keyboard MIDI driver. Ctrl, Command, and Alt shortcuts pass through.
 
 \subsection{Hold a button with a gate}
 A button stays pressed while its key, panel button, or gate is held.
@@ -40,7 +44,7 @@ as separate controllers or combine into a larger gate.
 \toprule
 \textbf{Control} & \textbf{Response} \\
 \midrule
-Player buttons & Pressed for the duration of the high state. \\
+Player buttons & Held while the key, panel button, or gate is active. \\
 SAVE / LOAD / RESET & Act once on a rising edge. A sustained high gate does not repeat the action. \\
 HANG & Suspends execution for the duration of the high state. \\
 \bottomrule
