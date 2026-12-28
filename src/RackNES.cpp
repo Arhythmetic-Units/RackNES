@@ -43,6 +43,10 @@ struct BundledROM {
     }
 };
 
+static constexpr BundledROM launcherROM = {
+    nullptr, "racknes://launcher-v1", "demos/launcher/Launcher.nes"
+};
+
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
     {"Trash Dash", "racknes://trash-dash-dens", "demos/trash-dash/TrashDash.nes"},
@@ -54,8 +58,16 @@ static constexpr BundledROM bundledROMs[] = {
     {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
     {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
     {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"},
-    {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"}
+    {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"},
+    launcherROM
 };
+
+constexpr unsigned visibleROMs(unsigned i = 0) {
+    return i == sizeof(bundledROMs) / sizeof(BundledROM) ? 0 :
+        (bundledROMs[i].name ? 1 : 0) + visibleROMs(i + 1);
+}
+static_assert(visibleROMs() >= 5 && visibleROMs() <= 28,
+              "Launcher needs five rows and room for four wraparound rows");
 
 static json_t* cartridgeData(json_t* state) {
     return json_object_get(state, "cartridge");
@@ -268,6 +280,7 @@ struct RackNES : Module {
         unsigned epoch;
         std::unique_ptr<NES::Cartridge> game;
         uint16_t radioSeed = 0;
+        bool launcher = false;
         bool valid = false;
     };
     using Request = std::unique_ptr<ROMRequest>;
@@ -288,6 +301,57 @@ struct RackNES : Module {
     /// Read requests from Output Genie and writes from Input Genie.
     GenieRequest leftMessages[2];
     GenieRequest rightMessages[2];
+
+    /// Engine owns launcher RAM. The UI consumes only the one-based selection.
+    bool launcher = false;
+    std::atomic<unsigned> launch_request{0};
+    unsigned held_buttons = 0;
+    unsigned suppressed_buttons = 0;
+
+    /// Prepare the boot cartridge before Rack takes the engine lock in onAdd.
+    std::unique_ptr<NES::Cartridge> boot_rom;
+    std::array<uint8_t, 1024> launcher_names{};
+
+    /// Center each ASCII title and repeat two rows at each end for scrolling.
+    void prepareLauncher() {
+        boot_rom.reset(emulator.prepare_game(launcherROM.path()));
+        unsigned index = 0;
+        for (const auto& rom : bundledROMs) {
+            if (!rom.name) continue;
+            auto* row = launcher_names.data() + (2 + index++) * 32;
+            unsigned length = 0;
+            while (length < 20 && rom.name[length]) ++length;
+            row += (20 - length) / 2;
+            for (unsigned i = 0; i < length; ++i) {
+                const char c = rom.name[i];
+                row[i] = c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c;
+            }
+        }
+        auto* names = launcher_names.data();
+        std::memcpy(names, names + index * 32, 64);
+        std::memcpy(names + (index + 2) * 32, names + 64, 64);
+    }
+
+    /// Refresh the catalog after installation or snapshot restore.
+    void populateLauncher() {
+        auto* ram = emulator.get_memory_buffer();
+        ram[0x3fe] = visibleROMs();
+        ram[0x3ff] = 0;
+        std::memcpy(ram + 0x400, launcher_names.data(), launcher_names.size());
+    }
+
+    /// Rack restores patch data before adding the module to the engine.
+    void onAdd(const AddEvent&) override {
+        if (!plugin_instance || epoch.load() || emulator.has_game()) return;
+        if (!boot_rom) {
+            rom_load_failed_signal = true;
+            return;
+        }
+        emulator.install_game(boot_rom.release());
+        launcher = true;
+        populateLauncher();
+        sram->publish(emulator);
+    }
 
     /// Initialize a new Nintendo Entertainment System (NES) module.
     RackNES() {
@@ -361,6 +425,7 @@ struct RackNES : Module {
         // set the emulator's clock rate to the Rack rate
         emulator.set_clock_rate(768000);
         emulator.set_sample_rate(APP->engine->getSampleRate());
+        if (plugin_instance) prepareLauncher();
         // initialize expander messages
         leftExpander.producerMessage = &leftMessages[0];
         leftExpander.consumerMessage = &leftMessages[1];
@@ -383,16 +448,19 @@ struct RackNES : Module {
 
     /// UI only. Coalesce rapid drops without waiting for an older read.
     void requestROM(const std::string& path) {
+        launch_request.store(0);
         request_epoch = epoch.load();
         if (loading.valid()) {
             queued_path = path;
             return;
         }
         const unsigned generation = request_epoch;
+        const bool isLauncher = plugin_instance && path == launcherROM.path();
         try {
-            loading = std::async(std::launch::async, [this, path, generation]() {
+            loading = std::async(std::launch::async, [this, path, generation, isLauncher]() {
                 Request result(new ROMRequest);
                 result->epoch = generation;
+                result->launcher = isLauncher;
                 result->valid = NES::Cartridge::is_valid_rom(path);
                 if (result->valid) result->game.reset(emulator.prepare_game(path));
                 if (result->game && result->game->get_payload_crc() == 0x66DCBAC3)
@@ -407,6 +475,15 @@ struct RackNES : Module {
     /// UI only. Reclaim old ROMs here, including superseded requests.
     void pollROM() {
         delete retired.exchange(nullptr);
+        unsigned selection = launch_request.exchange(0);
+        if (selection && !loading.valid() && !pending.load()) {
+            for (const auto& rom : bundledROMs) {
+                if (rom.name && --selection == 0) {
+                    requestROM(rom.path());
+                    break;
+                }
+            }
+        }
         if (!loading.valid() || loading.wait_for(std::chrono::seconds(0)) !=
             std::future_status::ready) return;
         Request result;
@@ -445,6 +522,16 @@ struct RackNES : Module {
         if (request->epoch == epoch.load()) {
             invalidateSRAM();
             auto* previous = emulator.install_game(request->game.release());
+            if (launcher) {
+                // Main bus RAM otherwise survives a cartridge change.
+                std::memset(emulator.get_memory_buffer(), 0, 0x800);
+                // A held launch gate must not pause or retrigger the new game.
+                suppressed_buttons = held_buttons & 0x0909;
+                emulator.set_controllers(0, 0);
+            }
+            launch_request.store(0);
+            launcher = request->launcher;
+            if (launcher) populateLauncher();
             // Only fresh Radio 1985 loads receive a seed. Saved games resume
             // the receiver's own generator from RAM.
             if (request->radioSeed) {
@@ -462,6 +549,13 @@ struct RackNES : Module {
     void publishScreen() { writer = middle.exchange(writer | READY) & ~READY; }
 
     void copyScreen() {
+        if (launcher) {
+            auto* ram = emulator.get_memory_buffer();
+            if (ram[0x3ff]) {
+                launch_request.store(ram[0x3ff]);
+                ram[0x3ff] = 0;
+            }
+        }
         std::memcpy(frames[writer], emulator.get_screen_buffer(), NES::Emulator::SCREEN_BYTES);
         publishScreen();
     }
@@ -513,6 +607,7 @@ struct RackNES : Module {
         )) {
             invalidateSRAM();
             emulator.reset();
+            launch_request.store(0);
         }
         // handle inputs to the load button and CV
         if (loadButton.process(
@@ -521,6 +616,8 @@ struct RackNES : Module {
         ) && emulator.has_backup()) {
             invalidateSRAM();
             emulator.restore();
+            launch_request.store(0);
+            if (launcher) populateLauncher();
         }
 
         sram->publish(emulator);
@@ -551,7 +648,10 @@ struct RackNES : Module {
             }
         }
         const unsigned keys = keyboardButtons.load(std::memory_order_relaxed);
-        emulator.set_controllers(player1 | (keys & 0xff), player2 | (keys >> 8));
+        held_buttons = player1 | (static_cast<unsigned>(player2) << 8) | keys;
+        suppressed_buttons &= held_buttons;
+        const unsigned buttons = held_buttons & ~suppressed_buttons;
+        emulator.set_controllers(buttons & 0xff, buttons >> 8);
     }
 
     /// Consume the previous sample's request and return status to the same side.
@@ -644,6 +744,9 @@ struct RackNES : Module {
     void onReset() override {
         invalidateSRAM();
         emulator.remove_game();
+        launcher = false;
+        suppressed_buttons = 0;
+        launch_request.store(0);
         sram->publish(emulator);
         epoch.fetch_add(1);
         delete pending.exchange(nullptr);
@@ -680,6 +783,7 @@ struct RackNES : Module {
     /// @param rootJ a pointer to a json_t with state data for this module
     ///
     void dataFromJson(json_t* rootJ) override {
+        boot_rom.reset();
         // Keep the caller's JSON untouched, including any saved snapshot.
         std::unique_ptr<json_t, decltype(&json_decref)> resolved(nullptr, json_decref);
         for (const auto& rom : bundledROMs) {
@@ -703,12 +807,16 @@ struct RackNES : Module {
         invalidateSRAM();
         epoch.fetch_add(1);
         delete pending.exchange(nullptr);
+        launch_request.store(0);
+        suppressed_buttons = 0;
         if (emulator_data && !emulator.dataFromJson(emulator_data)) {
             rom_reload_failed_signal = true;
             sram->publish(emulator);
             return;
         }
         sram->publish(emulator);
+        launcher = plugin_instance && emulator.get_rom_path() == launcherROM.path();
+        if (launcher) populateLauncher();
         json_t* backup_data = json_object_get(rootJ, "backup");
         const bool restored = emulator.read_backup(backup_data);
         rom_reload_failed_signal = backup_data && !restored &&
@@ -1075,6 +1183,9 @@ struct RackNESWidget : ThemedWidget {
         ));
         auto* instance = static_cast<RackNES*>(module);
         if (instance) {
+            menu->addChild(createMenuItem("Return to launcher", "", [instance]() {
+                instance->requestROM(launcherROM.path());
+            }));
             menu->addChild(createSubmenuItem("Load bundled example", "", [instance](ui::Menu* examples) {
                 for (const auto& rom : bundledROMs) {
                     if (!rom.name) continue;

@@ -380,6 +380,109 @@ static void check_synth_genies() {
     plugin_instance = nullptr;
 }
 
+/// Exercise the real launcher CPU, both serial ports and the UI loader.
+static void check_launcher() {
+    Plugin plugin;
+    plugin.path = "..";
+    plugin_instance = &plugin;
+    std::unique_ptr<RackNES> nes(new RackNES);
+    nes->onAdd({});
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    auto press = [&](int input) {
+        auto& port = nes->inputs[input];
+        port.channels = 1;
+        port.setVoltage(5.f);
+        run(3200);
+        port.setVoltage(0.f);
+        run(2400);
+    };
+    assert(nes->launcher && nes->emulator.get_rom_path() == launcherROM.path());
+    run(12000);
+    // Both the logo and highlighted row should be visible after boot.
+    const auto* pixels = nes->readScreen();
+    const int stride = NES::Emulator::WIDTH * 4;
+    for (int y : {16, 112}) {
+        int bright = 0;
+        for (int i = y * stride; i < (y + 8) * stride; i += 4)
+            if (pixels[i] > 120 || pixels[i + 1] > 120) ++bright;
+        assert(bright > 40);
+    }
+    auto* ram = nes->emulator.get_memory_buffer();
+    assert(ram[0x3fe] == visibleROMs() && ram[0] == 0);
+    assert(nes->outputs[RackNES::OUTPUT_MIX].getVoltage() == 0.f);
+    ram[0x3ff] = 255;
+    run(1600);
+    nes->pollROM();
+    assert(!nes->loading.valid() && !nes->pending.load());
+    press(RackNES::INPUT_PLAYER2_UP);
+    assert(ram[0] == visibleROMs() - 1);
+    auto* state = nes->dataToJson();
+    assert(hasPath(json_object_get(state, "emulator"), launcherROM.uri));
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    ram = nes->emulator.get_memory_buffer();
+    assert(nes->launcher && ram[0] == visibleROMs() - 1);
+    press(RackNES::INPUT_PLAYER1_DOWN);
+    assert(ram[0] == 0);
+
+    unsigned index = 0;
+    for (const auto& rom : bundledROMs) {
+        if (!rom.name) continue;
+        if (index) {
+            load_rom(*nes, launcherROM.path());
+            run(12000);
+        }
+        for (unsigned i = 0; i < index; ++i) press(RackNES::INPUT_PLAYER1_DOWN);
+        assert(nes->emulator.get_memory_buffer()[0] == index);
+        auto& button = nes->params[index % 2 ? RackNES::PARAM_PLAYER1_START : RackNES::PARAM_PLAYER2_A];
+        button.setValue(1.f);
+        run(3200);
+        assert(nes->launch_request.load() == index + 1);
+        nes->pollROM();
+        if (nes->loading.valid()) nes->loading.wait();
+        nes->pollROM();
+        run(3200);
+        assert(!nes->launcher && nes->emulator.get_rom_path() == rom.path());
+        assert(!*nes->emulator.get_controller(0) && !*nes->emulator.get_controller(1));
+        button.setValue(0.f);
+        run(32);
+        assert(!nes->suppressed_buttons);
+        nes->emulator.get_memory_buffer()[0x3ff] = 1;
+        run(1600);
+        assert(!nes->launch_request.load());
+        ++index;
+    }
+    state = nes->dataToJson();
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    nes->onAdd({});
+    assert(!nes->launcher && nes->emulator.has_game());
+    json_object_set_new(cartridgeData(json_object_get(state, "emulator")),
+                        "rom_path", json_string("missing.nes"));
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    assert(nes->rom_reload_failed_signal && !nes->emulator.has_game());
+    state = nes->dataToJson();
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    assert(!nes->launcher && !nes->emulator.has_game());
+    plugin_instance = nullptr;
+}
+
 /// Preserve distinct live and SAVE values when the plugin moves.
 static void check_bundled_state(const BundledROM& rom, const char* name, const char* uri,
                                 const char* file, uint32_t crc, unsigned address) {
@@ -1408,6 +1511,7 @@ int main(int argc, char** argv) {
     context.event = new widget::EventState;
     contextSet(&context);
     check_keyboard();
+    check_launcher();
     check_trash_dash_forms();
     check_trash_dash_jumps();
     const auto* previousDash = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
