@@ -20,14 +20,11 @@
 #include "rack.hpp"
 
 /// @brief A widget base class following Rack's global light/dark preference.
-/// @tparam BASENAME The panel path prefix in the "res/ModuleName" format.
 /// @details Rack's themed panel switches SVGs on the UI thread, including
 /// browser previews. No plugin-specific preference or patch state is needed.
-template<const char* BASENAME>
 struct ThemedWidget : rack::ModuleWidget {
     /// Create a panel that follows View > Use dark panels if available.
-    ThemedWidget() {
-        const std::string basename = BASENAME;
+    explicit ThemedWidget(const std::string& basename) {
         setPanel(rack::createPanel(
             rack::asset::plugin(plugin_instance, basename + "-Light.svg"),
             rack::asset::plugin(plugin_instance, basename + "-Dark.svg")

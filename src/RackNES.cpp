@@ -594,7 +594,7 @@ static void appendSRAMMenu(ui::Menu* menu, std::shared_ptr<SRAMTransfer> transfe
 const char BASENAME[] = "res/RackNES";
 
 /// The widget structure that lays out the panel of the module and the UI menus.
-struct RackNESWidget : ThemedWidget<BASENAME> {
+struct RackNESWidget : ThemedWidget {
     /// a pointer to the display to render the NES screen to
     Display* display = nullptr;
 
@@ -602,7 +602,7 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
     ///
     /// @param module the module to create a widget for
     ///
-    RackNESWidget(RackNES* module) {
+    RackNESWidget(RackNES* module) : ThemedWidget(BASENAME) {
         setModule(module);
         // setup the display for the NES screen
         display = new Display(
@@ -684,7 +684,7 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
 
     /// Complete acknowledged transfers on the UI, including disk errors.
     void step() override {
-        ThemedWidget<BASENAME>::step();
+        ThemedWidget::step();
         if (!module) return;
         auto* instance = static_cast<RackNES*>(module);
         instance->pollROM();

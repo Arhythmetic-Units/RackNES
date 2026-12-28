@@ -6,7 +6,7 @@ include $(RACK_DIR)/arch.mk
 BUILD := .build
 EXE_SUFFIX := $(if $(ARCH_WIN),.exe)
 SANITIZERS ?= -fsanitize=address,undefined -fno-sanitize-recover=all
-CPPFLAGS += -I$(RACK_DIR)/include -I$(RACK_DIR)/dep/include
+CPPFLAGS += -isystem $(RACK_DIR)/include -isystem $(RACK_DIR)/dep/include
 CXXFLAGS += -std=c++11 -g -O1 -fno-omit-frame-pointer $(SANITIZERS)
 CFLAGS += -g -O1 -fno-omit-frame-pointer $(SANITIZERS)
 ifdef ARCH_X64

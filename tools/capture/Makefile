@@ -5,7 +5,7 @@ RACK_DIR := $(abspath $(RACK_DIR))
 include $(RACK_DIR)/arch.mk
 BUILD := .build
 PYTHON ?= python3
-CPPFLAGS += -I$(RACK_DIR)/include -I$(RACK_DIR)/dep/include
+CPPFLAGS += -isystem $(RACK_DIR)/include -isystem $(RACK_DIR)/dep/include
 CXXFLAGS += -std=c++11 -O2 -g
 CFLAGS += -O2
 ifdef ARCH_X64
@@ -30,9 +30,9 @@ screenshots: capture
 $(BUILD)/arhythmetic-units.nes: make_demo_rom.py
 	@mkdir -p $(BUILD)
 	$(PYTHON) $< $@
-$(BUILD)/capture: $(BUILD)/capture.o $(OBJECTS)
+$(BUILD)/capture: $(BUILD)/capture.o $(BUILD)/host.o $(OBJECTS)
 	$(CXX) $(CXXFLAGS) $^ -L$(RACK_DIR) -lRack $(GL_LIBS) -o $@
-$(BUILD)/capture.o: capture.cpp
+$(BUILD)/%.o: %.cpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 $(BUILD)/%.o: ../../%.cpp
@@ -41,4 +41,4 @@ $(BUILD)/%.o: ../../%.cpp
 $(BUILD)/%.o: ../../%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
--include $(OBJECTS:.o=.d) $(BUILD)/capture.d
+-include $(OBJECTS:.o=.d) $(BUILD)/capture.d $(BUILD)/host.d
