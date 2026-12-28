@@ -234,6 +234,31 @@ static void check_panel_theme(ModuleWidget* widget, const std::string& name) {
         throw std::runtime_error("Panel did not follow Rack's " + theme + " preference");
 }
 
+/// Send a real Rack click and key through the production panel. The hidden
+/// capture window should relinquish focus on the next display step.
+static void check_keyboard_focus(RackNESWidget* panel) {
+    auto* events = APP->event;
+    auto* root = events->rootWidget;
+    events->rootWidget = panel;
+    const Vec center = panel->display->box.getCenter();
+    events->handleButton(center, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
+    events->handleButton(center, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+    if (events->getSelectedWidget() != panel->display ||
+        !events->handleKey(Vec(), GLFW_KEY_X, 0, GLFW_PRESS, 0))
+        throw std::runtime_error("RackNES display failed to capture keyboard input");
+    auto* module = static_cast<RackNES*>(panel->module);
+    module->processCV();
+    if (*module->emulator.get_controller(0) != 1)
+        throw std::runtime_error("Keyboard did not press Player 1 A");
+    panel->step();
+    module->processCV();
+    if (events->getSelectedWidget() || *module->emulator.get_controller(0))
+        throw std::runtime_error("RackNES kept a key held after window focus loss");
+    events->handleKey(Vec(), GLFW_KEY_X, 0, GLFW_RELEASE, 0);
+    events->rootWidget = root;
+    std::cout << "Keyboard click, play and focus loss passed\n";
+}
+
 /// @brief Optional desktop tool; never loads personal patches or starts an engine thread.
 int main(int argc, char** argv) {
     if (argc != 4) {
@@ -278,7 +303,8 @@ int main(int argc, char** argv) {
                 capture(widget.get(), std::string(argv[3]) + "/" + name + "-" + theme + ".ppm");
                 check_panel_theme(widget.get(), name);
             }
-            if (!is_nes) capture_genie_help(widget.get(), argv[3]);
+            if (is_nes) check_keyboard_focus(static_cast<RackNESWidget*>(widget.get()));
+            else capture_genie_help(widget.get(), argv[3]);
             settings::preferDarkPanels = true;
             std::unique_ptr<ModuleWidget> preview(model->createModuleWidget(nullptr));
             check_panel_theme(preview.get(), name);

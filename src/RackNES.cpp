@@ -13,6 +13,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -20,6 +21,7 @@
 #include <filesystem>
 #include <string>
 #include <memory>
+#include <mutex>
 #include <jansson.h>
 #include "plugin.hpp"
 #include "osdialog.h"
@@ -57,6 +59,62 @@ struct CVButtonTrigger {
 // ---------------------------------------------------------------------------
 // MARK: Module
 // ---------------------------------------------------------------------------
+
+/// Per-patch physical keys in NES serial order. Escape always exits play.
+struct KeyboardMapping {
+    int player = 0;
+    std::array<int, 8> keys{{
+        GLFW_KEY_X, GLFW_KEY_Z, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+        GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT
+    }};
+
+    static bool accepts(int key) {
+        return (key >= GLFW_KEY_A && key <= GLFW_KEY_Z) ||
+            (key >= GLFW_KEY_0 && key <= GLFW_KEY_9) ||
+            (key >= GLFW_KEY_RIGHT && key <= GLFW_KEY_UP) ||
+            key == GLFW_KEY_ENTER || key == GLFW_KEY_SPACE ||
+            key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT;
+    }
+
+    /// Swap existing assignments so every button remains playable.
+    void assign(int button, int key) {
+        for (int& existing : keys) {
+            if (existing == key) {
+                existing = keys[button];
+                break;
+            }
+        }
+        keys[button] = key;
+    }
+
+    json_t* toJson() const {
+        json_t* settings = json_object();
+        json_object_set_new(settings, "player", json_integer(player));
+        json_t* bindings = json_array();
+        for (int key : keys) json_array_append_new(bindings, json_integer(key));
+        json_object_set_new(settings, "keys", bindings);
+        return settings;
+    }
+
+    /// Older patches and invalid or ambiguous bindings use all defaults.
+    static KeyboardMapping fromJson(json_t* settings) {
+        KeyboardMapping mapping;
+        json_t* player = json_object_get(settings, "player");
+        json_t* bindings = json_object_get(settings, "keys");
+        if (!json_is_integer(player) || json_integer_value(player) < 0 ||
+            json_integer_value(player) > 1 || json_array_size(bindings) != 8)
+            return {};
+        mapping.player = json_integer_value(player);
+        for (int i = 0; i < 8; ++i) {
+            const auto key = json_integer_value(json_array_get(bindings, i));
+            if (key < 0 || key > GLFW_KEY_LAST || !accepts(key)) return {};
+            for (int j = 0; j < i; ++j)
+                if (mapping.keys[j] == key) return {};
+            mapping.keys[i] = key;
+        }
+        return mapping;
+    }
+};
 
 /// A Nintendo Entertainment System (NES) module.
 struct RackNES : Module {
@@ -104,6 +162,41 @@ struct RackNES : Module {
     std::atomic<unsigned> middle{2};
 
     NES::CycleScheduler scheduler;
+
+    /// Low byte for Player 1, high byte for Player 2. Only this word
+    /// crosses from display events to processCV().
+    std::atomic<unsigned> keyboardButtons{0};
+    /// Shared by the UI and patch I/O only.
+    std::mutex mappingMutex;
+    KeyboardMapping mapping;
+
+    KeyboardMapping getMapping() {
+        std::lock_guard<std::mutex> lock(mappingMutex);
+        return mapping;
+    }
+
+    void setMapping(const KeyboardMapping& value) {
+        std::lock_guard<std::mutex> lock(mappingMutex);
+        mapping = value;
+        keyboardButtons.store(0, std::memory_order_relaxed);
+    }
+
+    /// Keep lookup and publication together so a patch load cannot clear
+    /// the old mapping just before a press is published against it.
+    bool handleKey(int key, int action) {
+        std::lock_guard<std::mutex> lock(mappingMutex);
+        for (int i = 0; i < 8; ++i) {
+            if (mapping.keys[i] != key) continue;
+            const unsigned bit = 1u << (8 * mapping.player + i);
+            if (action == GLFW_PRESS) keyboardButtons.fetch_or(bit, std::memory_order_relaxed);
+            // A key pressed before focus still owes Rack MIDI its release.
+            else if (action == GLFW_RELEASE) {
+                if (!(keyboardButtons.fetch_and(~bit, std::memory_order_relaxed) & bit)) return false;
+            }
+            return true;
+        }
+        return false;
+    }
 
     /// a Schmitt Trigger for handling player 1 button inputs
     CVButtonTrigger player1Triggers[8];
@@ -394,8 +487,8 @@ struct RackNES : Module {
                 player2 += player2Triggers[button].isHigh() << button;
             }
         }
-        // set the controller values
-        emulator.set_controllers(player1, player2);
+        const unsigned keys = keyboardButtons.load(std::memory_order_relaxed);
+        emulator.set_controllers(player1 | (keys & 0xff), player2 | (keys >> 8));
     }
 
     /// Process messages to/from expander modules.
@@ -491,6 +584,7 @@ struct RackNES : Module {
     ///
     json_t* dataToJson() override {
         json_t* rootJ = json_object();
+        json_object_set_new(rootJ, "keyboard", getMapping().toJson());
         json_object_set_new(rootJ, "emulator", emulator.dataToJson());
         if (emulator.has_backup()) json_object_set_new(rootJ, "backup", emulator.backup_json());
         return rootJ;
@@ -501,6 +595,7 @@ struct RackNES : Module {
     /// @param rootJ a pointer to a json_t with state data for this module
     ///
     void dataFromJson(json_t* rootJ) override {
+        setMapping(KeyboardMapping::fromJson(json_object_get(rootJ, "keyboard")));
         json_t* emulator_data = json_object_get(rootJ, "emulator");
         invalidateSRAM();
         epoch.fetch_add(1);
@@ -590,13 +685,125 @@ static void appendSRAMMenu(ui::Menu* menu, std::shared_ptr<SRAMTransfer> transfe
     menu->addChild(createMenuLabel("Import keeps SAVE; LOAD can undo it. Use game load or NES reset."));
 }
 
+/// Rack selects the left-click target and sends it keys before hover and MIDI.
+struct PlayDisplay : Display {
+    using Display::Display;
+    RackNES* instance = nullptr;
+    /// Button awaiting a new assignment, or -1 during play.
+    int learning = -1;
+
+    static const char* buttonName(int button) {
+        static const char* names[] = {"A", "B", "Select", "Start", "Up", "Down", "Left", "Right"};
+        return names[button];
+    }
+
+    void onButton(const ButtonEvent& e) override {
+        if (instance && e.button == GLFW_MOUSE_BUTTON_LEFT && !(e.mods & RACK_MOD_MASK))
+            e.consume(this);
+    }
+
+    void onDeselect(const DeselectEvent&) override {
+        learning = -1;
+        if (instance) instance->keyboardButtons.store(0, std::memory_order_relaxed);
+    }
+
+    void step() override {
+        Display::step();
+        if (APP->event->getSelectedWidget() != this) return;
+        if (APP->window->win && !glfwGetWindowAttrib(APP->window->win, GLFW_FOCUSED)) {
+            APP->event->setSelectedWidget(nullptr);
+            return;
+        }
+        // Right-click opens Rack menus without changing left-click selection.
+        if (learning < 0) {
+            for (auto* child : APP->scene->children) {
+                if (child->isVisible() && dynamic_cast<ui::MenuOverlay*>(child)) {
+                    APP->event->setSelectedWidget(nullptr);
+                    return;
+                }
+            }
+        }
+    }
+
+    void onSelectKey(const SelectKeyEvent& e) override {
+        if (!instance) return;
+        if (e.key == GLFW_KEY_ESCAPE && e.action == GLFW_PRESS) {
+            e.consume(this);
+            APP->event->setSelectedWidget(nullptr);
+            return;
+        }
+        const bool shortcut = e.mods & (GLFW_MOD_CONTROL | GLFW_MOD_SUPER | GLFW_MOD_ALT);
+        if (shortcut && e.action != GLFW_RELEASE) return;
+        if (!KeyboardMapping::accepts(e.key)) return;
+        if (learning >= 0) {
+            if (e.action == GLFW_PRESS) {
+                auto mapping = instance->getMapping();
+                mapping.assign(learning, e.key);
+                instance->setMapping(mapping);
+                learning = -1;
+                e.consume(this);
+            }
+            return;
+        }
+        if (instance->handleKey(e.key, e.action)) e.consume(this);
+    }
+
+    void drawLayer(const DrawArgs& args, int layer) override {
+        Display::drawLayer(args, layer);
+        if (layer != 1 || !instance || APP->event->getSelectedWidget() != this) return;
+        auto* vg = args.vg;
+        nvgBeginPath(vg);
+        nvgRect(vg, 1, 1, box.size.x - 2, box.size.y - 2);
+        nvgStrokeWidth(vg, 2);
+        nvgStrokeColor(vg, nvgRGB(61, 235, 194));
+        nvgStroke(vg);
+        if (learning < 0) return;
+        nvgBeginPath(vg);
+        nvgRect(vg, 2, 2, box.size.x - 4, 28);
+        nvgFillColor(vg, nvgRGBA(0, 0, 0, 220));
+        nvgFill(vg);
+        nvgFontFaceId(vg, APP->window->uiFont->handle);
+        nvgFontSize(vg, 14);
+        nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        nvgFillColor(vg, nvgRGB(255, 255, 255));
+        const auto prompt = string::f("Press a key for %s (Esc cancels)", buttonName(learning));
+        nvgText(vg, box.size.x / 2, 16, prompt.c_str(), nullptr);
+    }
+
+    void appendKeyboardMenu(ui::Menu* menu) {
+        for (int player = 0; player < 2; ++player) {
+            menu->addChild(createCheckMenuItem(string::f("Player %d", player + 1), "",
+                [=]() { return instance->getMapping().player == player; },
+                [=]() {
+                    auto mapping = instance->getMapping();
+                    mapping.player = player;
+                    instance->setMapping(mapping);
+                }));
+        }
+        menu->addChild(createMenuLabel("Choose a button, then press a key"));
+        const auto mapping = instance->getMapping();
+        for (int i = 0; i < 8; ++i) {
+            const int key = mapping.keys[i];
+            const std::string label = key == GLFW_KEY_RIGHT_SHIFT ? "Right Shift" :
+                key == GLFW_KEY_LEFT_SHIFT ? "Left Shift" : widget::getKeyName(key);
+            menu->addChild(createMenuItem(buttonName(i), label, [=]() {
+                APP->event->setSelectedWidget(this);
+                learning = i;
+            }, false, true));
+        }
+        menu->addChild(createMenuItem("Restore defaults", "", [=]() {
+            instance->setMapping(KeyboardMapping{});
+        }));
+    }
+};
+
 /// The basename for the RackNES panel files.
 const char BASENAME[] = "res/RackNES";
 
 /// The widget structure that lays out the panel of the module and the UI menus.
 struct RackNESWidget : ThemedWidget {
     /// a pointer to the display to render the NES screen to
-    Display* display = nullptr;
+    PlayDisplay* display = nullptr;
 
     /// Create a new NES widget for the given NES module.
     ///
@@ -605,12 +812,13 @@ struct RackNESWidget : ThemedWidget {
     RackNESWidget(RackNES* module) : ThemedWidget(BASENAME) {
         setModule(module);
         // setup the display for the NES screen
-        display = new Display(
+        display = new PlayDisplay(
             Vec(157, 18),                                         // screen position
             module ? module->readScreen() : nullptr,             // pixel buffer
             Vec(NES::Emulator::WIDTH, NES::Emulator::HEIGHT),     // buffer size
             Vec(NES::Emulator::WIDTH_NES, NES::Emulator::HEIGHT)  // image size
         );
+        display->instance = module;
         addChild(display);
         // panel screws
         addChild(createWidget<ScrewSilver>(Vec(7 * RACK_GRID_WIDTH, 0)));
@@ -746,6 +954,9 @@ struct RackNESWidget : ThemedWidget {
         ));
         auto* instance = static_cast<RackNES*>(module);
         appendSRAMMenu(menu, instance ? instance->sram : nullptr);
+        if (instance) menu->addChild(createSubmenuItem("Keyboard", "", [this](ui::Menu* keys) {
+            display->appendKeyboardMenu(keys);
+        }));
     }
 
     /// Respond to a path being dropped onto the module.
