@@ -81,8 +81,7 @@ for two seconds at 48 kHz through the production emulator and NTSC display.
 It is a title-card fixture, not a game or evidence of audio validation.
 CV Genie shows No Game Selected and eight Unassigned rows; the demo ROM has
 no Genie mapping. Review both light and dark captures, then commit only the
-four cropped light PNGs including `RackNES/img/BitBend.png`.
-Intermediate captures, ROM binaries, and build outputs
+three cropped light PNGs. Intermediate captures, ROM binaries, and build outputs
 stay in the tool's ignored `.build/` directory.
 
 The `ArhythmeticUnits.pdf` wordmarks are copied from Fourier's manual assets.
@@ -113,7 +112,7 @@ several places where comments or the former manuals overstated the behavior.
 | ROM validation and stored path | `src/nes/rom.hpp`, `src/nes/emulator.hpp` |
 | Genie placement, writes, toggles, persistence, selection menus | `src/CVGenie.cpp`; `src/RackNES.cpp`: `processExpanders` |
 | Every map entry, endpoint, flag, and duplicate address | `src/GameMaps.hpp` |
-| Genie and Bit Bend registration | `src/plugin.cpp`, `plugin.json` |
+| Input and Output Genie registration | `src/plugin.cpp`, `plugin.json` |
 | Theme scope and persistence | `src/theme.hpp` |
 
 The CV Genie supported-game list is generated from `src/GameMaps.hpp`.

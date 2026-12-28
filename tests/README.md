@@ -7,10 +7,6 @@ load the cartridges and
 restore patches and snapshots after the plugin path changes. No external ROM
 or graphical Rack session is required.
 
-Bit Bend checks cover all five targets, NTSC rendering, recovery, held
-triggers, stale messages and both ends of the chain with both Genies. Tests
-simulate Rack buffer flips between samples using the production modules.
-
 ## Run
 
 From the repository root, using the prepared Rack tree at `../..`:

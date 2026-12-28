@@ -16,7 +16,6 @@
 #include <string>
 #include <jansson.h>
 #include "common.hpp"
-#include "bend.hpp"
 #include "cartridge.hpp"
 
 namespace NES {
@@ -45,12 +44,6 @@ class PictureBus {
     }
 
  public:
-    /// Avoid PPU bus side effects and mapper callbacks during a burst.
-    void bend_memory(const Bend& bend) {
-        auto& bytes = bend.target == Bend::PALETTE ? palette : ram;
-        bend.mutate(bytes.data(), bytes.size());
-    }
-
     PictureBus() { ram.reserve(0x1000); }
 
     void copy_state(const PictureBus& source) {

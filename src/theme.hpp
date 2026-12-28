@@ -32,7 +32,7 @@ struct ThemedWidget : rack::ModuleWidget {
     }
 };
 
-/// Two adjacent Rack lights drive one arrow at the panel seam.
+/// Two adjacent Rack lights drive one right-facing arrow at the panel seam.
 struct GenieLink : rack::app::ModuleLightWidget {
     GenieLink() {
         box.size = rack::math::Vec(8.f, 10.f);
@@ -55,31 +55,15 @@ struct GenieLink : rack::app::ModuleLightWidget {
 
     void drawHalo(const DrawArgs& args) override {}
 
-    bool reverse = false;
-    /// A shared edge can switch direction without reading engine adjacency in the UI.
-    int directionId = -1;
-
-    void step() override {
-        if (module && directionId >= 0)
-            reverse = module->lights[directionId].getBrightness() > 0.f;
-        ModuleLightWidget::step();
-    }
-
-    void arrow(NVGcontext* vg, NVGcolor fill) {
-        const float base = reverse ? 6.5f : 1.5f;
+    static void arrow(NVGcontext* vg, NVGcolor fill) {
         nvgBeginPath(vg);
-        nvgMoveTo(vg, base, 1.5f);
-        nvgLineTo(vg, reverse ? 1.2f : 6.8f, 5.f);
-        nvgLineTo(vg, base, 8.5f);
+        nvgMoveTo(vg, 1.5f, 1.5f);
+        nvgLineTo(vg, 6.8f, 5.f);
+        nvgLineTo(vg, 1.5f, 8.5f);
         nvgClosePath(vg);
         nvgFillColor(vg, fill);
         nvgFill(vg);
     }
-};
-
-/// Bit Bend on the right sends commands back toward RackNES.
-struct ReverseLink : GenieLink {
-    ReverseLink() { reverse = true; }
 };
 
 /// Dark when detached, amber while waiting for a ROM or map, green when ready.

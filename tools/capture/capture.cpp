@@ -193,14 +193,8 @@ static void check_links(RackNES* nes, ModuleWidget* panel, const std::string& di
     auto* input = modelInputGenie->createModule();
     auto* output = modelOutputGenie->createModule();
     auto* engine = APP->engine;
-    auto* bend = modelBitBend->createModule();
-    bend->id = 4;
-    engine->addModule(bend);
-    std::unique_ptr<ModuleWidget> outer(modelBitBend->createModuleWidget(bend));
-    output->rightExpander.moduleId = bend->id;
     input->id = 2;
     output->id = 3;
-    bend->leftExpander.moduleId = output->id;
     engine->addModule(input);
     engine->addModule(output);
     std::unique_ptr<ModuleWidget> left(modelInputGenie->createModuleWidget(input));
@@ -212,21 +206,18 @@ static void check_links(RackNES* nes, ModuleWidget* panel, const std::string& di
     json_t* map = json_pack("{s:i}", "Game", 0);
     input->dataFromJson(map);
     json_decref(map);
-    engine->stepBlock(8);
+    engine->stepBlock(4);
     if (!nes->lights[RackNES::INPUT_LINK + 1].getBrightness() ||
         !nes->lights[RackNES::OUTPUT_LINK].getBrightness() ||
-        !output->lights[3].getBrightness() || !bend->lights[1].getBrightness() ||
         !input->lights[1].getBrightness() || !output->lights[0].getBrightness())
         throw std::runtime_error("Genie link lights disagree across seam");
     capture(left.get(), directory + "/Linked-Input.ppm");
     capture(panel, directory + "/Linked-RackNES.ppm");
     capture(right.get(), directory + "/Linked-Output.ppm");
-    capture(outer.get(), directory + "/Linked-BitBend.ppm");
-    output->rightExpander.moduleId = bend->leftExpander.moduleId = -1;
     nes->leftExpander.moduleId = nes->rightExpander.moduleId = -1;
     input->rightExpander.moduleId = output->leftExpander.moduleId = -1;
     engine->stepBlock(4);
-    for (auto* module : {input, static_cast<Module*>(nes), output, bend})
+    for (auto* module : {input, static_cast<Module*>(nes), output})
         for (auto& light : module->lights)
             if (light.getBrightness()) throw std::runtime_error("Genie light stayed on after separation");
     std::cout << "Genie connection, readiness and separation passed\n";
@@ -321,7 +312,6 @@ int main(int argc, char** argv) {
     plugin.addModel(modelRackNES);
     plugin.addModel(modelInputGenie);
     plugin.addModel(modelOutputGenie);
-    plugin.addModel(modelBitBend);
     plugin_instance = &plugin;
     if (!glfwInit()) {
         std::cerr << "Capture requires an active graphical desktop and OpenGL\n";
@@ -331,7 +321,7 @@ int main(int argc, char** argv) {
     try {
         capture_host::open_window(context);
         check_display_lifecycle();
-        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie, modelBitBend}) {
+        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie}) {
             auto module = model->createModule();
             module->id = 1;
             context.engine->addModule(module);
@@ -339,8 +329,7 @@ int main(int argc, char** argv) {
             settings::preferDarkPanels = false;
             std::unique_ptr<ModuleWidget> widget(model->createModuleWidget(module));
             const bool is_nes = model == modelRackNES;
-            const std::string name = is_nes ? "RackNES" :
-                model == modelBitBend ? "BitBend" : "CVGenie";
+            const std::string name = is_nes ? "RackNES" : "CVGenie";
             const std::string file = model == modelOutputGenie ? "OutputGenie" : name;
             check_panel_theme(widget.get(), name);
             if (widget->box.size != Vec(is_nes ? 570.f : 180.f, 380.f))

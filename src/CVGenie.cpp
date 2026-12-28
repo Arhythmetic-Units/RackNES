@@ -49,7 +49,6 @@ struct CVGenie : Module {
     };
     enum LightIds {
         ENUMS(LINK, 2),
-        ENUMS(BEND_LINK, 2),
         NUM_LIGHTS
     };
 
@@ -78,8 +77,6 @@ struct CVGenie : Module {
 
     /// Rack flips replies into this module's consumer buffer between samples.
     GenieReply replies[2];
-    /// The outer edge only receives Bit Bend commands.
-    GenieRequest incoming[2];
     std::atomic<bool> triggerOnChange[8];
 
     /// A negative byte establishes a fresh baseline on the next valid reply.
@@ -136,9 +133,6 @@ struct CVGenie : Module {
         auto& side = INPUTS ? rightExpander : leftExpander;
         side.producerMessage = &replies[0];
         side.consumerMessage = &replies[1];
-        auto& outer = INPUTS ? leftExpander : rightExpander;
-        outer.producerMessage = &incoming[0];
-        outer.consumerMessage = &incoming[1];
         if (OUTPUTS) {
             for (int row = 0; row < OUTPUTS; row++)
                 configOutput<RowPortInfo>(OUTPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
@@ -242,10 +236,6 @@ struct CVGenie : Module {
         processSelections();
         const bool ready = fresh && reply->ready && gameMap.gameId.load() >= 0;
         setGenieLink(&lights[LINK], connected, ready);
-        auto& outer = INPUTS ? leftExpander : rightExpander;
-        const bool bendReady = fresh && reply->bendReady;
-        const auto* bend = acknowledgeBend(outer, INPUTS, id, args.frame, bendReady);
-        setGenieLink(&lights[BEND_LINK], bend != nullptr, bendReady);
         if (!connected) {
             for (int row = 0; row < OUTPUTS; row++) {
                 changes[row] = {};
@@ -256,13 +246,6 @@ struct CVGenie : Module {
         auto& receiver = INPUTS ? parent->leftExpander : parent->rightExpander;
         auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
         if (!request) return;
-        // Relay independently of map selection, before either row path.
-        request->bend = {};
-        if (bend) {
-            request->bend = *bend;
-            request->bend.source = id;
-            request->bend.frame = args.frame;
-        }
         request->romIdentity = rom;
         request->source = id;
         request->frame = args.frame;
@@ -663,10 +646,6 @@ struct GenieWidget : ThemedWidget {
         addChild(label);
         const float edge = TModule::NUM_INPUTS ? 171.5f : 0.5f;
         addChild(createLight<GenieLink>(Vec(edge, 46.5f), module, TModule::LINK));
-        if (TModule::NUM_INPUTS)
-            addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, TModule::BEND_LINK));
-        else
-            addChild(createLight<ReverseLink>(Vec(171.5f, 46.5f), module, TModule::BEND_LINK));
         addRow<0>(module, 58.397);
         addRow<1>(module, 96.842);
         addRow<2>(module, 135.283);

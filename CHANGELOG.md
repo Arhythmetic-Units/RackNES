@@ -237,5 +237,3 @@
     direction labels and paired arrows that show connection status.
 -   Add CV Genie (Output) to the right of RackNES. Read eight game variables
     as voltages, gates or change triggers alongside CV Genie (Input).
--   Add Bit Bend for triggered memory and sound register changes, SAVE
-    recovery and five video filters. Connect directly or through either Genie.

@@ -178,7 +178,6 @@ struct RackNES : Module {
     enum LightIds {
         ENUMS(INPUT_LINK, 2),
         ENUMS(OUTPUT_LINK, 2),
-        OUTPUT_REVERSE,
         NUM_LIGHTS
     };
 
@@ -539,15 +538,7 @@ struct RackNES : Module {
     }
 
     /// Consume the previous sample's request and return status to the same side.
-    void processGenie(Expander& side, bool writing, int64_t frame, bool bendReady) {
-        auto* link = &lights[writing ? INPUT_LINK : OUTPUT_LINK];
-        const bool direct = side.module && side.module->model == modelBitBend;
-        if (!writing) lights[OUTPUT_REVERSE].setBrightness(direct ? 1.f : 0.f);
-        if (direct) {
-            const auto* bend = acknowledgeBend(side, writing, id, frame, bendReady);
-            setGenieLink(link, bend != nullptr, bendReady);
-            return;
-        }
+    void processGenie(Expander& side, bool writing, int64_t frame) {
         auto* neighbor = side.module;
         const bool connected = neighbor && !neighbor->isBypassed() &&
             neighbor->model == (writing ? modelInputGenie : modelOutputGenie);
@@ -557,7 +548,7 @@ struct RackNES : Module {
             request->source == neighbor->id &&
             request->frame == frame - 1;
         const bool ready = fresh && request->selected && emulator.has_game();
-        setGenieLink(link, connected, ready);
+        setGenieLink(&lights[writing ? INPUT_LINK : OUTPUT_LINK], connected, ready);
         if (!connected) return;
 
         auto& receiver = writing ? neighbor->rightExpander : neighbor->leftExpander;
@@ -567,7 +558,6 @@ struct RackNES : Module {
         reply->source = id;
         reply->frame = frame;
         reply->ready = ready;
-        reply->bendReady = bendReady;
         auto* ram = emulator.get_memory_buffer();
         for (int row = 0; row < 8; row++) {
             const uint16_t address = request->pairs[2 * row];
@@ -583,33 +573,10 @@ struct RackNES : Module {
         receiver.messageFlipRequested = true;
     }
 
-    /// Accept direct commands or one hop through the correctly oriented Genie.
-    const BendMessage* bendCommand(Expander& side, Model* relay, int64_t frame) {
-        auto* neighbor = side.module;
-        if (!neighbor || (neighbor->model != relay && neighbor->model != modelBitBend))
-            return nullptr;
-        const auto* request = static_cast<const GenieRequest*>(side.consumerMessage);
-        if (neighbor->model == relay && request->romIdentity != emulator.rom_identity())
-            return nullptr;
-        const auto& bend = request->bend;
-        return bend.fresh(neighbor, frame) ? &bend : nullptr;
-    }
-
-    /// Apply one bend before writes, then sample before Hang or CPU stepping.
+    /// Sample after writes and before Hang or CPU stepping.
     void processExpanders(int64_t frame) {
-        const auto* bend = bendCommand(leftExpander, modelInputGenie, frame);
-        const bool fromLeft = bend != nullptr;
-        if (!bend) bend = bendCommand(rightExpander, modelOutputGenie, frame);
-        if (bend) {
-            emulator.select_filter(bend->filter);
-            if (bend->restore) emulator.restore();
-            else if (bend->burst.count) emulator.bend(bend->burst);
-        } else {
-            emulator.disconnect_bend();
-        }
-        const bool bendReady = bend && emulator.has_game();
-        processGenie(leftExpander, true, frame, bendReady && fromLeft);
-        processGenie(rightExpander, false, frame, bendReady && !fromLeft);
+        processGenie(leftExpander, true, frame);
+        processGenie(rightExpander, false, frame);
     }
 
     /// Process a sample.
@@ -931,9 +898,7 @@ struct RackNESWidget : ThemedWidget {
     RackNESWidget(RackNES* module) : ThemedWidget(BASENAME) {
         setModule(module);
         addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, RackNES::INPUT_LINK));
-        auto* rightLink = createLight<GenieLink>(Vec(561.5f, 46.5f), module, RackNES::OUTPUT_LINK);
-        rightLink->directionId = RackNES::OUTPUT_REVERSE;
-        addChild(rightLink);
+        addChild(createLight<GenieLink>(Vec(561.5f, 46.5f), module, RackNES::OUTPUT_LINK));
         // setup the display for the NES screen
         display = new PlayDisplay(
             Vec(157, 18),                                         // screen position

@@ -365,7 +365,7 @@ void PPU::cycle(PictureBus& bus) {
             if (scanline >= FRAME_END_SCANLINE) {  // end of video frame
                 // render the frame using the NTSC video filter
                 nes_ntsc_blit(
-                    ntsc,                   // configured NTSC object
+                    &ntsc,                  // configured NTSC object
                     *nes_pixels,            // input buffer of NES pixels
                     SCANLINE_VISIBLE_DOTS,  // width of the NES screen
                     is_even_frame,          // alternating frame flag

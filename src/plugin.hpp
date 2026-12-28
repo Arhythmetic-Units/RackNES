@@ -18,7 +18,6 @@
 
 #include <cstdint>
 #include "rack.hpp"
-#include "nes/bend.hpp"
 
 using namespace rack;
 
@@ -29,26 +28,10 @@ extern Plugin* plugin_instance;
 extern Model *modelRackNES;
 extern Model *modelInputGenie;
 extern Model *modelOutputGenie;
-extern Model *modelBitBend;
-
-/// One sample of Bit Bend control, tagged at each Rack buffer flip.
-struct BendMessage {
-    int64_t source = -1;
-    int64_t frame = -2;
-    unsigned filter = 0;
-    bool restore = false;
-    NES::Bend burst;
-
-    bool fresh(Module* neighbor, int64_t now) const {
-        return neighbor && !neighbor->isBypassed() &&
-            source == neighbor->id && frame == now - 1;
-    }
-};
 
 /// Both Genies send eight address/value pairs. Reads use only the address.
 /// Source and frame prevent replay after a move or bypass.
 struct GenieRequest {
-    BendMessage bend;
     uint16_t pairs[16] = {};
     uint64_t romIdentity = 0;  // Payload CRC plus one, or zero for an empty slot.
     int64_t source = -1;
@@ -62,34 +45,8 @@ struct GenieReply {
     int64_t source = -1;
     int64_t frame = -1;
     bool ready = false;
-    bool bendReady = false;  // RackNES accepted this side's bend with a ROM loaded.
     uint16_t address[8] = {};
     uint8_t value[8] = {};
 };
-
-/// Return the receiving edge's status through Bit Bend's own double buffer.
-struct BendStatus {
-    int64_t source = -1;
-    int64_t frame = -2;
-    bool ready = false;
-};
-
-/// Only acknowledge the edge Bit Bend actually drives, including between systems.
-inline const BendMessage* acknowledgeBend(Module::Expander& side, bool left,
-                                         int64_t id, int64_t frame, bool ready) {
-    auto* neighbor = side.module;
-    if (!neighbor || neighbor->model != modelBitBend) return nullptr;
-    const auto& bend = static_cast<const GenieRequest*>(side.consumerMessage)->bend;
-    if (!bend.fresh(neighbor, frame)) return nullptr;
-    auto& receiver = left ? neighbor->rightExpander : neighbor->leftExpander;
-    auto* status = static_cast<BendStatus*>(receiver.producerMessage);
-    if (status) {
-        status->source = id;
-        status->frame = frame;
-        status->ready = ready;
-        receiver.messageFlipRequested = true;
-    }
-    return &bend;
-}
 
 #endif  // RACKNES_PLUGIN_HPP

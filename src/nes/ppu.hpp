@@ -11,7 +11,6 @@
 #ifndef NES_PPU_HPP
 #define NES_PPU_HPP
 
-#include "bend.hpp"
 #include "picture_bus.hpp"
 #include "ntsc/nes_ntsc.h"
 #include <array>
@@ -188,38 +187,13 @@ class PPU : public PPUState {
     /// the number of visible scan line dots. the data type is 8-bit NES pixel
     /// index corresponding to a value in the NES palette
     NES_Byte nes_pixels[VISIBLE_SCANLINES][SCANLINE_VISIBLE_DOTS] = {};
-    /// Native composite, S-Video, RGB and monochrome plus exaggerated bleed.
-    struct Filters {
-        nes_ntsc_t tables[5];
-        Filters() {
-            nes_ntsc_init(&tables[0], &nes_ntsc_composite);
-            nes_ntsc_init(&tables[1], &nes_ntsc_svideo);
-            nes_ntsc_init(&tables[2], &nes_ntsc_rgb);
-            nes_ntsc_init(&tables[3], &nes_ntsc_monochrome);
-            auto bleed = nes_ntsc_composite;
-            bleed.hue = 0.45;
-            bleed.saturation = bleed.bleed = bleed.artifacts = bleed.fringing = 1.;
-            nes_ntsc_init(&tables[4], &bleed);
-        }
-    };
-    /// Shared immutable tables initialized at construction, never in cycle().
-    static const Filters& filters() {
-        static const Filters bank;
-        return bank;
-    }
-    const Filters& bank = filters();
-    const nes_ntsc_t* ntsc = &bank.tables[0];
+    /// the NTSC video filter for rendering RGB pixels from NES pixels
+    nes_ntsc_t ntsc;
     /// The RGB pixels rendered by the NTSC video filter
     NES_Pixel ntsc_screen[VISIBLE_SCANLINES][SCANLINE_VISIBLE_DOTS_NTSC];
 
  public:
-    void select_filter(unsigned index) {
-        ntsc = &bank.tables[index < 5 ? index : 0];
-    }
-
-    void bend_sprites(const Bend& bend) {
-        bend.mutate(sprite_memory.data(), sprite_memory.size());
-    }
+    PPU() { nes_ntsc_init(&ntsc, &nes_ntsc_composite); }
 
     /// A completed CPU PPUADDR write drives the external address bus.
     void observe_cpu_address(PictureBus& bus) {

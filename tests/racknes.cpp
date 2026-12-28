@@ -16,7 +16,6 @@
 
 Plugin* plugin_instance = nullptr;
 #include "../src/CVGenie.cpp"
-#include "../src/BitBend.cpp"
 
 /// Drive the UI worker to completion before the next engine boundary.
 static void load_rom(RackNES& module, const std::string& path) {
@@ -32,7 +31,6 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "sram.hpp"
 #include "ntsc.hpp"
 #include "accuracy.hpp"
-#include "bit_bend.hpp"
 
 /// Verify the published identity against an independent CRC of PRG + CHR.
 static void check_rom_identity() {
@@ -1265,11 +1263,6 @@ int main(int argc, char** argv) {
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash",
                         "demos/trash-dash/TrashDash.nes", 0x9B45D6DF, 0x05);  // P1 lives
-    check_bend_targets();
-    for (bool onLeft : {false, true}) {
-        check_bit_bend(false, onLeft);
-        check_bit_bend(true, onLeft);
-    }
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

@@ -9,7 +9,6 @@
 #define NES_EMULATOR_HPP
 
 #include "common.hpp"
-#include "bend.hpp"
 #include "controller.hpp"
 #include "cpu.hpp"
 #include "ppu.hpp"
@@ -256,27 +255,6 @@ class Emulator {
     /// @returns a 8-bit pointer to the RAM buffer's first address
     ///
     inline NES_Byte* get_memory_buffer() { return bus.get_memory_buffer(); }
-
-    void select_filter(unsigned index) { ppu.select_filter(index); }
-
-    void disconnect_bend() {
-        ppu.select_filter(0);
-        apu.cancel_bend();
-    }
-
-    /// Keep an existing SAVE intact. Otherwise capture a recovery point once.
-    void bend(const Bend& burst) {
-        if (!cartridge || !burst.mask || burst.count < 1 || burst.count > 32 ||
-            burst.target < Bend::VIDEO || burst.target > Bend::SOUND) return;
-        if (!has_backup()) save();
-        switch (burst.target) {
-            case Bend::VIDEO:
-            case Bend::PALETTE: picture_bus.bend_memory(burst); break;
-            case Bend::SPRITES: ppu.bend_sprites(burst); break;
-            case Bend::CPU_RAM: burst.mutate(get_memory_buffer(), 0x800); break;
-            case Bend::SOUND: apu.arm_bend(burst); break;
-        }
-    }
 
     /// @brief Return a pointer to a controller port
     ///
