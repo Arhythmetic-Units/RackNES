@@ -8,7 +8,8 @@ GitHub license detection. This layout does not change the license terms.
 
 ## Source Code
 
-RackNES source code in `src/` and capture tooling in `tools/capture/` are
+RackNES source code in `src/`, the original Orbit 16 cartridge and sources
+in `demos/orbit-16/`, and capture tooling in `tools/capture/` are
 licensed under the GNU General Public License, version 3 or (at your option)
 any later version (`GPL-3.0-or-later`). This is the software license declared
 in [plugin.json](plugin.json). Existing Christian Kauten and contributor

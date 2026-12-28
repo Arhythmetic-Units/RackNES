@@ -56,6 +56,105 @@ static void check_rom_identity() {
     assert(std::remove(path) == 0);
 }
 
+/// Run both expanders and the shipped cartridge through real sample boundaries.
+static void check_orbit() {
+    Plugin plugin;
+    plugin.path = "..";
+    plugin_instance = &plugin;
+    std::unique_ptr<RackNES> nes(new RackNES);
+    nes->model = modelRackNES;
+    nes->id = 123;
+    InputGenie input;
+    OutputGenie output;
+    input.model = modelInputGenie;
+    output.model = modelOutputGenie;
+    nes->rightExpander.module = &output;
+    output.leftExpander.module = nes.get();
+    nes->leftExpander.module = &input;
+    input.rightExpander.module = nes.get();
+    load_rom(*nes, orbitPath());
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto flip = [](Module::Expander& side) {
+        assert(side.messageFlipRequested);
+        std::swap(side.producerMessage, side.consumerMessage);
+        side.messageFlipRequested = false;
+    };
+    auto sample = [&]() {
+        input.process(args);
+        nes->process(args);
+        output.process(args);
+        flip(nes->rightExpander);
+        flip(nes->leftExpander);
+        flip(output.leftExpander);
+        flip(input.rightExpander);
+        ++args.frame;
+    };
+    for (int i = 0; i < 8; ++i) sample();
+    assert(input.gameMap.gameId == ORBIT_16 && output.gameMap.gameId == ORBIT_16);
+    const float values[] = {4.85f, 10.f, 0.f, 10.f, 5.f, 0.f, 0.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+        input.inputs[row].channels = 1;
+        input.inputs[row].setVoltage(values[row]);
+        output.outputs[row].channels = 1;
+    }
+    auto volts = [&](int row) { return output.outputs[row].getVoltage(); };
+    int edges[8] = {};
+    bool high[8] = {};
+    int first = -1;
+    int last = -1;
+    for (int i = 0; i < 144000; ++i) {
+        sample();
+        for (int row : {1, 3, 5, 6, 7}) {
+            assert(volts(row) == 0.f || volts(row) == 10.f);
+            if (volts(row) && !high[row]) {
+                ++edges[row];
+                if (row == 7) {
+                    if (first < 0) first = i;
+                    last = i;
+                } else if (row != 6) {
+                    const float pitch = volts(row - 1);
+                    assert(std::abs(pitch * 12 - std::round(pitch * 12)) < 0.0001f);
+                    if (row == 1) assert(pitch >= 0.f && pitch <= 1.f);
+                    if (row == 3) assert(pitch >= 1.f && pitch <= 2.f);
+                    if (row == 5) assert(pitch >= -2.f && pitch < 0.f);
+                }
+            }
+            high[row] = volts(row) > 0.f;
+        }
+    }
+    assert(edges[7] >= 26 && edges[7] <= 28);
+    assert(std::abs((last - first) - (edges[7] - 1) * 720000.f / 137.f) < 810.f);
+    assert(edges[1] == edges[7] && edges[3] == edges[7]);
+    assert(edges[5] == (edges[7] + 3) / 4 && edges[6] > 0);
+    auto* ram = nes->emulator.get_memory_buffer();
+    assert(ram[0x60] == 137 && ram[0x61] == 3 && ram[0x62] == 0 && ram[0x63] == 3);
+    assert(ram[0x64] == 1);
+    input.inputs[6].setVoltage(5.f);
+    for (int i = 0; i < 2000; ++i) sample();
+    for (int i = 0; i < 8000; ++i) {
+        sample();
+        for (int row : {1, 3, 5, 6, 7}) assert(volts(row) == 0.f);
+    }
+    nes->emulator.save();
+    auto* saved = nes->dataToJson();
+    for (auto key : {"emulator", "backup"})
+        assert(hasPath(json_object_get(saved, key), ORBIT_URI));
+    plugin.path = "../.";
+    std::unique_ptr<RackNES> restored(new RackNES);
+    restored->dataFromJson(saved);
+    assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
+    assert(restored->emulator.get_rom_path() == orbitPath());
+    assert(restored->emulator.get_memory_buffer()[0x60] == 137);
+    assert(hasPath(json_object_get(saved, "emulator"), ORBIT_URI));
+    json_decref(saved);
+    plugin_instance = nullptr;
+}
+
 /// Exercise both production expanders with Rack's end-of-sample buffer flips.
 static void check_output_genie() {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -965,6 +1064,7 @@ int main(int argc, char** argv) {
     check_keyboard();
     check_rom_identity();
     check_output_genie();
+    check_orbit();
     check_bend_targets();
     for (bool onLeft : {false, true}) {
         check_bit_bend(false, onLeft);

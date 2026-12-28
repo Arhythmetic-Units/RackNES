@@ -335,9 +335,10 @@ void check_catalog() {
         "StarTropics II: Zoda's Revenge",
         "R.C. Pro-Am II",
         "Balloon Fight",
-        "The Rocketeer"
+        "The Rocketeer",
+        "Orbit 16"
     };
-    static_assert(NUM_GAMES == 100, "Update the catalog coverage checks");
+    static_assert(NUM_GAMES == 101, "Update the catalog coverage checks");
     static_assert(sizeof(expected_names) / sizeof(*expected_names) == NUM_GAMES,
         "Check every saved game ID");
     assert(games[PLUMBER].count == 53 && games[TUNIC].count == 55);
@@ -391,7 +392,13 @@ void check_catalog() {
             f.genie.selectElement(0, index);
             f.connect(0, 0.f);
             auto* message = f.process();
-            if (parameter->toggle) {
+            if (parameter->mapping == Mapping::Trigger) {
+                assert(message[0] == 0);
+                f.connect(0, 5.f);
+                message = f.process();
+                assert(message[0] == parameter->address && message[1] == 1);
+                assert(f.process()[0] == 0);
+            } else if (parameter->toggle) {
                 assert(message[0] == 0);
                 f.connect(0, 5.f);
                 message = f.process();
@@ -420,9 +427,9 @@ void check_catalog() {
             assert(restored.genie.memLoc[0] == static_cast<int>(index));
             assert(restored.genie.gameMap.getAddress(restored.genie.memLoc[0]) ==
                    parameter->address);
-            restored.connect(0, parameter->toggle ? 0.f : 10.f);
+            restored.connect(0, parameter->toggle || parameter->mapping == Mapping::Trigger ? 0.f : 10.f);
             auto* restored_message = restored.process();
-            if (parameter->toggle) {
+            if (parameter->toggle || parameter->mapping == Mapping::Trigger) {
                 assert(restored_message[0] == 0);
                 restored.connect(0, 5.f);
                 restored_message = restored.process();
@@ -479,7 +486,7 @@ void check_rom_selection() {
         0x817431EC, 0xCC37094C, 0x8B9D3E9C, 0x8ADA3497, 0x192D546F,
         0x8927FD4C, 0xB3783F2A, 0xAA20F73D, 0x86670C93, 0xFDF4569B,
         0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
-        0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC
+        0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC, 0xB976907C
     };
     static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;
@@ -510,16 +517,17 @@ void check_rom_selection() {
         assert(output.gameMap.gameId == static_cast<int>(game));
         assert(read.pairs[0] == 0);
         for (unsigned index = 0; index < games[game].count; ++index) {
-            const auto& parameter = games[game].parameters[index];
+            const auto& parameter = *output.gameMap.getParameter(index);
             output.selectElement(0, index);
             sample->address[0] = parameter.address;
             sample->value[0] = parameter.minimum;
             output.process(f.args);
             assert(read.pairs[0] == parameter.address);
-            assert(output.outputs[0].getVoltage() == 0.f);
+            const bool pitch = parameter.mapping == Mapping::Pitch;
+            assert(output.outputs[0].getVoltage() == (pitch ? (parameter.minimum - 60) / 12.f : 0.f));
             sample->value[0] = parameter.maximum;
             output.process(f.args);
-            assert(output.outputs[0].getVoltage() == 10.f);
+            assert(output.outputs[0].getVoltage() == (pitch ? (parameter.maximum - 60) / 12.f : 10.f));
         }
     }
     // Both alternate releases bind on the output side too. Same-map
@@ -541,7 +549,7 @@ void check_rom_selection() {
     json_decref(override_data);
     output.process(f.args);
     assert(output.gameMap.gameId == MEGA_MAN_3 && read.pairs[0] == 0x073B);
-    assert(f.genie.gameMap.gameId == THE_ROCKETEER);
+    assert(f.genie.gameMap.gameId == ORBIT_16);
     sample->romIdentity = 1;
     output.process(f.args);
     assert(output.gameMap.gameId == -1 && read.pairs[0] == 0);

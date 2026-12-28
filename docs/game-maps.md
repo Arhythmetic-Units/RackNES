@@ -4,7 +4,9 @@ The shipped catalog is in [GameMaps.hpp](../src/GameMaps.hpp). The first ten
 maps were reviewed on 2026-09-30. The next 90 were reviewed on 2026-12-28.
 See the [initial catalog](../specs/archive/003-cv-genie-game-catalog.md) and
 [100-map expansion](../specs/archive/010-cv-genie-100.md) for validation and
-limitations. No ROMs or disassembly code are bundled here.
+limitations. Map 100 is the original [Orbit 16](../demos/orbit-16/README.md)
+synth bundled with RackNES. Its [cartridge source](../demos/orbit-16/main.s)
+defines the input bytes at `$60-$67` and output bytes at `$70-$77`.
 
 ## Automatic Map Selection
 
@@ -16,6 +18,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 
 | Map | Release | CRC-32 |
 | --- | --- | --- |
+| Orbit 16 | Bundled synth | `B976907C` |
 | Super Mario Bros. | World | `D445F698` |
 | The Legend of Zelda | USA, USA Rev 1 | `3FE272FB`, `EAF7ED72` |
 | Mega Man | USA | `6EE4BB0A` |

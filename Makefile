@@ -8,7 +8,7 @@ SOURCES += $(wildcard src/nes/mappers/*.cpp)
 SOURCES += $(wildcard src/nes/apu/*.cpp)
 SOURCES += $(wildcard src/nes/ntsc/*.c)
 
-DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res
+DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res demos/orbit-16/Orbit16.nes
 
 RACK_DIR ?= ../..
 include $(RACK_DIR)/plugin.mk

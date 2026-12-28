@@ -242,7 +242,8 @@ describes exact prerequisites and coverage: CV Genie selections, voltage
 conversion, toggles, expander messages, saved indices, malformed JSON, and
 RackNES snapshot ownership and ROM-load failure handling. The existing
 `patches/debugCVGenie.vcv` supplies saved Genie data for compatibility checks.
-No game ROM or graphical session is required by these suites.
+The Orbit 16 regression uses the bundled ROM. No external ROM or graphical
+session is required by these suites.
 
 Add focused deterministic checks at the behavior boundary when practical.
 Reproduce a bug before fixing it, and do not weaken assertions to pass a

@@ -23,6 +23,9 @@
 #include <string>
 #include <cstdint>
 
+/// Extra conversion rules for instruments with a dedicated RAM interface.
+enum class Mapping { Linear, Stepped, Gate, Trigger, Pitch };
+
 /// A memory location within a particular game.
 struct GameParameter {
     /// the RAM address for the cheat code
@@ -36,6 +39,7 @@ struct GameParameter {
     /// sets whether this location has only two valid values. when true,
     /// CV Genie expects a trigger to flip the value from one to the other
     bool toggle = false;
+    Mapping mapping = Mapping::Linear;
 
     /// @brief Initialize a new cheat parameter.
     ///
@@ -57,6 +61,12 @@ struct GameParameter {
         maximum(maximum_),
         name(name_),
         toggle(toggle_) { }
+
+    GameParameter(uint16_t address, uint8_t minimum, uint8_t maximum,
+                  const std::string& name, Mapping conversion) :
+        GameParameter(address, minimum, maximum, name) {
+        mapping = conversion;
+    }
 };
 
 /// Serialized IDs: append new games; never reorder existing games.
@@ -161,6 +171,7 @@ enum GameIds {
     R_C_PRO_AM_II = 97,
     BALLOON_FIGHT = 98,
     THE_ROCKETEER = 99,
+    ORBIT_16 = 100,
     NUM_GAMES
 };
 
@@ -268,6 +279,7 @@ inline int gameForCRC(uint32_t crc) {
         case 0xD054FFB0: return STARTROPICS_II_ZODAS_REVENGE;
         case 0x9EDD2159: return R_C_PRO_AM_II;
         case 0x401349A8: return BALLOON_FIGHT;
+        case 0xB976907C: return ORBIT_16;
         case 0x1D6DECCC: return THE_ROCKETEER;
         default: return -1;
     }
@@ -1047,6 +1059,29 @@ static const GameParameter THE_ROCKETEER_PARAMETERS[] = {
     GameParameter(0x05C5, 0x01, 0x08, "Energy")
 };
 
+/// See demos/orbit-16/main.s. Never offer event or pitch bytes for writing.
+static const GameParameter ORBIT_INPUTS[] = {
+    {0x60, 40, 240, "Tempo (BPM)", Mapping::Stepped},
+    {0x61, 0, 3, "Scale", Mapping::Stepped},
+    {0x62, 0, 3, "Pulse Shape", Mapping::Stepped},
+    {0x63, 0, 3, "Density", Mapping::Stepped},
+    {0x64, 0, 1, "Pattern Lock", Mapping::Gate},
+    {0x65, 0, 1, "Drum Mute", Mapping::Gate},
+    {0x66, 0, 1, "Pause", Mapping::Gate},
+    {0x67, 0, 1, "New Pattern", Mapping::Trigger}
+};
+
+static const GameParameter ORBIT_OUTPUTS[] = {
+    {0x70, 60, 77, "Lead Pitch", Mapping::Pitch},
+    {0x73, 0, 1, "Lead Gate", true},
+    {0x71, 72, 89, "Echo Pitch", Mapping::Pitch},
+    {0x74, 0, 1, "Echo Gate", true},
+    {0x72, 36, 58, "Bass Pitch", Mapping::Pitch},
+    {0x75, 0, 1, "Bass Gate", true},
+    {0x76, 0, 1, "Drum Gate", true},
+    {0x77, 0, 1, "Step Clock", true}
+};
+
 /// Keep each title with its array and derive the length at compile time.
 struct GameDefinition {
     const char* name;
@@ -1159,11 +1194,21 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"StarTropics II: Zoda's Revenge", STARTROPICS_II_ZODAS_REVENGE_PARAMETERS},
     {"R.C. Pro-Am II", R_C_PRO_AM_II_PARAMETERS},
     {"Balloon Fight", BALLOON_FIGHT_PARAMETERS},
-    {"The Rocketeer", THE_ROCKETEER_PARAMETERS}
+    {"The Rocketeer", THE_ROCKETEER_PARAMETERS},
+    {"Orbit 16", ORBIT_INPUTS}
 };
+
+static constexpr GameDefinition orbitOutput{"Orbit 16", ORBIT_OUTPUTS};
 
 /// @brief A container for memory maps of NES games
 struct GameMap {
+    const bool output;
+    explicit GameMap(bool isOutput = false) : output(isOutput) { }
+
+    const GameDefinition& definition(int id) const {
+        return output && id == ORBIT_16 ? orbitOutput : games[id];
+    }
+
     /// The engine publishes the selected game for the UI to display.
     std::atomic<int> gameId{-1};
 
@@ -1174,8 +1219,8 @@ struct GameMap {
     const GameParameter* getParameter(int elementId) const {
         const int id = gameId.load();
         if (!isValidGame(id) || elementId < 0 ||
-            static_cast<unsigned>(elementId) >= games[id].count) return nullptr;
-        return &games[id].parameters[elementId];
+            static_cast<unsigned>(elementId) >= definition(id).count) return nullptr;
+        return &definition(id).parameters[elementId];
     }
 
     /// @brief Return zero (the empty-message sentinel) for invalid selections.
@@ -1211,7 +1256,7 @@ struct GameMap {
     /// @brief Return zero while no valid game is selected.
     unsigned getNumCheats() const {
         const int id = gameId.load();
-        return isValidGame(id) ? games[id].count : 0;
+        return isValidGame(id) ? definition(id).count : 0;
     }
 
     /// @brief Return a game's display name, or the unselected placeholder.

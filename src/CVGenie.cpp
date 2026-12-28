@@ -54,7 +54,7 @@ struct CVGenie : Module {
     };
 
     /// Container for maps of game-specific memory locations
-    GameMap gameMap;
+    GameMap gameMap{OUTPUTS != 0};
     /// Engine-owned binding. A manual or legacy selection can precede a ROM.
     uint64_t boundROM = 0;
     /// Engine-owned selections, published atomically for UI labels and menus.
@@ -93,12 +93,17 @@ struct CVGenie : Module {
     static std::string elementDescription(const GameParameter* parameter) {
         if (OUTPUTS) {
             if (!parameter) return "Unassigned: 0 V";
+            if (parameter->mapping == Mapping::Pitch) return "1 V/oct, C4 = 0 V";
             return parameter->toggle
                 ? string::f("Gate: 10 V at %d, otherwise 0 V", parameter->maximum)
                 : string::f("Continuous: %d to %d maps to 0-10 V",
                     parameter->minimum, parameter->maximum);
         }
         if (!parameter) return "Unassigned: no memory writes";
+        if (parameter->mapping == Mapping::Gate) return "High at 2 V or above";
+        if (parameter->mapping == Mapping::Trigger) return "Rising trigger at 2 V";
+        if (parameter->mapping == Mapping::Stepped)
+            return string::f("Stepped 0-10 V: %d to %d", parameter->minimum, parameter->maximum);
         return parameter->toggle
             ? string::f("Trigger toggle: %d / %d", parameter->minimum, parameter->maximum)
             : string::f("Continuous 0-10 V: %d to %d", parameter->minimum, parameter->maximum);
@@ -211,6 +216,8 @@ struct CVGenie : Module {
             return change.pulse.process(dt) ? 10.f : 0.f;
         }
         change = {};
+        if (parameter.mapping == Mapping::Pitch)
+            return value ? (value - 60) / 12.f : 0.f;
         if (parameter.toggle) return value == parameter.maximum ? 10.f : 0.f;
         const int span = parameter.maximum - parameter.minimum;
         if (!span) return 0.f;
@@ -290,7 +297,17 @@ struct CVGenie : Module {
                 continue;
             }
             uint8_t value;
-            if (parameter->toggle) {
+            if (parameter->mapping == Mapping::Gate) {
+                value = voltage >= 2.f;
+            } else if (parameter->mapping == Mapping::Trigger) {
+                if (!cvTrigger[row].process(rescale(voltage, 0.1f, 2.f, 0.f, 1.f)))
+                    continue;
+                value = 1;
+            } else if (parameter->mapping == Mapping::Stepped) {
+                const float normalized = clamp(voltage, 0.f, 10.f) / 10.f;
+                value = static_cast<uint8_t>(std::round(rescale(normalized, 0.f, 1.f,
+                    parameter->minimum, parameter->maximum)));
+            } else if (parameter->toggle) {
                 if (!cvTrigger[row].process(rescale(voltage, 0.1f, 2.f, 0.f, 1.f)))
                     continue;
                 toggleState[row] = !toggleState[row];
@@ -437,7 +454,7 @@ struct ElementChoice : LedDisplayChoice {
         }
         // Keep labels and requests tied to the map shown when this menu opens.
         const int gameId = module->gameMap.gameId.load();
-        GameMap menuMap;
+        GameMap menuMap{TModule::NUM_OUTPUTS != 0};
         menuMap.setGame(gameId);
         for (int i = -1; i < static_cast<int>(menuMap.getNumCheats()); i++) {
             /// create a menu item for a memory location

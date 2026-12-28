@@ -59,7 +59,7 @@ through its own effects chain.
 
 CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
-of **System Delexandra**. Both expanders use the same 100 game maps, including
+of **System Delexandra**. Both expanders support Orbit 16 and 100 games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact
@@ -85,6 +85,11 @@ through a change trigger before experimenting with writes.
 -   **Use both together.** Check the detected game on each expander,
     then assign named elements to rows. Try patching Player Coins
     through a change trigger to a drum while an LFO controls player position.
+
+**Try Orbit 16.** Choose **Tempo (BPM)** on Input Genie and send 4 V for
+120 BPM at normal speed. On Output Genie, patch **Lead Pitch** to a V/oct
+input and **Lead Gate** to an envelope. All three pitches use 0 V for C4.
+[See all eight inputs and outputs](demos/orbit-16/README.md#cv-genie).
 
 **Automatic game selection.** Both expanders select a map when you attach
 them or load a [recognized cartridge](docs/game-maps.md#automatic-map-selection).
@@ -141,8 +146,9 @@ an empty SAVE slot and preserves an existing one.
 2.  Add **RackNES** from the module browser. Connect **MIX** to your audio
     output through a mixer or attenuator, starting at a low listening level.
     Leave the clock and channel controls at their defaults.
-3.  Right-click RackNES and choose **Load ROM**, or drop a `.nes` file
-    onto the panel. Supply your own compatible ROM; the module starts empty.
+3.  Right-click RackNES and choose **Load bundled example** to start
+    [Orbit 16](demos/orbit-16/README.md), a generative synth. For your own
+    cartridge, choose **Load ROM** or drop a `.nes` file onto the panel.
 4.  Click the screen to play as Player 1. Use **WASD** to move,
     **O** for A, **P** for B, **Enter** for Start, and **Right Shift** for
     Select. A green border shows keyboard focus. Press **Esc** or click

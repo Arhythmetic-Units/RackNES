@@ -31,6 +31,23 @@
 #include "theme.hpp"
 #include "sram_transfer.hpp"
 
+/// Resolve only this known asset. External cartridges keep their original paths.
+static std::string orbitPath() {
+    return asset::plugin(plugin_instance, "demos/orbit-16/Orbit16.nes");
+}
+
+static const char* const ORBIT_URI = "racknes://orbit-16";
+
+static json_t* cartridgeData(json_t* state) {
+    return json_object_get(state, "cartridge");
+}
+
+static bool hasPath(json_t* state, const std::string& path) {
+    json_t* value = json_object_get(cartridgeData(state), "rom_path");
+    return json_is_string(value) && json_string_length(value) == path.size() &&
+        path == json_string_value(value);
+}
+
 /// a trigger for a button with a CV input.
 struct CVButtonTrigger {
     /// the trigger for the button
@@ -636,6 +653,12 @@ struct RackNES : Module {
         json_object_set_new(rootJ, "keyboard", getMapping().toJson());
         json_object_set_new(rootJ, "emulator", emulator.dataToJson());
         if (emulator.has_backup()) json_object_set_new(rootJ, "backup", emulator.backup_json());
+        if (plugin_instance && emulator.get_rom_path() == orbitPath()) {
+            for (auto key : {"emulator", "backup"}) {
+                auto* cartridge = cartridgeData(json_object_get(rootJ, key));
+                if (cartridge) json_object_set_new(cartridge, "rom_path", json_string(ORBIT_URI));
+            }
+        }
         return rootJ;
     }
 
@@ -644,6 +667,21 @@ struct RackNES : Module {
     /// @param rootJ a pointer to a json_t with state data for this module
     ///
     void dataFromJson(json_t* rootJ) override {
+        // Keep the caller's JSON untouched, including any saved snapshot.
+        std::unique_ptr<json_t, decltype(&json_decref)> resolved(nullptr, json_decref);
+        if (plugin_instance && hasPath(json_object_get(rootJ, "emulator"), ORBIT_URI)) {
+            resolved.reset(json_deep_copy(rootJ));
+            if (!resolved) {
+                rom_reload_failed_signal = true;
+                return;
+            }
+            rootJ = resolved.get();
+            for (auto key : {"emulator", "backup"}) {
+                auto* state = json_object_get(rootJ, key);
+                if (hasPath(state, ORBIT_URI))
+                    json_object_set_new(cartridgeData(state), "rom_path", json_string(orbitPath().c_str()));
+            }
+        }
         setMapping(KeyboardMapping::fromJson(json_object_get(rootJ, "keyboard")));
         json_t* emulator_data = json_object_get(rootJ, "emulator");
         invalidateSRAM();
@@ -1006,6 +1044,11 @@ struct RackNESWidget : ThemedWidget {
             static_cast<RackNES*>(this->module)
         ));
         auto* instance = static_cast<RackNES*>(module);
+        if (instance) {
+            menu->addChild(createMenuItem("Load bundled example", "Orbit 16", [instance]() {
+                instance->requestROM(orbitPath());
+            }));
+        }
         appendSRAMMenu(menu, instance ? instance->sram : nullptr);
         if (instance) menu->addChild(createSubmenuItem("Keyboard", "", [this](ui::Menu* keys) {
             display->appendKeyboardMenu(keys);

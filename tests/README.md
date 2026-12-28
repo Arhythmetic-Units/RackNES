@@ -2,7 +2,8 @@
 
 These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
-framework. No game ROM or graphical Rack session is required.
+framework. The Orbit 16 test uses the bundled cartridge. No external ROM or graphical
+Rack session is required.
 
 Bit Bend checks cover all five targets, NTSC rendering, recovery, held
 triggers, stale messages and both ends of the chain with both Genies. Tests
@@ -76,7 +77,7 @@ complete emulator or UI validation.
     `patches/debugCVGenie.vcv`, preserving its game and location indices. The
     fixture's audio settings and ROM path are not used. Generated legacy JSON
     also exercises absent toggle fields and invalid selections.
--   Catalog: all 100 maps pass menu enumeration, selection, address bounds,
+-   Catalog: all 101 maps pass menu enumeration, selection, address bounds,
     endpoint reads and writes, toggle lifetime, disconnects, and JSON round
     trips. Randomized rows select valid entries. Restored selections produce
     the expected writes, and disconnects clear both expander buffers.
@@ -232,7 +233,7 @@ the restored CPU or stack. Legacy CHR snapshots retain partial serial writes
 while rebuilding derived windows from registers. These checks require no games.
 
 For optional game evidence, build the same test executable and supply your own
-ROM and an existing output directory. The repository contains no game ROMs.
+ROM and an existing output directory. The bundled Orbit 16 ROM works for replay.
 From `tests/`, with the Rack library in the platform's runtime search path:
 
 ```shell

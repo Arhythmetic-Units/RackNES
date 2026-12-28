@@ -4,6 +4,18 @@ variables into voltages. Place \textbf{CV Genie (Input)} on the left to
 write voltages into the game. Either works alone or both can run together.
 Each has eight rows and its own game selector. Both use named elements.
 
+\subsection{Play Orbit 16}
+Right-click RackNES and choose \textbf{Load bundled example}. On Input Genie,
+assign Tempo (BPM). Send 4~V for 120~BPM at normal speed. The 0--10~V
+range covers 40--240~BPM in whole steps. Scale, Pulse Shape and Density
+each have four positions. Pattern Lock, Drum Mute and Pause follow gates
+high at 2~V. New Pattern responds to a rising trigger.
+
+On Output Genie, patch Lead Pitch to an oscillator and Lead Gate to an
+envelope. Lead, Echo and Bass hold pitch at 1~V/octave (C4 is 0~V).
+Note gates, Drum Gate and the sixteenth-note Step Clock send 10~V for
+about one video frame. Leave Trigger on byte change off.
+
 \subsection{Start with CV Genie (Input)}
 \begin{enumerate}
 \item Load and start a supported game in RackNES. See
