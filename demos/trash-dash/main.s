@@ -107,6 +107,7 @@ course: .res 1
 realm: .res 1
 waiting: .res 1
 roomChanged: .res 1
+roomForms: .res 2
 
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
@@ -341,7 +342,8 @@ start:
     sta section
 loadRoom:
     set roomChanged,1
-    set player,0
+    jsr rememberForms
+    nop  ; Keep subsequent instructions at their saved addresses.
     set waiting,0
     set waiting+partner,0
     waitframe
@@ -373,8 +375,8 @@ loadRoom:
     set px+partner,16
     set py+partner,192
     set ground+partner,4
-    lda shield
-    sta shield+partner
+    jsr restoreForms
+    nop
     set mode,1
     lda cam
     sta col

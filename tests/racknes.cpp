@@ -344,6 +344,36 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     plugin_instance = nullptr;
 }
 
+/// Exercise the cartridge's real clear countdown and room loader. Stop when
+/// play resumes, before the co-op movement passes can swap working registers.
+static void check_trash_dash_forms() {
+    const unsigned mode = 0, duo = 2, stage = 3, timer = 17;
+    const unsigned shield = 0x38, partnerShield = shield + 0x80;
+    for (int forms = 0; forms < 4; ++forms) {
+        std::unique_ptr<RackNES> nes(new RackNES);
+        load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+        assert(nes->emulator.has_game());
+        Module::ProcessArgs args = {};
+        args.sampleRate = 48000;
+        args.sampleTime = 1.f / args.sampleRate;
+        for (; args.frame < 24000; ++args.frame) nes->process(args);
+        auto* ram = nes->emulator.get_memory_buffer();
+        assert(ram[mode] == 0);
+        ram[duo] = 1;
+        ram[shield] = forms & 1;
+        ram[partnerShield] = forms >> 1;
+        ram[mode] = 4;  // CLEAR
+        ram[timer] = 1;
+        while (ram[mode] != 1 && args.frame < 32000) {
+            nes->process(args);
+            ++args.frame;
+        }
+        assert(ram[mode] == 1 && ram[stage] == 1);
+        assert(ram[shield] == (forms & 1));
+        assert(ram[partnerShield] == (forms >> 1));
+    }
+}
+
 /// Exercise both production expanders with Rack's end-of-sample buffer flips.
 static void check_output_genie() {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -1267,6 +1297,7 @@ int main(int argc, char** argv) {
     context.event = new widget::EventState;
     contextSet(&context);
     check_keyboard();
+    check_trash_dash_forms();
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
@@ -1278,7 +1309,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-coop",
-                        "demos/trash-dash/TrashDash.nes", 0x838F98BE, 0x05);  // Team lives
+                        "demos/trash-dash/TrashDash.nes", 0xA5A44027, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {
