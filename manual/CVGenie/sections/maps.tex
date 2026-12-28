@@ -1,15 +1,20 @@
 \manualchapter{Supported games}{sec:maps}
-CV Genie includes built-in memory maps for the following NES games:
+Both expanders share these 100 maps. The Games menu is alphabetical.
 
+\begin{multicols}{2}
+\small
+\setlist[itemize]{nosep,leftmargin=1.3em}
 \input{sections/game-list}
+\end{multicols}
 
 Open a row's \textbf{Game Element} menu to see available controls. Hover
 over a row or jack for the full assignment name and voltage behavior.
 
 \subsection{Which ROMs match automatically?}
-Genie recognizes the World release of Super Mario Bros. and the original
-US releases of the other nine games. It also recognizes US Revision 1 of
-The Legend of Zelda and Castlevania. Tetris means Nintendo's release.
+Genie recognizes selected cartridges sold in North America, including
+some shared international releases. The Legend of Zelda and Castlevania
+also match US Revision 1. Tetris means Nintendo's release. Pac-Man means
+Namco's release. Check the cartridge list for the exact revision.
 
 RackNES checks the program and graphics bytes when loading a ROM. Renaming
 the file has no effect. A regional version, hack, or reissue may have a
@@ -24,6 +29,17 @@ and NES 2.0 restrictions. A map cannot add missing mapper support or
 cartridge expansion audio.
 
 \subsection{Useful starting points}
+Start with Output Genie. In Super Mario Bros. 3, assign Noise Rest Timer
+to a row and use \textbf{Trigger on byte change} to clock a percussion
+voice. The counter can change every frame. A clock divider can space out
+the hits. On Input Genie, try stepping the P Meter or sweeping the four
+car speeds independently in R.C. Pro-Am.
+
+Super Mario Bros. 2 and Mega Man 3 also expose individual note timers.
+Continuous inputs keep writing even at zero volts. Disconnect to let the
+game advance a timer on its own. Some sports maps expose only a clock or
+counter. Try reading changes in Outs or Strikes to trigger events.
+
 Try Mega Man's health or weapon energy, Contra's player positions and weapons,
 or Metroid's per-channel music frame timers. A held timer can stop progression
 until its cable is disconnected. Contra's weapon controls select base weapons

@@ -12,10 +12,10 @@ OUTPUT = ROOT / "manual/CVGenie/sections/game-list.tex"
 
 def game_list():
     source = (ROOT / "src/GameMaps.hpp").read_text()
-    match = re.search(r'static const char\* NAMES\[NUM_GAMES\] = \{(.*?)\n\};',
+    match = re.search(r'static constexpr GameDefinition games\[NUM_GAMES\] = \{(.*?)\n\};',
                       source, re.S)
     if not match:
-        raise ValueError("Cannot find NAMES catalog in GameMaps.hpp")
+        raise ValueError("Cannot find games catalog in GameMaps.hpp")
     names = [json.loads(value) for value in re.findall(r'"(?:[^"\\]|\\.)*"',
                                                        match.group(1))]
     if not names or len(names) != len(set(names)):

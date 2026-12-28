@@ -245,30 +245,125 @@ void check_catalog() {
     const char* expected_names[] = {
         "Super Mario Bros.", "The Legend of Zelda", "Mega Man", "Mega Man 2",
         "Castlevania", "Castlevania II: Simon's Quest", "Contra", "Metroid",
-        "Ninja Gaiden", "Tetris (Nintendo)"
+        "Ninja Gaiden", "Tetris (Nintendo)",
+        "Super Mario Bros. 3",
+        "Golf",
+        "Tecmo Super Bowl",
+        "DuckTales",
+        "Dr. Mario",
+        "Wario's Woods",
+        "Bad News Baseball",
+        "Excitebike",
+        "Battletoads",
+        "Donkey Kong",
+        "Spy Hunter",
+        "Little League Baseball",
+        "Paperboy",
+        "Tecmo Bowl",
+        "R.C. Pro-Am",
+        "Mario Bros.",
+        "Ice Climber",
+        "Double Dragon",
+        "Super Mario Bros. 2",
+        "Xenophobe",
+        "Galaga",
+        "Pac-Man (Namco)",
+        "Final Fantasy",
+        "BurgerTime",
+        "Jaws",
+        "1942",
+        "Volleyball",
+        "Zelda II: The Adventure of Link",
+        "10-Yard Fight",
+        "Baseball Simulator 1.000",
+        "The Blue Marlin",
+        "Baseball",
+        "Teenage Mutant Ninja Turtles",
+        "Pro Wrestling",
+        "Dragon Warrior II",
+        "Bomberman II",
+        "Hydlide",
+        "Tecmo NBA Basketball",
+        "Mega Man 3",
+        "Mega Man 4",
+        "Mega Man 5",
+        "Mega Man 6",
+        "Mike Tyson's Punch-Out!!",
+        "Kirby's Adventure",
+        "Ninja Gaiden II",
+        "Ninja Gaiden III",
+        "Super C",
+        "Adventure Island",
+        "Adventure Island II",
+        "Adventure Island 3",
+        "Batman: The Video Game",
+        "Batman Returns",
+        "Bionic Commando",
+        "Blaster Master",
+        "Bomberman",
+        "Bubble Bobble",
+        "Chip 'n Dale: Rescue Rangers",
+        "Chip 'n Dale: Rescue Rangers 2",
+        "Double Dragon II",
+        "Double Dragon III",
+        "Dragon Warrior",
+        "DuckTales 2",
+        "Galaxy 5000",
+        "Gradius",
+        "Gun.Smoke",
+        "Jackal",
+        "Kid Icarus",
+        "Kung Fu",
+        "Life Force",
+        "Marble Madness",
+        "Metal Gear",
+        "Phantom Fighter",
+        "Rad Racer",
+        "RoadBlasters",
+        "RoboCop",
+        "Rockin' Kats",
+        "Rygar",
+        "Shatterhand",
+        "Slalom",
+        "Snake Rattle n Roll",
+        "StarTropics",
+        "Tecmo World Wrestling",
+        "Tetris 2",
+        "Track & Field",
+        "Track & Field II",
+        "Xexyz",
+        "StarTropics II: Zoda's Revenge",
+        "R.C. Pro-Am II",
+        "Balloon Fight",
+        "The Rocketeer"
     };
-    assert(NUM_GAMES == 10);
-    assert(PARAMETER_COUNTS[PLUMBER] == 53 && PARAMETER_COUNTS[TUNIC] == 55);
+    static_assert(NUM_GAMES == 100, "Update the catalog coverage checks");
+    static_assert(sizeof(expected_names) / sizeof(*expected_names) == NUM_GAMES,
+        "Check every saved game ID");
+    assert(games[PLUMBER].count == 53 && games[TUNIC].count == 55);
     Fixture menu_fixture;
     menu_fixture.genie.selectGame(TUNIC);
     GameChoice<Genie> choice;
     choice.setModule(&menu_fixture.genie);
     ui::Menu menu;
     choice.appendGameItems(&menu);
-    unsigned menu_game = 0;
+    std::string previous;
+    unsigned menu_count = 0;
     for (auto* child : menu.children) {
         auto* item = dynamic_cast<GameItem<Genie>*>(child);
         if (!item) continue;  // Skip the menu label.
-        assert(menu_game < NUM_GAMES);
-        assert(item->gameId == menu_game);
+        const int menu_game = item->gameId;
+        assert(GameMap::isValidGame(menu_game));
+        assert(previous < item->text);
+        previous = item->text;
         assert(item->text == expected_names[menu_game]);
         assert(item->rightText == CHECKMARK(menu_game == TUNIC));
         item->onAction(event::Action());
         menu_fixture.process();
-        assert(menu_fixture.genie.gameMap.gameId == static_cast<int>(menu_game));
-        menu_game++;
+        assert(menu_fixture.genie.gameMap.gameId == menu_game);
+        menu_count++;
     }
-    assert(menu_game == NUM_GAMES);
+    assert(menu_count == NUM_GAMES);
     for (int game = 0; game < NUM_GAMES; game++) {
         Fixture f;
         GameItem<Genie> item;
@@ -344,30 +439,62 @@ void check_catalog() {
             assert(f.genie.gameMap.getParameter(f.genie.memLoc[row]));
     }
     // Independently reviewed anchors catch map/count/pointer mismatches.
-    assert(games[MEGA_MAN][0].address == 0x006A);
-    assert(games[MEGA_MAN][0].maximum == 28);
-    assert(games[MEGA_MAN_2][3].address == 0x00A7);
-    assert(games[MEGA_MAN_2][3].maximum == 4);
-    assert(games[CASTLEVANIA][2].minimum == 1);
-    assert(games[CASTLEVANIA_2][3].address == 0x0420);
-    assert(games[CONTRA][8].address == 0x00AB);
-    assert(games[CONTRA][8].maximum == 4);
-    assert(games[METROID][2].address == 0x010E);
-    assert(games[METROID][2].toggle);
-    assert(games[NINJA_GAIDEN][2].maximum == 16);
-    assert(games[TETRIS][1].address == 0x0041);
-    assert(games[TETRIS][1].maximum == 19);
+    assert(games[MEGA_MAN].parameters[0].address == 0x006A);
+    assert(games[MEGA_MAN].parameters[0].maximum == 28);
+    assert(games[MEGA_MAN_2].parameters[3].address == 0x00A7);
+    assert(games[MEGA_MAN_2].parameters[3].maximum == 4);
+    assert(games[CASTLEVANIA].parameters[2].minimum == 1);
+    assert(games[CASTLEVANIA_2].parameters[3].address == 0x0420);
+    assert(games[CONTRA].parameters[8].address == 0x00AB);
+    assert(games[CONTRA].parameters[8].maximum == 4);
+    assert(games[METROID].parameters[2].address == 0x010E);
+    assert(games[METROID].parameters[2].toggle);
+    assert(games[NINJA_GAIDEN].parameters[2].maximum == 16);
+    assert(games[TETRIS].parameters[1].address == 0x0041);
+    assert(games[TETRIS].parameters[1].maximum == 19);
+    assert(games[SUPER_MARIO_BROS_3].parameters[0].address == 0x04D6);
+    assert(games[SUPER_MARIO_BROS_2].parameters[3].address == 0x061E);
+    assert(games[MEGA_MAN_3].parameters[3].address == 0x073B);
+    assert(games[THE_ROCKETEER].parameters[0].maximum == 60);
 }
 
 void check_rom_selection() {
     const uint32_t crc[] = {
         0xD445F698, 0x3FE272FB, 0x6EE4BB0A, 0x0FCFC04D, 0x0AC1AA8F,
-        0xC471E42D, 0xF6035030, 0x70080810, 0x7C4A72D8, 0x1394F57E
+        0xC471E42D, 0xF6035030, 0x70080810, 0x7C4A72D8, 0x1394F57E,
+        0xA0B0B742, 0xE7D2C49D, 0x179A0D57, 0xEFB09075, 0x198C2F41,
+        0xF79A75D7, 0x40DAFCBA, 0x49AEB3A6, 0x279710DC, 0x6F97C721,
+        0xC7197FB1, 0x859C65E1, 0x32086826, 0xCE00022D, 0xDD062F9C,
+        0xC4C3949A, 0xFB98D46E, 0x0F1CC048, 0x57AC67AF, 0x711896B8,
+        0x1DB07C0D, 0x9E4E9CC2, 0xCEBD2A31, 0xDAF9D7E3, 0x27D14A54,
+        0x171251E3, 0x27777635, 0xBA322865, 0x3D564757, 0x1F6EA423,
+        0xF37BEFD5, 0xAFDCBD24, 0xEE921D8E, 0xE6F08E93, 0x8C5A784E,
+        0x1EBB5B42, 0x77BF8B23, 0x2651F227, 0x603AAA57, 0x2BC67AA8,
+        0x3EDCF7E8, 0x988798A8, 0x92A2185C, 0xD7794AFC, 0xB780521C,
+        0x902E3168, 0x305B4E62, 0xF8A713BE, 0x771C8855, 0xBFBFD25D,
+        0x13C6617E, 0xC247A23D, 0xD2574720, 0x3F0FD764, 0xDB9DCF89,
+        0x5E900522, 0x8BF29CB6, 0xFC5783A7, 0x13C774DD, 0x50FD0CC6,
+        0x3B3F88F0, 0x73C7FCF4, 0x1D20A5C6, 0x350D835E, 0xA8784932,
+        0x1D5B03A5, 0xD9F0749F, 0xD5C64257, 0xC4BC85A2, 0x09874777,
+        0x817431EC, 0xCC37094C, 0x8B9D3E9C, 0x8ADA3497, 0x192D546F,
+        0x8927FD4C, 0xB3783F2A, 0xAA20F73D, 0x86670C93, 0xFDF4569B,
+        0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
+        0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC
     };
+    static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;
     auto* reply = static_cast<GenieReply*>(f.genie.rightExpander.consumerMessage);
     reply->source = f.parent.id;
     reply->frame = f.args.frame - 1;
+    OutputGenie output;
+    output.leftExpander.module = &f.parent;
+    output.outputs[0].channels = 1;
+    GenieRequest read;
+    f.parent.rightExpander.producerMessage = &read;
+    auto* sample = static_cast<GenieReply*>(output.leftExpander.consumerMessage);
+    sample->source = f.parent.id;
+    sample->frame = f.args.frame - 1;
+    sample->ready = true;
     f.connect(0, 5.f);
     for (size_t game = 0; game < sizeof(crc) / sizeof(crc[0]); ++game) {
         reply->romIdentity = uint64_t(crc[game]) + 1;
@@ -377,7 +504,48 @@ void check_rom_selection() {
         f.process();
         assert(f.genie.memLoc[0] == 0);
         assert(f.messages[0].romIdentity == reply->romIdentity);
+
+        sample->romIdentity = reply->romIdentity;
+        output.process(f.args);
+        assert(output.gameMap.gameId == static_cast<int>(game));
+        assert(read.pairs[0] == 0);
+        for (unsigned index = 0; index < games[game].count; ++index) {
+            const auto& parameter = games[game].parameters[index];
+            output.selectElement(0, index);
+            sample->address[0] = parameter.address;
+            sample->value[0] = parameter.minimum;
+            output.process(f.args);
+            assert(read.pairs[0] == parameter.address);
+            assert(output.outputs[0].getVoltage() == 0.f);
+            sample->value[0] = parameter.maximum;
+            output.process(f.args);
+            assert(output.outputs[0].getVoltage() == 10.f);
+        }
     }
+    // Both alternate releases bind on the output side too. Same-map
+    // revisions retain rows, and a saved override is local to its expander.
+    sample->romIdentity = uint64_t(crc[CASTLEVANIA]) + 1;
+    output.process(f.args);
+    output.selectElement(0, 2);
+    sample->romIdentity = 0xB668C7FCULL + 1;
+    output.process(f.args);
+    assert(output.gameMap.gameId == CASTLEVANIA && output.memLoc[0] == 2);
+    sample->romIdentity = 0xEAF7ED72ULL + 1;
+    output.process(f.args);
+    assert(output.gameMap.gameId == TUNIC && output.memLoc[0] == -1);
+    output.requestedGame = MEGA_MAN_3;
+    output.process(f.args);
+    output.selectElement(0, 3);
+    json_t* override_data = output.dataToJson();
+    output.dataFromJson(override_data);
+    json_decref(override_data);
+    output.process(f.args);
+    assert(output.gameMap.gameId == MEGA_MAN_3 && read.pairs[0] == 0x073B);
+    assert(f.genie.gameMap.gameId == THE_ROCKETEER);
+    sample->romIdentity = 1;
+    output.process(f.args);
+    assert(output.gameMap.gameId == -1 && read.pairs[0] == 0);
+
     reply->romIdentity = 0xB668C7FCULL + 1;
     f.process();
     assert(f.genie.gameMap.gameId == CASTLEVANIA);

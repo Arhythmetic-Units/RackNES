@@ -67,7 +67,7 @@ complete emulator or UI validation.
     randomize/reset, finite and non-finite voltage inputs, nonzero endpoints,
     ordinary and descending toggles, one write per edge across buffer flips,
     saved toggle state, malformed JSON, and oversized location arrays.
--   Automatic map selection: the Genie fixture supplies all 12 recognized
+-   Automatic map selection: the Genie fixture supplies all 102 recognized
     checksums and an unknown checksum. It checks map changes, manual choices,
     legacy patches, and stale row requests. The RackNES fixture checks the
     PRG and CHR checksum of a synthetic cartridge, publication on load and
@@ -76,11 +76,11 @@ complete emulator or UI validation.
     `patches/debugCVGenie.vcv`, preserving its game and location indices. The
     fixture's audio settings and ROM path are not used. Generated legacy JSON
     also exercises absent toggle fields and invalid selections.
--   Catalog: all ten maps pass menu enumeration, selection, address bounds,
-    endpoint writes, toggle lifetime, disconnect, randomization, and JSON round
-    trips. Restored selections produce the expected writes, and disconnects
-    clear both expander buffers. New maps also reject duplicate names/addresses
-    and have independently reviewed anchors.
+-   Catalog: all 100 maps pass menu enumeration, selection, address bounds,
+    endpoint reads and writes, toggle lifetime, disconnects, and JSON round
+    trips. Randomized rows select valid entries. Restored selections produce
+    the expected writes, and disconnects clear both expander buffers.
+    New maps also reject duplicate names and addresses within a game.
 -   Mapping: the five Mario Enemy Heading indices resolve to `0x0046`--`0x004A`
     and no longer overwrite Enemy 5 Type. The address source is
     [the SMB disassembly](https://6502disassembly.com/nes-smb/SuperMarioBros.html#SymEnemy_MovingDir).

@@ -14,8 +14,11 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstring>
+#include <numeric>
 #include <string>
 
 #include "plugin.hpp"
@@ -518,21 +521,22 @@ struct GameChoice : LedDisplayChoice {
 
     /// Populate the game menu independently of the graphical scene.
     void appendGameItems(ui::Menu* menu) {
-        /// add a label to the top of the menu
-		menu->addChild(createMenuLabel("Games"));
-        /// add all available games to the menu
-        for (int i = 0; i < NUM_GAMES; i++) {
-            /// create a menu item for a game
-			GameItem<TModule>* item = new GameItem<TModule>;
+        menu->addChild(createMenuLabel("Games"));
+        int order[NUM_GAMES];
+        std::iota(order, order + NUM_GAMES, 0);
+        std::sort(order, order + NUM_GAMES, [](int left, int right) {
+            return std::strcmp(games[left].name, games[right].name) < 0;
+        });
+        for (int id : order) {
+            auto* item = new GameItem<TModule>;
             item->setModule(module);
-            item->gameId = static_cast<GameIds>(i);
-			item->text = module->gameMap.getGameName(i);
-            /// add a checkmark if a game has been previously selected
-			item->rightText = CHECKMARK(item->gameId == module->gameMap.gameId);
-            /// add the item to the menu
-			menu->addChild(item);
-		}
-	}
+            item->gameId = static_cast<GameIds>(id);
+            item->text = games[id].name;
+            item->rightText = CHECKMARK(id == module->gameMap.gameId);
+            menu->addChild(item);
+        }
+    }
+
 	void step() override {
         /// Set the indicator's text to the name of the currently selected game
         /// Set to "No Game Selected" if no game is selected

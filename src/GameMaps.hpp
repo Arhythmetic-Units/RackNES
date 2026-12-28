@@ -19,6 +19,7 @@
 #define GAME_MAPS_HPP_
 
 #include <atomic>
+#include <cstddef>
 #include <string>
 #include <cstdint>
 
@@ -70,11 +71,100 @@ enum GameIds {
     METROID = 7,
     NINJA_GAIDEN = 8,
     TETRIS = 9,
+    SUPER_MARIO_BROS_3 = 10,
+    GOLF = 11,
+    TECMO_SUPER_BOWL = 12,
+    DUCKTALES = 13,
+    DR_MARIO = 14,
+    WARIOS_WOODS = 15,
+    BAD_NEWS_BASEBALL = 16,
+    EXCITEBIKE = 17,
+    BATTLETOADS = 18,
+    DONKEY_KONG = 19,
+    SPY_HUNTER = 20,
+    LITTLE_LEAGUE_BASEBALL = 21,
+    PAPERBOY = 22,
+    TECMO_BOWL = 23,
+    R_C_PRO_AM = 24,
+    MARIO_BROS = 25,
+    ICE_CLIMBER = 26,
+    DOUBLE_DRAGON = 27,
+    SUPER_MARIO_BROS_2 = 28,
+    XENOPHOBE = 29,
+    GALAGA = 30,
+    PAC_MAN_NAMCO = 31,
+    FINAL_FANTASY = 32,
+    BURGERTIME = 33,
+    JAWS = 34,
+    GAME_1942 = 35,
+    VOLLEYBALL = 36,
+    ZELDA_II_THE_ADVENTURE_OF_LINK = 37,
+    GAME_10_YARD_FIGHT = 38,
+    BASEBALL_SIMULATOR_1_000 = 39,
+    THE_BLUE_MARLIN = 40,
+    BASEBALL = 41,
+    TEENAGE_MUTANT_NINJA_TURTLES = 42,
+    PRO_WRESTLING = 43,
+    DRAGON_WARRIOR_II = 44,
+    BOMBERMAN_II = 45,
+    HYDLIDE = 46,
+    TECMO_NBA_BASKETBALL = 47,
+    MEGA_MAN_3 = 48,
+    MEGA_MAN_4 = 49,
+    MEGA_MAN_5 = 50,
+    MEGA_MAN_6 = 51,
+    MIKE_TYSONS_PUNCH_OUT = 52,
+    KIRBYS_ADVENTURE = 53,
+    NINJA_GAIDEN_II = 54,
+    NINJA_GAIDEN_III = 55,
+    SUPER_C = 56,
+    ADVENTURE_ISLAND = 57,
+    ADVENTURE_ISLAND_II = 58,
+    ADVENTURE_ISLAND_3 = 59,
+    BATMAN_THE_VIDEO_GAME = 60,
+    BATMAN_RETURNS = 61,
+    BIONIC_COMMANDO = 62,
+    BLASTER_MASTER = 63,
+    BOMBERMAN = 64,
+    BUBBLE_BOBBLE = 65,
+    CHIP_N_DALE_RESCUE_RANGERS = 66,
+    CHIP_N_DALE_RESCUE_RANGERS_2 = 67,
+    DOUBLE_DRAGON_II = 68,
+    DOUBLE_DRAGON_III = 69,
+    DRAGON_WARRIOR = 70,
+    DUCKTALES_2 = 71,
+    GALAXY_5000 = 72,
+    GRADIUS = 73,
+    GUN_SMOKE = 74,
+    JACKAL = 75,
+    KID_ICARUS = 76,
+    KUNG_FU = 77,
+    LIFE_FORCE = 78,
+    MARBLE_MADNESS = 79,
+    METAL_GEAR = 80,
+    PHANTOM_FIGHTER = 81,
+    RAD_RACER = 82,
+    ROADBLASTERS = 83,
+    ROBOCOP = 84,
+    ROCKIN_KATS = 85,
+    RYGAR = 86,
+    SHATTERHAND = 87,
+    SLALOM = 88,
+    SNAKE_RATTLE_N_ROLL = 89,
+    STARTROPICS = 90,
+    TECMO_WORLD_WRESTLING = 91,
+    TETRIS_2 = 92,
+    TRACK_FIELD = 93,
+    TRACK_FIELD_II = 94,
+    XEXYZ = 95,
+    STARTROPICS_II_ZODAS_REVENGE = 96,
+    R_C_PRO_AM_II = 97,
+    BALLOON_FIGHT = 98,
+    THE_ROCKETEER = 99,
     NUM_GAMES
 };
 
-/// No-Intro headerless (.unh) CRC-32 values for original US cartridges
-/// and Super Mario Bros. (World). See libretro-database/metadat/no-intro.
+/// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
 inline int gameForCRC(uint32_t crc) {
     switch (crc) {
         case 0xD445F698: return PLUMBER;
@@ -89,30 +179,102 @@ inline int gameForCRC(uint32_t crc) {
         case 0x70080810: return METROID;
         case 0x7C4A72D8: return NINJA_GAIDEN;
         case 0x1394F57E: return TETRIS;
+        case 0xA0B0B742: return SUPER_MARIO_BROS_3;
+        case 0xE7D2C49D: return GOLF;
+        case 0x179A0D57: return TECMO_SUPER_BOWL;
+        case 0xEFB09075: return DUCKTALES;
+        case 0x198C2F41: return DR_MARIO;
+        case 0xF79A75D7: return WARIOS_WOODS;
+        case 0x40DAFCBA: return BAD_NEWS_BASEBALL;
+        case 0x49AEB3A6: return EXCITEBIKE;
+        case 0x279710DC: return BATTLETOADS;
+        case 0x6F97C721: return DONKEY_KONG;
+        case 0xC7197FB1: return SPY_HUNTER;
+        case 0x859C65E1: return LITTLE_LEAGUE_BASEBALL;
+        case 0x32086826: return PAPERBOY;
+        case 0xCE00022D: return TECMO_BOWL;
+        case 0xDD062F9C: return R_C_PRO_AM;
+        case 0xC4C3949A: return MARIO_BROS;
+        case 0xFB98D46E: return ICE_CLIMBER;
+        case 0x0F1CC048: return DOUBLE_DRAGON;
+        case 0x57AC67AF: return SUPER_MARIO_BROS_2;
+        case 0x711896B8: return XENOPHOBE;
+        case 0x1DB07C0D: return GALAGA;
+        case 0x9E4E9CC2: return PAC_MAN_NAMCO;
+        case 0xCEBD2A31: return FINAL_FANTASY;
+        case 0xDAF9D7E3: return BURGERTIME;
+        case 0x27D14A54: return JAWS;
+        case 0x171251E3: return GAME_1942;
+        case 0x27777635: return VOLLEYBALL;
+        case 0xBA322865: return ZELDA_II_THE_ADVENTURE_OF_LINK;
+        case 0x3D564757: return GAME_10_YARD_FIGHT;
+        case 0x1F6EA423: return BASEBALL_SIMULATOR_1_000;
+        case 0xF37BEFD5: return THE_BLUE_MARLIN;
+        case 0xAFDCBD24: return BASEBALL;
+        case 0xEE921D8E: return TEENAGE_MUTANT_NINJA_TURTLES;
+        case 0xE6F08E93: return PRO_WRESTLING;
+        case 0x8C5A784E: return DRAGON_WARRIOR_II;
+        case 0x1EBB5B42: return BOMBERMAN_II;
+        case 0x77BF8B23: return HYDLIDE;
+        case 0x2651F227: return TECMO_NBA_BASKETBALL;
+        case 0x603AAA57: return MEGA_MAN_3;
+        case 0x2BC67AA8: return MEGA_MAN_4;
+        case 0x3EDCF7E8: return MEGA_MAN_5;
+        case 0x988798A8: return MEGA_MAN_6;
+        case 0x92A2185C: return MIKE_TYSONS_PUNCH_OUT;
+        case 0xD7794AFC: return KIRBYS_ADVENTURE;
+        case 0xB780521C: return NINJA_GAIDEN_II;
+        case 0x902E3168: return NINJA_GAIDEN_III;
+        case 0x305B4E62: return SUPER_C;
+        case 0xF8A713BE: return ADVENTURE_ISLAND;
+        case 0x771C8855: return ADVENTURE_ISLAND_II;
+        case 0xBFBFD25D: return ADVENTURE_ISLAND_3;
+        case 0x13C6617E: return BATMAN_THE_VIDEO_GAME;
+        case 0xC247A23D: return BATMAN_RETURNS;
+        case 0xD2574720: return BIONIC_COMMANDO;
+        case 0x3F0FD764: return BLASTER_MASTER;
+        case 0xDB9DCF89: return BOMBERMAN;
+        case 0x5E900522: return BUBBLE_BOBBLE;
+        case 0x8BF29CB6: return CHIP_N_DALE_RESCUE_RANGERS;
+        case 0xFC5783A7: return CHIP_N_DALE_RESCUE_RANGERS_2;
+        case 0x13C774DD: return DOUBLE_DRAGON_II;
+        case 0x50FD0CC6: return DOUBLE_DRAGON_III;
+        case 0x3B3F88F0: return DRAGON_WARRIOR;
+        case 0x73C7FCF4: return DUCKTALES_2;
+        case 0x1D20A5C6: return GALAXY_5000;
+        case 0x350D835E: return GRADIUS;
+        case 0xA8784932: return GUN_SMOKE;
+        case 0x1D5B03A5: return JACKAL;
+        case 0xD9F0749F: return KID_ICARUS;
+        case 0xD5C64257: return KUNG_FU;
+        case 0xC4BC85A2: return LIFE_FORCE;
+        case 0x09874777: return MARBLE_MADNESS;
+        case 0x817431EC: return METAL_GEAR;
+        case 0xCC37094C: return PHANTOM_FIGHTER;
+        case 0x8B9D3E9C: return RAD_RACER;
+        case 0x8ADA3497: return ROADBLASTERS;
+        case 0x192D546F: return ROBOCOP;
+        case 0x8927FD4C: return ROCKIN_KATS;
+        case 0xB3783F2A: return RYGAR;
+        case 0xAA20F73D: return SHATTERHAND;
+        case 0x86670C93: return SLALOM;
+        case 0xFDF4569B: return SNAKE_RATTLE_N_ROLL;
+        case 0x889129CB: return STARTROPICS;
+        case 0x7FF76219: return TECMO_WORLD_WRESTLING;
+        case 0x9C537919: return TETRIS_2;
+        case 0x9C9F3571: return TRACK_FIELD;
+        case 0x09C083B7: return TRACK_FIELD_II;
+        case 0xB1612FE6: return XEXYZ;
+        case 0xD054FFB0: return STARTROPICS_II_ZODAS_REVENGE;
+        case 0x9EDD2159: return R_C_PRO_AM_II;
+        case 0x401349A8: return BALLOON_FIGHT;
+        case 0x1D6DECCC: return THE_ROCKETEER;
         default: return -1;
     }
 }
 
-/// the number of parameters for each supported game
-static constexpr unsigned PARAMETER_COUNTS[NUM_GAMES] = {
-    53, 55, 10, 7, 5, 5, 10, 7, 5, 5
-};
-
-static const char* NAMES[NUM_GAMES] = {
-    "Super Mario Bros.",
-    "The Legend of Zelda",
-    "Mega Man",
-    "Mega Man 2",
-    "Castlevania",
-    "Castlevania II: Simon's Quest",
-    "Contra",
-    "Metroid",
-    "Ninja Gaiden",
-    "Tetris (Nintendo)"
-};
-
 /// Parameters for the game "Super Mario Bros."
-static const GameParameter PLUMBER_PARAMETERS[PARAMETER_COUNTS[PLUMBER]] = {
+static const GameParameter PLUMBER_PARAMETERS[] = {
     GameParameter(0x000E, 0x00, 0x0C, "Player State"),
     GameParameter(0x001D, 0x00, 0x03, "Player Float State"),
     GameParameter(0x0033, 0x00, 0x02, "Player Facing Direction"),
@@ -171,7 +333,7 @@ static const GameParameter PLUMBER_PARAMETERS[PARAMETER_COUNTS[PLUMBER]] = {
 };
 
 /// Parameters for the game "The Legend of Zelda."
-static const GameParameter TUNIC_PARAMETERS[PARAMETER_COUNTS[TUNIC]] = {
+static const GameParameter TUNIC_PARAMETERS[] = {
     GameParameter(0x0513, 0x00, 0x01, "Candle On/Off", true),
     GameParameter(0x0523, 0x00, 0xFF, "Randomizer"),
     GameParameter(0x0526, 0x00, 0xFF, "Cave Return Screen"),
@@ -234,7 +396,7 @@ static const GameParameter TUNIC_PARAMETERS[PARAMETER_COUNTS[TUNIC]] = {
 // Location indices are serialized: append entries within each map too.
 
 /// Mega Man (NES): Data Crystal Mega_Man/RAM_map, Life & Weapon Energy.
-static const GameParameter MEGA_MAN_PARAMETERS[PARAMETER_COUNTS[MEGA_MAN]] = {
+static const GameParameter MEGA_MAN_PARAMETERS[] = {
     GameParameter(0x006A, 0x00, 0x1C, "Player Health"),
     GameParameter(0x00A6, 0x00, 0x63, "Player Lives"),
     GameParameter(0x0055, 0x00, 0x6F, "Invincibility Timer"),
@@ -248,7 +410,7 @@ static const GameParameter MEGA_MAN_PARAMETERS[PARAMETER_COUNTS[MEGA_MAN]] = {
 };
 
 /// Mega Man 2: Data Crystal Mega_Man_2/RAM_map.
-static const GameParameter MEGA_MAN_2_PARAMETERS[PARAMETER_COUNTS[MEGA_MAN_2]] = {
+static const GameParameter MEGA_MAN_2_PARAMETERS[] = {
     GameParameter(0x0460, 0x00, 0xFF, "Player Horizontal Screen Position"),
     GameParameter(0x04A0, 0x00, 0xFF, "Player Vertical Screen Position"),
     GameParameter(0x06C0, 0x00, 0x1C, "Player Health"),
@@ -259,7 +421,7 @@ static const GameParameter MEGA_MAN_2_PARAMETERS[PARAMETER_COUNTS[MEGA_MAN_2]] =
 };
 
 /// Castlevania: Data Crystal Castlevania_(NES,_Famicom_Disk_System)/RAM_map.
-static const GameParameter CASTLEVANIA_PARAMETERS[PARAMETER_COUNTS[CASTLEVANIA]] = {
+static const GameParameter CASTLEVANIA_PARAMETERS[] = {
     GameParameter(0x038C, 0x00, 0xFF, "Player Horizontal Screen Position"),
     GameParameter(0x0354, 0x00, 0xFF, "Player Vertical Screen Position"),
     GameParameter(0x002A, 0x01, 0x63, "Player Lives"),
@@ -268,7 +430,7 @@ static const GameParameter CASTLEVANIA_PARAMETERS[PARAMETER_COUNTS[CASTLEVANIA]]
 };
 
 /// Simon's Quest: Data Crystal RAM map, object 0 at $0300 + property * 18.
-static const GameParameter CASTLEVANIA_2_PARAMETERS[PARAMETER_COUNTS[CASTLEVANIA_2]] = {
+static const GameParameter CASTLEVANIA_2_PARAMETERS[] = {
     GameParameter(0x0348, 0x00, 0xFF, "Player Horizontal Screen Position"),
     GameParameter(0x0324, 0x00, 0xFF, "Player Vertical Screen Position"),
     GameParameter(0x0434, 0x00, 0x04, "Whip Type"),
@@ -277,7 +439,7 @@ static const GameParameter CASTLEVANIA_2_PARAMETERS[PARAMETER_COUNTS[CASTLEVANIA
 };
 
 /// Contra (US cartridge): Data Crystal Contra_(NES)/RAM_map and US disassembly.
-static const GameParameter CONTRA_PARAMETERS[PARAMETER_COUNTS[CONTRA]] = {
+static const GameParameter CONTRA_PARAMETERS[] = {
     GameParameter(0x0334, 0x00, 0xFF, "Player 1 Horizontal Screen Position"),
     GameParameter(0x031A, 0x00, 0xFF, "Player 1 Vertical Screen Position"),
     GameParameter(0x0032, 0x00, 0x09, "Player 1 Spare Lives"),
@@ -291,7 +453,7 @@ static const GameParameter CONTRA_PARAMETERS[PARAMETER_COUNTS[CONTRA]] = {
 };
 
 /// Metroid (US): https://6502disassembly.com/nes-metroid/Metroid_USA.html
-static const GameParameter METROID_PARAMETERS[PARAMETER_COUNTS[METROID]] = {
+static const GameParameter METROID_PARAMETERS[] = {
     GameParameter(0x030E, 0x00, 0xFF, "Player Horizontal Room Position"),
     GameParameter(0x030D, 0x00, 0xFF, "Player Vertical Room Position"),
     GameParameter(0x010E, 0x00, 0x01, "Missile Mode", true),
@@ -302,7 +464,7 @@ static const GameParameter METROID_PARAMETERS[PARAMETER_COUNTS[METROID]] = {
 };
 
 /// Ninja Gaiden (NES): Data Crystal Ninja_Gaiden/RAM_map.
-static const GameParameter NINJA_GAIDEN_PARAMETERS[PARAMETER_COUNTS[NINJA_GAIDEN]] = {
+static const GameParameter NINJA_GAIDEN_PARAMETERS[] = {
     GameParameter(0x0086, 0x00, 0xFF, "Player Horizontal Screen Position"),
     GameParameter(0x008A, 0x00, 0xFF, "Player Vertical Screen Position"),
     GameParameter(0x0065, 0x00, 0x10, "Player Health"),
@@ -311,7 +473,7 @@ static const GameParameter NINJA_GAIDEN_PARAMETERS[PARAMETER_COUNTS[NINJA_GAIDEN
 };
 
 /// Nintendo Tetris (NES): Data Crystal Tetris_(NES,_Nintendo)/RAM_map.
-static const GameParameter TETRIS_PARAMETERS[PARAMETER_COUNTS[TETRIS]] = {
+static const GameParameter TETRIS_PARAMETERS[] = {
     GameParameter(0x0040, 0x00, 0x09, "Falling Piece Column"),
     GameParameter(0x0041, 0x00, 0x13, "Falling Piece Row"),
     GameParameter(0x0045, 0x00, 0xFF, "Fall Timer"),
@@ -319,17 +481,685 @@ static const GameParameter TETRIS_PARAMETERS[PARAMETER_COUNTS[TETRIS]] = {
     GameParameter(0x00C2, 0x00, 0x03, "Music Type")
 };
 
-static const GameParameter* const games[NUM_GAMES] = {
-    PLUMBER_PARAMETERS,
-    TUNIC_PARAMETERS,
-    MEGA_MAN_PARAMETERS,
-    MEGA_MAN_2_PARAMETERS,
-    CASTLEVANIA_PARAMETERS,
-    CASTLEVANIA_2_PARAMETERS,
-    CONTRA_PARAMETERS,
-    METROID_PARAMETERS,
-    NINJA_GAIDEN_PARAMETERS,
-    TETRIS_PARAMETERS
+// Additional maps in saved ID order. See docs/game-maps.md for sources.
+
+static const GameParameter SUPER_MARIO_BROS_3_PARAMETERS[] = {
+    GameParameter(0x04D6, 0x01, 0xFF, "Pulse 1 Rest Timer"),
+    GameParameter(0x04D4, 0x01, 0xFF, "Pulse 2 Rest Timer"),
+    GameParameter(0x04D9, 0x01, 0xFF, "Triangle Rest Timer"),
+    GameParameter(0x04DA, 0x01, 0xFF, "Noise Rest Timer"),
+    GameParameter(0x04DC, 0x01, 0xFF, "DMC Rest Timer"),
+    GameParameter(0x04D7, 0x01, 0xFF, "Pulse 1 Note Timer"),
+    GameParameter(0x04D5, 0x01, 0xFF, "Pulse 2 Note Timer"),
+    GameParameter(0x04ED, 0x00, 0x01, "Sound Pause", true),
+    GameParameter(0x056E, 0x00, 0xFF, "Flight Timer"),
+    GameParameter(0x03DD, 0x00, 0x7F, "P Meter"),
+    GameParameter(0x0553, 0x00, 0x80, "Star Power"),
+    GameParameter(0x00ED, 0x00, 0x06, "Suit"),
+    GameParameter(0x0577, 0x00, 0x01, "Goomba Shoe", true)
+};
+
+static const GameParameter GOLF_PARAMETERS[] = {
+    GameParameter(0x002C, 0x01, 0x09, "Stroke Count")
+};
+
+static const GameParameter TECMO_SUPER_BOWL_PARAMETERS[] = {
+    GameParameter(0x006B, 0x00, 0x09, "Clock Minutes"),
+    GameParameter(0x008C, 0x00, 0x03, "Home Timeouts"),
+    GameParameter(0x008D, 0x00, 0x03, "Visitor Timeouts")
+};
+
+static const GameParameter DUCKTALES_PARAMETERS[] = {
+    GameParameter(0x007D, 0x00, 0xFA, "Flash Timer"),
+    GameParameter(0x0075, 0x00, 0x01, "Star Effect", true),
+    GameParameter(0x0219, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter DR_MARIO_PARAMETERS[] = {
+    GameParameter(0x0316, 0x00, 0x14, "Virus Level"),
+    GameParameter(0x0324, 0x01, 0x04, "Viruses Remaining")
+};
+
+static const GameParameter WARIOS_WOODS_PARAMETERS[] = {
+    GameParameter(0x00BF, 0x00, 0x09, "Race Minutes"),
+    GameParameter(0x00BE, 0x00, 0x09, "Race Seconds (Low Range)")
+};
+
+static const GameParameter BAD_NEWS_BASEBALL_PARAMETERS[] = {
+    GameParameter(0x04E6, 0x00, 0x01, "Batter Handedness", true),
+    GameParameter(0x050D, 0x00, 0x02, "Outs")
+};
+
+static const GameParameter EXCITEBIKE_PARAMETERS[] = {
+    GameParameter(0x03B6, 0x00, 0x09, "Engine Heat (Low Range)"),
+    GameParameter(0x0068, 0x00, 0x09, "Race Minutes")
+};
+
+static const GameParameter BATTLETOADS_PARAMETERS[] = {
+    GameParameter(0x0475, 0x00, 0x05, "Midair Hover"),
+    GameParameter(0x0574, 0x00, 0x10, "Player 1 Invincibility"),
+    GameParameter(0x0575, 0x00, 0x0A, "Player 2 Invincibility"),
+    GameParameter(0x0011, 0x01, 0x05, "Player 1 Lives"),
+    GameParameter(0x0012, 0x01, 0x05, "Player 2 Lives")
+};
+
+static const GameParameter DONKEY_KONG_PARAMETERS[] = {
+    GameParameter(0x00A0, 0x00, 0x01, "Jump Hammer", true),
+    GameParameter(0x0055, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter SPY_HUNTER_PARAMETERS[] = {
+    GameParameter(0x011D, 0x00, 0x09, "Time / Health Units"),
+    GameParameter(0x011C, 0x00, 0x09, "Time / Health Tens"),
+    GameParameter(0x0111, 0x01, 0x04, "Lives")
+};
+
+static const GameParameter LITTLE_LEAGUE_BASEBALL_PARAMETERS[] = {
+    GameParameter(0x0487, 0x00, 0x02, "Strikes"),
+    GameParameter(0x0488, 0x00, 0x03, "Balls"),
+    GameParameter(0x0489, 0x00, 0x02, "Outs")
+};
+
+static const GameParameter PAPERBOY_PARAMETERS[] = {
+    GameParameter(0x00B1, 0x00, 0x0A, "Newspapers"),
+    GameParameter(0x00B2, 0x01, 0x05, "Lives")
+};
+
+static const GameParameter TECMO_BOWL_PARAMETERS[] = {
+    GameParameter(0x008B, 0x00, 0x09, "Clock Minutes")
+};
+
+static const GameParameter R_C_PRO_AM_PARAMETERS[] = {
+    GameParameter(0x05DC, 0x00, 0x80, "Player Speed"),
+    GameParameter(0x05DD, 0x00, 0x80, "Green Car Speed"),
+    GameParameter(0x05DE, 0x00, 0x80, "Yellow Car Speed"),
+    GameParameter(0x05DF, 0x00, 0x80, "Blue Car Speed"),
+    GameParameter(0x0454, 0x00, 0x04, "Turbo Acceleration"),
+    GameParameter(0x0455, 0x00, 0x04, "Top Speed Upgrade")
+};
+
+static const GameParameter MARIO_BROS_PARAMETERS[] = {
+    GameParameter(0x0070, 0x00, 0x03, "POW Block Strength"),
+    GameParameter(0x0374, 0x00, 0x07, "Enemy 1 Speed"),
+    GameParameter(0x0394, 0x00, 0x07, "Enemy 2 Speed"),
+    GameParameter(0x03B4, 0x00, 0x07, "Enemy 3 Speed"),
+    GameParameter(0x03D4, 0x00, 0x07, "Enemy 4 Speed"),
+    GameParameter(0x03F4, 0x00, 0x07, "Enemy 5 Speed")
+};
+
+static const GameParameter ICE_CLIMBER_PARAMETERS[] = {
+    GameParameter(0x0059, 0x00, 0x1F, "Title Mountain Index"),
+    GameParameter(0x0020, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter DOUBLE_DRAGON_PARAMETERS[] = {
+    GameParameter(0x0040, 0x00, 0x07, "Hearts"),
+    GameParameter(0x03B4, 0x01, 0x50, "Player 1 Energy"),
+    GameParameter(0x03B5, 0x01, 0x50, "Player 2 Energy"),
+    GameParameter(0x0043, 0x01, 0x04, "Player 1 Lives")
+};
+
+static const GameParameter SUPER_MARIO_BROS_2_PARAMETERS[] = {
+    GameParameter(0x061A, 0x01, 0xFF, "Pulse 1 Note Timer"),
+    GameParameter(0x0618, 0x01, 0xFF, "Pulse 2 Note Timer"),
+    GameParameter(0x061D, 0x01, 0xFF, "Triangle Note Timer"),
+    GameParameter(0x061E, 0x01, 0xFF, "Noise Note Timer"),
+    GameParameter(0x05FA, 0x01, 0xFF, "DPCM Note Timer"),
+    GameParameter(0x0611, 0x01, 0xFF, "Effect 3 Timer"),
+    GameParameter(0x04CA, 0x00, 0x3C, "Super Jump Charge"),
+    GameParameter(0x04C9, 0x00, 0xFA, "Float Timer"),
+    GameParameter(0x04E0, 0x00, 0x7F, "Star Timer"),
+    GameParameter(0x04B7, 0x00, 0xFA, "Subspace Timer")
+};
+
+static const GameParameter XENOPHOBE_PARAMETERS[] = {
+    GameParameter(0x070E, 0x00, 0x09, "Invincibility"),
+    GameParameter(0x0753, 0x00, 0x09, "Player 1 Health Units")
+};
+
+static const GameParameter GALAGA_PARAMETERS[] = {
+    GameParameter(0x0079, 0x00, 0x01, "Second Ship", true),
+    GameParameter(0x0487, 0x01, 0x03, "Lives")
+};
+
+static const GameParameter PAC_MAN_NAMCO_PARAMETERS[] = {
+    GameParameter(0x0089, 0x00, 0x06, "Ghost Timer"),
+    GameParameter(0x008A, 0x00, 0x01, "Power Pill Time", true),
+    GameParameter(0x0067, 0x01, 0x09, "Player 1 Lives"),
+    GameParameter(0x0077, 0x01, 0x09, "Player 2 Lives")
+};
+
+static const GameParameter FINAL_FANTASY_PARAMETERS[] = {
+    GameParameter(0x00FA, 0x00, 0x07, "Response Speed")
+};
+
+static const GameParameter BURGERTIME_PARAMETERS[] = {
+    GameParameter(0x005C, 0x00, 0x09, "Pepper"),
+    GameParameter(0x005A, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter JAWS_PARAMETERS[] = {
+    GameParameter(0x0393, 0x00, 0x09, "Strobes"),
+    GameParameter(0x0387, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter GAME_1942_PARAMETERS[] = {
+    GameParameter(0x0062, 0x01, 0x02, "Game Speed"),
+    GameParameter(0x0436, 0x00, 0x03, "Rolls"),
+    GameParameter(0x0432, 0x01, 0x03, "Lives")
+};
+
+static const GameParameter VOLLEYBALL_PARAMETERS[] = {
+    GameParameter(0x0063, 0x00, 0x0E, "Team 1 Points"),
+    GameParameter(0x0062, 0x00, 0x0E, "Team 2 Points")
+};
+
+static const GameParameter ZELDA_II_THE_ADVENTURE_OF_LINK_PARAMETERS[] = {
+    GameParameter(0x077C, 0x00, 0x01, "Jump Spell Learned", true),
+    GameParameter(0x077D, 0x00, 0x01, "Life Spell Learned", true),
+    GameParameter(0x077E, 0x00, 0x01, "Fairy Spell Learned", true),
+    GameParameter(0x0774, 0x01, 0xFF, "Health"),
+    GameParameter(0x0700, 0x01, 0x04, "Lives")
+};
+
+static const GameParameter GAME_10_YARD_FIGHT_PARAMETERS[] = {
+    GameParameter(0x0024, 0x00, 0x09, "Clock Minutes"),
+    GameParameter(0x0300, 0x00, 0x01, "Invincibility", true)
+};
+
+static const GameParameter BASEBALL_SIMULATOR_1_000_PARAMETERS[] = {
+    GameParameter(0x00A0, 0x00, 0x02, "Strikes"),
+    GameParameter(0x00A1, 0x00, 0x03, "Balls"),
+    GameParameter(0x00A2, 0x00, 0x02, "Outs")
+};
+
+static const GameParameter THE_BLUE_MARLIN_PARAMETERS[] = {
+    GameParameter(0x0496, 0x00, 0x01, "Auto Hook and Line Lock", true)
+};
+
+static const GameParameter BASEBALL_PARAMETERS[] = {
+    GameParameter(0x0064, 0x00, 0x02, "Strikes"),
+    GameParameter(0x0062, 0x00, 0x02, "Outs")
+};
+
+static const GameParameter TEENAGE_MUTANT_NINJA_TURTLES_PARAMETERS[] = {
+    GameParameter(0x00BB, 0x00, 0x32, "Dam Timer"),
+    GameParameter(0x00A8, 0x00, 0x63, "Leo Ammo"),
+    GameParameter(0x00A9, 0x00, 0x63, "Raph Ammo"),
+    GameParameter(0x00AA, 0x00, 0x63, "Mike Ammo"),
+    GameParameter(0x00AB, 0x00, 0x63, "Don Ammo"),
+    GameParameter(0x00BF, 0x00, 0x0A, "Missiles"),
+    GameParameter(0x00A7, 0x00, 0x09, "Ropes")
+};
+
+static const GameParameter PRO_WRESTLING_PARAMETERS[] = {
+    GameParameter(0x0086, 0x00, 0x3B, "Clock Seconds"),
+    GameParameter(0x0087, 0x00, 0x09, "Clock Minutes"),
+    GameParameter(0x0067, 0x01, 0xEF, "Energy")
+};
+
+static const GameParameter DRAGON_WARRIOR_II_PARAMETERS[] = {
+    GameParameter(0x0649, 0x01, 0xFF, "Hero Agility"),
+    GameParameter(0x0648, 0x01, 0xFF, "Hero Strength"),
+    GameParameter(0x064A, 0x01, 0xFF, "Hero Attack"),
+    GameParameter(0x064B, 0x01, 0xFF, "Hero Defense")
+};
+
+static const GameParameter BOMBERMAN_II_PARAMETERS[] = {
+    GameParameter(0x0090, 0x01, 0x0C, "Player 1 Bomb Count"),
+    GameParameter(0x0093, 0x01, 0x0C, "Player 1 Blast Power"),
+    GameParameter(0x0091, 0x01, 0x0C, "Player 2 Bomb Count"),
+    GameParameter(0x0094, 0x01, 0x0C, "Player 2 Blast Power"),
+    GameParameter(0x0092, 0x01, 0x0C, "Player 3 Bomb Count"),
+    GameParameter(0x0095, 0x01, 0x0C, "Player 3 Blast Power"),
+    GameParameter(0x0069, 0x00, 0x05, "Player 1 Invincibility")
+};
+
+static const GameParameter HYDLIDE_PARAMETERS[] = {
+    GameParameter(0x003B, 0x00, 0x64, "Magic"),
+    GameParameter(0x0039, 0x01, 0x64, "Strength"),
+    GameParameter(0x0038, 0x01, 0x64, "Health")
+};
+
+static const GameParameter TECMO_NBA_BASKETBALL_PARAMETERS[] = {
+    GameParameter(0x058A, 0x01, 0x18, "Visitor Shot Clock"),
+    GameParameter(0x077F, 0x00, 0x09, "Home Timeouts"),
+    GameParameter(0x0780, 0x00, 0x09, "Visitor Timeouts")
+};
+
+static const GameParameter MEGA_MAN_3_PARAMETERS[] = {
+    GameParameter(0x0738, 0x01, 0xFF, "Channel 1 Note Timer"),
+    GameParameter(0x0739, 0x01, 0xFF, "Channel 2 Note Timer"),
+    GameParameter(0x073A, 0x01, 0xFF, "Channel 3 Note Timer"),
+    GameParameter(0x073B, 0x01, 0xFF, "Channel 4 Note Timer"),
+    GameParameter(0x0039, 0x00, 0x39, "Invincibility"),
+    GameParameter(0x00AF, 0x00, 0x09, "Energy Tanks")
+};
+
+static const GameParameter MEGA_MAN_4_PARAMETERS[] = {
+    GameParameter(0x046B, 0x00, 0xFE, "Balloon 1 Timer"),
+    GameParameter(0x046A, 0x00, 0xFE, "Balloon 2 Timer"),
+    GameParameter(0x0469, 0x00, 0xFE, "Balloon 3 Timer"),
+    GameParameter(0x0484, 0x00, 0xFE, "Rush Coil Timer"),
+    GameParameter(0x003C, 0x00, 0x1F, "Invincibility")
+};
+
+static const GameParameter MEGA_MAN_5_PARAMETERS[] = {
+    GameParameter(0x05B8, 0x00, 0x2D, "Invincibility"),
+    GameParameter(0x00BF, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter MEGA_MAN_6_PARAMETERS[] = {
+    GameParameter(0x00C8, 0x00, 0xFF, "Tempo Byte"),
+    GameParameter(0x009C, 0x00, 0x20, "Jet Energy"),
+    GameParameter(0x00A2, 0x00, 0x36, "Invincibility"),
+    GameParameter(0x03E5, 0x01, 0x1B, "Energy")
+};
+
+static const GameParameter MIKE_TYSONS_PUNCH_OUT_PARAMETERS[] = {
+    GameParameter(0x0342, 0x00, 0x03, "Stars"),
+    GameParameter(0x0391, 0x01, 0x60, "Mac Stamina"),
+    GameParameter(0x0324, 0x01, 0x09, "Hearts")
+};
+
+static const GameParameter KIRBYS_ADVENTURE_PARAMETERS[] = {
+    GameParameter(0x05F9, 0x00, 0x02, "Invincibility"),
+    GameParameter(0x0597, 0x01, 0x2F, "Energy"),
+    GameParameter(0x0599, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter NINJA_GAIDEN_II_PARAMETERS[] = {
+    GameParameter(0x0049, 0x00, 0x07, "Fire Wheel Timer"),
+    GameParameter(0x0068, 0x00, 0x09, "Invincibility"),
+    GameParameter(0x00AE, 0x00, 0x63, "Spirit Energy")
+};
+
+static const GameParameter NINJA_GAIDEN_III_PARAMETERS[] = {
+    GameParameter(0x0476, 0x00, 0xFF, "Fire Wheel Timer"),
+    GameParameter(0x00AB, 0x00, 0x10, "Sword Reach"),
+    GameParameter(0x00AD, 0x00, 0x20, "Invincibility"),
+    GameParameter(0x00CD, 0x00, 0x63, "Ninja Energy")
+};
+
+static const GameParameter SUPER_C_PARAMETERS[] = {
+    GameParameter(0x00C4, 0x00, 0x04, "Player 1 Invincibility"),
+    GameParameter(0x00C5, 0x00, 0x04, "Player 2 Invincibility"),
+    GameParameter(0x0053, 0x01, 0x03, "Player 1 Lives"),
+    GameParameter(0x0054, 0x01, 0x05, "Player 2 Lives")
+};
+
+static const GameParameter ADVENTURE_ISLAND_PARAMETERS[] = {
+    GameParameter(0x0076, 0x01, 0x0F, "Time"),
+    GameParameter(0x0075, 0x00, 0x01, "Invincibility", true),
+    GameParameter(0x003F, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter ADVENTURE_ISLAND_II_PARAMETERS[] = {
+    GameParameter(0x0086, 0x00, 0x40, "Jump Boost"),
+    GameParameter(0x07D3, 0x01, 0x0F, "Energy"),
+    GameParameter(0x07D2, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter ADVENTURE_ISLAND_3_PARAMETERS[] = {
+    GameParameter(0x0086, 0x00, 0x40, "Jump Boost"),
+    GameParameter(0x0390, 0x01, 0x09, "Time"),
+    GameParameter(0x0394, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter BATMAN_THE_VIDEO_GAME_PARAMETERS[] = {
+    GameParameter(0x00B8, 0x00, 0x63, "Weapon Ammo"),
+    GameParameter(0x00B7, 0x01, 0x08, "Health")
+};
+
+static const GameParameter BATMAN_RETURNS_PARAMETERS[] = {
+    GameParameter(0x0141, 0x00, 0x09, "Batarangs"),
+    GameParameter(0x0140, 0x01, 0x40, "Energy")
+};
+
+static const GameParameter BIONIC_COMMANDO_PARAMETERS[] = {
+    GameParameter(0x07E0, 0x00, 0x64, "Invincibility"),
+    GameParameter(0x04D9, 0x00, 0x01, "Flares", true),
+    GameParameter(0x004A, 0x01, 0x03, "Lives")
+};
+
+static const GameParameter BLASTER_MASTER_PARAMETERS[] = {
+    GameParameter(0x06F0, 0x00, 0x63, "Homing Missiles"),
+    GameParameter(0x06F1, 0x00, 0x63, "Lightning"),
+    GameParameter(0x06F2, 0x00, 0x63, "Multi Warheads"),
+    GameParameter(0x00DD, 0x01, 0x03, "Lives")
+};
+
+static const GameParameter BOMBERMAN_PARAMETERS[] = {
+    GameParameter(0x0093, 0x01, 0xFE, "Time"),
+    GameParameter(0x0074, 0x01, 0x0A, "Bomb Count"),
+    GameParameter(0x0077, 0x00, 0x01, "Remote Detonator", true),
+    GameParameter(0x0076, 0x00, 0x01, "Walk Through Walls", true),
+    GameParameter(0x0078, 0x00, 0x01, "Walk Through Bombs", true)
+};
+
+static const GameParameter BUBBLE_BOBBLE_PARAMETERS[] = {
+    GameParameter(0x040D, 0x01, 0x32, "Time"),
+    GameParameter(0x0430, 0x01, 0x1E, "Bonus Time"),
+    GameParameter(0x003F, 0x00, 0x2F, "Player 1 Invincibility"),
+    GameParameter(0x0053, 0x00, 0x2F, "Player 2 Invincibility")
+};
+
+static const GameParameter CHIP_N_DALE_RESCUE_RANGERS_PARAMETERS[] = {
+    GameParameter(0x005E, 0x00, 0xFA, "Player 1 Invincibility"),
+    GameParameter(0x005F, 0x00, 0xFA, "Player 2 Invincibility"),
+    GameParameter(0x04BE, 0x00, 0xFA, "Zipper Duration")
+};
+
+static const GameParameter CHIP_N_DALE_RESCUE_RANGERS_2_PARAMETERS[] = {
+    GameParameter(0x00D0, 0x00, 0x01, "Stun", true),
+    GameParameter(0x00D8, 0x00, 0x03, "Player 1 Invincibility"),
+    GameParameter(0x03D4, 0x01, 0x03, "Player 1 Energy")
+};
+
+static const GameParameter DOUBLE_DRAGON_II_PARAMETERS[] = {
+    GameParameter(0x00F1, 0x00, 0x01, "Speed Boost", true),
+    GameParameter(0x0432, 0x01, 0x05, "Player 1 Lives"),
+    GameParameter(0x0433, 0x01, 0x09, "Player 2 Lives")
+};
+
+static const GameParameter DOUBLE_DRAGON_III_PARAMETERS[] = {
+    GameParameter(0x06DF, 0x00, 0x05, "Billy Nunchuks"),
+    GameParameter(0x06E3, 0x00, 0x05, "Chen Claws")
+};
+
+static const GameParameter DRAGON_WARRIOR_PARAMETERS[] = {
+    GameParameter(0x00C9, 0x01, 0xFF, "Agility"),
+    GameParameter(0x00C8, 0x01, 0xFF, "Strength"),
+    GameParameter(0x00C6, 0x00, 0xFF, "Magic Points")
+};
+
+static const GameParameter DUCKTALES_2_PARAMETERS[] = {
+    GameParameter(0x00AF, 0x00, 0x02, "Invincibility"),
+    GameParameter(0x00CF, 0x01, 0x30, "Health"),
+    GameParameter(0x00CE, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter GALAXY_5000_PARAMETERS[] = {
+    GameParameter(0x017F, 0x00, 0x01, "Fast Music", true),
+    GameParameter(0x0715, 0x01, 0x09, "Continues")
+};
+
+static const GameParameter GRADIUS_PARAMETERS[] = {
+    GameParameter(0x0040, 0x00, 0x0F, "Ship Speed"),
+    GameParameter(0x0045, 0x00, 0x02, "Options"),
+    GameParameter(0x0041, 0x00, 0x01, "Missiles", true),
+    GameParameter(0x0020, 0x01, 0x05, "Lives")
+};
+
+static const GameParameter GUN_SMOKE_PARAMETERS[] = {
+    GameParameter(0x007C, 0x00, 0xFA, "Star Effect"),
+    GameParameter(0x0091, 0x00, 0x63, "Shotgun Ammo"),
+    GameParameter(0x0095, 0x00, 0x63, "Machine Gun Ammo"),
+    GameParameter(0x009D, 0x00, 0x63, "Smart Bomb Ammo")
+};
+
+static const GameParameter JACKAL_PARAMETERS[] = {
+    GameParameter(0x001C, 0x00, 0x01, "Skip Drop / Disable Music", true),
+    GameParameter(0x0052, 0x00, 0x01, "Player 1 Invincibility", true),
+    GameParameter(0x0031, 0x01, 0x05, "Energy")
+};
+
+static const GameParameter KID_ICARUS_PARAMETERS[] = {
+    GameParameter(0x00A6, 0x01, 0x27, "Life"),
+    GameParameter(0x00AA, 0x00, 0x04, "Life Upgrades"),
+    GameParameter(0x013A, 0x00, 0x01, "Torch", true)
+};
+
+static const GameParameter KUNG_FU_PARAMETERS[] = {
+    GameParameter(0x04A6, 0x01, 0x30, "Health"),
+    GameParameter(0x005C, 0x01, 0x09, "Lives")
+};
+
+static const GameParameter LIFE_FORCE_PARAMETERS[] = {
+    GameParameter(0x003A, 0x00, 0x07, "Stage Scroll Speed"),
+    GameParameter(0x0080, 0x00, 0x04, "Ship Speed"),
+    GameParameter(0x0034, 0x01, 0x03, "Player 1 Lives"),
+    GameParameter(0x0035, 0x01, 0x03, "Player 2 Lives")
+};
+
+static const GameParameter MARBLE_MADNESS_PARAMETERS[] = {
+    GameParameter(0x0044, 0x01, 0x3C, "Time 1"),
+    GameParameter(0x04E2, 0x01, 0x3C, "Time 2")
+};
+
+static const GameParameter METAL_GEAR_PARAMETERS[] = {
+    GameParameter(0x0079, 0x00, 0xFA, "Handgun Ammo"),
+    GameParameter(0x007D, 0x00, 0xFA, "Machine Gun Ammo"),
+    GameParameter(0x007A, 0x00, 0x14, "Mines"),
+    GameParameter(0x007B, 0x00, 0x14, "Explosives"),
+    GameParameter(0x007C, 0x00, 0x14, "Missiles"),
+    GameParameter(0x007E, 0x00, 0x3C, "Grenades")
+};
+
+static const GameParameter PHANTOM_FIGHTER_PARAMETERS[] = {
+    GameParameter(0x0078, 0x00, 0x03, "Jump Height"),
+    GameParameter(0x0076, 0x00, 0x03, "Punch Strength"),
+    GameParameter(0x0077, 0x00, 0x03, "Kick Strength")
+};
+
+static const GameParameter RAD_RACER_PARAMETERS[] = {
+    GameParameter(0x0038, 0x00, 0xFF, "Speed"),
+    GameParameter(0x0062, 0x01, 0xFF, "Time")
+};
+
+static const GameParameter ROADBLASTERS_PARAMETERS[] = {
+    GameParameter(0x009A, 0x00, 0xFF, "Speed"),
+    GameParameter(0x0085, 0x00, 0xCF, "Fuel"),
+    GameParameter(0x0086, 0x00, 0x6D, "Reserve Fuel")
+};
+
+static const GameParameter ROBOCOP_PARAMETERS[] = {
+    GameParameter(0x0305, 0x00, 0x01, "Music Off", true),
+    GameParameter(0x05EB, 0x00, 0x13, "Invincibility"),
+    GameParameter(0x05F0, 0x00, 0x06, "Cobra Ammo")
+};
+
+static const GameParameter ROCKIN_KATS_PARAMETERS[] = {
+    GameParameter(0x0475, 0x00, 0x50, "Skate Timer"),
+    GameParameter(0x044E, 0x00, 0x01, "Invincibility", true),
+    GameParameter(0x0423, 0x01, 0x0A, "Energy")
+};
+
+static const GameParameter RYGAR_PARAMETERS[] = {
+    GameParameter(0x0492, 0x00, 0x9F, "Invincibility"),
+    GameParameter(0x00CB, 0x01, 0x06, "Health")
+};
+
+static const GameParameter SHATTERHAND_PARAMETERS[] = {
+    GameParameter(0x05E8, 0x00, 0x80, "Jump Height"),
+    GameParameter(0x05E9, 0x00, 0x01, "Moon Jump", true),
+    GameParameter(0x05C5, 0x01, 0x08, "Energy")
+};
+
+static const GameParameter SLALOM_PARAMETERS[] = {
+    GameParameter(0x0014, 0x00, 0xFF, "Ski Speed")
+};
+
+static const GameParameter SNAKE_RATTLE_N_ROLL_PARAMETERS[] = {
+    GameParameter(0x0499, 0x00, 0x07, "Tongue Height"),
+    GameParameter(0x040D, 0x00, 0x11, "Invincibility"),
+    GameParameter(0x059F, 0x01, 0x1C, "Energy")
+};
+
+static const GameParameter STARTROPICS_PARAMETERS[] = {
+    GameParameter(0x077B, 0x00, 0x2E, "Hit Protection"),
+    GameParameter(0x011C, 0x00, 0x09, "Blue Stars"),
+    GameParameter(0x0112, 0x01, 0x17, "Energy")
+};
+
+static const GameParameter TECMO_WORLD_WRESTLING_PARAMETERS[] = {
+    GameParameter(0x0092, 0x00, 0x01, "Player 1 Fast Animation", true),
+    GameParameter(0x00C2, 0x00, 0x01, "Player 2 Fast Animation", true),
+    GameParameter(0x00EC, 0x00, 0x02, "Pinfall Speed"),
+    GameParameter(0x0004, 0x01, 0x63, "Training Time")
+};
+
+static const GameParameter TETRIS_2_PARAMETERS[] = {
+    GameParameter(0x0343, 0x00, 0x02, "Drop Speed")
+};
+
+static const GameParameter TRACK_FIELD_PARAMETERS[] = {
+    GameParameter(0x0095, 0x00, 0x06, "Run Speed A"),
+    GameParameter(0x00A5, 0x00, 0x06, "Run Speed B"),
+    GameParameter(0x007B, 0x00, 0x06, "Run Speed C"),
+    GameParameter(0x007A, 0x00, 0x08, "Arrows")
+};
+
+static const GameParameter TRACK_FIELD_II_PARAMETERS[] = {
+    GameParameter(0x0066, 0x00, 0xFF, "Player 1 Power"),
+    GameParameter(0x0067, 0x00, 0xFF, "Player 2 Power"),
+    GameParameter(0x0045, 0x00, 0xFF, "Freestyle Oxygen 1"),
+    GameParameter(0x0046, 0x00, 0xFF, "Freestyle Oxygen 2")
+};
+
+static const GameParameter XEXYZ_PARAMETERS[] = {
+    GameParameter(0x0556, 0x00, 0x03, "Rider Speed"),
+    GameParameter(0x0555, 0x00, 0x03, "Rider Power"),
+    GameParameter(0x0554, 0x00, 0x03, "Weapon Power")
+};
+
+static const GameParameter STARTROPICS_II_ZODAS_REVENGE_PARAMETERS[] = {
+    GameParameter(0x005A, 0x00, 0x40, "Invincibility"),
+    GameParameter(0x0111, 0x01, 0x28, "Health")
+};
+
+static const GameParameter R_C_PRO_AM_II_PARAMETERS[] = {
+    GameParameter(0x0728, 0x00, 0x63, "Buckshot Ammo"),
+    GameParameter(0x072C, 0x00, 0x63, "Missile Ammo"),
+    GameParameter(0x0730, 0x00, 0x63, "Laser Ammo"),
+    GameParameter(0x0734, 0x00, 0x63, "Freeze Ammo"),
+    GameParameter(0x0431, 0x01, 0x63, "Continue Timer")
+};
+
+static const GameParameter BALLOON_FIGHT_PARAMETERS[] = {
+    GameParameter(0x0041, 0x01, 0x02, "Player 1 Lives"),
+    GameParameter(0x0042, 0x01, 0x02, "Player 2 Lives")
+};
+
+static const GameParameter THE_ROCKETEER_PARAMETERS[] = {
+    GameParameter(0x05B0, 0x00, 0x3C, "Rocket Fuel"),
+    GameParameter(0x05BF, 0x00, 0x0A, "Ammo"),
+    GameParameter(0x05C5, 0x01, 0x08, "Energy")
+};
+
+/// Keep each title with its array and derive the length at compile time.
+struct GameDefinition {
+    const char* name;
+    const GameParameter* parameters;
+    unsigned count;
+
+    template <std::size_t N>
+    constexpr GameDefinition(const char* title, const GameParameter (&entries)[N]) :
+        name(title), parameters(entries), count(N) { }
+};
+
+/// Serialized order is independent of the alphabetical display order.
+static constexpr GameDefinition games[NUM_GAMES] = {
+    {"Super Mario Bros.", PLUMBER_PARAMETERS},
+    {"The Legend of Zelda", TUNIC_PARAMETERS},
+    {"Mega Man", MEGA_MAN_PARAMETERS},
+    {"Mega Man 2", MEGA_MAN_2_PARAMETERS},
+    {"Castlevania", CASTLEVANIA_PARAMETERS},
+    {"Castlevania II: Simon's Quest", CASTLEVANIA_2_PARAMETERS},
+    {"Contra", CONTRA_PARAMETERS},
+    {"Metroid", METROID_PARAMETERS},
+    {"Ninja Gaiden", NINJA_GAIDEN_PARAMETERS},
+    {"Tetris (Nintendo)", TETRIS_PARAMETERS},
+    {"Super Mario Bros. 3", SUPER_MARIO_BROS_3_PARAMETERS},
+    {"Golf", GOLF_PARAMETERS},
+    {"Tecmo Super Bowl", TECMO_SUPER_BOWL_PARAMETERS},
+    {"DuckTales", DUCKTALES_PARAMETERS},
+    {"Dr. Mario", DR_MARIO_PARAMETERS},
+    {"Wario's Woods", WARIOS_WOODS_PARAMETERS},
+    {"Bad News Baseball", BAD_NEWS_BASEBALL_PARAMETERS},
+    {"Excitebike", EXCITEBIKE_PARAMETERS},
+    {"Battletoads", BATTLETOADS_PARAMETERS},
+    {"Donkey Kong", DONKEY_KONG_PARAMETERS},
+    {"Spy Hunter", SPY_HUNTER_PARAMETERS},
+    {"Little League Baseball", LITTLE_LEAGUE_BASEBALL_PARAMETERS},
+    {"Paperboy", PAPERBOY_PARAMETERS},
+    {"Tecmo Bowl", TECMO_BOWL_PARAMETERS},
+    {"R.C. Pro-Am", R_C_PRO_AM_PARAMETERS},
+    {"Mario Bros.", MARIO_BROS_PARAMETERS},
+    {"Ice Climber", ICE_CLIMBER_PARAMETERS},
+    {"Double Dragon", DOUBLE_DRAGON_PARAMETERS},
+    {"Super Mario Bros. 2", SUPER_MARIO_BROS_2_PARAMETERS},
+    {"Xenophobe", XENOPHOBE_PARAMETERS},
+    {"Galaga", GALAGA_PARAMETERS},
+    {"Pac-Man (Namco)", PAC_MAN_NAMCO_PARAMETERS},
+    {"Final Fantasy", FINAL_FANTASY_PARAMETERS},
+    {"BurgerTime", BURGERTIME_PARAMETERS},
+    {"Jaws", JAWS_PARAMETERS},
+    {"1942", GAME_1942_PARAMETERS},
+    {"Volleyball", VOLLEYBALL_PARAMETERS},
+    {"Zelda II: The Adventure of Link", ZELDA_II_THE_ADVENTURE_OF_LINK_PARAMETERS},
+    {"10-Yard Fight", GAME_10_YARD_FIGHT_PARAMETERS},
+    {"Baseball Simulator 1.000", BASEBALL_SIMULATOR_1_000_PARAMETERS},
+    {"The Blue Marlin", THE_BLUE_MARLIN_PARAMETERS},
+    {"Baseball", BASEBALL_PARAMETERS},
+    {"Teenage Mutant Ninja Turtles", TEENAGE_MUTANT_NINJA_TURTLES_PARAMETERS},
+    {"Pro Wrestling", PRO_WRESTLING_PARAMETERS},
+    {"Dragon Warrior II", DRAGON_WARRIOR_II_PARAMETERS},
+    {"Bomberman II", BOMBERMAN_II_PARAMETERS},
+    {"Hydlide", HYDLIDE_PARAMETERS},
+    {"Tecmo NBA Basketball", TECMO_NBA_BASKETBALL_PARAMETERS},
+    {"Mega Man 3", MEGA_MAN_3_PARAMETERS},
+    {"Mega Man 4", MEGA_MAN_4_PARAMETERS},
+    {"Mega Man 5", MEGA_MAN_5_PARAMETERS},
+    {"Mega Man 6", MEGA_MAN_6_PARAMETERS},
+    {"Mike Tyson's Punch-Out!!", MIKE_TYSONS_PUNCH_OUT_PARAMETERS},
+    {"Kirby's Adventure", KIRBYS_ADVENTURE_PARAMETERS},
+    {"Ninja Gaiden II", NINJA_GAIDEN_II_PARAMETERS},
+    {"Ninja Gaiden III", NINJA_GAIDEN_III_PARAMETERS},
+    {"Super C", SUPER_C_PARAMETERS},
+    {"Adventure Island", ADVENTURE_ISLAND_PARAMETERS},
+    {"Adventure Island II", ADVENTURE_ISLAND_II_PARAMETERS},
+    {"Adventure Island 3", ADVENTURE_ISLAND_3_PARAMETERS},
+    {"Batman: The Video Game", BATMAN_THE_VIDEO_GAME_PARAMETERS},
+    {"Batman Returns", BATMAN_RETURNS_PARAMETERS},
+    {"Bionic Commando", BIONIC_COMMANDO_PARAMETERS},
+    {"Blaster Master", BLASTER_MASTER_PARAMETERS},
+    {"Bomberman", BOMBERMAN_PARAMETERS},
+    {"Bubble Bobble", BUBBLE_BOBBLE_PARAMETERS},
+    {"Chip 'n Dale: Rescue Rangers", CHIP_N_DALE_RESCUE_RANGERS_PARAMETERS},
+    {"Chip 'n Dale: Rescue Rangers 2", CHIP_N_DALE_RESCUE_RANGERS_2_PARAMETERS},
+    {"Double Dragon II", DOUBLE_DRAGON_II_PARAMETERS},
+    {"Double Dragon III", DOUBLE_DRAGON_III_PARAMETERS},
+    {"Dragon Warrior", DRAGON_WARRIOR_PARAMETERS},
+    {"DuckTales 2", DUCKTALES_2_PARAMETERS},
+    {"Galaxy 5000", GALAXY_5000_PARAMETERS},
+    {"Gradius", GRADIUS_PARAMETERS},
+    {"Gun.Smoke", GUN_SMOKE_PARAMETERS},
+    {"Jackal", JACKAL_PARAMETERS},
+    {"Kid Icarus", KID_ICARUS_PARAMETERS},
+    {"Kung Fu", KUNG_FU_PARAMETERS},
+    {"Life Force", LIFE_FORCE_PARAMETERS},
+    {"Marble Madness", MARBLE_MADNESS_PARAMETERS},
+    {"Metal Gear", METAL_GEAR_PARAMETERS},
+    {"Phantom Fighter", PHANTOM_FIGHTER_PARAMETERS},
+    {"Rad Racer", RAD_RACER_PARAMETERS},
+    {"RoadBlasters", ROADBLASTERS_PARAMETERS},
+    {"RoboCop", ROBOCOP_PARAMETERS},
+    {"Rockin' Kats", ROCKIN_KATS_PARAMETERS},
+    {"Rygar", RYGAR_PARAMETERS},
+    {"Shatterhand", SHATTERHAND_PARAMETERS},
+    {"Slalom", SLALOM_PARAMETERS},
+    {"Snake Rattle n Roll", SNAKE_RATTLE_N_ROLL_PARAMETERS},
+    {"StarTropics", STARTROPICS_PARAMETERS},
+    {"Tecmo World Wrestling", TECMO_WORLD_WRESTLING_PARAMETERS},
+    {"Tetris 2", TETRIS_2_PARAMETERS},
+    {"Track & Field", TRACK_FIELD_PARAMETERS},
+    {"Track & Field II", TRACK_FIELD_II_PARAMETERS},
+    {"Xexyz", XEXYZ_PARAMETERS},
+    {"StarTropics II: Zoda's Revenge", STARTROPICS_II_ZODAS_REVENGE_PARAMETERS},
+    {"R.C. Pro-Am II", R_C_PRO_AM_II_PARAMETERS},
+    {"Balloon Fight", BALLOON_FIGHT_PARAMETERS},
+    {"The Rocketeer", THE_ROCKETEER_PARAMETERS}
 };
 
 /// @brief A container for memory maps of NES games
@@ -344,8 +1174,8 @@ struct GameMap {
     const GameParameter* getParameter(int elementId) const {
         const int id = gameId.load();
         if (!isValidGame(id) || elementId < 0 ||
-            static_cast<unsigned>(elementId) >= PARAMETER_COUNTS[id]) return nullptr;
-        return &games[id][elementId];
+            static_cast<unsigned>(elementId) >= games[id].count) return nullptr;
+        return &games[id].parameters[elementId];
     }
 
     /// @brief Return zero (the empty-message sentinel) for invalid selections.
@@ -381,12 +1211,12 @@ struct GameMap {
     /// @brief Return zero while no valid game is selected.
     unsigned getNumCheats() const {
         const int id = gameId.load();
-        return isValidGame(id) ? PARAMETER_COUNTS[id] : 0;
+        return isValidGame(id) ? games[id].count : 0;
     }
 
     /// @brief Return a game's display name, or the unselected placeholder.
     std::string getGameName(int id) const {
-        return isValidGame(id) ? NAMES[id] : "No Game Selected";
+        return isValidGame(id) ? games[id].name : "No Game Selected";
     }
 
     /// @brief Select a valid game, otherwise clear the selection.
