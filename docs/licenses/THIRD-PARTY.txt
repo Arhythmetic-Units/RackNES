@@ -24,14 +24,20 @@ Selective nes-py graphics, reset, AxROM, MMC2, and MMC3 adaptations
 -----------------------------------------------------------
 Upstream: https://github.com/Kautenja/nes-py
 Revision: 301da52f7f75de380e6e195fd36621c3d5b03757
-Files: mirroring decoding in src/nes/rom.hpp, bounded CHR reads in
+Files: mirroring and payload validation in src/nes/rom.hpp, DCP in
+       src/nes/cpu.cpp, address aliases in src/nes/picture_bus.hpp,
+       PPUDATA reads in src/nes/ppu.cpp, bounded CHR reads in
        src/nes/mappers/mapper3_CNROM.hpp, reset/fetch handling in src/nes/ppu.cpp
        and src/nes/ppu.hpp,
        src/nes/mappers/mapper7_AxROM.hpp, src/nes/mappers/mapper9_MMC2.hpp,
        src/nes/mappers/mapper4_MMC3.hpp,
        and adapted regression cases in tests/racknes.cpp, tests/axrom.hpp,
-       tests/mmc2.hpp, and tests/mmc3.hpp.
+       tests/mmc2.hpp, tests/mmc3.hpp, and tests/accuracy.hpp.
 Sources: nes_emu/src/nes_emu/cartridge.cpp,
+         nes_emu/src/nes_emu/cpu.cpp, nes_emu/test/nes_emu/test_cpu.cpp,
+         nes_emu/src/nes_emu/picture_bus.cpp,
+         nes_emu/include/nes_emu/picture_bus.hpp,
+         nes_emu/test/nes_emu/test_picture_bus.cpp,
          nes_emu/include/nes_emu/mapper_bank.hpp,
          nes_emu/include/nes_emu/mappers/mapper_CNROM.hpp,
          nes_emu/src/nes_emu/ppu.cpp, nes_emu/include/nes_emu/ppu.hpp,

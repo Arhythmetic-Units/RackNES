@@ -112,8 +112,9 @@ and **9 (MMC2 / PxROM)**.
 Mappers 4, 7, and 9 accept validated standard layouts and a subset of NES 2.0;
 see the [manual](manual/RackNES/sections/roms.tex)
 for board and format limits. Mapper support does not ensure every game or
-modified ROM works. Extract archives before loading,
-and keep the original ROM at its saved path when reopening a Rack patch.
+modified ROM works. RackNES rejects truncated images, trainers and extended
+NES 2.0 ROM size encodings. Extract archives before loading and keep the
+original ROM at its saved path when reopening a Rack patch.
 CV Genie's curated game maps are separate from RackNES's broader ROM support.
 
 ### Try A First Patch

@@ -17,8 +17,7 @@ static void check_ntsc_palette_range() {
     for (int value = 0; value < 256; ++value) {
         for (int address = 0; address < 32; ++address) {
             palette_bus.write(0x3F00 + address, value);
-            // $3F10 writes the backdrop alias in the existing bus mapping.
-            const int slot = address == 0x10 ? 0 : address;
+            const int slot = address >= 16 && address % 4 == 0 ? address - 16 : address;
             assert(palette_bus.read_palette(slot) == (value & 0x3F));
         }
     }

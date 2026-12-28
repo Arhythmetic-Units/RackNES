@@ -203,3 +203,15 @@
     Reopening a patch still uses the original ROM path and existing JSON keys.
 -   Validate decoded patch memory sizes and sprite indices before use. Ignore
     stale bank and nametable offsets in favor of the cartridge configuration.
+
+### 2.3.1 (unreleased)
+
+-   Correct nametable and palette mirroring, including the ends of both
+    address ranges. Fix buffered PPUDATA reads at the palette boundary and
+    wrap CPU video accesses to the 14-bit PPU address space.
+-   Implement the undocumented DCP absolute,X instruction ($DF), including
+    its seven-cycle timing and compare flags.
+-   Check the full ROM header and declared program and graphics data before
+    replacing the running game. Reject truncated images, trainers and
+    unsupported extended NES 2.0 ROM size encodings. Failed loads preserve
+    the current game and SAVE slot.

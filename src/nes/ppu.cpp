@@ -4,7 +4,7 @@
 //
 //  Copyright (c) 2019 Christian Kauten. All rights reserved.
 //
-//  Reset and pattern-fetch structure adapted from nes-py
+//  Reset, PPUDATA reads and pattern-fetch structure adapted from nes-py
 //  301da52f7f75de38 (MIT).
 //  See docs/licenses/THIRD-PARTY.txt for the upstream notice.
 //
@@ -454,20 +454,23 @@ void PPU::set_data_address(NES_Byte address) {
 }
 
 NES_Byte PPU::get_data(PictureBus& bus) {
-    bus.observe_address(data_address);
-    auto data = bus.read(data_address);
+    const NES_Address address = data_address & 0x3FFF;
+    bus.observe_address(address);
+    auto data = bus.read(address);
+    // Palette reads bypass the delay but still refill from the underlying
+    // nametable. Select the read path before incrementing across $3F00.
+    if (address < 0x3F00)
+        std::swap(data, data_buffer);
+    else
+        data_buffer = bus.read(address - 0x1000);
     data_address += data_address_increment;
     bus.observe_address(data_address);
-    // Reads are delayed by one byte/read when address is in this range
-    if (data_address < 0x3f00)
-        // Return from the data buffer and store the current value in the buffer
-        std::swap(data, data_buffer);
     return data;
 }
 
 void PPU::set_data(PictureBus& bus, NES_Byte data) {
     bus.observe_address(data_address);
-    bus.write(data_address, data);
+    bus.write(data_address & 0x3FFF, data);
     data_address += data_address_increment;
     bus.observe_address(data_address);
 }

@@ -60,10 +60,10 @@ contains memory maps and does not define ROM compatibility.
 
 \newpage
 \subsection{Format and save limits}
-The new mapper layouts require exact file sizes and supported memory
-declarations. A NES 2.0 header alone does not establish compatibility:
-extended size encodings, other boards, and tracker-specific layouts may still
-be rejected. Pulsar and PR8 have not been validated by these mapper additions.
+RackNES requires a complete header and all declared PRG and CHR ROM data.
+It rejects trainers and extended NES 2.0 ROM size encodings. Mappers 4, 7
+and 9 also require exact file sizes and supported memory declarations.
+Pulsar and PR8 have not been validated by these mapper additions.
 MMC5 (5) and FME-7 / Sunsoft 5B (69) are not implemented.
 
 SAVE and patch restoration preserve the new mapper registers and cartridge

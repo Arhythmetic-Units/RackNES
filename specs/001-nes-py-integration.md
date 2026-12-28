@@ -13,6 +13,28 @@ Created: September 30, 2026
 
 ## Current Progress
 
+### December 28, 2026 - 2.3.1 correctness fixes
+
+Adapted [nes-py][upstream] nametable and palette mirroring, PPUDATA read
+address selection, DCP absolute,X and cartridge read validation. Palette reads
+also refill the delayed byte from the underlying nametable. PPUDATA wraps at
+14 bits. The existing mapper observations and seven-cycle opcode table remain
+in use. Reject incomplete ROMs, trainers and extended NES 2.0 size encodings.
+Legacy trailing data still disqualifies raw SRAM without preventing game load.
+General NES 2.0 parsing, new boards and hardware bus-cycle accuracy remain open.
+
+All five new [accuracy checks](../tests/accuracy.hpp) failed independently on
+`ec03ce6` before the fixes. On macOS arm64 with Apple clang 21 and Rack 2.6.0,
+`make -j4`, `make -C tests -j4` (ASan/UBSan), `make -C tools/capture capture`,
+`make -C manual`, `python3 .github/scripts/check_citations.py` and
+`git diff --check` passed with the Rack tree configured through `RACK_DIR`.
+All three audio fingerprints matched 2.3.0. The 48 kHz mapper-0 demo rendered
+both themes, and both light panel crops matched the tracked images. Checked
+manual metadata and the rendered format limits. No interactive listening,
+Metroid or Bubble Bobble gameplay validation was performed.
+
+### Previous review
+
 Reviewed September 30, 2026 against committed revision `62cbf7a`:
 
 -   Mapper IDs 0 through 4, 7, and 9 are committed. The AxROM, MMC2, and MMC3
