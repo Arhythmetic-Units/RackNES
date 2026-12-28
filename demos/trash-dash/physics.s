@@ -151,9 +151,10 @@ side:
     bcs wall
     bcc onScreen
 scrolling:
-    cmp #113
+    ldx duo
+    cmp followX,x
     bcc onScreen
-    inc fine
+    jsr pan
     lda fine
     cmp #16
     bcc more
@@ -329,11 +330,7 @@ clear:
     set mode,4
     set timer,95
     rts
-die:
-    set mode,3
-    set timer,72
-    set fx,169
-    rts
+followX: .byte 113,145
 
 solid:
     lda probeX

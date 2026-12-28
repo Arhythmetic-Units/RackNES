@@ -16,11 +16,11 @@ DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBanditClassic.nes
 DISTRIBUTABLES += demos/breakbeat-bandit/main.s demos/breakbeat-bandit/build.py
 DISTRIBUTABLES += demos/breakbeat-bandit/cartridge.cfg demos/breakbeat-bandit/README.md
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes
-DISTRIBUTABLES += demos/trash-dash/TrashDash.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
 # Include the cartridge's corresponding source and shared graphics helpers.
 DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)
 DISTRIBUTABLES += demos/trash-dash/cartridge.cfg demos/trash-dash/README.md
-DISTRIBUTABLES += demos/trash-dash/clear.txt demos/trash-dash/den.txt
+DISTRIBUTABLES += demos/trash-dash/clear.txt demos/trash-dash/den.txt demos/trash-dash/coop.txt
 DISTRIBUTABLES += demos/acid-arcade/build.py demos/hex-moth/build.py
 
 RACK_DIR ?= ../..

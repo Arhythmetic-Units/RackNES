@@ -1,8 +1,7 @@
 ; MMC3: $8000..$9fff stores columns, $a000..$a7ff attributes,
 ; $a800..$abff the score. Engine and DMC remain in the fixed banks.
 banks:
-    ldx player
-    ldy stage,x
+    ldy stage
     set $8000,6
     tya
     asl
@@ -43,6 +42,7 @@ chrSlots: .byte 0,2,4,5,6,7
 realms: .byte 0,0,0,1,1,1,2,2,2
 courses: .byte 0,1,2,0,1,2,0,1,2
 entrance: .incbin "entrance"
+finish: .incbin "finish"
 denHeight: .incbin "height"
 
 ; Slide the 64-column RAM window without reloading the PPU. Preserve
@@ -68,19 +68,6 @@ rollWindow:
     inx
     cpx #64
     bne :-
-    lda section
-    cmp #2
-    beq flag
-    cmp #4
-    bne mapWindow
-flag:
-    ldx player
-    sta checkpoint,x
-    lda lives,x
-    sta startLives
-    lda gems,x
-    sta startCookies
-    set fx,121
 mapWindow:
     lda section
     ora #$a0
@@ -95,17 +82,28 @@ mapWindow:
 ; A is the raccoon's left edge in local columns.
 route:
     ldx section
-    cpx #1
+    cpx #0
     beq secret
-    cpx #5
+    cpx #1
     beq exitGate
     cpx #6
     beq returnGate
 stay:
     rts
 secret:
-    ldx player
-    ldy stage,x
+    cmp #64
+    bcc checkBoard
+    ldx checkpoint
+    bne stay
+    set checkpoint,1
+    lda lives
+    sta startLives
+    lda gems
+    sta startCookies
+    set fx,121
+    rts
+checkBoard:
+    ldy stage
     sec
     sbc entrance,y
     clc
@@ -127,26 +125,25 @@ secret:
 returnGate:
     cmp #42
     bcc stay
-    ldx player
-    lda lives,x
+    lda lives
     cmp #9
     bcs :+
-    inc lives,x
+    inc lives
 :
-    lda #2
-    sta checkpoint,x
+    lda #1
+    sta checkpoint
     jsr start
     set fx,145
     rts
 exitGate:
-    cmp #54
+    ldy stage
+    cmp finish,y
     bcc stay
     lda course
     cmp #2
     beq arena
     jmp clear
 arena:
-    ldx player
     lda #7
-    sta checkpoint,x
+    sta checkpoint
     jmp start

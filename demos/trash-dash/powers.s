@@ -1,9 +1,5 @@
 ; Air moves refresh on landing. A held run button never spends the dash.
 powers:
-    lda rush
-    beq :+
-    dec rush
-:
     lda ground
     ora dash
     bne noMove
@@ -44,6 +40,34 @@ noMove:
 ; A magnetized cookie closes half the remaining distance every frame.
 ; Coordinates in $500 and $580 are indexed by the home column.
 magnet:
+    lda waiting
+    bne noMove
+    ; Only one pull per frame. Prefer the nearer raccoon.
+    lda duo
+    beq attract
+    lda waiting+partner
+    bne attract
+    lda sx
+    sec
+    sbc px
+    bcs :+
+    eor #255
+    adc #1
+:
+    sta temp
+    lda sx
+    sec
+    sbc px+partner
+    bcs :+
+    eor #255
+    adc #1
+:
+    cmp temp
+    bcc noMove
+    bne attract
+    lda player
+    bne noMove
+attract:
     ldx actor
     lda $500,x
     bne pulling
@@ -81,6 +105,8 @@ pulling:
     rts
 
 pickup:
+    lda waiting
+    bne icon
     lda sx
     sec
     sbc px
@@ -111,6 +137,8 @@ trash:
     set fx,145
     rts
 icon:
+    lda player
+    bne donePickup
     lda anim
     lsr
     lsr
@@ -153,6 +181,8 @@ drawPickup:
     inc pattern
     lda pattern
     jmp nextSprite
+donePickup:
+    rts
 float: .byte 0,255,254,255
 hues: .byte 1,3,2,1
 

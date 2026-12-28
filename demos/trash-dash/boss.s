@@ -105,7 +105,8 @@ jumpArc:
     lda arc,y
     sta bossY
 contact:
-    lda bossHurt
+    lda waiting
+    ora bossHurt
     ora immune
     bne safe
     lda px

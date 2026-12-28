@@ -1,7 +1,6 @@
 ; Eight 128-byte columns per course. Even columns occupy the low half-page.
 songSetup:
-    ldx player
-    ldy stage,x
+    ldy stage
     lda tempos,y
     sta tempo
     lda #$a8

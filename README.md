@@ -140,7 +140,9 @@ Both expanders use named assignments without typed codes or raw addresses.
     Select. A green border shows keyboard focus. Press **Esc** or click
     elsewhere to release it.
     In Trash Dash, press **Enter** to start, **O** to jump and **P** to
-    run. Release and tap **P** in midair to dash.
+    run. Release and tap **P** in midair to dash. For co-op, choose
+    **Keyboard > Two players**, click the screen, press **Right Shift**
+    for 2P and press **Enter**. Use **WASD + F/G** and **arrows + K/L**.
 5.  Press **SAVE** at an interesting moment, let the game continue, then
     press **LOAD** to return to it.
 

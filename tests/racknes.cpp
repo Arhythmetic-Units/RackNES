@@ -649,6 +649,22 @@ static void check_keyboard() {
     check(0, 0);
 
     auto mapping = module->getMapping();
+    mapping.shared = true;
+    module->setMapping(mapping);
+    APP->event->setSelectedWidget(&display);
+    assert(key(GLFW_KEY_D, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_F, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_LEFT, GLFW_PRESS, 0));
+    assert(key(GLFW_KEY_L, GLFW_PRESS, 0));
+    check(129, 66);
+    assert(key(GLFW_KEY_F, GLFW_RELEASE, 0));
+    check(128, 66);
+    APP->event->setSelectedWidget(nullptr);
+    check(0, 0);
+    auto* split = mapping.toJson();
+    assert(KeyboardMapping::fromJson(split).shared);
+    json_decref(split);
+    mapping.shared = false;
     mapping.player = 1;
     module->setMapping(mapping);
     APP->event->setSelectedWidget(&display);
@@ -1261,8 +1277,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash",
-                        "demos/trash-dash/TrashDash.nes", 0x9B45D6DF, 0x05);  // P1 lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-coop",
+                        "demos/trash-dash/TrashDash.nes", 0x838F98BE, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
+                        "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

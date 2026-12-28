@@ -45,11 +45,12 @@ struct BundledROM {
 
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
-    {"Trash Dash", "racknes://trash-dash", "demos/trash-dash/TrashDash.nes"},
+    {"Trash Dash", "racknes://trash-dash-coop", "demos/trash-dash/TrashDash.nes"},
     {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     // Existing snapshots resume at addresses in the original program.
-    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"}
+    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"},
+    {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"}
 };
 
 static json_t* cartridgeData(json_t* state) {
@@ -94,6 +95,7 @@ struct CVButtonTrigger {
 /// Per-patch physical keys in NES serial order. Escape always exits play.
 struct KeyboardMapping {
     int player = 0;
+    bool shared = false;
     std::array<int, 8> keys{{
         GLFW_KEY_O, GLFW_KEY_P, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
         GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D
@@ -121,6 +123,7 @@ struct KeyboardMapping {
     json_t* toJson() const {
         json_t* settings = json_object();
         json_object_set_new(settings, "player", json_integer(player));
+        if (shared) json_object_set_new(settings, "shared", json_true());
         json_t* bindings = json_array();
         for (int key : keys) json_array_append_new(bindings, json_integer(key));
         json_object_set_new(settings, "keys", bindings);
@@ -136,6 +139,7 @@ struct KeyboardMapping {
             json_integer_value(player) > 1 || json_array_size(bindings) != 8)
             return {};
         mapping.player = json_integer_value(player);
+        mapping.shared = json_is_true(json_object_get(settings, "shared"));
         for (int i = 0; i < 8; ++i) {
             const auto key = json_integer_value(json_array_get(bindings, i));
             if (key < 0 || key > GLFW_KEY_LAST || !accepts(key)) return {};
@@ -218,9 +222,18 @@ struct RackNES : Module {
     /// the old mapping just before a press is published against it.
     bool handleKey(int key, int action) {
         std::lock_guard<std::mutex> lock(mappingMutex);
-        for (int i = 0; i < 8; ++i) {
-            if (mapping.keys[i] != key) continue;
-            const unsigned bit = 1u << (8 * mapping.player + i);
+        // A fixed split layout leaves the user's single-controller bindings intact.
+        static constexpr int split[] = {
+            GLFW_KEY_F, GLFW_KEY_G, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_ENTER,
+            GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D,
+            GLFW_KEY_K, GLFW_KEY_L, GLFW_KEY_LEFT_SHIFT, GLFW_KEY_SPACE,
+            GLFW_KEY_UP, GLFW_KEY_DOWN, GLFW_KEY_LEFT, GLFW_KEY_RIGHT
+        };
+        const int* keys = mapping.shared ? split : mapping.keys.data();
+        const int offset = mapping.shared ? 0 : 8 * mapping.player;
+        for (int i = 0; i < (mapping.shared ? 16 : 8); ++i) {
+            if (keys[i] != key) continue;
+            const unsigned bit = 1u << (offset + i);
             if (action == GLFW_PRESS) keyboardButtons.fetch_or(bit, std::memory_order_relaxed);
             // A key pressed before focus still owes Rack MIDI its release.
             else if (action == GLFW_RELEASE) {
@@ -859,16 +872,32 @@ struct PlayDisplay : Display {
     void appendKeyboardMenu(ui::Menu* menu) {
         for (int player = 0; player < 2; ++player) {
             menu->addChild(createCheckMenuItem(string::f("Player %d", player + 1), "",
-                [=]() { return instance->getMapping().player == player; },
+                [=]() {
+                    const auto mapping = instance->getMapping();
+                    return !mapping.shared && mapping.player == player;
+                },
                 [=]() {
                     auto mapping = instance->getMapping();
                     mapping.player = player;
+                    mapping.shared = false;
                     instance->setMapping(mapping);
                 }));
         }
-        menu->addChild(createMenuLabel("Choose a button, then press a key"));
+        menu->addChild(createCheckMenuItem("Two players", "",
+            [=]() { return instance->getMapping().shared; },
+            [=]() {
+                auto layout = instance->getMapping();
+                layout.shared = !layout.shared;
+                instance->setMapping(layout);
+            }));
         const auto mapping = instance->getMapping();
-        for (int i = 0; i < 8; ++i) {
+        if (mapping.shared) {
+            menu->addChild(createMenuLabel("P1  WASD / F G / Right Shift / Enter"));
+            menu->addChild(createMenuLabel("P2  Arrows / K L / Left Shift / Space"));
+        } else {
+            menu->addChild(createMenuLabel("Choose a button, then press a key"));
+        }
+        for (int i = 0; !mapping.shared && i < 8; ++i) {
             const int key = mapping.keys[i];
             const std::string label = key == GLFW_KEY_RIGHT_SHIFT ? "Right Shift" :
                 key == GLFW_KEY_LEFT_SHIFT ? "Left Shift" : widget::getKeyName(key);

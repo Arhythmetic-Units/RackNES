@@ -7,9 +7,29 @@ to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
 
 Take a raccoon through three worlds of three courses each. Follow the
-cookies to the glowing exit. Each course spans about 23 screens with two
-checkpoint flags, one hidden den and no time limit. The third course in each
+cookies to the glowing exit. The opener spans just under six screens.
+Later courses span seven to eight screens. Each has a checkpoint flag,
+a hidden den and no time limit. The third course in each
 world ends in a boss arena with its own checkpoint.
+
+## Play Together
+
+In RackNES choose **Keyboard > Two players**, click the screen, then press
+**Right Shift** until two little raccoons appear beside START. Press
+**Enter**. In a standalone emulator, use two NES controllers and press
+Select on controller one before Start.
+
+| Raccoon | Move | Jump | Run or dash | Select | Start |
+| --- | --- | --- | --- | --- | --- |
+| Gray | WASD | F | G | Right Shift | Enter |
+| Cinnamon | Arrows | K | L | Left Shift | Space |
+
+Either player can lead the camera, take the team through a door, enter a
+den or stomp a boss. Each has a separate jump, dash, shield and shot.
+Cookies, lives, checkpoints and Trash Mode are shared. A player left
+behind catches up for free. A knocked-out player returns after a short
+delay when their partner has solid footing. If both are out, the team
+spends one life and restarts at the checkpoint.
 
 ## Controls
 
@@ -21,14 +41,12 @@ world ends in a boss arena with its own checkpoint.
     and wasps. Avoid the prickly hedgehogs.
 -   Tap B in midair to dash once before landing. If you are holding B
     to run, release it and press again.
--   While paused, press B on the active controller to toggle music.
+-   While paused, press B on controller one to toggle music.
     Sound effects stay on. In solo play, press A to retry with the lives
     and cookies you had at the checkpoint. Select on controller one
     returns to the title. Press Start after the game ends.
 
-Two players take turns after each lost life or cleared course. Each keeps
-separate progress, lives and cookies. The first to beat the final boss
-wins. On RackNES, give A a sustained gate for long jumps and keep B high
+On RackNES, give A a sustained gate for long jumps and keep B high
 for the run-up. A brief trigger can miss a poll.
 
 ## Secrets And Power-Ups
@@ -36,11 +54,14 @@ for the run-up. A brief trigger can miss a poll.
 -   **Hidden den.** Before the first flag, look for an amber block marked
     with a star on a high path. Stand on it and hold Down. Reach the
     den's exit for an extra life and a shortcut to the first flag.
--   **Rainbow mushroom.** Turn green, absorb one hit and gain a second
-    jump. Tap A again in midair or tap B on the ground to fire a star.
+-   **Rainbow mushroom.** Your raccoon gets a big round belly and a second
+    jump. One hit shrinks you back to normal. The extra fluff leaves your
+    speed and hitbox unchanged. In solo play you turn green. In co-op
+    you keep your color and get a green star.
+    Tap A again in midair or tap B on the ground to fire a star.
 -   **Trash bag.** A crown, orbiting stars and a TRASH countdown mark
     four seconds of Trash Mode at normal speed. Run through enemies and
-    pull nearby cookies toward you. Pits still cost a life.
+    pull nearby cookies toward you. Pits still knock you out.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 
@@ -65,9 +86,10 @@ The [generator](build.py) combines [courses](courses.py), [music](score.py),
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
 NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
 
-The [full replay](clear.txt) reaches YOU WIN in world 3. The
+The [solo replay](clear.txt) and [co-op replay](coop.txt) both reach
+YOU WIN in world 3. The
 [den replay](den.txt) visits the first secret and returns with five lives.
-Both use the replay format described in the repository's `tests/README.md`.
+All use the replay format described in the repository's `tests/README.md`.
 To capture them on macOS, run these commands in a full RackNES checkout
 with a prepared Rack tree two directories above the plugin.
 
@@ -75,12 +97,19 @@ with a prepared Rack tree two directories above the plugin.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 21120 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 8580 \
     demos/trash-dash/clear.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/den 48000 900 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 8580 \
+    demos/trash-dash/coop.txt
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash/TrashDash.nes build/trash-dash/den 48000 540 \
     demos/trash-dash/den.txt
 ```
+
+RackNES loads [the previous cartridge](TrashDashClassic.nes) only to
+resume older bundled patches. Its source is in RackNES commit
+`9893508`. Load Trash Dash from the menu to start the new version.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when

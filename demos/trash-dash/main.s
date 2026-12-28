@@ -12,6 +12,7 @@
 .word reset,reset,reset
 
 .segment "ZEROPAGE"
+partner = $80
 mode: .res 1
 player: .res 1
 duo: .res 1
@@ -104,6 +105,8 @@ startCookies: .res 1
 section: .res 1
 course: .res 1
 realm: .res 1
+waiting: .res 1
+roomChanged: .res 1
 
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
@@ -260,16 +263,15 @@ newGame:
     dex
     bpl :-
     set lives,4
-    lda duo
-    beq :+
-    set lives+1,4
-:
     jmp start
 inGame:
     cmp #3
     bcs transition
-    lda press
-    ora edge
+    lda duo
+    beq :+
+    lda press+1
+:
+    ora press
     and #8
     beq :+
     lda mode
@@ -280,15 +282,7 @@ inGame:
     lda mode
     cmp #2
     beq paused
-    inc anim
-    jsr powers
-    jsr physics
-    lda section
-    cmp #7
-    bne :+
-    jmp bossStep
-:
-    jsr fire
+    jmp teamStep
 skipObjects:
     rts
 paused:
@@ -324,38 +318,32 @@ transition:
 timed:
     dec timer
     bne skipObjects
-    ldx player
     lda mode
     cmp #3
     bne advance
-    dec lives,x
+    dec lives
     lda lives
-    ora lives+1
-    bne swap
+    bne start
     set mode,5
     rts
 advance:
-    inc stage,x
+    inc stage
     lda #0
-    sta checkpoint,x
-    lda stage,x
+    sta checkpoint
+    lda stage
     cmp #9
-    bcc swap
-    dec stage,x
+    bcc start
+    dec stage
     set mode,6
     rts
-swap:
-    txa
-    eor #1
-    tax
-    lda lives,x
-    beq start
-    stx player
 start:
-    ldx player
-    lda checkpoint,x
+    lda checkpoint
     sta section
 loadRoom:
+    set roomChanged,1
+    set player,0
+    set waiting,0
+    set waiting+partner,0
     waitframe
     set $2001,0
     lda #0
@@ -368,12 +356,12 @@ loadRoom:
     ldx #(endround-round-1)
 :
     sta round,x
+    sta round+partner,x
     dex
     bpl :-
-    ldx player
-    lda lives,x
+    lda lives
     sta startLives
-    lda gems,x
+    lda gems
     sta startCookies
     jsr banks
     jsr mapWindow
@@ -382,6 +370,11 @@ loadRoom:
     set px,40
     set py,192
     set ground,4
+    set px+partner,16
+    set py+partner,192
+    set ground+partner,4
+    lda shield
+    sta shield+partner
     set mode,1
     lda cam
     sta col
@@ -392,8 +385,7 @@ loadRoom:
     inc col
     dec count
     bne :-
-    ldx player
-    ldy stage,x
+    ldy stage
     ldx tints,y
     jmp palette
 
@@ -565,6 +557,7 @@ column:
 .endrepeat
     rts
 
+.include "coop.s"
 .include "world.s"
 .include "boss.s"
 .include "physics.s"
@@ -585,3 +578,6 @@ colors:
 .byte $0f,$14,$24,$34, $0f,$04,$15,$35, $0f,$06,$16,$36, $0f,$06,$27,$38
 .byte $01,$0f,$10,$30, $01,$13,$25,$35, $01,$12,$2c,$39, $01,$16,$27,$38
 title: .incbin "title"
+
+; Keep existing code and data addresses stable for saved co-op games.
+.include "mushroom.s"

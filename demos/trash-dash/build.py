@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 import art
 import visuals
 import score
-from courses import BONUS, DENS, STAGES
+from courses import BONUS, DENS, FINISH, STAGES
 
 HERE = Path(__file__).resolve().parent
 arcade = runpy.run_path(str(HERE.parent/'acid-arcade/build.py'))
@@ -56,6 +56,16 @@ def graphics():
     sprites[30] = arcade["icon"]("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
     sprites[31] = arcade["icon"]("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
     sprites[29] = arcade['icon']('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
+    # Unused sprite font space, before the regular hero at tile 96.
+    slot = 32
+    for compact in (False, True):
+        for step in range(4):
+            image = art.plump_raccoon(step, compact)
+            for y in range(0, 24, 8):
+                for x in range(0, image.width, 8):
+                    sprites[slot] = tile(image.crop((x, y, x+8, y+8)))
+                    slot += 1
+    assert slot == 92
     title, title_tiles = visuals.title_card(glyph,tile)
     sprites.extend([bytes(16)]*(256-len(sprites)))
     banks = bytearray()
@@ -72,7 +82,7 @@ def graphics():
 
 
 def course(level):
-    """Six scrolling stretches followed by a den and a locked boss arena."""
+    """Two scrolling stretches followed by a den and a locked boss arena."""
     rng = Random(400+level)
     cells = [bytearray(16) for _ in range(512)]
     colors = [bytearray(16) for _ in cells]
@@ -88,7 +98,7 @@ def course(level):
 
     floor = [13]*512
     objects, bridges, springs = [], [], []
-    for section, line in enumerate(STAGES[level][1]+[BONUS[level]]):
+    for section, line in enumerate(STAGES[level][1]+[""]*4+[BONUS[level]]):
         for token in line.split():
             split = next(i for i,c in enumerate(token) if c.islower())
             x = 64*section+int(token[:split])
@@ -112,7 +122,7 @@ def course(level):
                 y = args[0] if args else floor[x]-(3 if kind == 3 else 1)
                 objects.append((x,kind,y))
     theme = THEMES[level]
-    for start, stop in [(0,384),(384,432),(448,464)]:
+    for start, stop in [(0,144),(384,432),(448,464)]:
         for x in range(start,stop):
             for y in range(2,12):
                 if rng.randrange(11)==0:
@@ -153,12 +163,13 @@ def course(level):
         cells[x][15] = 16*kind+y
     # A single amber leaf marks the loose board. Down drops through.
     dx, dy = DENS[level]
-    assert cells[64+dx][dy] == 5
-    put(64+dx,dy,3,3)
-    for x in (130,258):
-        put(x,11,62,3)
-        put(x,12,63,3)
-    stamp(373,9,3,4,38,3)
+    assert cells[dx][dy] == 5
+    put(dx,dy,3,3)
+    put(66,11,62,3)
+    put(66,12,63,3)
+    door = 64 + FINISH[level] - 1
+    assert floor[door:door+3] == [13]*3
+    stamp(door,9,3,4,38,3)
     stamp(425,9,3,4,38,3)
     attrs = bytearray()
     for x in range(0,512,2):
@@ -183,7 +194,7 @@ def build():
         tmp = Path(folder)
         for name, data in [('names',names.encode()), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
-                           ('entrance',bytes(x for x,y in DENS)),
+                           ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:
             (tmp/name).write_bytes(data)
         subprocess.run(['ca65','--bin-include-dir',folder,'main.s','-o',str(tmp/'game.o')],

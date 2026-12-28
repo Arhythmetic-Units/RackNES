@@ -13,6 +13,21 @@ draw:
     set ink,3
     lda duo
     beq :+
+    ; Flank START with the two playable raccoons in co-op.
+    set sx,56
+    set sy,138
+    set pattern,96
+    set ink,0
+    ldx #3
+    jsr rows
+    set sx,184
+    set sy,138
+    set pattern,96
+    set ink,65
+    ldx #3
+    jsr rows
+    set sy,179
+    set ink,3
     set sx,178
     jmp cursor
 :
@@ -30,6 +45,55 @@ gameDraw:
     bcc drawHero
     jsr hud
 drawHero:
+    jsr heroSprites
+    lda duo
+    beq sceneryPass
+    jsr switchHero
+    jsr heroSprites
+    ; Resolve P2 contacts before the single visible pass. Collected
+    ; objects disappear for both players on this same frame.
+    lda section
+    cmp #7
+    beq :+
+    lda waiting
+    bne :+
+    jsr objects
+:
+    jsr switchHero
+sceneryPass:
+    jsr sparks
+    lda section
+    cmp #7
+    bne objectsNear
+    jsr bossDraw
+    ; The NES shows eight sprites per scanline. Reserve four for the
+    ; two faces and four for the boss before spending slots on tails.
+    lda duo
+    beq tailDone
+    jsr arenaTail
+    jsr switchHero
+    jsr arenaTail
+    jmp switchHero
+arenaTail:
+    lda immune
+    and #4
+    ora waiting
+    bne tailDone
+    lda player
+    ora facing
+    sta ink
+    jmp tail
+tailDone:
+    rts
+objectsNear:
+    jmp objects
+
+heroSprites:
+    lda waiting
+    beq :+
+    rts
+:
+    set ink,3
     lda shot
     beq :+
     lda shotX
@@ -48,6 +112,16 @@ drawHero:
     sec
     sbc #9
     sta sy
+    lda duo
+    beq soloTint
+    ; Keep gray and cinnamon recognizable even with both shields up.
+    lda shield
+    beq :+
+    jsr badge
+:
+    lda player
+    jmp tint
+soloTint:
     lda player
     ldx shield
     beq :+
@@ -61,6 +135,7 @@ drawHero:
     lsr
     and #3
 :
+tint:
     ora facing
     sta ink
     lda #96
@@ -81,20 +156,41 @@ drawHero:
 hero:
     sta pattern
     ldx #3
-    jsr rows
-    jsr tail
+    jsr heroBody
+    lda duo
+    beq :+
+    lda section
+    cmp #7
+    beq label
+:
+    jsr heroTail
     lda rush
     beq :+
     jsr aura
     jmp label
 :
-    jsr trail
-    jsr sparks
+    jmp trail
 label:
-    lda section
-    cmp #7
-    bne objects
-    jmp bossDraw
+    rts
+badge:
+    lda py
+    sec
+    sbc #19
+    sta sy
+    lda px
+    clc
+    adc #4
+    sta sx
+    set ink,2
+    lda #138
+    jsr sprite
+    lda px
+    sta sx
+    lda py
+    sec
+    sbc #9
+    sta sy
+    rts
 
 objects:
     lda cam
@@ -170,6 +266,10 @@ patrol:
     bcc overlap
     rts
 overlap:
+    lda waiting
+    beq :+
+    jmp show
+:
     lda shot
     beq body
     lda kind
@@ -248,6 +348,8 @@ hurt:
 gone:
     rts
 show:
+    lda player
+    bne gone
     lda kind
     cmp #$10
     bne enemy
@@ -292,17 +394,16 @@ wobble:
 
 collect:
     set fx,25
-    ldx player
-    inc gems,x
-    lda gems,x
+    inc gems
+    lda gems
     cmp #50
     bcc :+
     lda #0
-    sta gems,x
-    lda lives,x
+    sta gems
+    lda lives
     cmp #9
     bcs :+
-    inc lives,x
+    inc lives
 :
     rts
 
@@ -345,6 +446,8 @@ nextSprite:
     pla
 sprite:
     ldy oam
+    cpy #252
+    bcs goneSprite
     sta $201,y
     lda sy
     sta $200,y
@@ -356,6 +459,7 @@ sprite:
     clc
     adc #4
     sta oam
+goneSprite:
     rts
 
 ; A charged raccoon can tap B to send one star across the screen.
@@ -403,6 +507,8 @@ quiet:
 
 ; Sparkles fan out behind a sprint. Draw them after the player for OAM priority.
 trail:
+    lda duo
+    bne quietTrail
     lda dash
     bne streak
     lda vx

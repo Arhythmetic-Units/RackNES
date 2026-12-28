@@ -32,15 +32,14 @@ hud:
     cmp #7
     beq fightHUD
     set sx,14
-    ldx player
     lda #214
     jsr tall
-    lda lives,x
+    lda lives
     jsr digit
     set sx,106
     lda #216
     jsr tall
-    lda gems,x
+    lda gems
     ldx #0
 :
     cmp #10
@@ -99,8 +98,7 @@ overlay:
     lda mode
     cmp #2
     bne doneText
-    ldx player
-    lda stage,x
+    lda stage
     asl
     asl
     asl
@@ -124,9 +122,6 @@ overlay:
     lda duo
     beq textRow
     ldx #80
-    lda player
-    beq textRow
-    ldx #88
 textRow:
     set sx,89
     set count,8
@@ -154,5 +149,5 @@ doneText:
     rts
 messages:
 .byte "        ","        "," PAUSED ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
-.byte "B BGM ON","B MUTE  ","A RETRY ","P ONE   ","P TWO   "," TRASH  "," BOSS   "
+.byte "B BGM ON","B MUTE  ","A RETRY ","CO OP   ","        "," TRASH  "," BOSS   "
 .incbin "names"
