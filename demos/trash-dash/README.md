@@ -38,7 +38,8 @@ spends one life and restarts at the checkpoint.
 -   Move with Left and Right. Hold B to run. The camera limits how far
     you can backtrack.
 -   Tap A for a short hop or hold it to jump higher. Bounce off ladybugs
-    and wasps. Avoid the prickly hedgehogs.
+    and wasps. Hold A as you land on one to bounce higher. Avoid the
+    prickly hedgehogs.
 -   Tap B in midair to dash once before landing. If you are holding B
     to run, release it and press again.
 -   While paused, press B on controller one to toggle music.
@@ -52,8 +53,9 @@ for the run-up. A brief trigger can miss a poll.
 ## Secrets And Power-Ups
 
 -   **Hidden den.** Before the first flag, look for an amber block marked
-    with a star on a high path. Stand on it and hold Down. Reach the
-    den's exit for an extra life and a shortcut to the first flag.
+    with a star and a bouncing arrow below it. Stand on it and hold Down. Reach the
+    den's exit for an extra life and a shortcut to the first flag. Pause
+    to see your den count. Complete all nine for a crown on the win screen.
 -   **Rainbow mushroom.** Your raccoon gets a big round belly and a second
     jump. One hit shrinks you back to normal. The extra fluff leaves your
     speed and hitbox unchanged. In solo play you turn green. In co-op
@@ -109,9 +111,10 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/den.txt
 ```
 
-RackNES loads [the previous cartridge](TrashDashClassic.nes) only to
-resume older bundled patches. Its source is in RackNES commit
-`9893508`. Load Trash Dash from the menu to start the new version.
+Older bundled patches reopen with their original terrain. The
+[alternating version](TrashDashClassic.nes) is from commit `9893508`
+and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
+Load Trash Dash from the menu to start the revised courses.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when

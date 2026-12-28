@@ -38,7 +38,7 @@ cursor:
 gameDraw:
     cmp #1
     beq :+
-    jmp overlay
+    jmp results
 :
     lda py
     cmp #36
@@ -61,7 +61,7 @@ drawHero:
 :
     jsr switchHero
 sceneryPass:
-    jsr sparks
+    jsr hintAndSparks
     lda section
     cmp #7
     bne objectsNear
@@ -322,7 +322,8 @@ body:
     adc #7
     cmp sy
     bcs hurt
-    set vy,$bf
+    jsr stompBounce
+    nop
     set ground,0
 grab:
     jsr sparkle

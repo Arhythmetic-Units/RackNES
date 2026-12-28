@@ -11,7 +11,7 @@ physics:
     lda edge
     and #1
     beq :+
-    set jumpbuf,5
+    set jumpbuf,6
 :
     lda ground
     beq acceleration
@@ -258,13 +258,13 @@ testY:
     clc
     adc #2
     sta probeX
-    jsr solid
+    jsr verticalProbe
     bcs surface
     lda px
     clc
     adc #13
     sta probeX
-    jsr solid
+    jsr verticalProbe
     bcs surface
     lda py
     clc

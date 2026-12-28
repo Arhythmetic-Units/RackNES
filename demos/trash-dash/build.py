@@ -45,6 +45,9 @@ def graphics():
             sprites[17+4*i+j] = tile(im.crop((x,y,x+8,y+8)))
     sprites[12] = tile(art.tail().crop((0,0,8,8)))
     sprites[13] = tile(art.tail().crop((0,8,8,16)))
+    # Down marker under den entrances and slash in the den counter.
+    sprites[14] = arcade["icon"]("00011000 00133100 00133100 11133111 13333331 01333310 00133100 00011000")
+    sprites[15] = arcade["icon"]("00000110 00001310 00013110 00013100 00131000 01131000 01310000 01100000")
     # Tiny status icons for the dash, second jump and rush meter.
     for i, shape in enumerate([
         '00000000 12001200 13201320 01320132 13201320 12001200 00000000 00000000',

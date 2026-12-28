@@ -148,6 +148,6 @@ moreText:
 doneText:
     rts
 messages:
-.byte "        ","        "," PAUSED ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
-.byte "B BGM ON","B MUTE  ","A RETRY ","CO OP   ","        "," TRASH  "," BOSS   "
+.byte "        ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
+.byte "B SONG  ","B MUTE  ","A REDO  ","CO OP   ","DENS    "," TRASH  "," BOSS   "
 .incbin "names"

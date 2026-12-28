@@ -45,7 +45,7 @@ struct BundledROM {
 
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
-    {"Trash Dash", "racknes://trash-dash-coop", "demos/trash-dash/TrashDash.nes"},
+    {"Trash Dash", "racknes://trash-dash-dens", "demos/trash-dash/TrashDash.nes"},
     {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     // Existing snapshots resume at addresses in the original program.
@@ -53,7 +53,8 @@ static constexpr BundledROM bundledROMs[] = {
     {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"},
     {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
     {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
-    {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"}
+    {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"},
+    {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"}
 };
 
 static json_t* cartridgeData(json_t* state) {

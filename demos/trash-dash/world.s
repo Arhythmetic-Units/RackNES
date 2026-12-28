@@ -132,7 +132,7 @@ returnGate:
 :
     lda #1
     sta checkpoint
-    jsr start
+    jsr finishDen
     set fx,145
     rts
 exitGate:

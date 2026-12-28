@@ -417,6 +417,44 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     plugin_instance = nullptr;
 }
 
+/// Probe both ends of Clover Run's first overhead board at column 38.
+/// In each case the player starts directly below the board, rising.
+static void check_trash_dash_jumps() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    run(24000);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    run(6400);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(0.f);
+    run(4000);
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int x = 46, y = 47, vy = 49, fractionY = 51, ground = 52, camera = 54;
+    assert(ram[0] == 1 && ram[x] == 40);
+    for (int side : {-1, 1}) {
+        ram[camera] = side < 0 ? 32 : 36;
+        const int clearX = side < 0 ? 82 : 94;
+        for (int clip = 1; clip <= 4; ++clip) {
+            ram[x] = clearX - side * clip;
+            ram[y] = 160;
+            ram[vy] = 256 - 60;
+            ram[fractionY] = ram[ground] = 0;
+            run(1600);
+            if (clip <= 3) assert(ram[x] == clearX && ram[y] < 160);
+            else assert(ram[x] == clearX - side * clip && ram[y] == 160);
+        }
+    }
+}
+
 /// Exercise the cartridge's real clear countdown and room loader. Stop when
 /// play resumes, before the co-op movement passes can swap working registers.
 static void check_trash_dash_forms() {
@@ -1371,6 +1409,12 @@ int main(int argc, char** argv) {
     contextSet(&context);
     check_keyboard();
     check_trash_dash_forms();
+    check_trash_dash_jumps();
+    const auto* previousDash = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
+        [](const BundledROM& rom) { return std::string(rom.uri) == "racknes://trash-dash-coop"; });
+    assert(previousDash != std::end(bundledROMs));
+    check_bundled_state(*previousDash, nullptr, "racknes://trash-dash-coop",
+                        "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027, 0x05);
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
@@ -1389,8 +1433,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-coop",
-                        "demos/trash-dash/TrashDash.nes", 0xA5A44027, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-dens",
+                        "demos/trash-dash/TrashDash.nes", 0x4735E849, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

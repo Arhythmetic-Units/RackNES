@@ -28,7 +28,7 @@ bossStep:
     inc bossTick
     ldx bossKind
     lda bossTick
-    cmp #42
+    cmp #34
     bne :+
     set fx,217
 :
@@ -127,7 +127,7 @@ contact:
     cmp #2
     bne open
     lda bossTick
-    cmp #42
+    cmp #34
     bcc open
     cmp #100
     bcc wound
@@ -168,7 +168,7 @@ bossDraw:
     bne safe
     set pattern,224
     lda bossTick
-    cmp #42
+    cmp #34
     bcc bodyColor
     ldx bossKind
     sec

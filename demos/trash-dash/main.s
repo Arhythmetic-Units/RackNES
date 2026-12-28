@@ -108,6 +108,9 @@ realm: .res 1
 waiting: .res 1
 roomChanged: .res 1
 roomForms: .res 2
+denCount: .res 1
+savedProbe: .res 1
+candidateX: .res 1
 
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
@@ -263,7 +266,8 @@ newGame:
     sta stage,x
     dex
     bpl :-
-    set lives,4
+    jsr beginRun
+    nop
     jmp start
 inGame:
     cmp #3
@@ -583,3 +587,4 @@ title: .incbin "title"
 
 ; Keep existing code and data addresses stable for saved co-op games.
 .include "mushroom.s"
+.include "assist.s"
