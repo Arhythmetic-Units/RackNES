@@ -11,6 +11,7 @@
 #include <array>
 #include <cstdint>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <jansson.h>
 #include "rom.hpp"
@@ -37,6 +38,9 @@ class Cartridge : public ROM {
     explicit Cartridge(const std::string& path) : ROM(path) { }
 
  public:
+    /// Allocated alongside the game, sharing its immutable ROM.
+    std::unique_ptr<Mapper> saved_mapper;
+
     /// an enumeration of supported mapper IDs
     enum class MapperID : uint16_t {
         NROM   = 0,
@@ -61,6 +65,7 @@ class Cartridge : public ROM {
         std::array<NES_Byte, 16> header = {};
         if (!file.read(reinterpret_cast<char*>(header.data()), header.size()))
             return nullptr;
+        if (!header[4]) return nullptr;
         const bool axrom = (header[6] >> 4) == 7 && (header[7] & 0xF0) == 0 &&
             ((header[7] & 0x0C) != 0x08 || (header[8] & 0x0F) == 0);
         if (axrom) {
@@ -107,6 +112,24 @@ class Cartridge : public ROM {
                 break;
             default: delete cartridge; cartridge = nullptr;
         }
+        if (cartridge && cartridge->get_mapper_number() <= 2 && cartridge_state &&
+            !valid_memory(json_object_get(cartridge_state, "mapper"), "character_ram",
+                cartridge->getVROM().empty() ? 0x2000 : 0)) {
+            delete cartridge;
+            return nullptr;
+        }
+        if (cartridge && cartridge->get_mapper_number() == 1 && cartridge_state) {
+            json_t* mapper = json_object_get(cartridge_state, "mapper");
+            const auto mirroring = json_integer_value(json_object_get(mapper, "mirroring"));
+            if (!valid_index(mapper, "mode_chr", 1) || !valid_index(mapper, "mode_prg", 3) ||
+                !valid_index(mapper, "write_counter", 4) ||
+                !valid_index(mapper, "temp_register", 31) ||
+                (mirroring != HORIZONTAL && mirroring != VERTICAL &&
+                 mirroring != ONE_SCREEN_LOWER && mirroring != ONE_SCREEN_HIGHER)) {
+                delete cartridge;
+                return nullptr;
+            }
+        }
         // return the cartridge
         return cartridge;
     }
@@ -141,9 +164,9 @@ class Cartridge : public ROM {
     inline Mapper* get_mapper() { return mapper; }
 
     /// Convert the object's state to a JSON object.
-    json_t* dataToJson() const {
+    json_t* dataToJson(bool saved = false) const {
         json_t* rootJ = ROM::dataToJson();
-        json_object_set_new(rootJ, "mapper", mapper->dataToJson());
+        json_object_set_new(rootJ, "mapper", (saved ? saved_mapper.get() : mapper)->dataToJson());
         return rootJ;
     }
 

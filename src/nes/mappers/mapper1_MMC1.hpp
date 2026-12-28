@@ -49,7 +49,7 @@ class MapperMMC1 : public ROM::Mapper {
     /// The character RAM on the rom
     std::vector<NES_Byte> character_ram;
 
-    /// TODO: what does this do
+    /// Resolve physical banks once on writes or restore.
     void calculatePRGPointers() {
         if (mode_prg <= 1) {  // 32KB changeable
             // equivalent to multiplying 0x8000 * (register_prg >> 1)
@@ -63,6 +63,8 @@ class MapperMMC1 : public ROM::Mapper {
             first_bank_prg = 0x4000 * register_prg;
             second_bank_prg = rom.getROM().size() - 0x4000;
         }
+        first_bank_prg %= rom.getROM().size();
+        second_bank_prg %= rom.getROM().size();
     }
 
     /// Derive CHR windows from registers, including after legacy restoration.
@@ -73,6 +75,10 @@ class MapperMMC1 : public ROM::Mapper {
         } else {
             first_bank_chr = 0x1000 * register_chr0;
             second_bank_chr = 0x1000 * register_chr1;
+        }
+        if (!has_character_ram) {
+            first_bank_chr %= rom.getVROM().size();
+            second_bank_chr %= rom.getVROM().size();
         }
     }
 
@@ -132,6 +138,24 @@ class MapperMMC1 : public ROM::Mapper {
     /// Clone the mapper, i.e., the virtual copy constructor
     MapperMMC1* clone() override { return new MapperMMC1(*this); }
 
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperMMC1&>(source);
+        extended_ram = other.extended_ram;
+        mirroring = other.mirroring;
+        mode_chr = other.mode_chr;
+        mode_prg = other.mode_prg;
+        temp_register = other.temp_register;
+        write_counter = other.write_counter;
+        register_prg = other.register_prg;
+        register_chr0 = other.register_chr0;
+        register_chr1 = other.register_chr1;
+        first_bank_prg = other.first_bank_prg;
+        second_bank_prg = other.second_bank_prg;
+        first_bank_chr = other.first_bank_chr;
+        second_bank_chr = other.second_bank_chr;
+        character_ram = other.character_ram;
+    }
+
     /// Standard MMC1 boards expose 8 KiB of work RAM even without a battery.
     /// The iNES battery flag describes persistence, not RAM availability.
     inline bool hasExtendedRAM() const override { return true; }
@@ -180,14 +204,10 @@ class MapperMMC1 : public ROM::Mapper {
                     calculateCHRPointers();
                 } else if (address <= 0xbfff) {  // CHR Reg 0
                     register_chr0 = temp_register;
-                    // Ignore the low bit in 8KB mode.
-                    first_bank_chr = 0x1000 * (temp_register & ~(1 - mode_chr));
-                    if (mode_chr == 0)
-                        second_bank_chr = first_bank_chr + 0x1000;
+                    calculateCHRPointers();
                 } else if (address <= 0xdfff) {
                     register_chr1 = temp_register;
-                    if(mode_chr == 1)
-                        second_bank_chr = 0x1000 * temp_register;
+                    if (mode_chr == 1) calculateCHRPointers();
                 } else {
                     // TODO: PRG-RAM
                     if ((temp_register & 0x10) == 0x10) {
@@ -264,12 +284,10 @@ class MapperMMC1 : public ROM::Mapper {
         // load mirroring
         {
             json_t* json_data = json_object_get(rootJ, "mirroring");
-            if (json_data) mirroring = static_cast<NameTableMirroring>(json_integer_value(json_data));
-        }
-        // load has_character_ram
-        {
-            json_t* json_data = json_object_get(rootJ, "has_character_ram");
-            if (json_data) has_character_ram = json_boolean_value(json_data);
+            const auto mode = json_integer_value(json_data);
+            if (mode == HORIZONTAL || mode == VERTICAL ||
+                mode == ONE_SCREEN_LOWER || mode == ONE_SCREEN_HIGHER)
+                mirroring = static_cast<NameTableMirroring>(mode);
         }
         // load mode_chr
         {
@@ -306,16 +324,7 @@ class MapperMMC1 : public ROM::Mapper {
             json_t* json_data = json_object_get(rootJ, "register_chr1");
             if (json_data) register_chr1 = json_integer_value(json_data);
         }
-        // load first_bank_prg
-        {
-            json_t* json_data = json_object_get(rootJ, "first_bank_prg");
-            if (json_data) first_bank_prg = json_integer_value(json_data);
-        }
-        // load second_bank_prg
-        {
-            json_t* json_data = json_object_get(rootJ, "second_bank_prg");
-            if (json_data) second_bank_prg = json_integer_value(json_data);
-        }
+        calculatePRGPointers();
         // Old files can contain offsets produced by the CHR startup/alignment
         // bugs. Registers describe the intended mapping; offsets are derived.
         calculateCHRPointers();
@@ -323,9 +332,10 @@ class MapperMMC1 : public ROM::Mapper {
         {
             json_t* json_data = json_object_get(rootJ, "character_ram");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                character_ram = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, character_ram.size(), bytes) &&
+                    bytes.size() == character_ram.size())
+                    std::copy(bytes.begin(), bytes.end(), character_ram.begin());
             }
         }
     }

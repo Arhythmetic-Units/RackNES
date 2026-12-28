@@ -41,6 +41,8 @@ struct Display : rack::TransparentWidget {
     }
 
  public:
+    void setPixels(const uint8_t* frame) { pixels = frame; }
+
     /// whether the screen is turned on
     bool is_on = false;
 

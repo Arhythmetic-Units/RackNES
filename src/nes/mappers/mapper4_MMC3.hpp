@@ -77,6 +77,24 @@ class MapperMMC3 : public ROM::Mapper {
         a12_high(other.a12_high), a12_low_dots(other.a12_low_dots) { }
 
     MapperMMC3* clone() override { return new MapperMMC3(*this); }
+
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperMMC3&>(source);
+        extended_ram = other.extended_ram;
+        bank_select = other.bank_select;
+        banks = other.banks;
+        ram_control = other.ram_control;
+        horizontal = other.horizontal;
+        chr_ram = other.chr_ram;
+        irq_latch = other.irq_latch;
+        irq_counter = other.irq_counter;
+        irq_reload = other.irq_reload;
+        irq_enabled = other.irq_enabled;
+        irq_pending = other.irq_pending;
+        a12_high = other.a12_high;
+        a12_low_dots = other.a12_low_dots;
+    }
+
     bool hasExtendedRAM() const override { return true; }
     bool canReadPRGRAM() const override { return ram_control & 0x80; }
     bool canWritePRGRAM() const override { return (ram_control & 0xC0) == 0x80; }
@@ -164,7 +182,7 @@ class MapperMMC3 : public ROM::Mapper {
                 return false;
         }
         json_t* ram = json_object_get(root, "chr_ram");
-        return json_is_string(ram) && json_string_length(ram) == 10924 && base64_decode(json_string_value(ram)).size() == 0x2000;
+        return ram && valid_memory(root, "chr_ram", 0x2000);
     }
 
     json_t* dataToJson() override {

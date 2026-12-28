@@ -41,12 +41,7 @@ void PPU::reset() {
     data_buffer = 0;
     data_address_increment = 1;
     pipeline_state = PRE_RENDER;
-    scanline_sprites.reserve(8);
     scanline_sprites.resize(0);
-    // setup the NTSC video filter
-    nes_ntsc_setup_t setup;
-    setup = nes_ntsc_composite;
-    nes_ntsc_init(&ntsc, &setup);
 }
 
 void PPU::fetch_latched_sprite_patterns(PictureBus& bus) {

@@ -44,6 +44,12 @@ class MapperCNROM : public ROM::Mapper {
     /// Clone the mapper, i.e., the virtual copy constructor
     MapperCNROM* clone() override { return new MapperCNROM(*this); }
 
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperCNROM&>(source);
+        extended_ram = other.extended_ram;
+        select_chr = other.select_chr;
+    }
+
     /// Read a byte from the PRG RAM.
     ///
     /// @param address the 16-bit address of the byte to read
@@ -98,11 +104,6 @@ class MapperCNROM : public ROM::Mapper {
 
     /// Load the object's state from a JSON object.
     void dataFromJson(json_t* rootJ) override {
-        // load is_one_bank
-        {
-            json_t* json_data = json_object_get(rootJ, "is_one_bank");
-            if (json_data) is_one_bank = json_boolean_value(json_data);
-        }
         // load select_chr
         {
             json_t* json_data = json_object_get(rootJ, "select_chr");

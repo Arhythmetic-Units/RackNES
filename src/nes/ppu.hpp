@@ -35,11 +35,10 @@ static constexpr int SCANLINE_END_CYCLE = 341;
 /// The last scanline per frame
 static constexpr int FRAME_END_SCANLINE = 261;
 
-/// The Picture Processing Unit (PPU) for the NES
-class PPU {
- private:
-    /// The callback to fire when entering vertical blanking mode
-    Callback vblank_callback;
+/// Only the pipeline and OAM belong to a snapshot. Keep callbacks, the
+/// display buffers and the NTSC filter in the live machine.
+class PPUState {
+ protected:
     /// The OAM memory (sprites)
     std::vector<NES_Byte> sprite_memory = std::vector<NES_Byte>(64 * 4);
     /// OAM memory (sprites) for the next scanline
@@ -54,13 +53,8 @@ class PPU {
     NES_Byte latch_background_high = 0;
     std::array<NES_Byte, 16> latch_sprite_patterns = {};
 
-    /// Fetch selected sprite rows in OAM order, including covered/hidden rows.
-    void fetch_latched_sprite_patterns(PictureBus& bus);
-
     /// Sprite pattern addresses captured for the timed MMC3 fetch slots.
     std::array<NES_Address, 8> irq_sprite_addresses = {};
-    void clock_mapper_address(PictureBus& bus);
-
     /// The current pipeline state of the PPU
     enum State {
         PRE_RENDER,
@@ -125,17 +119,82 @@ class PPU {
     /// The value to increment the data address by
     NES_Address data_address_increment;
 
+ public:
+    PPUState() { scanline_sprites.reserve(8); }
+
+    /// Convert the object's state to a JSON object.
+    json_t* dataToJson() const {
+        json_t* rootJ = json_object();
+        json_t* fetch = json_pack("{s:b,s:i,s:i,s:i,s:i}",
+            "valid", latch_background_valid, "address", latch_background_address,
+            "page", latch_background_page, "low", latch_background_low,
+            "high", latch_background_high);
+        json_t* sprites = json_array();
+        for (NES_Byte byte : latch_sprite_patterns)
+            json_array_append_new(sprites, json_integer(byte));
+        json_object_set_new(fetch, "sprites", sprites);
+        json_object_set_new(rootJ, "chr_latch_fetches", fetch);
+        json_t* irq_fetches = json_array();
+        for (NES_Address address : irq_sprite_addresses)
+            json_array_append_new(irq_fetches, json_integer(address));
+        json_object_set_new(rootJ, "irq_sprite_addresses", irq_fetches);
+        // encode sprite_memory
+        {
+            auto data_string = base64_encode(&sprite_memory[0], sprite_memory.size());
+            json_object_set_new(rootJ, "sprite_memory", json_string(data_string.c_str()));
+        }
+        // encode scanline_sprites
+        {
+            auto data_string = base64_encode(scanline_sprites.data(), scanline_sprites.size());
+            json_object_set_new(rootJ, "scanline_sprites", json_string(data_string.c_str()));
+        }
+        json_object_set_new(rootJ, "pipeline_state", json_integer(pipeline_state));
+        json_object_set_new(rootJ, "cycles", json_integer(cycles));
+        json_object_set_new(rootJ, "scanline", json_integer(scanline));
+        json_object_set_new(rootJ, "is_even_frame", json_boolean(is_even_frame));
+        json_object_set_new(rootJ, "is_vblank", json_boolean(is_vblank));
+        json_object_set_new(rootJ, "is_sprite_zero_hit", json_boolean(is_sprite_zero_hit));
+        json_object_set_new(rootJ, "data_address", json_integer(data_address));
+        json_object_set_new(rootJ, "temp_address", json_integer(temp_address));
+        json_object_set_new(rootJ, "fine_x_scroll", json_integer(fine_x_scroll));
+        json_object_set_new(rootJ, "is_first_write", json_boolean(is_first_write));
+        json_object_set_new(rootJ, "data_buffer", json_integer(data_buffer));
+        json_object_set_new(rootJ, "sprite_data_address", json_integer(sprite_data_address));
+        json_object_set_new(rootJ, "is_showing_sprites", json_boolean(is_showing_sprites));
+        json_object_set_new(rootJ, "is_showing_background", json_boolean(is_showing_background));
+        json_object_set_new(rootJ, "is_hiding_edge_sprites", json_boolean(is_hiding_edge_sprites));
+        json_object_set_new(rootJ, "is_hiding_edge_background", json_boolean(is_hiding_edge_background));
+        json_object_set_new(rootJ, "is_long_sprites", json_boolean(is_long_sprites));
+        json_object_set_new(rootJ, "is_interrupting", json_boolean(is_interrupting));
+        json_object_set_new(rootJ, "background_page", json_integer(background_page));
+        json_object_set_new(rootJ, "sprite_page", json_integer(sprite_page));
+        json_object_set_new(rootJ, "data_address_increment", json_integer(data_address_increment));
+        return rootJ;
+    }
+};
+
+class PPU : public PPUState {
+ private:
+    /// The callback to fire when entering vertical blanking mode
+    Callback vblank_callback;
+    /// Fetch selected sprite rows in OAM order, including covered/hidden rows.
+    void fetch_latched_sprite_patterns(PictureBus& bus);
+
+    void clock_mapper_address(PictureBus& bus);
+
     /// The internal screen data structure as a vector representation of a
     /// matrix of height matching the visible scans lines and width matching
     /// the number of visible scan line dots. the data type is 8-bit NES pixel
     /// index corresponding to a value in the NES palette
-    NES_Byte nes_pixels[VISIBLE_SCANLINES][SCANLINE_VISIBLE_DOTS];
+    NES_Byte nes_pixels[VISIBLE_SCANLINES][SCANLINE_VISIBLE_DOTS] = {};
     /// the NTSC video filter for rendering RGB pixels from NES pixels
     nes_ntsc_t ntsc;
     /// The RGB pixels rendered by the NTSC video filter
     NES_Pixel ntsc_screen[VISIBLE_SCANLINES][SCANLINE_VISIBLE_DOTS_NTSC];
 
  public:
+    PPU() { nes_ntsc_init(&ntsc, &nes_ntsc_composite); }
+
     /// A completed CPU PPUADDR write drives the external address bus.
     void observe_cpu_address(PictureBus& bus) {
         if (is_first_write) bus.observe_address(data_address);
@@ -257,56 +316,6 @@ class PPU {
     /// Return a pointer to the screen buffer.
     inline NES_Pixel* get_screen_buffer() { return *ntsc_screen; }
 
-    /// Convert the object's state to a JSON object.
-    json_t* dataToJson() const {
-        json_t* rootJ = json_object();
-        json_t* fetch = json_pack("{s:b,s:i,s:i,s:i,s:i}",
-            "valid", latch_background_valid, "address", latch_background_address,
-            "page", latch_background_page, "low", latch_background_low,
-            "high", latch_background_high);
-        json_t* sprites = json_array();
-        for (NES_Byte byte : latch_sprite_patterns)
-            json_array_append_new(sprites, json_integer(byte));
-        json_object_set_new(fetch, "sprites", sprites);
-        json_object_set_new(rootJ, "chr_latch_fetches", fetch);
-        json_t* irq_fetches = json_array();
-        for (NES_Address address : irq_sprite_addresses)
-            json_array_append_new(irq_fetches, json_integer(address));
-        json_object_set_new(rootJ, "irq_sprite_addresses", irq_fetches);
-        // encode sprite_memory
-        {
-            auto data_string = base64_encode(&sprite_memory[0], sprite_memory.size());
-            json_object_set_new(rootJ, "sprite_memory", json_string(data_string.c_str()));
-        }
-        // encode scanline_sprites
-        {
-            auto data_string = base64_encode(scanline_sprites.data(), scanline_sprites.size());
-            json_object_set_new(rootJ, "scanline_sprites", json_string(data_string.c_str()));
-        }
-        json_object_set_new(rootJ, "pipeline_state", json_integer(pipeline_state));
-        json_object_set_new(rootJ, "cycles", json_integer(cycles));
-        json_object_set_new(rootJ, "scanline", json_integer(scanline));
-        json_object_set_new(rootJ, "is_even_frame", json_boolean(is_even_frame));
-        json_object_set_new(rootJ, "is_vblank", json_boolean(is_vblank));
-        json_object_set_new(rootJ, "is_sprite_zero_hit", json_boolean(is_sprite_zero_hit));
-        json_object_set_new(rootJ, "data_address", json_integer(data_address));
-        json_object_set_new(rootJ, "temp_address", json_integer(temp_address));
-        json_object_set_new(rootJ, "fine_x_scroll", json_integer(fine_x_scroll));
-        json_object_set_new(rootJ, "is_first_write", json_boolean(is_first_write));
-        json_object_set_new(rootJ, "data_buffer", json_integer(data_buffer));
-        json_object_set_new(rootJ, "sprite_data_address", json_integer(sprite_data_address));
-        json_object_set_new(rootJ, "is_showing_sprites", json_boolean(is_showing_sprites));
-        json_object_set_new(rootJ, "is_showing_background", json_boolean(is_showing_background));
-        json_object_set_new(rootJ, "is_hiding_edge_sprites", json_boolean(is_hiding_edge_sprites));
-        json_object_set_new(rootJ, "is_hiding_edge_background", json_boolean(is_hiding_edge_background));
-        json_object_set_new(rootJ, "is_long_sprites", json_boolean(is_long_sprites));
-        json_object_set_new(rootJ, "is_interrupting", json_boolean(is_interrupting));
-        json_object_set_new(rootJ, "background_page", json_integer(background_page));
-        json_object_set_new(rootJ, "sprite_page", json_integer(sprite_page));
-        json_object_set_new(rootJ, "data_address_increment", json_integer(data_address_increment));
-        return rootJ;
-    }
-
     /// Load the object's state from a JSON object.
     void dataFromJson(json_t* rootJ) {
         irq_sprite_addresses.fill(0);
@@ -333,18 +342,20 @@ class PPU {
         {
             json_t* json_data = json_object_get(rootJ, "sprite_memory");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                sprite_memory = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, sprite_memory.size(), bytes) &&
+                    bytes.size() == sprite_memory.size())
+                    std::copy(bytes.begin(), bytes.end(), sprite_memory.begin());
             }
         }
         // load scanline_sprites
         {
             json_t* json_data = json_object_get(rootJ, "scanline_sprites");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                scanline_sprites = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, 8, bytes) &&
+                    std::all_of(bytes.begin(), bytes.end(), [](unsigned char i) { return i < 64; }))
+                    scanline_sprites.assign(bytes.begin(), bytes.end());
             }
         }
         // load pipeline_state

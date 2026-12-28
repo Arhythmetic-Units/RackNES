@@ -44,6 +44,7 @@ static int replay_game(char** argv, bool roundtrip) {
     bool started = false;
     std::size_t next_input = 0;
     uint64_t samples = 0;
+    NES::CycleScheduler scheduler;
     json_t* saved = nullptr;
     std::unique_ptr<nes_ntsc_t> filter(new nes_ntsc_t);
     nes_ntsc_init(filter.get(), &nes_ntsc_composite);
@@ -53,7 +54,8 @@ static int replay_game(char** argv, bool roundtrip) {
             emulator->set_controllers(inputs[next_input].p1, inputs[next_input].p2);
             ++next_input;
         }
-        for (int cycle = 0; cycle < NES::CLOCK_RATE / double(rate); ++cycle) {
+        const unsigned cycles = scheduler.advance(NES::CLOCK_RATE, rate);
+        for (unsigned cycle = 0; cycle < cycles; ++cycle) {
             emulator->cycle([]() {});
             if (!emulator->is_video_frame_complete()) {
                 started = true;

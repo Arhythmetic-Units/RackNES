@@ -13,7 +13,10 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //
 
+#include <atomic>
+#include <chrono>
 #include <cstring>
+#include <future>
 #include <filesystem>
 #include <string>
 #include <memory>
@@ -92,10 +95,15 @@ struct RackNES : Module {
 
     /// the NES emulator
     NES::Emulator emulator;
-    /// the RGBA pixels on the screen in binary representation
-    uint8_t screen[NES::Emulator::SCREEN_BYTES];
-    /// a pulse generator for generating pulses every frame event
-    dsp::PulseGenerator clockGenerator;
+    /// One frame each for the engine, the UI and the exchange slot. The high
+    /// bit marks a new frame for the UI. Only its owner touches a frame.
+    static constexpr unsigned READY = 4;
+    uint8_t frames[3][NES::Emulator::SCREEN_BYTES] = {};
+    unsigned writer = 0;
+    unsigned reader = 1;
+    std::atomic<unsigned> middle{2};
+
+    NES::CycleScheduler scheduler;
 
     /// a Schmitt Trigger for handling player 1 button inputs
     CVButtonTrigger player1Triggers[8];
@@ -110,19 +118,25 @@ struct RackNES : Module {
     CVButtonTrigger hangButton;
     /// triggers for handling button presses and CV inputs for the reset input
     CVButtonTrigger resetButton;
-    /// the NES emulator backup state
-    json_t* backup = nullptr;
 
-    /// a data signal from the widget for when the user selects a new ROM
-    std::string rom_path_signal = "";
-    /// a flag for telling the widget that a ROM file load was attempted for a
-    /// ROM with a mapper that has not been implemented yet
-    bool mapper_not_found_signal = false;
-    /// a flag for telling the widget that a ROM file load failed for an
-    /// unknown reason
-    bool rom_load_failed_signal = false;
-    /// a flag for telling the widget that a ROM file load (from JSON) failed
-    bool rom_reload_failed_signal = false;
+    /// UI owns the worker, path and completed requests. The engine only
+    /// exchanges prepared cartridges, never paths or futures.
+    struct ROMRequest {
+        unsigned epoch;
+        std::unique_ptr<NES::Cartridge> game;
+        bool valid = false;
+    };
+    using Request = std::unique_ptr<ROMRequest>;
+    std::future<Request> loading;
+    std::string last_path;
+    std::string queued_path;
+    std::atomic<unsigned> epoch{0};
+    unsigned request_epoch = 0;
+    std::atomic<ROMRequest*> pending{nullptr};
+    std::atomic<ROMRequest*> retired{nullptr};
+    std::atomic<bool> mapper_not_found_signal{false};
+    std::atomic<bool> rom_load_failed_signal{false};
+    std::atomic<bool> rom_reload_failed_signal{false};
 
     /// a clock divider for running CV acquisition slower than audio rate
     dsp::ClockDivider cvDivider;
@@ -199,8 +213,6 @@ struct RackNES : Module {
             "Sum of voices whose individual outputs are not connected.";
         // set the division for the CV processing
         cvDivider.setDivision(16);
-        // draw the initial screen
-        initalizeScreen();
         // set the emulator's clock rate to the Rack rate
         emulator.set_clock_rate(768000);
         emulator.set_sample_rate(APP->engine->getSampleRate());
@@ -209,8 +221,12 @@ struct RackNES : Module {
         rightExpander.consumerMessage = rightMessages[1];
     }
 
-    /// Release the optional snapshot through its owning JSON library.
-    ~RackNES() override { sram->close(); json_decref(backup); }
+    ~RackNES() override {
+        sram->close();
+        if (loading.valid()) loading.wait();
+        delete pending.exchange(nullptr);
+        delete retired.exchange(nullptr);
+    }
 
     /// Publish cancellation before lifecycle work can overlap a UI file commit.
     void invalidateSRAM() {
@@ -218,39 +234,86 @@ struct RackNES : Module {
         sram->publish(emulator);
     }
 
-    /// Handle a new ROM being loaded into the emulator.
-    void handleNewROM() {
-        invalidateSRAM();
-        // create a new emulator with the specified ROM and reset it
-        if (NES::Cartridge::is_valid_rom(rom_path_signal)) {  // ROM file valid
-            // if load game returns true, the load succeeded
-            if (emulator.load_game(rom_path_signal)) {
-                sram->publish(emulator);
-                // remove the existing backup if there is one
-                json_decref(backup);
-                backup = nullptr;
-                // done loading, return to caller
-                return;
-            }
-            // Keep the current game and display when replacement fails.
-            // send a mapper not found signal to the widget to display a
-            // UI dialog to the user
-            mapper_not_found_signal = true;
-        } else {  // ROM file not valid; keep the existing game and display.
-            // send a ROM load failure signal to the widget to display a
-            // UI dialog to the user
+    /// UI only. Coalesce rapid drops without waiting for an older read.
+    void requestROM(const std::string& path) {
+        request_epoch = epoch.load();
+        if (loading.valid()) {
+            queued_path = path;
+            return;
+        }
+        const unsigned generation = request_epoch;
+        try {
+            loading = std::async(std::launch::async, [this, path, generation]() {
+                Request result(new ROMRequest);
+                result->epoch = generation;
+                result->valid = NES::Cartridge::is_valid_rom(path);
+                if (result->valid) result->game.reset(emulator.prepare_game(path));
+                return result;
+            });
+        } catch (const std::exception&) {
             rom_load_failed_signal = true;
         }
     }
 
-    /// Initialize the screen with empty pixels.
-    inline void initalizeScreen() {
-        std::memset(screen, 0, NES::Emulator::SCREEN_BYTES);
+    /// UI only. Reclaim old ROMs here, including superseded requests.
+    void pollROM() {
+        delete retired.exchange(nullptr);
+        if (!loading.valid() || loading.wait_for(std::chrono::seconds(0)) !=
+            std::future_status::ready) return;
+        Request result;
+        try {
+            result = loading.get();
+        } catch (const std::exception&) {
+            rom_load_failed_signal = true;
+        }
+        if (request_epoch != epoch.load()) {
+            queued_path.clear();
+            return;
+        }
+        if (!queued_path.empty()) {
+            std::string path;
+            path.swap(queued_path);
+            requestROM(path);
+            return;
+        }
+        if (!result) return;
+        if (result->game) {
+            last_path = result->game->get_rom_path();
+            delete pending.exchange(result.release());
+        } else if (result->valid) {
+            mapper_not_found_signal = true;
+        } else {
+            rom_load_failed_signal = true;
+        }
     }
 
-    /// Copy the RGBA screen buffer from the NES to the local screen buffer.
-    inline void copyScreen() {
-        std::memcpy(screen, emulator.get_screen_buffer(), NES::Emulator::SCREEN_BYTES);
+    /// Engine only. Leave a second request queued until the UI reclaims
+    /// the previous cartridge, even if the module is temporarily hidden.
+    void handleNewROM() {
+        if (!pending.load() || retired.load()) return;
+        auto* request = pending.exchange(nullptr);
+        if (!request) return;
+        if (request->epoch == epoch.load()) {
+            invalidateSRAM();
+            auto* previous = emulator.install_game(request->game.release());
+            request->game.reset(previous);
+            scheduler = NES::CycleScheduler();
+            sram->publish(emulator);
+        }
+        retired.store(request);
+    }
+
+    void publishScreen() { writer = middle.exchange(writer | READY) & ~READY; }
+
+    void copyScreen() {
+        std::memcpy(frames[writer], emulator.get_screen_buffer(), NES::Emulator::SCREEN_BYTES);
+        publishScreen();
+    }
+
+    /// UI retains ownership until the next successful exchange.
+    const uint8_t* readScreen() {
+        if (middle.load() & READY) reader = middle.exchange(reader) & ~READY;
+        return frames[reader];
     }
 
     /// Return the clock speed of the NES.
@@ -263,6 +326,10 @@ struct RackNES : Module {
         auto param = params[PARAM_CLOCK].getValue();
         // calculate the exponential frequency
         return NES::CLOCK_RATE * powf(2.f, clamp(param + cv, -4.f, 4.f));
+    }
+
+    unsigned cyclesForSample(double rate) {
+        return scheduler.advance(getClockSpeed(), rate);
     }
 
     /// Process the inputs from the panel.
@@ -281,10 +348,7 @@ struct RackNES : Module {
             params[PARAM_SAVE].getValue(),
             inputs[INPUT_SAVE].getVoltage()
         )) {
-            // delete existing save
-            json_decref(backup);
-            // create a new save of the NES state
-            backup = emulator.dataToJson();
+            emulator.save();
         }
         // handle inputs to the reset button and CV
         if (resetButton.process(
@@ -298,9 +362,9 @@ struct RackNES : Module {
         if (loadButton.process(
             params[PARAM_LOAD].getValue(),
             inputs[INPUT_LOAD].getVoltage()
-        ) && backup != nullptr) {
+        ) && emulator.has_backup()) {
             invalidateSRAM();
-            emulator.dataFromJson(backup);
+            emulator.restore();
         }
 
         sram->publish(emulator);
@@ -367,15 +431,7 @@ struct RackNES : Module {
 
     /// Process a sample.
     void process(const ProcessArgs &args) override {
-        // check for a new ROM to load
-        if (!rom_path_signal.empty()) {
-            handleNewROM();
-            // clear the ROM path signal from the widget
-            rom_path_signal = "";
-            // set the sample rate of the emulator
-            // onSampleRateChange();
-        }
-
+        handleNewROM();
         // process CV if the CV clock divider is high
         if (cvDivider.process())
             processCV();
@@ -389,7 +445,8 @@ struct RackNES : Module {
 
         // run the number of cycles through the NES that are required. pass a
         // callback to copy the screen every time a new frame renders
-        for (std::size_t i = 0; i < getClockSpeed() / args.sampleRate; i++)
+        const unsigned count = emulator.has_game() ? cyclesForSample(args.sampleRate) : 0;
+        for (unsigned i = 0; i < count; ++i)
             emulator.cycle([&]() { copyScreen(); });
 
         // set the clock output based on the NES frame-rate
@@ -421,9 +478,11 @@ struct RackNES : Module {
         invalidateSRAM();
         emulator.remove_game();
         sram->publish(emulator);
-        json_decref(backup);
-        backup = nullptr;
-        initalizeScreen();
+        epoch.fetch_add(1);
+        delete pending.exchange(nullptr);
+        scheduler = NES::CycleScheduler();
+        std::memset(frames[writer], 0, NES::Emulator::SCREEN_BYTES);
+        publishScreen();
     }
 
     /// @brief Convert the module's state to a JSON object.
@@ -433,10 +492,7 @@ struct RackNES : Module {
     json_t* dataToJson() override {
         json_t* rootJ = json_object();
         json_object_set_new(rootJ, "emulator", emulator.dataToJson());
-        // make sure there is a backup JSON before trying to save it
-        if (backup != nullptr) {
-            json_object_set_new(rootJ, "backup", json_deep_copy(backup));
-        }
+        if (emulator.has_backup()) json_object_set_new(rootJ, "backup", emulator.backup_json());
         return rootJ;
     }
 
@@ -447,24 +503,18 @@ struct RackNES : Module {
     void dataFromJson(json_t* rootJ) override {
         json_t* emulator_data = json_object_get(rootJ, "emulator");
         invalidateSRAM();
-        // load emulator
-        if (emulator_data) {
-            // set the reload signal based on whether the reload from JSON
-            // succeeded. dataFromJson returns true for success, false for fail
-            rom_reload_failed_signal = !emulator.dataFromJson(emulator_data);
+        epoch.fetch_add(1);
+        delete pending.exchange(nullptr);
+        if (emulator_data && !emulator.dataFromJson(emulator_data)) {
+            rom_reload_failed_signal = true;
             sram->publish(emulator);
-            // if the reload failed, get out of here
-            if (rom_reload_failed_signal) return;
+            return;
         }
-        // load backup
+        sram->publish(emulator);
         json_t* backup_data = json_object_get(rootJ, "backup");
-        // delete any existing backup before overwriting
-        json_decref(backup);
-        backup = nullptr;
-        // set the backup data if there is one, otherwise just nullptr it.
-        // the initial JSON that is passed in is dynamically allocated by the
-        // caller, so deep copy it.
-        if (backup_data) backup = json_deep_copy(backup_data);
+        const bool restored = emulator.read_backup(backup_data);
+        rom_reload_failed_signal = backup_data && !restored &&
+            (!json_is_object(backup_data) || json_object_size(backup_data));
     }
 };
 
@@ -481,7 +531,7 @@ struct ROMMenuItem : MenuItem {
     void onAction(const event::Action &e) override {
         if (!module) return;
         // check for a ROM path to use as an existing directory
-        auto rom_path = module->emulator.get_rom_path();
+        auto rom_path = module->last_path;
         // if the ROM path is empty, fall back on the user's home directory
         auto dir = rom_path.empty() ?
             asset::user("") : rack::system::getDirectory(rom_path);
@@ -490,7 +540,7 @@ struct ROMMenuItem : MenuItem {
         auto path = osdialog_file(OSDIALOG_OPEN, dir.c_str(), NULL, filter);
         osdialog_filters_free(filter);
         if (path) {  // the user selected a path
-            module->rom_path_signal = path;
+            module->requestROM(path);
             free(path);
         }
     }
@@ -557,7 +607,7 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
         // setup the display for the NES screen
         display = new Display(
             Vec(157, 18),                                         // screen position
-            module ? module->screen : nullptr,                   // pixel buffer
+            module ? module->readScreen() : nullptr,             // pixel buffer
             Vec(NES::Emulator::WIDTH, NES::Emulator::HEIGHT),     // buffer size
             Vec(NES::Emulator::WIDTH_NES, NES::Emulator::HEIGHT)  // image size
         );
@@ -636,7 +686,10 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
     void step() override {
         ThemedWidget<BASENAME>::step();
         if (!module) return;
-        auto transfer = static_cast<RackNES*>(module)->sram;
+        auto* instance = static_cast<RackNES*>(module);
+        instance->pollROM();
+        display->setPixels(instance->readScreen());
+        auto transfer = instance->sram;
         if (!transfer->ready()) return;
         const char* error = nullptr;
         if (transfer->outcome() != SRAMTransfer::Result::Success || !transfer->current())
@@ -663,21 +716,18 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
         // handling in this UI context
         auto module = static_cast<RackNES*>(this->module);
         // handle signal from module that ROM file has unimplemented mapper
-        if (module->mapper_not_found_signal) {
-            module->mapper_not_found_signal = false;
+        if (module->mapper_not_found_signal.exchange(false)) {
             static constexpr auto MSG = "ASIC mapper not implemented for ROM!";
             osdialog_message(OSDIALOG_ERROR, OSDIALOG_OK, MSG);
         }
         // handle signal from module that ROM load failed for unknown reason
-        if (module->rom_load_failed_signal) {
-            module->rom_load_failed_signal = false;
+        if (module->rom_load_failed_signal.exchange(false)) {
             static constexpr auto MSG = "ROM file failed to load!";
             osdialog_message(OSDIALOG_ERROR, OSDIALOG_OK, MSG);
         }
         // handle signal from module that ROM in JSON was not found
-        if (module->rom_reload_failed_signal) {
-            module->rom_reload_failed_signal = false;
-            static constexpr auto MSG = "ROM file was not found!";
+        if (module->rom_reload_failed_signal.exchange(false)) {
+            static constexpr auto MSG = "Cannot restore patch. Check the ROM path and saved state.";
             osdialog_message(OSDIALOG_ERROR, OSDIALOG_OK, MSG);
         }
     }
@@ -704,7 +754,7 @@ struct RackNESWidget : ThemedWidget<BASENAME> {
     ///
     inline void onPathDrop(const event::PathDrop& event) override {
         if (module && !event.paths.empty())
-            static_cast<RackNES*>(module)->rom_path_signal = std::string(event.paths[0]);
+            static_cast<RackNES*>(module)->requestROM(event.paths[0]);
     }
 };
 

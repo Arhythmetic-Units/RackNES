@@ -26,7 +26,7 @@ jobs:
             library: libRack.so
             plugin: plugin.so
             sha256: 9571627becc12092c3279fc473e48dda62ca049b1d6158ee157996547568393d
-          - os: macos-14
+          - os: macos-15
             platform: mac-arm64
             shell: bash
             library: libRack.dylib

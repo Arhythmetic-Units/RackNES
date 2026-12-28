@@ -49,6 +49,12 @@ class MapperNROM : public ROM::Mapper {
     /// Clone the mapper, i.e., the virtual copy constructor
     MapperNROM* clone() override { return new MapperNROM(*this); }
 
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperNROM&>(source);
+        extended_ram = other.extended_ram;
+        character_ram = other.character_ram;
+    }
+
     /// Read a byte from the PRG RAM.
     ///
     /// @param address the 16-bit address of the byte to read
@@ -110,25 +116,14 @@ class MapperNROM : public ROM::Mapper {
 
     /// Load the object's state from a JSON object.
     void dataFromJson(json_t* rootJ) override {
-        // load is_one_bank
-        {
-            json_t* json_data = json_object_get(rootJ, "is_one_bank");
-            if (json_data)
-                is_one_bank = json_boolean_value(json_data);
-        }
-        // load has_character_ram
-        {
-            json_t* json_data = json_object_get(rootJ, "has_character_ram");
-            if (json_data)
-                has_character_ram = json_boolean_value(json_data);
-        }
         // load character_ram
         {
             json_t* json_data = json_object_get(rootJ, "character_ram");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                character_ram = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, character_ram.size(), bytes) &&
+                    bytes.size() == character_ram.size())
+                    std::copy(bytes.begin(), bytes.end(), character_ram.begin());
             }
         }
     }

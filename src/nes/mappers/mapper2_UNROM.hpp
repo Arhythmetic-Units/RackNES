@@ -54,6 +54,13 @@ class MapperUNROM : public ROM::Mapper {
     /// Clone the mapper, i.e., the virtual copy constructor
     MapperUNROM* clone() override { return new MapperUNROM(*this); }
 
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperUNROM&>(source);
+        extended_ram = other.extended_ram;
+        select_prg = other.select_prg;
+        character_ram = other.character_ram;
+    }
+
     /// Read a byte from the PRG RAM.
     ///
     /// @param address the 16-bit address of the byte to read
@@ -72,7 +79,7 @@ class MapperUNROM : public ROM::Mapper {
     /// @param value the byte to write to the given address
     ///
     inline void writePRG(NES_Address address, NES_Byte value) override {
-        select_prg = value;
+        select_prg = value % (rom.getROM().size() / 0x4000);
     }
 
     /// Read a byte from the CHR RAM.
@@ -116,31 +123,20 @@ class MapperUNROM : public ROM::Mapper {
 
     /// Load the object's state from a JSON object.
     void dataFromJson(json_t* rootJ) override {
-        // load has_character_ram
-        {
-            json_t* json_data = json_object_get(rootJ, "has_character_ram");
-            if (json_data)
-                has_character_ram = json_boolean_value(json_data);
-        }
-        // load last_bank_pointer
-        {
-            json_t* json_data = json_object_get(rootJ, "last_bank_pointer");
-            if (json_data)
-                last_bank_pointer = json_integer_value(json_data);
-        }
         // load select_prg
         {
             json_t* json_data = json_object_get(rootJ, "select_prg");
             if (json_data)
-                select_prg = json_integer_value(json_data);
+                writePRG(0x8000, json_integer_value(json_data));
         }
         // load character_ram
         {
             json_t* json_data = json_object_get(rootJ, "character_ram");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                character_ram = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, character_ram.size(), bytes) &&
+                    bytes.size() == character_ram.size())
+                    std::copy(bytes.begin(), bytes.end(), character_ram.begin());
             }
         }
     }

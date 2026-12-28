@@ -25,6 +25,17 @@ namespace NES {
 /// An NES Emulator and OpenAI Gym interface
 class Emulator {
  private:
+    /// Fixed storage for the SAVE slot. Neither bus copies its callbacks.
+    struct Snapshot {
+        bool valid = false;
+        Controller controllers[2];
+        MainBus bus;
+        PictureBus picture_bus;
+        CPU cpu;
+        PPUState ppu;
+        apu_snapshot_t apu = {};
+    } saved;
+
     /// the number of elapsed cycles
     uint32_t cycles = 0;
     /// Engine-owned lifecycle identity; never serialized into patches.
@@ -157,28 +168,41 @@ class Emulator {
     /// implemented for the ROM at given path?
     ///
     bool load_game(const std::string& path, json_t* cartridge_state = nullptr) {
-        // load the new game, but don't overwrite the cartridge yet
-        auto game = Cartridge::create(path, [&](){
-            picture_bus.update_mirroring();
-        }, cartridge_state);
-        // if the game is nullptr the load failed, return false
-        if (game == nullptr) return false;
-        // check for an existing game and delete it if it exists
-        if (cartridge != nullptr) delete cartridge;
-        // assign the game pointer to the cartridge slot
-        cartridge = game;
-        // setup the buses and reset the machine
-        bus.set_mapper(cartridge->get_mapper());
-        picture_bus.set_mapper(cartridge->get_mapper());
-        reset();
-        // load succeeded, return true
+        auto* game = prepare_game(path, cartridge_state);
+        if (!game) return false;
+        delete install_game(game);
         return true;
+    }
+
+    /// Control thread only. The callback is bound here but runs only after
+    /// the engine takes ownership of the finished cartridge.
+    Cartridge* prepare_game(const std::string& path, json_t* state = nullptr) {
+        std::unique_ptr<Cartridge> game(Cartridge::create(path, [this]() {
+            picture_bus.update_mirroring();
+        }, state));
+        if (game) game->saved_mapper.reset(game->get_mapper()->clone());
+        return game.release();
+    }
+
+    /// Return the displaced cartridge for destruction by the control thread.
+    Cartridge* install_game(Cartridge* game) {
+        auto* previous = cartridge;
+        saved.valid = false;
+        cartridge = game;
+        bus.set_mapper(game->get_mapper());
+        saved.bus.set_mapper(game->saved_mapper.get());
+        picture_bus.set_mapper(game->get_mapper());
+        reset();
+        return previous;
     }
 
     /// @brief Remove the inserted game from the emulator.
     inline void remove_game() {
         ++cartridge_generation;
+        saved.valid = false;
         bus.set_mapper(nullptr);
+        saved.bus.set_mapper(nullptr);
+        picture_bus.set_mapper(nullptr);
         if (cartridge != nullptr) {
             delete cartridge;
             cartridge = nullptr;
@@ -315,27 +339,72 @@ class Emulator {
         }
     }
 
-    /// @brief Copy data from another instance.
-    ///
-    /// @param other the other instance to copy the data from into this
-    ///
-    void copy_from(const Emulator &other) {
+ private:
+    /// Source and destination have the same ROM and mapper layout.
+    void save_from(const Emulator& source) {
+        saved.controllers[0] = source.controllers[0];
+        saved.controllers[1] = source.controllers[1];
+        saved.bus.copy_ram(source.bus);
+        saved.picture_bus.copy_state(source.picture_bus);
+        saved.cpu = source.cpu;
+        saved.ppu = source.ppu;
+        source.apu.save(saved.apu);
+        cartridge->saved_mapper->copy_state(*source.cartridge->get_mapper());
+        saved.valid = true;
+    }
+
+ public:
+    /// Same-cartridge copies preserve frame clock phase and live wiring.
+    void save() {
+        if (cartridge) save_from(*this);
+    }
+
+    bool has_backup() const { return saved.valid; }
+
+    void restore() {
+        if (!saved.valid) return;
         ++cartridge_generation;
-        if (other.cartridge != nullptr) {  // other has cartridge to clone
-            cartridge = other.cartridge->clone();
-        } else if (cartridge != nullptr) {  // other has no cartridge, this does
-            delete cartridge;
-            cartridge = nullptr;
-        }
-        cycles = other.cycles;
-        controllers[0] = other.controllers[0];
-        controllers[1] = other.controllers[1];
-        bus = other.bus;
-        bus.set_mapper(cartridge ? cartridge->get_mapper() : nullptr);
-        picture_bus = other.picture_bus;
-        cpu = other.cpu;
-        ppu = other.ppu;
-        apu.copy_from(other.apu);
+        controllers[0] = saved.controllers[0];
+        controllers[1] = saved.controllers[1];
+        bus.copy_ram(saved.bus);
+        picture_bus.copy_state(saved.picture_bus);
+        cpu = saved.cpu;
+        static_cast<PPUState&>(ppu) = saved.ppu;
+        cartridge->get_mapper()->copy_state(*cartridge->saved_mapper);
+        apu.restore(saved.apu);
+    }
+
+    /// Patch I/O only. Load the backup into an isolated machine, then copy
+    /// its validated state into the live cartridge's preallocated slot.
+    bool read_backup(json_t* root) {
+        saved.valid = false;
+        json_t* path = json_object_get(json_object_get(root, "cartridge"), "rom_path");
+        if (!cartridge || !json_is_string(path) || get_rom_path() != json_string_value(path))
+            return false;
+        std::unique_ptr<Emulator> other(new Emulator);
+        if (!other->dataFromJson(root) || !other->cartridge ||
+            other->cartridge->get_mapper_number() != cartridge->get_mapper_number() ||
+            other->cartridge->getROM() != cartridge->getROM() ||
+            other->cartridge->getVROM() != cartridge->getVROM()) return false;
+        save_from(*other);
+        return true;
+    }
+
+    json_t* backup_json() const {
+        json_t* root = json_object();
+        if (!saved.valid) return root;
+        json_object_set_new(root, "cartridge", cartridge->dataToJson(true));
+        json_object_set_new(root, "controllers[0]", saved.controllers[0].dataToJson());
+        json_object_set_new(root, "controllers[1]", saved.controllers[1].dataToJson());
+        json_object_set_new(root, "bus", saved.bus.dataToJson());
+        json_object_set_new(root, "picture_bus", saved.picture_bus.dataToJson());
+        json_object_set_new(root, "cpu", saved.cpu.dataToJson());
+        json_object_set_new(root, "ppu", saved.ppu.dataToJson());
+        auto snapshot = saved.apu;
+        json_t* audio = json_object();
+        json_object_set_new(audio, "apu", snapshot.dataToJson());
+        json_object_set_new(root, "apu", audio);
+        return root;
     }
 
     /// @brief Convert the object's state to a JSON object.
@@ -361,14 +430,34 @@ class Emulator {
     /// @brief Load the object's state from a JSON object.
     ///
     /// @param rootJ the JSON object containing the emulator data
-    /// @returns true if no errors occurred, false if the ROM path existed, but
-    /// points to an invalid or unsupported ROM file
+    /// @returns false for malformed memory or an unavailable or unsupported ROM
     ///
     bool dataFromJson(json_t* rootJ) {
         ++cartridge_generation;
-        json_t* fetch = json_object_get(json_object_get(rootJ, "ppu"), "chr_latch_fetches");
+        json_t* video = json_object_get(rootJ, "ppu");
+        json_t* picture = json_object_get(rootJ, "picture_bus");
+        json_t* audio = json_object_get(json_object_get(rootJ, "apu"), "apu");
+        if (!valid_memory(json_object_get(rootJ, "bus"), "ram", 0x800) ||
+            !valid_memory(picture, "palette", 32) ||
+            !valid_memory(video, "sprite_memory", 256) ||
+            !valid_memory(audio, "w40xx", 20) ||
+            !valid_index(video, "pipeline_state", 3) ||
+            !valid_index(video, "scanline", FRAME_END_SCANLINE) ||
+            !valid_index(video, "cycles", SCANLINE_CYCLE_LENGTH) ||
+            !valid_index(video, "fine_x_scroll", 7) ||
+            !valid_index(video, "background_page", 1) ||
+            !valid_index(video, "sprite_page", 1)) return false;
+        json_t* sprites = json_object_get(video, "scanline_sprites");
+        std::string indices;
+        if (sprites && (!decode_memory(sprites, 8, indices) ||
+            !std::all_of(indices.begin(), indices.end(), [](unsigned char i) { return i < 64; })))
+            return false;
+        if (json_integer_value(json_object_get(video, "pipeline_state")) == 1 &&
+            json_integer_value(json_object_get(video, "scanline")) >= VISIBLE_SCANLINES)
+            return false;
+        json_t* fetch = json_object_get(video, "chr_latch_fetches");
         if (fetch && !PPU::is_valid_latch_fetch_state(fetch)) return false;
-        json_t* irq_fetches = json_object_get(json_object_get(rootJ, "ppu"), "irq_sprite_addresses");
+        json_t* irq_fetches = json_object_get(video, "irq_sprite_addresses");
         if (irq_fetches && !PPU::is_valid_irq_fetch_state(irq_fetches)) return false;
         // load cartridge
         {
@@ -381,12 +470,20 @@ class Emulator {
             // state to load, return
             if (!rom_path_data) return true;
             // make sure the ROM file still exists and is still valid
+            if (!json_is_string(rom_path_data) ||
+                json_string_length(rom_path_data) != std::strlen(json_string_value(rom_path_data)))
+                return false;
             auto rom_path_string = json_string_value(rom_path_data);
             if (!ROM::is_valid_rom(rom_path_string)) return false;
             // load the game into the machine before loading the cartridge
             // data (because cartridge may be nullptr)
-            if (!load_game(rom_path_string, json_data)) return false;
+            std::unique_ptr<Cartridge> game(prepare_game(rom_path_string, json_data));
+            if (!game || !valid_memory(picture, "ram",
+                game->get_mapper()->getNameTableMirroring() == FOUR_SCREEN ? 0x1000 : 0x800))
+                return false;
+            delete install_game(game.release());
             cartridge->dataFromJson(json_data);
+            picture_bus.update_mirroring();
         }
         // load controllers[0]
         {
@@ -407,11 +504,6 @@ class Emulator {
         {
             json_t* json_data = json_object_get(rootJ, "picture_bus");
             if (json_data) picture_bus.dataFromJson(json_data);
-            // New mappers own mirroring; ignore stale bus-derived state.
-            if (cartridge && (cartridge->get_mapper_number() == 4 ||
-                              cartridge->get_mapper_number() == 7 ||
-                              cartridge->get_mapper_number() == 9))
-                picture_bus.update_mirroring();
         }
         // load cpu
         {

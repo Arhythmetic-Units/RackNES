@@ -72,6 +72,13 @@ class MapperAxROM : public ROM::Mapper {
     /// A standalone mapper copy borrows the same ROM; cartridge copies rebind.
     MapperAxROM* clone() override { return new MapperAxROM(*this); }
 
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperAxROM&>(source);
+        extended_ram = other.extended_ram;
+        bank_select = other.bank_select;
+        character_ram = other.character_ram;
+    }
+
     NameTableMirroring getNameTableMirroring() const override {
         return bank_select & 0x10 ? ONE_SCREEN_HIGHER : ONE_SCREEN_LOWER;
     }
