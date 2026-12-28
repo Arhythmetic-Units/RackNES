@@ -187,6 +187,42 @@ static void capture(ModuleWidget* widget, const std::string& filename) {
     std::cout << filename << " pixelRatio=" << ratio << " GL=OK\n";
 }
 
+/// Exercise real engine adjacency and buffer flips with the original demo ROM.
+/// Select a map only to test readiness. No rows are assigned to the demo.
+static void check_links(RackNES* nes, ModuleWidget* panel, const std::string& directory) {
+    auto* input = modelInputGenie->createModule();
+    auto* output = modelOutputGenie->createModule();
+    auto* engine = APP->engine;
+    input->id = 2;
+    output->id = 3;
+    engine->addModule(input);
+    engine->addModule(output);
+    std::unique_ptr<ModuleWidget> left(modelInputGenie->createModuleWidget(input));
+    std::unique_ptr<ModuleWidget> right(modelOutputGenie->createModuleWidget(output));
+    input->rightExpander.moduleId = nes->id;
+    nes->leftExpander.moduleId = input->id;
+    nes->rightExpander.moduleId = output->id;
+    output->leftExpander.moduleId = nes->id;
+    json_t* map = json_pack("{s:i}", "Game", 0);
+    input->dataFromJson(map);
+    json_decref(map);
+    engine->stepBlock(4);
+    if (!nes->lights[RackNES::INPUT_LINK + 1].getBrightness() ||
+        !nes->lights[RackNES::OUTPUT_LINK].getBrightness() ||
+        !input->lights[1].getBrightness() || !output->lights[0].getBrightness())
+        throw std::runtime_error("Genie link lights disagree across seam");
+    capture(left.get(), directory + "/Linked-Input.ppm");
+    capture(panel, directory + "/Linked-RackNES.ppm");
+    capture(right.get(), directory + "/Linked-Output.ppm");
+    nes->leftExpander.moduleId = nes->rightExpander.moduleId = -1;
+    input->rightExpander.moduleId = output->leftExpander.moduleId = -1;
+    engine->stepBlock(4);
+    for (auto* module : {input, static_cast<Module*>(nes), output})
+        for (auto& light : module->lights)
+            if (light.getBrightness()) throw std::runtime_error("Genie light stayed on after separation");
+    std::cout << "Genie connection, readiness and separation passed\n";
+}
+
 /// Find the production selector by its displayed assignment, not its layout.
 static LedDisplayChoice* find_choice(Widget* widget, const std::string& text) {
     if (auto choice = dynamic_cast<LedDisplayChoice*>(widget))
@@ -305,8 +341,10 @@ int main(int argc, char** argv) {
                 capture(widget.get(), std::string(argv[3]) + "/" + file + "-" + theme + ".ppm");
                 check_panel_theme(widget.get(), name);
             }
-            if (is_nes) check_keyboard_focus(static_cast<RackNESWidget*>(widget.get()));
-            else if (model == modelInputGenie) capture_genie_help(widget.get(), argv[3]);
+            if (is_nes) {
+                check_keyboard_focus(static_cast<RackNESWidget*>(widget.get()));
+                check_links(static_cast<RackNES*>(module), widget.get(), argv[3]);
+            } else if (model == modelInputGenie) capture_genie_help(widget.get(), argv[3]);
             settings::preferDarkPanels = true;
             std::unique_ptr<ModuleWidget> preview(model->createModuleWidget(nullptr));
             check_panel_theme(preview.get(), name);

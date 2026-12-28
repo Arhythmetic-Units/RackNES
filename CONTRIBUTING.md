@@ -119,11 +119,13 @@ with existing patches. Game IDs and memory-location indices are serialized;
 reordering the maps can silently change a restored patch's behavior.
 
 Preserve the CV Genie adjacency and message contract: Input Genie sits directly
-to RackNES's right and sends eight address/value pairs through Rack's expander
+to RackNES's left and sends eight address/value pairs through Rack's expander
 buffers. Address zero denotes an empty message. Review producer/consumer
 ownership, message flips, memory bounds, and disconnected inputs together.
 
-Output Genie sits directly to the left. Each receiver owns two buffers.
+Output Genie sits directly to the right. Each receiver owns two buffers.
+Both sides tag requests and replies with the sender ID and host frame.
+Map selection and ROM availability drive the paired arrow lights.
 RackNES consumes eight requested addresses and replies with addresses and
 bytes after input writes, before Hang and emulation. Each direction takes one
 host sample. Output Genie checks the source ID, frame and address before
@@ -377,8 +379,8 @@ new version and full commit hash in the plugin's permanent thread,
 maintainers reopen it. Do not open a duplicate issue or submit a branch name
 instead of a commit. Review the current [manifest requirements][vcv-manifest]
 and [plugin guidelines][vcv-guidelines] before submission. Preserve the plugin
-slug `KautenjaDSP-RackNES` and module slugs `RackNES` and `InputGenie` across
-branding changes.
+slug `KautenjaDSP-RackNES` and module slugs `RackNES`, `InputGenie` and
+`OutputGenie` across branding changes.
 
 After pushing the final release commit, obtain its identifiers with:
 

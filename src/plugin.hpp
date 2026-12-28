@@ -29,15 +29,20 @@ extern Model *modelRackNES;
 extern Model *modelInputGenie;
 extern Model *modelOutputGenie;
 
-/// Output Genie sends addresses to RackNES. Zero means no request or reply.
-struct GenieReadRequest {
-    uint16_t address[8] = {};
-};
-
-/// RackNES echoes the sampled addresses so reassigned rows reject old data.
-struct GenieReadReply {
+/// Both Genies send eight address/value pairs. Reads use only the address.
+/// Source and frame prevent replay after a move or bypass.
+struct GenieRequest {
+    uint16_t pairs[16] = {};
     int64_t source = -1;
     int64_t frame = -1;
+    bool selected = false;
+};
+
+/// RackNES echoes link status and, for reads, the sampled addresses and bytes.
+struct GenieReply {
+    int64_t source = -1;
+    int64_t frame = -1;
+    bool ready = false;
     uint16_t address[8] = {};
     uint8_t value[8] = {};
 };

@@ -45,6 +45,7 @@ struct CVGenie : Module {
         NUM_OUTPUTS
     };
     enum LightIds {
+        ENUMS(LINK, 2),
         NUM_LIGHTS
     };
 
@@ -70,7 +71,7 @@ struct CVGenie : Module {
     std::atomic<SelectionRequest> requestedElement[8];
 
     /// Rack flips replies into this module's consumer buffer between samples.
-    GenieReadReply replies[2];
+    GenieReply replies[2];
     std::atomic<bool> triggerOnChange[8];
 
     /// A negative byte establishes a fresh baseline on the next valid reply.
@@ -119,9 +120,10 @@ struct CVGenie : Module {
         config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
         for (int row = 0; row < INPUTS; row++)
             configInput<RowPortInfo>(INPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
+        auto& side = INPUTS ? rightExpander : leftExpander;
+        side.producerMessage = &replies[0];
+        side.consumerMessage = &replies[1];
         if (OUTPUTS) {
-            rightExpander.producerMessage = &replies[0];
-            rightExpander.consumerMessage = &replies[1];
             for (int row = 0; row < OUTPUTS; row++)
                 configOutput<RowPortInfo>(OUTPUT_MEMVAL + row, string::f("Row %d CV", row + 1));
         }
@@ -203,36 +205,47 @@ struct CVGenie : Module {
         return clamp(10.f * (value - parameter.minimum) / span, 0.f, 10.f);
     }
 
-    /// Send eight requests and consume only the previous sample's matching reply.
-    void processOutputs(const ProcessArgs& args) {
-        auto* parent = rightExpander.module;
-        auto* request = parent && parent->model == modelRackNES && !parent->isBypassed()
-            ? static_cast<GenieReadRequest*>(parent->leftExpander.producerMessage) : nullptr;
-        const auto* reply = static_cast<const GenieReadReply*>(rightExpander.consumerMessage);
-        const bool fresh = request && reply && reply->source == parent->id &&
-            reply->frame == args.frame - 1;
+    /// Exchange a request and reply without reading another module's live state.
+    void process(const ProcessArgs& args) final {
+        processSelections();
+        auto& side = INPUTS ? rightExpander : leftExpander;
+        auto* parent = side.module;
+        const bool connected = parent && parent->model == modelRackNES && !parent->isBypassed();
+        const auto* reply = static_cast<const GenieReply*>(side.consumerMessage);
+        const bool ready = connected && reply->source == parent->id &&
+            reply->frame == args.frame - 1 && reply->ready && gameMap.gameId.load() >= 0;
+        setGenieLink(&lights[LINK], connected, ready);
+        if (!connected) {
+            for (int row = 0; row < OUTPUTS; row++) {
+                changes[row] = {};
+                outputs[OUTPUT_MEMVAL + row].setVoltage(0.f);
+            }
+            return;
+        }
+        auto& receiver = INPUTS ? parent->leftExpander : parent->rightExpander;
+        auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
+        if (!request) return;
+        request->source = id;
+        request->frame = args.frame;
+        request->selected = gameMap.gameId.load() >= 0;
+        receiver.messageFlipRequested = true;
+        auto* message = request->pairs;
+        if (INPUTS) return processInputs(message);
         for (int row = 0; row < OUTPUTS; row++) {
             const auto* parameter = gameMap.getParameter(memLoc[row].load());
             const uint16_t address = parameter ? parameter->address : 0;
-            if (request) request->address[row] = address;
+            message[2 * row] = address;
             float voltage = 0.f;
-            if (fresh && address && reply->address[row] == address)
+            if (ready && address && reply->address[row] == address)
                 voltage = readVoltage(row, *parameter, reply->value[row], args.sampleTime);
             else
                 changes[row] = {};
             outputs[OUTPUT_MEMVAL + row].setVoltage(voltage);
         }
-        if (request) parent->leftExpander.messageFlipRequested = true;
     }
 
-    /// Process a sample, emitting at most one address/value pair per row.
-    void process(const ProcessArgs& args) final {
-        processSelections();
-        if (OUTPUTS) return processOutputs(args);
-        if (!leftExpander.module ||
-            leftExpander.module->model != modelRackNES) return;
-        auto* message = static_cast<uint16_t*>(leftExpander.module->rightExpander.producerMessage);
-        if (!message) return;
+    /// Produce at most one write per input row.
+    void processInputs(uint16_t* message) {
         for (int row = 0; row < 8; row++) {
             // Never replay a previous write when this sample has no event.
             message[2 * row] = 0;
@@ -258,7 +271,6 @@ struct CVGenie : Module {
             message[2 * row] = parameter->address;
             message[2 * row + 1] = value;
         }
-        leftExpander.module->rightExpander.messageFlipRequested = true;
     }
 
     /// Convert the module's state to a JSON object.
@@ -529,16 +541,47 @@ struct GenieOutputPort : PJ301MPort {
     }
 };
 
-/// Both directions use the same panel artwork and selector positions.
+/// Pixel lettering between the map display and the first assignment.
+struct GenieLabel : widget::TransparentWidget {
+    bool input = false;
+
+    void draw(const DrawArgs& args) override {
+        auto vg = args.vg;
+        const NVGcolor ink = settings::preferDarkPanels ? nvgRGB(236, 236, 236) : nvgRGB(24, 24, 24);
+        // Seven rows of five pixels for I, N, P, U, T and O.
+        static const uint8_t glyphs[][7] = {
+            {31, 4, 4, 4, 4, 4, 31}, {17, 25, 25, 21, 19, 19, 17},
+            {30, 17, 17, 30, 16, 16, 16}, {17, 17, 17, 17, 17, 17, 14},
+            {31, 4, 4, 4, 4, 4, 4}, {14, 17, 17, 17, 17, 17, 14}
+        };
+        static const int in[] = {0, 1, 2, 3, 4};
+        static const int out[] = {5, 3, 4, 2, 3, 4};
+        const int count = input ? 5 : 6;
+        const float start = input ? 74.f : 70.f;
+        nvgBeginPath(vg);
+        nvgRect(vg, 11, 3, start - 16, 1);
+        nvgRect(vg, 185 - start, 3, start - 16, 1);
+        for (int i = 0; i < count; i++) {
+            const auto* glyph = glyphs[input ? in[i] : out[i]];
+            for (int y = 0; y < 7; y++)
+                for (int x = 0; x < 5; x++)
+                    if (glyph[y] & (16 >> x)) nvgRect(vg, start + 7 * i + x, y, 1, 1);
+        }
+        nvgFillColor(vg, ink);
+        nvgFill(vg);
+    }
+};
+
+/// Mirror the rows so both banks of cables sit outside the displays.
 template <class TModule>
 struct GenieWidget : ThemedWidget {
     template <int ROW>
     void addRow(TModule* module, float y) {
-        auto* selector = createWidget<GenieMemorySelectorWidget<TModule, ROW>>(Vec(66.5895, y));
+        auto* selector = createWidget<GenieMemorySelectorWidget<TModule, ROW>>(Vec(TModule::NUM_OUTPUTS ? 13.f : 66.5895f, y));
         selector->box.size = mm2px(Vec(34.f, 7.809f));
         selector->setModule(module);
         addChild(selector);
-        const Vec pos(14.007, ROW == 0 ? 57.397 : y);
+        const Vec pos(TModule::NUM_OUTPUTS ? 142.f : 14.007f, ROW == 0 ? 57.397 : y);
         if (TModule::NUM_OUTPUTS)
             addOutput(createOutput<GenieOutputPort>(pos, module, TModule::OUTPUT_MEMVAL + ROW));
         else
@@ -555,6 +598,12 @@ struct GenieWidget : ThemedWidget {
         game->box.size = mm2px(Vec(55.f, 7.809f));
         game->setModule(module);
         addChild(game);
+        auto* label = createWidget<GenieLabel>(Vec(0, 48));
+        label->box.size = Vec(180, 7);
+        label->input = TModule::NUM_INPUTS != 0;
+        addChild(label);
+        const float edge = TModule::NUM_INPUTS ? 171.5f : 0.5f;
+        addChild(createLight<GenieLink>(Vec(edge, 46.5f), module, TModule::LINK));
         addRow<0>(module, 58.397);
         addRow<1>(module, 96.842);
         addRow<2>(module, 135.283);

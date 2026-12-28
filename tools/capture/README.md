@@ -57,6 +57,11 @@ live renderer; this is not a full OS graphics-context replacement test.
 Additional Genie captures show a long assignment's hover help and its menu.
 These use a saved Mario map selection without running a commercial ROM.
 
+The separate `Linked-*.ppm` captures exercise both links in the Rack engine.
+The input has a map selected and the output has none, so their paired arrows
+should be green and amber respectively. All rows stay unassigned. The harness
+checks that separating the modules turns off both pairs.
+
 On macOS, a sandbox without desktop access can prevent GLFW from initializing
 or stall in the OS window service; run the capture in a normal desktop terminal
 or permit desktop access. A successful inspector run is not an interactive
