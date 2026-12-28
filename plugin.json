@@ -5,7 +5,7 @@
   "license": "GPL-3.0-or-later",
   "name": "RackNES",
   "brand": "ArhythmeticUnits",
-  "description": "A Nintendo Entertainment System emulator with keyboard and CV control, plus the CV Genie expander",
+  "description": "A Nintendo Entertainment System emulator with keyboard and CV control, plus CV Genie input and output expanders",
   "author": "Christian Kauten",
   "authorEmail": "arhythmetic.units@gmail.com",
   "authorUrl": "https://github.com/Kautenja",
@@ -32,6 +32,17 @@
       "name": "CV Genie (Input)",
       "description": "Control game memory in RackNES with eight assignable CV inputs.",
       "keywords": "NES Nintendo Game Genie cheat code memory CV",
+      "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/CVGenie.pdf",
+      "hidden": false,
+      "tags": [
+        "Expander"
+      ]
+    },
+    {
+      "slug": "OutputGenie",
+      "name": "CV Genie (Output)",
+      "description": "Read game memory as eight CV, gate or change-trigger outputs",
+      "keywords": "NES Nintendo Famicom game memory CV gate trigger",
       "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/CVGenie.pdf",
       "hidden": false,
       "tags": [

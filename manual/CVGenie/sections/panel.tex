@@ -1,4 +1,4 @@
-\manualchapter{Panel and placement}{sec:panel}
+\manualchapter{Input panel and placement}{sec:panel}
 \begin{minipage}[t]{.37\textwidth}
 \vspace{0pt}\resizebox{\textwidth}{!}{\input{figures/panel-layout.tex}}
 \end{minipage}\hfill
@@ -25,10 +25,9 @@ Use external CV utilities to scale and offset a source. Leave unused rows
 Unassigned. The eight rows are equivalent; the top is row 1, the bottom row 8.
 \end{minipage}
 
-\subsection{One adjacent expander}
-Only the Genie touching RackNES's right edge communicates with it. A Genie
-to the left, on another rack row, or behind a second Genie has no direct
-connection. There is no cable for the expander link and no link-status light.
+\subsection{Input placement}
+Only the Input Genie touching RackNES's right edge can write.
+Leave the left edge free for Output Genie. Chaining more Genies has no effect. There is no cable for the expander link and no link-status light.
 The module has eight monophonic inputs; each reads only the first channel
 of a polyphonic cable.
 

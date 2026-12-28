@@ -28,8 +28,9 @@ make -C tools/capture screenshots RACK_DIR=/absolute/path/to/Rack-SDK PYTHON=/ab
 Use the same SDK/architecture for every build. Remove the ignored
 `tools/capture/.build/` directory before changing SDK or compiler flags.
 The target compiles the harness, generates the original ROM, renders both
-light and dark themes, and losslessly crops the light captures to the two
-tracked `manual/*/img/Panel.png` assets. Inspect both PNGs before committing.
+light and dark themes, and losslessly crops the light captures to the
+tracked `manual/*/img/Panel.png` and `manual/CVGenie/img/Output.png` assets.
+Inspect all three PNGs before committing.
 `make -C tools/capture capture` renders without overwriting tracked PNGs.
 
 Captures use an 800 by 420 logical-pixel canvas, with a module at (10, 20).

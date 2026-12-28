@@ -13,6 +13,10 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 //
 
+#ifndef RACKNES_PLUGIN_HPP
+#define RACKNES_PLUGIN_HPP
+
+#include <cstdint>
 #include "rack.hpp"
 
 using namespace rack;
@@ -23,4 +27,19 @@ extern Plugin* plugin_instance;
 /// the global instance of the RackNES model
 extern Model *modelRackNES;
 extern Model *modelInputGenie;
-//extern Model *modelOutputGenie;
+extern Model *modelOutputGenie;
+
+/// Output Genie sends addresses to RackNES. Zero means no request or reply.
+struct GenieReadRequest {
+    uint16_t address[8] = {};
+};
+
+/// RackNES echoes the sampled addresses so reassigned rows reject old data.
+struct GenieReadReply {
+    int64_t source = -1;
+    int64_t frame = -1;
+    uint16_t address[8] = {};
+    uint8_t value[8] = {};
+};
+
+#endif  // RACKNES_PLUGIN_HPP

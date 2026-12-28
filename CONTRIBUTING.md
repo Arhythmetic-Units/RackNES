@@ -89,8 +89,7 @@ runtime search paths and sanitizer limitations.
 
 -   `src/plugin.cpp` and `src/plugin.hpp`: plugin initialization and model
     registration. The plugin slug is `KautenjaDSP-RackNES`; the registered
-    module slugs are `RackNES` and `InputGenie`. Output Genie code is
-    unfinished and is not registered as a module.
+    module slugs are `RackNES`, `InputGenie`, and `OutputGenie`.
 -   `src/RackNES.cpp`: controls, audio processing, emulator ownership,
     save/restore, patch JSON, expander consumption, and panel integration.
 -   `src/CVGenie.cpp` and `src/GameMaps.hpp`: expander processing, game-specific
@@ -123,6 +122,12 @@ Preserve the CV Genie adjacency and message contract: Input Genie sits directly
 to RackNES's right and sends eight address/value pairs through Rack's expander
 buffers. Address zero denotes an empty message. Review producer/consumer
 ownership, message flips, memory bounds, and disconnected inputs together.
+
+Output Genie sits directly to the left. Each receiver owns two buffers.
+RackNES consumes eight requested addresses and replies with addresses and
+bytes after input writes, before Hang and emulation. Each direction takes one
+host sample. Output Genie checks the source ID, frame and address before
+using a reply. Zero addresses mark inactive rows.
 
 ### Processing And Ownership
 
@@ -291,7 +296,7 @@ make -C manual
 
 The capture tool uses production widgets and an original branded mapper-0 ROM.
 It requires a native desktop session and the dependencies listed in its guide.
-Inspect both themes and the two cropped light-theme PNGs before committing.
+Inspect both themes and the three cropped light-theme PNGs before committing.
 The static silent ROM verifies display capture, not audio or gameplay.
 Preserve existing screenshots and report an unverified refresh if native
 rendering is unavailable; do not substitute a mockup.

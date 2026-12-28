@@ -15,8 +15,7 @@
 #include "../src/RackNES.cpp"
 
 Plugin* plugin_instance = nullptr;
-static Model inputGenieModel;
-Model* modelInputGenie = &inputGenieModel;
+#include "../src/CVGenie.cpp"
 
 /// Drive the UI worker to completion before the next engine boundary.
 static void load_rom(RackNES& module, const std::string& path) {
@@ -32,6 +31,116 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "sram.hpp"
 #include "ntsc.hpp"
 #include "accuracy.hpp"
+
+/// Exercise both production expanders with Rack's end-of-sample buffer flips.
+static void check_output_genie() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    nes->model = modelRackNES;
+    nes->id = 123;
+    InputGenie input;
+    OutputGenie output;
+    input.model = modelInputGenie;
+    output.model = modelOutputGenie;
+    nes->leftExpander.module = &output;
+    output.rightExpander.module = nes.get();
+    nes->rightExpander.module = &input;
+    input.leftExpander.module = nes.get();
+    input.selectGame(PLUMBER);
+    output.triggerOnChange[7].store(true);
+    json_t* unassigned = output.dataToJson();
+    output.dataFromJson(unassigned);
+    json_decref(unassigned);
+    assert(output.triggerOnChange[7].load());
+    output.selectGame(PLUMBER);
+    assert(output.inputs.empty() && output.outputs.size() == 8);
+    for (int row = 0; row < 8; row++) {
+        output.selectElement(row, 0);  // Player State, 0 to 12
+        output.outputs[row].channels = 1;
+    }
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000.f;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto flip = [](Module::Expander& side) {
+        assert(side.messageFlipRequested);
+        std::swap(side.producerMessage, side.consumerMessage);
+        side.messageFlipRequested = false;
+    };
+    auto step = [&]() {
+        input.process(args);
+        nes->processExpanders(args.frame);
+        output.process(args);
+        flip(nes->leftExpander);
+        flip(nes->rightExpander);
+        flip(output.rightExpander);
+        ++args.frame;
+    };
+    auto volts = [&](int row) { return output.outputs[row].getVoltage(); };
+    for (int i = 0; i < 3; ++i) step();
+    assert(volts(0) == 0.f && volts(7) == 0.f);
+
+    const char* path = ".build/output-genie.nes";
+    sram_write_fixture(path, sram_image(2));
+    load_rom(*nes, path);
+    auto* ram = nes->emulator.get_memory_buffer();
+    ram[0x0e] = 6;
+    step();
+    assert(volts(0) == 0.f);
+    step();
+    for (int row = 0; row < 7; row++) assert(volts(row) == 5.f);
+    assert(volts(7) == 0.f && ram[0x0e] == 6);
+    input.selectElement(0, 0);
+    input.inputs[0].channels = 1;
+    input.inputs[0].setVoltage(10.f);
+    step();
+    step();
+    assert(ram[0x0e] == 12 && volts(0) == 5.f);
+    step();
+    assert(volts(0) == 10.f && volts(7) == 10.f);
+    for (int i = 0; i < 50; ++i) step();
+    assert(volts(7) == 0.f);
+    input.inputs[0].channels = 0;
+    step();
+    ram[0x0e] = 255;
+    step();
+    step();
+    assert(volts(0) == 10.f && volts(7) == 10.f);
+
+    json_t* saved = output.dataToJson();
+    output.onReset();
+    assert(!output.triggerOnChange[7].load());
+    output.dataFromJson(saved);
+    json_decref(saved);
+    step();
+    assert(output.triggerOnChange[7].load() && volts(7) == 0.f);
+    assert(volts(0) == 10.f);
+    output.selectGame(TUNIC);
+    output.selectElement(0, 23);  // Descending toggle, 128 to 1
+    ram[0x619] = 1;
+    step();
+    assert(volts(0) == 0.f && volts(1) == 0.f);
+    step();
+    step();
+    assert(volts(0) == 10.f);
+    ram[0x619] = 128;
+    step();
+    step();
+    assert(volts(0) == 0.f);
+    ram[0x619] = 1;
+    step();
+    step();
+    assert(volts(0) == 10.f);
+    output.rightExpander.module = nullptr;
+    output.process(args);
+    assert(volts(0) == 0.f);
+
+    auto* request = static_cast<GenieReadRequest*>(nes->leftExpander.consumerMessage);
+    request->address[0] = 0x800;
+    request->address[1] = 0xffff;
+    request->address[2] = 0x7ff;
+    nes->processExpanders(args.frame);
+    auto* reply = static_cast<GenieReadReply*>(output.rightExpander.producerMessage);
+    assert(!reply->address[0] && !reply->address[1] && reply->address[2] == 0x7ff);
+}
 
 /// Exercise the UI/engine boundary with an original looping test cartridge.
 static void check_live_state() {
@@ -765,6 +874,7 @@ int main(int argc, char** argv) {
     context.event = new widget::EventState;
     contextSet(&context);
     check_keyboard();
+    check_output_genie();
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {
@@ -836,7 +946,7 @@ int main(int argc, char** argv) {
         message[7] = 7;
         message[8] = 0x0046;
         message[9] = 1;  // A later row wins when addresses coincide.
-        module->processExpanders();
+        module->processExpanders(0);
         assert(ram[0x46] == 1 && ram[0x7FF] == 255);
         for (int row = 0; row < 8; row++) assert(message[2 * row] == 0);
         module.reset();

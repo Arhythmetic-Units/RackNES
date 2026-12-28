@@ -1,14 +1,10 @@
 \manualchapter{Overview and first patch}{sec:quick-start}
-CV Genie writes control voltages into game memory in RackNES. Eight input
-rows each target one named element from a built-in game map. Depending on
-the element, voltage continuously sets a byte value or a trigger toggles a
-choice between two values.
+Place \textbf{CV Genie (Output)} on the left of RackNES to turn game
+variables into voltages. Place \textbf{CV Genie (Input)} on the right to
+write voltages into the game. Either works alone or both can run together.
+Each has eight rows and its own game selector. Both use named elements.
 
-In the module browser, choose \textbf{CV Genie (Input)}. This version
-provides the input expander only. It does not output game-memory voltages,
-accept typed Game Genie codes, or offer an arbitrary-address editor.
-
-\subsection{Start here}
+\subsection{Start with CV Genie (Input)}
 \begin{enumerate}
 \item Load and start a supported game in RackNES. See
 \hyperref[sec:maps]{Supported games} for the built-in game list.

@@ -14,7 +14,7 @@ def main():
     args = parser.parse_args()
     # Capture each widget in an 800 x 420 canvas at (10, 20), without scaling.
     images = []
-    for module, width in [('RackNES', 570), ('CVGenie', 180)]:
+    for module, width in [('RackNES', 570), ('CVGenie', 180), ('OutputGenie', 180)]:
         with Image.open(args.capture_dir / f'{module}-Light.ppm') as source:
             ratio, remainder = divmod(source.width, 800)
             if (source.format != 'PPM' or source.mode != 'RGB' or ratio < 1
@@ -24,6 +24,8 @@ def main():
             images.append((module, source.crop(bounds)))
     for module, image in images:
         destination = args.manual_dir / module / 'img' / 'Panel.png'
+        if module == 'OutputGenie':
+            destination = args.manual_dir / 'CVGenie' / 'img' / 'Output.png'
         image.save(destination)
         print(f'Saved {destination}: {image.width} x {image.height}')
 

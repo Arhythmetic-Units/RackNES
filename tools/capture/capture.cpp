@@ -275,6 +275,7 @@ int main(int argc, char** argv) {
     plugin.slug = "KautenjaDSP-RackNES";
     plugin.addModel(modelRackNES);
     plugin.addModel(modelInputGenie);
+    plugin.addModel(modelOutputGenie);
     plugin_instance = &plugin;
     if (!glfwInit()) {
         std::cerr << "Capture requires an active graphical desktop and OpenGL\n";
@@ -284,7 +285,7 @@ int main(int argc, char** argv) {
     try {
         capture_host::open_window(context);
         check_display_lifecycle();
-        for (auto model : {modelRackNES, modelInputGenie}) {
+        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie}) {
             auto module = model->createModule();
             module->id = 1;
             context.engine->addModule(module);
@@ -293,6 +294,7 @@ int main(int argc, char** argv) {
             std::unique_ptr<ModuleWidget> widget(model->createModuleWidget(module));
             const bool is_nes = model == modelRackNES;
             const std::string name = is_nes ? "RackNES" : "CVGenie";
+            const std::string file = model == modelOutputGenie ? "OutputGenie" : name;
             check_panel_theme(widget.get(), name);
             if (widget->box.size != Vec(is_nes ? 570.f : 180.f, 380.f))
                 throw std::runtime_error("Module geometry changed; update crop and wireframe");
@@ -300,23 +302,23 @@ int main(int argc, char** argv) {
                 std::string(argv[3]) + "/arhythmetic-units.nes");
             for (const std::string theme : {"Light", "Dark", "Light"}) {
                 settings::preferDarkPanels = theme == "Dark";
-                capture(widget.get(), std::string(argv[3]) + "/" + name + "-" + theme + ".ppm");
+                capture(widget.get(), std::string(argv[3]) + "/" + file + "-" + theme + ".ppm");
                 check_panel_theme(widget.get(), name);
             }
             if (is_nes) check_keyboard_focus(static_cast<RackNESWidget*>(widget.get()));
-            else capture_genie_help(widget.get(), argv[3]);
+            else if (model == modelInputGenie) capture_genie_help(widget.get(), argv[3]);
             settings::preferDarkPanels = true;
             std::unique_ptr<ModuleWidget> preview(model->createModuleWidget(nullptr));
             check_panel_theme(preview.get(), name);
             for (const std::string theme : {"Light", "Dark", "Light"}) {
                 settings::preferDarkPanels = theme == "Dark";
-                capture(preview.get(), std::string(argv[3]) + "/" + name
+                capture(preview.get(), std::string(argv[3]) + "/" + file
                     + "-Preview-" + theme + ".ppm");
                 check_panel_theme(preview.get(), name);
                 widget->step();
                 check_panel_theme(widget.get(), name);
             }
-            std::cout << name << " live and preview panel theme checks passed\n";
+            std::cout << file << " live and preview panel theme checks passed\n";
         }
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

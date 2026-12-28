@@ -234,7 +234,8 @@ struct RackNES : Module {
     /// a clock divider for running CV acquisition slower than audio rate
     dsp::ClockDivider cvDivider;
 
-    /// messages from CV Genie expander
+    /// Read requests from Output Genie and writes from Input Genie.
+    GenieReadRequest leftMessages[2];
     uint16_t rightMessages[2][8][2] = {};
 
     /// Initialize a new Nintendo Entertainment System (NES) module.
@@ -310,6 +311,8 @@ struct RackNES : Module {
         emulator.set_clock_rate(768000);
         emulator.set_sample_rate(APP->engine->getSampleRate());
         // initialize expander messages
+        leftExpander.producerMessage = &leftMessages[0];
+        leftExpander.consumerMessage = &leftMessages[1];
         rightExpander.producerMessage = rightMessages[0];
         rightExpander.consumerMessage = rightMessages[1];
     }
@@ -492,7 +495,7 @@ struct RackNES : Module {
     }
 
     /// Process messages to/from expander modules.
-    void processExpanders() {
+    void processExpanders(int64_t frame) {
         if (rightExpander.module) {  // an expander exists to the right
             // check if the expander is an Input Genie
             if (rightExpander.module->model == modelInputGenie) {
@@ -508,18 +511,26 @@ struct RackNES : Module {
                     message[i] = 0;
                 }
             }
-            /// TODO: Output Genie
-            /* // check if the expander is an Output Genie
-            else if (rightExpander.module->model == modelOutputGenie) {
-                // get producer message from RackNES in order to fill it and flip it into a consumer message for RackNES
-                uint16_t *message = (uint16_t*) rightExpander.module->leftExpander.producerMessage;
-                // iterate over all of the Output Genie's memory location selectors
-                for (int i = 0; i < 8; i++) {
-                    // check if the selector has been assigned
-
-                }
-            } */
         }
+
+        // Sample after Input Genie writes and before Hang or CPU stepping.
+        auto* reader = leftExpander.module;
+        if (!reader || reader->model != modelOutputGenie) return;
+        auto& receiver = reader->rightExpander;
+        auto* reply = static_cast<GenieReadReply*>(receiver.producerMessage);
+        if (!reply) return;
+        auto* request = static_cast<GenieReadRequest*>(leftExpander.consumerMessage);
+        const auto* ram = emulator.has_game() ? emulator.get_memory_buffer() : nullptr;
+        reply->source = id;
+        reply->frame = frame;
+        for (int row = 0; row < 8; row++) {
+            const uint16_t address = request->address[row];
+            request->address[row] = 0;
+            const bool valid = ram && address > 0 && address < 0x800;
+            reply->address[row] = valid ? address : 0;
+            reply->value[row] = valid ? ram[address] : 0;
+        }
+        receiver.messageFlipRequested = true;
     }
 
     /// Process a sample.
@@ -529,7 +540,7 @@ struct RackNES : Module {
         if (cvDivider.process())
             processCV();
         // process expanders at every sample step
-        processExpanders();
+        processExpanders(args.frame);
 
         sram->process(emulator);
 
