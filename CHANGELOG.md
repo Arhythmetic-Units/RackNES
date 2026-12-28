@@ -215,3 +215,5 @@
     replacing the running game. Reject truncated images, trainers and
     unsupported extended NES 2.0 ROM size encodings. Failed loads preserve
     the current game and SAVE slot.
+-   Fix compiler warnings in the panel widgets and APU period table. Use the
+    macOS 11 deployment target for Apple Silicon builds with older Rack SDKs.

@@ -436,18 +436,18 @@ struct GenieGameSelectorWidget : LedDisplay {
     }
 };
 
-/// The basename for the RackNES panel files.
+/// The panel path shared by both Genie widgets.
 const char BASENAME[] = "res/CVGenie";
 
 /// The widget structure that lays out the panel of an Input Genie and the UI menus.
-struct InputGenieWidget : ThemedWidget<BASENAME> {
+struct InputGenieWidget : ThemedWidget {
     typedef CVGenie<8, 0> TInputGenie;
 
     /// Create a new Input Genie widget for the given Input Genie module.
     ///
     /// @param module the module to create a widget for
     ///
-    explicit InputGenieWidget(TInputGenie* module) {
+    explicit InputGenieWidget(TInputGenie* module) : ThemedWidget(BASENAME) {
         setModule(module);
         // panel screws
         addChild(createWidget<ScrewSilver>(Vec(15, 0)));
@@ -507,14 +507,14 @@ struct InputGenieWidget : ThemedWidget<BASENAME> {
 Model* modelInputGenie = createModel<CVGenie<8, 0>, InputGenieWidget>("InputGenie");
 
 /// The widget structure that lays out the panel of an Output Genie and the UI menus.
-struct OutputGenieWidget : ThemedWidget<BASENAME> {
+struct OutputGenieWidget : ThemedWidget {
     typedef CVGenie<0, 8> TOutputGenie;
 
     /// Create a new Output Genie widget for the given Output Genie module.
     ///
     /// @param module the module to create a widget for
     ///
-    explicit OutputGenieWidget(TOutputGenie* module) {
+    explicit OutputGenieWidget(TOutputGenie* module) : ThemedWidget(BASENAME) {
         setModule(module);
         // panel screws
         addChild(createWidget<ScrewSilver>(Vec(15, 0)));

@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <vector>
 #include "../../src/RackNES.cpp"
+#include "host.hpp"
 
 Plugin* plugin_instance = nullptr;
 
@@ -151,7 +152,7 @@ static void capture(ModuleWidget* widget, const std::string& filename) {
         Widget::DrawArgs args = {};
         args.vg = vg;
         args.clipBox = Rect(Vec(0, 0), Vec(canvas_width, canvas_height));
-        APP->window->fbCount() = 0;
+        capture_host::begin_frame(*APP);
         nvgSave(vg);
         nvgTranslate(vg, 10.f, 20.f);
         widget->draw(args);
@@ -241,10 +242,7 @@ int main(int argc, char** argv) {
     }
     Context context;
     contextSet(&context);
-    context.engine = new engine::Engine;
-    context.engine->setSampleRate(48000.f);
-    context.event = new widget::EventState;
-    context.history = new history::State;
+    capture_host::initialize(context);
     asset::systemDir = argv[1];
     asset::userDir = std::string(argv[3]) + "/user";
     plugin::Plugin plugin;
@@ -259,11 +257,7 @@ int main(int argc, char** argv) {
     }
     int result = 0;
     try {
-        context.window = new window::Window;
-        glfwHideWindow(context.window->win);
-        glfwSetWindowSize(context.window->win, 800, 420);
-        settings::showTipsOnLaunch = false;
-        context.scene = new app::Scene;
+        capture_host::open_window(context);
         check_display_lifecycle();
         for (auto model : {modelRackNES, modelInputGenie}) {
             auto module = model->createModule();
@@ -302,10 +296,7 @@ int main(int argc, char** argv) {
         std::cerr << error.what() << '\n';
         result = 3;
     }
-    delete context.scene;
-    context.scene = nullptr;
-    delete context.window;
-    context.window = nullptr;
+    capture_host::close_window(context);
     glfwTerminate();
     contextSet(nullptr);
     return result;
