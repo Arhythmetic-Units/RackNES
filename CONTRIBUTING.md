@@ -141,7 +141,10 @@ host sample. Output Genie checks the source ID, frame and address before
 using a reply. Zero addresses mark inactive rows.
 
 Bit Bend sends a frame-tagged message directly to RackNES or through
-either Genie on its outer edge. Each hop costs one host sample. RackNES applies
+either Genie on its outer edge. Each hop costs one host sample.
+RackNES acknowledges the active side independently of map selection.
+The Genie relays that status to Bit Bend's receiving buffer so both
+outer lights show readiness for the same route. RackNES applies
 the bend or restore before Input Genie writes. The PPU selects immutable
 NTSC tables prepared at construction. Preserve the default composite path.
 

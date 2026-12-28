@@ -49,6 +49,7 @@ struct CVGenie : Module {
     };
     enum LightIds {
         ENUMS(LINK, 2),
+        ENUMS(BEND_LINK, 2),
         NUM_LIGHTS
     };
 
@@ -234,6 +235,10 @@ struct CVGenie : Module {
         processSelections();
         const bool ready = fresh && reply->ready && gameMap.gameId.load() >= 0;
         setGenieLink(&lights[LINK], connected, ready);
+        auto& outer = INPUTS ? leftExpander : rightExpander;
+        const bool bendReady = fresh && reply->bendReady;
+        const auto* bend = acknowledgeBend(outer, INPUTS, id, args.frame, bendReady);
+        setGenieLink(&lights[BEND_LINK], bend != nullptr, bendReady);
         if (!connected) {
             for (int row = 0; row < OUTPUTS; row++) {
                 changes[row] = {};
@@ -245,12 +250,9 @@ struct CVGenie : Module {
         auto* request = static_cast<GenieRequest*>(receiver.producerMessage);
         if (!request) return;
         // Relay independently of map selection, before either row path.
-        auto& outer = INPUTS ? leftExpander : rightExpander;
-        auto* neighbor = outer.module;
-        const auto& bend = static_cast<const GenieRequest*>(outer.consumerMessage)->bend;
         request->bend = {};
-        if (neighbor && neighbor->model == modelBitBend && bend.fresh(neighbor, args.frame)) {
-            request->bend = bend;
+        if (bend) {
+            request->bend = *bend;
             request->bend.source = id;
             request->bend.frame = args.frame;
         }
@@ -641,6 +643,10 @@ struct GenieWidget : ThemedWidget {
         addChild(label);
         const float edge = TModule::NUM_INPUTS ? 171.5f : 0.5f;
         addChild(createLight<GenieLink>(Vec(edge, 46.5f), module, TModule::LINK));
+        if (TModule::NUM_INPUTS)
+            addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, TModule::BEND_LINK));
+        else
+            addChild(createLight<ReverseLink>(Vec(171.5f, 46.5f), module, TModule::BEND_LINK));
         addRow<0>(module, 58.397);
         addRow<1>(module, 96.842);
         addRow<2>(module, 135.283);
