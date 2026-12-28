@@ -11,6 +11,10 @@ SOURCES += $(wildcard src/nes/ntsc/*.c)
 DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res
 DISTRIBUTABLES += demos/radio-1985/Radio1985.nes demos/radio-1985/main.s
 DISTRIBUTABLES += demos/radio-1985/build.py demos/radio-1985/cartridge.cfg demos/radio-1985/README.md
+DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBandit.nes
+DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBanditClassic.nes
+DISTRIBUTABLES += demos/breakbeat-bandit/main.s demos/breakbeat-bandit/build.py
+DISTRIBUTABLES += demos/breakbeat-bandit/cartridge.cfg demos/breakbeat-bandit/README.md
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes
 # Include the cartridge's corresponding source and shared graphics helpers.

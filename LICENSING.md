@@ -9,7 +9,8 @@ GitHub license detection. This layout does not change the license terms.
 ## Source Code
 
 RackNES source code in `src/`, the original cartridges and sources in
-`demos/orbit-16/`, `demos/radio-1985/` and `demos/trash-dash/`, the shared
+`demos/breakbeat-bandit/`, `demos/orbit-16/`, `demos/radio-1985/` and
+`demos/trash-dash/`, the shared
 build helpers in `demos/acid-arcade/` and `demos/hex-moth/`, and capture
 tooling in `tools/capture/` are
 licensed under the GNU General Public License, version 3 or (at your option)

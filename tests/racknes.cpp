@@ -157,6 +157,102 @@ static void check_synth_genies() {
         for (int i = 0; i < samples; ++i) sample();
     };
     auto send = [&](int row, float voltage) { input.inputs[row].setVoltage(voltage); };
+    load_rom(*nes, bundledROMs[3].path());
+    run(8000);
+    assert(input.gameMap.gameId == BREAKBEAT_BANDIT && output.gameMap.gameId == BREAKBEAT_BANDIT);
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, 0.f);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    send(0, 5.f);
+    send(1, 10.f);
+    send(2, 10.f);
+    send(3, 10.f);
+    send(6, 5.f);  // Hold the internal clock.
+    run(16000);
+    ram = nes->emulator.get_memory_buffer();
+    assert(ram[0x60] == 150 && ram[0x61] == 15 && ram[0x62] == 3 && ram[0x63] == 15);
+    assert(volts(0) == 0.f && volts(7) == 0.f);
+    send(4, 5.f);
+    run(8);
+    send(4, 0.f);
+    int snares = 0;
+    for (int i = 0; i < 2400; ++i) {
+        sample();
+        assert(volts(5) == volts(7) && volts(2) == 0.f);
+        if (volts(5) == 10.f) ++snares;
+    }
+    assert(snares > 790 && snares < 810 && volts(1) == 10.f);
+    send(7, 5.f);
+    run(2400);
+    assert(ram[0x70] == 1 && ram[0x71] == 14);  // Reverse order.
+    send(5, 5.f);
+    int repeats = 0;
+    bool striking = false;
+    for (int i = 0; i < 8000; ++i) {
+        sample();
+        if (volts(7) && !striking) ++repeats;
+        striking = volts(7) == 10.f;
+    }
+    assert(repeats >= 3 && repeats <= 4);
+    assert(ram[0x70] == 1 && ram[0x71] == 14);
+    input.inputs[5].channels = 0;
+    input.inputs[6].channels = 0;
+    run(12000);
+    assert(ram[0x70] == 2 && ram[0x71] == 13);
+
+    // Hold the sequencer at step two and clock each generated hit by hand.
+    input.inputs[6].channels = 1;
+    send(6, 5.f);
+    send(7, 0.f);
+    auto press = [&](int button) {
+        nes->inputs[button].setVoltage(5.f);
+        run(2000);
+        nes->inputs[button].setVoltage(0.f);
+        run(2000);
+    };
+    auto groove = [&]() { return std::vector<uint8_t>(ram + 0x30, ram + 0x40); };
+    auto nextStep = [&]() {
+        send(7, 5.f);
+        run(1600);
+        send(7, 0.f);
+        run(1600);
+        assert(ram[0x71] == ram[0x30 + ram[0x70]]);
+    };
+    press(RackNES::INPUT_PLAYER2_A);
+    const auto locked = groove();
+    for (int i = 0; i < 16; ++i) nextStep();
+    assert(groove() == locked && ram[0x70] == 2);
+    press(RackNES::INPUT_PLAYER2_B);
+    for (int bar = 0; bar < 2; ++bar) {
+        const auto before = groove();
+        for (int i = 0; i < 8; ++i) nextStep();
+        int changes = 0;
+        for (int i = 0; i < 16; ++i) {
+            if (before[i] == ram[0x30 + i]) continue;
+            assert(i % 2 && i / 8 == 1 - bar && ram[0x30 + i] < 16);
+            ++changes;
+        }
+        assert(changes == 1);
+    }
+    nes->inputs[RackNES::INPUT_PLAYER1_SELECT].setVoltage(5.f);
+    press(RackNES::INPUT_PLAYER1_DOWN);
+    const auto frozen = groove();
+    for (int i = 0; i < 16; ++i) nextStep();
+    assert(groove() == frozen);
+    press(RackNES::INPUT_PLAYER1_UP);
+    nes->inputs[RackNES::INPUT_PLAYER1_SELECT].setVoltage(0.f);
+    run(2000);
+    assert(groove() != frozen && ram[0x61] == 15);
+    nextStep();
+    press(RackNES::INPUT_PLAYER1_SELECT);
+    send(7, 5.f);
+    run(2000);
+    assert(ram[0x70] == 4 && ram[0x71] == 11);  // Back to reverse.
+
     // Pin the startup seed before the first CPU cycle. Different seeds
     // should change the reception without moving the tuning needle.
     auto reception = [&](uint8_t seed) {
@@ -220,7 +316,8 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     plugin.path = "..";
     plugin_instance = &plugin;
     std::unique_ptr<RackNES> nes(new RackNES);
-    assert(std::string(rom.name) == name);
+    if (name) assert(rom.name && std::string(rom.name) == name);
+    else assert(!rom.name);
     assert(std::string(rom.file) == file);
     load_rom(*nes, rom.path());
     assert(nes->emulator.rom_identity() == uint64_t(crc) + 1);
@@ -1161,6 +1258,11 @@ int main(int argc, char** argv) {
     check_synth_genies();
     check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
+    check_bundled_state(bundledROMs[3], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",
+                        "demos/breakbeat-bandit/BreakbeatBandit.nes", 0x4CD04D58, 0x30);
+    assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
+    check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
+                        "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash",
                         "demos/trash-dash/TrashDash.nes", 0x9B45D6DF, 0x05);  // P1 lives
     check_bend_targets();

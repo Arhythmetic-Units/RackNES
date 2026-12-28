@@ -46,7 +46,10 @@ struct BundledROM {
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
     {"Trash Dash", "racknes://trash-dash", "demos/trash-dash/TrashDash.nes"},
-    {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"}
+    {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
+    {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
+    // Existing snapshots resume at addresses in the original program.
+    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"}
 };
 
 static json_t* cartridgeData(json_t* state) {
@@ -1076,6 +1079,7 @@ struct RackNESWidget : ThemedWidget {
         if (instance) {
             menu->addChild(createSubmenuItem("Load bundled example", "", [instance](ui::Menu* examples) {
                 for (const auto& rom : bundledROMs) {
+                    if (!rom.name) continue;
                     examples->addChild(createMenuItem(rom.name, "", [instance, rom]() {
                         instance->requestROM(rom.path());
                     }));

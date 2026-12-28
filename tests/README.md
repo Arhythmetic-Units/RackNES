@@ -2,7 +2,8 @@
 
 These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
-framework. Orbit 16, Radio 1985 and Trash Dash checks load the cartridges and
+framework. Orbit 16, Breakbeat Bandit, Radio 1985 and Trash Dash checks
+load the cartridges and
 restore patches and snapshots after the plugin path changes. No external ROM
 or graphical Rack session is required.
 
@@ -78,9 +79,12 @@ complete emulator or UI validation.
     `patches/debugCVGenie.vcv`, preserving its game and location indices. The
     fixture's audio settings and ROM path are not used. Generated legacy JSON
     also exercises absent toggle fields and invalid selections.
+-   Breakbeat Bandit checks cover clock hold, manual chops, snare gates,
+    reverse sequencing, disconnects, generated patterns, one offbeat change
+    per bar, locking and restoration of both bundled ROM versions.
 -   Radio 1985 checks cover station centers, squelch, seek wraparound,
     pitch, mute and patch restoration.
--   Catalog: all 102 maps pass menu enumeration, selection, address bounds,
+-   Catalog: all 103 maps pass menu enumeration, selection, address bounds,
     endpoint reads and writes, toggle lifetime, disconnects, and JSON round
     trips. Randomized rows select valid entries. Restored selections produce
     the expected writes, and disconnects clear both expander buffers.
