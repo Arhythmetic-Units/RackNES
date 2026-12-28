@@ -189,3 +189,17 @@
 -   Add Zenodo metadata and link Christian Kauten’s ORCID in the software
     citation. Update manual versions and link the existing technical report
     from the archive metadata. Plugin behavior is unchanged.
+
+### 2.3.0 (unreleased)
+
+-   Carry fractional CPU cycles across samples and clock changes. At 48 kHz,
+    default CLK now averages 60.10 Hz instead of 61.25 Hz. Existing patches
+    may play more slowly, especially at low speed and high sample rates.
+-   Drain each audio voice without allocating a temporary vector. Preserve the
+    fixed 768 kHz audio conversion clock and channel routing.
+-   Prepare ROMs in the background. Transfer completed cartridges and display
+    frames between the engine and UI without sharing mutable buffers.
+-   Keep live SAVE and LOAD in memory, including mapper state and cartridge RAM.
+    Reopening a patch still uses the original ROM path and existing JSON keys.
+-   Validate decoded patch memory sizes and sprite indices before use. Ignore
+    stale bank and nametable offsets in favor of the cartridge configuration.

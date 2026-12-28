@@ -2,7 +2,7 @@
 \subsection{Loading a game}
 Choose \textbf{Load ROM} from the module's right-click menu, or drag a ROM
 file onto the panel. The chooser accepts \texttt{.nes} and \texttt{.NES}.
-Extract compressed archives first.
+Extract archives first. The current game keeps running while the new ROM loads.
 
 Loading a ROM, including the same ROM again, resets the emulator and clears
 SAVE. Canceling leaves the current selection alone. Only the first dropped
@@ -78,9 +78,8 @@ The file requests a mapper outside the implemented set, or an unsupported
 mapper-4, mapper-7 or mapper-9 image layout.
 \item[ROM file failed to load!]
 The selected path failed ROM validation. Check the file and its format.
-\item[ROM file was not found!]
-A patch's stored ROM path could not be validated on restore. Check that the
-same ROM is still present at that path.
+\item[Cannot restore patch. Check the ROM path and saved state.]
+Check the saved ROM path and the patch's emulator and SAVE data.
 \end{description}
 A failed new-ROM attempt leaves the current game, display, and SAVE slot
 in place. Correct the file selection and try again.
@@ -121,5 +120,5 @@ chosen destination and replaces it only after a successful write. The save
 dialog asks before overwriting. A failed write preserves the previous file.
 Transfers work while Hang is active, but need Rack's engine to be processing.
 Reset, ROM replacement, patch restoration, or removing the module cancels
-stale work. Dialogs and file operations run on the UI thread; existing ROM
-loading and snapshot operations still have separate engine-thread limitations.
+stale work. SRAM file operations run on the UI thread. Live SAVE and LOAD
+use memory and do not reopen the ROM.

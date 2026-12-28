@@ -164,14 +164,12 @@ static void check_sram_files_and_module() {
     const char* file = ".build/sram-test.sav";
     sram_write_fixture(rom, sram_image());
     std::unique_ptr<RackNES> module(new RackNES);
-    module->rom_path_signal = rom;
-    module->handleNewROM();
-    module->rom_path_signal.clear();
+    load_rom(*module, rom);
     auto transfer = module->sram;
     module->params[RackNES::PARAM_HANG].setValue(1);
     module->processCV();
-    module->backup = module->emulator.dataToJson();
-    json_t* backup = json_deep_copy(module->backup);
+    module->emulator.save();
+    json_t* backup = module->emulator.backup_json();
     std::vector<unsigned char> pattern(SRAMTransfer::SIZE);
     for (std::size_t i = 0; i < pattern.size(); ++i) pattern[i] = i * 13 + i / 256;
     sram_write_fixture(file, pattern);
@@ -182,7 +180,9 @@ static void check_sram_files_and_module() {
     args.sampleRate = 48000; args.sampleTime = 1.f / args.sampleRate;
     module->process(args);
     assert(transfer->ready() && transfer->outcome() == SRAMTransfer::Result::Success);
-    assert(json_equal(backup, module->backup));
+    json_t* unchanged = module->emulator.backup_json();
+    assert(json_equal(backup, unchanged));
+    json_decref(unchanged);
     transfer->release();
     assert(transfer->begin(false));
     transfer->submit();
@@ -216,8 +216,7 @@ static void check_sram_files_and_module() {
     assert(SRAMFiles::read(file, *transfer));
     assert(std::equal(pattern.begin(), pattern.end(), transfer->buffer().begin()));
     transfer->release();
-    module->rom_path_signal = rom; module->handleNewROM();
-    module->rom_path_signal.clear();
+    load_rom(*module, rom);
     for (std::size_t size : {std::size_t(0), std::size_t(8191), std::size_t(8193)}) {
         assert(transfer->begin(true));
         sram_write_fixture(file, std::vector<unsigned char>(size, 7));
@@ -231,7 +230,7 @@ static void check_sram_files_and_module() {
         json_decref(before); json_decref(after);
     }
     // LOAD restores old SRAM without changing the saved snapshot itself.
-    module->backup = module->emulator.dataToJson();
+    module->emulator.save();
     assert(transfer->begin(true));
     transfer->buffer().fill(0xE5);
     transfer->submit(); module->process(args); transfer->release();
@@ -260,7 +259,7 @@ static void check_sram_files_and_module() {
     json_decref(backup);
     for (bool done : {false, true}) {
         module.reset(new RackNES);
-        module->rom_path_signal = rom; module->handleNewROM();
+        load_rom(*module, rom);
         transfer = module->sram;
         assert(transfer->begin(false));
         if (done) { transfer->submit(); transfer->process(module->emulator); }

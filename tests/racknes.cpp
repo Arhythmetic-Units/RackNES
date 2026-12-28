@@ -18,11 +18,96 @@ Plugin* plugin_instance = nullptr;
 static Model inputGenieModel;
 Model* modelInputGenie = &inputGenieModel;
 
+/// Drive the UI worker to completion before the next engine boundary.
+static void load_rom(RackNES& module, const std::string& path) {
+    module.requestROM(path);
+    module.loading.wait();
+    module.pollROM();
+    module.handleNewROM();
+}
+
 #include "axrom.hpp"
 #include "mmc2.hpp"
 #include "mmc3.hpp"
 #include "sram.hpp"
 #include "ntsc.hpp"
+
+/// Exercise the UI/engine boundary with an original looping test cartridge.
+static void check_live_state() {
+    const char* path = ".build/live.nes";
+    sram_write_fixture(path, sram_image(2));
+    std::unique_ptr<RackNES> module(new RackNES);
+    module->requestROM(path);
+    module->onReset();
+    module->loading.wait();
+    module->pollROM();
+    module->handleNewROM();
+    assert(!module->emulator.has_game());
+    module->requestROM(".build/absent.nes");
+    module->requestROM(path);
+    module->loading.wait();
+    module->pollROM();
+    module->loading.wait();
+    module->pollROM();
+    assert(!module->emulator.has_game() && !module->rom_load_failed_signal);
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    bool high = true;
+    unsigned edges = 0;
+    for (int sample = 0; sample < 48000; ++sample) {
+        module->process(args);
+        const bool next = module->outputs[RackNES::OUTPUT_CLOCK].getVoltage() > 0;
+        if (!high && next) ++edges;
+        high = next;
+    }
+    assert(edges == NES::CLOCK_RATE / NES::CYCLES_PER_FRAME);
+
+    auto& emulator = module->emulator;
+    json_t* good = emulator.dataToJson();
+    for (int i = 0; i < 10; ++i) {
+        json_t* bad = json_deep_copy(good);
+        json_t* bus = json_object_get(bad, "bus");
+        json_t* picture = json_object_get(bad, "picture_bus");
+        json_t* ppu = json_object_get(bad, "ppu");
+        json_t* apu = json_object_get(json_object_get(bad, "apu"), "apu");
+        json_t* cart = json_object_get(bad, "cartridge");
+        if (i == 0) json_object_set_new(bus, "ram", json_integer(4));
+        if (i == 1) json_object_set_new(bus, "ram", json_string("AA=="));
+        if (i == 2) json_object_set_new(picture, "ram", json_string(""));
+        if (i == 3) json_object_set_new(picture, "palette", json_string("!!!!"));
+        if (i == 4) json_object_set_new(ppu, "sprite_memory", json_null());
+        if (i == 5) json_object_set_new(ppu, "scanline_sprites", json_string("QA=="));
+        if (i == 6) json_object_set_new(ppu, "scanline_sprites", json_string("AAAAAAAAAAAA"));
+        if (i == 7) json_object_set_new(apu, "w40xx", json_string("AAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+        if (i == 8) json_object_set_new(cart, "rom_path", json_false());
+        if (i == 9) json_object_set_new(json_object_get(cart, "mapper"),
+            "character_ram", json_string("AA=="));
+        assert(!emulator.dataFromJson(bad));
+        json_t* after = emulator.dataToJson();
+        assert(json_equal(good, after));
+        json_decref(after);
+        json_decref(bad);
+    }
+    json_decref(good);
+    assert(std::remove(path) == 0);
+    for (int marker : {17, 39}) {
+        emulator.get_memory_buffer()[7] = marker;
+        module->params[RackNES::PARAM_SAVE].setValue(1.f);
+        module->processCV();
+        module->params[RackNES::PARAM_SAVE].setValue(0.f);
+        module->processCV();
+        assert(module->emulator.has_backup());
+        for (int repeat = 0; repeat < 2; ++repeat) {
+            emulator.get_memory_buffer()[7] = 0;
+            module->params[RackNES::PARAM_LOAD].setValue(1.f);
+            module->processCV();
+            assert(emulator.get_memory_buffer()[7] == marker);
+            module->params[RackNES::PARAM_LOAD].setValue(0.f);
+            module->processCV();
+        }
+    }
+}
 
 /// Preserve held buttons and the unread portion of a controller stream.
 static void check_controller_state() {
@@ -379,7 +464,7 @@ static std::vector<unsigned char> make_audio_image(std::size_t* bank_write_high 
 }
 
 /// Compare all five voices on NROM, CNROM, AxROM, MMC2, MMC3, and MMC1.
-static void check_graphics_audio_preservation(uint64_t blip_clock) {
+static void check_graphics_audio_preservation(uint64_t blip_clock, bool fractional = false) {
     const char* path = ".build/mapper-audio.nes";
     std::size_t bank_write_high = 0;
     auto bytes = make_audio_image(&bank_write_high);
@@ -433,9 +518,12 @@ static void check_graphics_audio_preservation(uint64_t blip_clock) {
         }
         int nonzero[5] = {};
         int frames[6] = {};
+        NES::CycleScheduler scheduler;
         for (int sample = 0; sample < 2000; ++sample) {
+            const unsigned count = fractional ? scheduler.advance(NES::CLOCK_RATE, rate) :
+                static_cast<unsigned>(std::ceil(NES::CLOCK_RATE / double(rate)));
             for (int variant = 0; variant < 6; ++variant)
-                for (int cycle = 0; cycle < NES::CLOCK_RATE / double(rate); ++cycle)
+                for (unsigned cycle = 0; cycle < count; ++cycle)
                     emulators[variant]->cycle([&]() { ++frames[variant]; });
             for (int channel = 0; channel < 5; ++channel) {
                 const int16_t value = emulators[0]->get_audio_sample(channel);
@@ -543,6 +631,8 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string(argv[1]) == "--audio-only") {
         check_graphics_audio_preservation(NES::CLOCK_RATE);
         check_graphics_audio_preservation(768000);
+        std::puts("Fractional clock schedule");
+        check_graphics_audio_preservation(768000, true);
         return 0;
     }
     if (argc == 5 && std::string(argv[1]) == "--sram-interop") {
@@ -570,6 +660,23 @@ int main(int argc, char** argv) {
     context.engine = new engine::Engine;
     context.event = new widget::EventState;
     contextSet(&context);
+    {
+        std::unique_ptr<RackNES> module(new RackNES);
+        for (int rate : {44100, 48000, 96000, 192000}) {
+            for (int clock : {-4, 0, 4}) {
+                module->params[RackNES::PARAM_CLOCK].setValue(clock);
+                uint64_t total = 0;
+                for (int sample = 0; sample < rate; ++sample)
+                    total += module->cyclesForSample(rate);
+                assert(total == module->getClockSpeed());
+            }
+        }
+        module->params[RackNES::PARAM_CLOCK].setValue(0);
+        assert(module->cyclesForSample(48000) == 37);
+        assert(module->cyclesForSample(96000) == 18);
+        assert(module->cyclesForSample(96000) == 19);
+    }
+    check_live_state();
     check_sram_domains();
     check_sram_mailbox();
     check_sram_files_and_module();
@@ -584,32 +691,31 @@ int main(int argc, char** argv) {
         json_t* initial = module->dataToJson();
         assert(json_object_size(json_object_get(initial, "emulator")) == 0);
         json_decref(initial);
-        // Hold one independent JSON reference to observe proper release.
-        json_t* saved = json_object();
-        json_object_set_new(saved, "payload", json_string("snapshot"));
-        module->backup = json_incref(saved);
-        module->onReset();
-        assert(saved->refcount == 1 && module->backup == nullptr);
-        module->backup = json_incref(saved);
-        json_t* empty = json_object();
-        module->dataFromJson(empty);
-        assert(saved->refcount == 1 && module->backup == nullptr);
-        json_decref(empty);
-        module->backup = json_incref(saved);
-        module->screen[0] = 73;
-        module->screen[NES::Emulator::SCREEN_BYTES - 1] = 29;
-        module->rom_path_signal = "/nonexistent-racknes-regression-fixture.nes";
-        module->handleNewROM();
-        assert(module->rom_load_failed_signal);
-        assert(module->screen[0] == 73);
-        assert(module->screen[NES::Emulator::SCREEN_BYTES - 1] == 29);
-        assert(module->backup == saved && saved->refcount == 2);
-        // SAVE replaces and correctly releases the old JSON snapshot.
+        // Empty SAVE and reset never create a dangling patch reference.
         module->processCV();
         module->params[RackNES::PARAM_SAVE].setValue(1.f);
         module->processCV();
-        assert(saved->refcount == 1 && module->backup != saved);
-        json_t* latest = json_incref(module->backup);
+        assert(!module->emulator.has_backup());
+        module->onReset();
+        json_t* empty = json_object();
+        module->dataFromJson(empty);
+        assert(!module->emulator.has_backup());
+        json_decref(empty);
+        // Hold a UI frame while the engine publishes newer frames.
+        auto* frame = module->frames[module->writer];
+        frame[0] = 73;
+        frame[NES::Emulator::SCREEN_BYTES - 1] = 29;
+        module->publishScreen();
+        const auto* held = module->readScreen();
+        load_rom(*module, "/nonexistent-racknes-regression-fixture.nes");
+        assert(module->rom_load_failed_signal);
+        assert(module->readScreen() == held);
+        for (int i = 1; i <= 20; ++i) {
+            module->frames[module->writer][0] = i;
+            module->publishScreen();
+            assert(held[0] == 73 && held[NES::Emulator::SCREEN_BYTES - 1] == 29);
+        }
+        assert(module->readScreen()[0] == 20);
         Module genie;
         genie.model = modelInputGenie;
         module->rightExpander.module = &genie;
@@ -629,9 +735,6 @@ int main(int argc, char** argv) {
         assert(ram[0x46] == 1 && ram[0x7FF] == 255);
         for (int row = 0; row < 8; row++) assert(message[2 * row] == 0);
         module.reset();
-        assert(latest->refcount == 1);
-        json_decref(latest);
-        json_decref(saved);
     }
     std::puts("RackNES: controller state, mapper headers/CHR/AxROM/MMC2/MMC3, IRQs, MMC1 RAM/host, palette/NTSC, snapshots, failed loads, and RAM bounds passed");
 }

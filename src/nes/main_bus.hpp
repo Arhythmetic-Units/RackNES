@@ -88,6 +88,8 @@ class MainBus {
     IORegisterToReadCallbackMap read_callbacks;
 
  public:
+    void copy_ram(const MainBus& source) { ram = source.ram; }
+
     /// Set the mapper pointer to a new value.
     ///
     /// @param mapper the new mapper pointer for the bus to use
@@ -228,17 +230,19 @@ class MainBus {
         {
             json_t* json_data = json_object_get(rootJ, "ram");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                ram = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, ram.size(), bytes) &&
+                    bytes.size() == ram.size())
+                    std::copy(bytes.begin(), bytes.end(), ram.begin());
             }
         }
         // load extended_ram
         {
             json_t* json_data = json_object_get(rootJ, "extended_ram");
             if (mapper && json_is_string(json_data)) {
-                const auto data = base64_decode(json_string_value(json_data));
-                if (data.size() == mapper->extended_ram_size())
+                std::string data;
+                if (decode_memory(json_data, mapper->extended_ram_size(), data) &&
+                    data.size() == mapper->extended_ram_size())
                     std::copy(data.begin(), data.end(), mapper->get_extended_ram());
             }
         }

@@ -30,6 +30,14 @@ class PictureBus {
     ROM::Mapper* mapper = nullptr;
 
  public:
+    PictureBus() { ram.reserve(0x1000); }
+
+    void copy_state(const PictureBus& source) {
+        ram = source.ram;
+        name_tables = source.name_tables;
+        palette = source.palette;
+    }
+
     /// Read-sensitive mappers require one fetch per pattern row, not per pixel.
     bool hasCHRReadLatches() const { return mapper && mapper->hasCHRReadLatches(); }
 
@@ -174,43 +182,21 @@ class PictureBus {
         {
             json_t* json_data = json_object_get(rootJ, "ram");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                ram = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, ram.size(), bytes) &&
+                    bytes.size() == ram.size())
+                    std::copy(bytes.begin(), bytes.end(), ram.begin());
             }
         }
-        // load name_tables
-        {
-            json_t* json_data = json_object_get(rootJ, "name_tables[0]");
-            if (json_data) {
-                name_tables[0] = json_integer_value(json_data);
-            }
-        }
-        {
-            json_t* json_data = json_object_get(rootJ, "name_tables[1]");
-            if (json_data) {
-                name_tables[1] = json_integer_value(json_data);
-            }
-        }
-        {
-            json_t* json_data = json_object_get(rootJ, "name_tables[2]");
-            if (json_data) {
-                name_tables[2] = json_integer_value(json_data);
-            }
-        }
-        {
-            json_t* json_data = json_object_get(rootJ, "name_tables[3]");
-            if (json_data) {
-                name_tables[3] = json_integer_value(json_data);
-            }
-        }
+        // Keep name table offsets derived from the live mapper.
         // load palette
         {
             json_t* json_data = json_object_get(rootJ, "palette");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                palette = std::vector<NES_Byte>(data_string.begin(), data_string.end());
+                std::string bytes;
+                if (decode_memory(json_data, palette.size(), bytes) &&
+                    bytes.size() == palette.size())
+                    std::copy(bytes.begin(), bytes.end(), palette.begin());
             }
         }
     }

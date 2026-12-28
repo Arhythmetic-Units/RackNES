@@ -223,12 +223,14 @@ static void check_axrom_module() {
     source->processCV();
     source->params[RackNES::PARAM_SAVE].setValue(1.f);
     source->processCV();
-    assert(source->backup);
-    assert(source->emulator.load_game(path));
+    assert(source->emulator.has_backup());
+    // Pair the saved slot with a fresh live machine in the same patch.
     json_t* patch = source->dataToJson();
+    assert(source->emulator.load_game(path));
+    json_object_set_new(patch, "emulator", source->emulator.dataToJson());
     std::unique_ptr<RackNES> restored(new RackNES);
     restored->dataFromJson(patch);
-    assert(!restored->rom_reload_failed_signal && restored->backup);
+    assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     source.reset();
     json_decref(patch);
     restored->processCV();
@@ -239,7 +241,7 @@ static void check_axrom_module() {
                       json_object_get(state, "cartridge")));
     json_decref(loaded); json_decref(state);
     restored->onReset();
-    assert(!restored->emulator.has_game() && restored->backup == nullptr);
+    assert(!restored->emulator.has_game() && !restored->emulator.has_backup());
     assert(std::remove(path) == 0);
 }
 

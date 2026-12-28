@@ -263,12 +263,14 @@ static void check_mmc2_state() {
     json_object_set_new(json_object_get(state, "bus"), "extended_ram", json_string(encoded.c_str()));
     assert(source->emulator.dataFromJson(state));
     source->processCV(); source->params[RackNES::PARAM_SAVE].setValue(1.f); source->processCV();
+    // Pair the saved slot with a fresh live machine in the same patch.
+    json_t* patch = source->dataToJson();
     assert(source->emulator.load_game(path));
     json_t* fresh = source->emulator.dataToJson();
     assert(base64_decode(json_string_value(json_object_get(json_object_get(fresh,
         "bus"), "extended_ram"))) == std::string(0x2000, '\0'));
     json_decref(fresh);
-    json_t* patch = source->dataToJson();
+    json_object_set_new(patch, "emulator", source->emulator.dataToJson());
     std::unique_ptr<RackNES> restored(new RackNES);
     restored->dataFromJson(patch);
     assert(!restored->rom_reload_failed_signal);
@@ -291,7 +293,7 @@ static void check_mmc2_state() {
     assert(restored->emulator.get_memory_buffer()[0x46] == 0xA5);
     json_decref(actual); json_decref(state);
     restored->onReset();
-    assert(!restored->emulator.has_game() && !restored->backup);
+    assert(!restored->emulator.has_game() && !restored->emulator.has_backup());
     assert(std::remove(path) == 0);
 }
 

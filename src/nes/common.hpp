@@ -36,6 +36,26 @@ static constexpr uint64_t CYCLES_PER_FRAME = 29781;
 /// CYCLES_PER_FRAME * FRAMES_PER_SECOND = 29781 * 60
 static constexpr uint64_t CLOCK_RATE = 1789773;
 
+/// Accumulate in sample-rate units so integral Hz and host rates give exact
+/// one-second totals. Preserve fractional phase across sample-rate changes.
+class CycleScheduler {
+ private:
+    double remainder = 0;
+    double previous_rate = 0;
+
+ public:
+    unsigned advance(uint64_t clock_hz, double sample_rate) {
+        if (sample_rate != previous_rate) {
+            if (previous_rate) remainder *= sample_rate / previous_rate;
+            previous_rate = sample_rate;
+        }
+        remainder += clock_hz;
+        const unsigned count = static_cast<unsigned>(remainder / sample_rate);
+        remainder -= count * sample_rate;
+        return count;
+    }
+};
+
 }  // namespace NES
 
 #endif  // NES_COMMON_HPP

@@ -71,8 +71,8 @@ memory bounds, and disconnected inputs together.
 
 Emulation and CV processing run on Rack's audio engine thread. Keep per-sample
 work bounded and avoid adding allocation, blocking, file I/O, logging, or drawing
-to that path. The current implementation already loads ROMs and serializes
-save states from processing code; do not claim it is fully real-time safe.
+to that path. Keep ROM preparation and patch serialization outside
+sample processing. Do not claim the plugin is fully real-time safe.
 Document limitations touched by a change and avoid broad unsolicited rewrites.
 
 Preserve or explicitly test changes to:

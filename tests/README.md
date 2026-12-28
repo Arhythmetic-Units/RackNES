@@ -71,9 +71,10 @@ complete emulator or UI validation.
 -   Mapping: the five Mario Enemy Heading indices resolve to `0x0046`--`0x004A`
     and no longer overwrite Enemy 5 Type. The address source is
     [the SMB disassembly](https://6502disassembly.com/nes-smb/SuperMarioBros.html#SymEnemy_MovingDir).
--   RackNES: empty-emulator serialization, snapshot release on SAVE, reset,
-    patch restoration, and destruction; preserving the display after an invalid
-    ROM path; and expander RAM boundaries and row precedence. Controller checks
+-   RackNES: empty-emulator serialization, native snapshot replacement, recall
+    without a ROM file, malformed memory, reset, patch restoration, asynchronous
+    ROM replacement, frame ownership, and expander RAM boundaries and row
+    precedence. Clock totals cover 44.1 through 192 kHz. Controller checks
     restore held buttons and partially read streams and ignore malformed bytes.
     Synthetic cartridge headers check NES 2.0 format detection, legacy byte-8
     handling, and rejection of high mapper IDs without aliasing IDs 0--3 or
@@ -136,9 +137,10 @@ bank 0 to bank 3; a separate DMC callback test reads distinct bank markers.
 MMC2 switches the first 8 KiB code window from bank 0 to bank 3, while its
 last three PRG windows retain the reference program's layout and DMC bytes.
 MMC3 changes CHR bank registers while reading the same fixed DMC window.
-It checks 2,000 host samples at each of 44.1, 48, 96, and 192 kHz, at nominal
-CPU speed with the existing integer cycle loop, using both the core's default
-Blip clock and RackNES's fixed 768,000 Hz Blip clock. All six mapper runs must
+It checks 2,000 host samples at each of 44.1, 48, 96, and 192 kHz, keeping the
+legacy rounded-up cycle count for PCM comparison, using both the core's default
+Blip clock and RackNES's fixed 768,000 Hz Blip clock. A third pass uses the
+fractional scheduler at 768,000 Hz. All six mapper runs must
 match sample by sample, produce nonzero output on every channel, and generate
 the same number of frame callbacks. It also prints a reproducible PCM
 fingerprint for before/after comparisons on the same toolchain.

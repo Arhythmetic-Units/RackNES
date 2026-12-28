@@ -8,7 +8,6 @@
 #ifndef NES_APU_HPP
 #define NES_APU_HPP
 
-#include <vector>
 #include <jansson.h>
 #include "common.hpp"
 #include "apu/Nes_Apu.h"
@@ -39,14 +38,12 @@ class APU {
         }
     }
 
-    /// @brief Copy data from another instance.
-    ///
-    /// @param other the other instance to copy the data from into this
-    ///
-    void copy_from(const APU &other) {
-        apu_snapshot_t snapshot;
-        other.apu.save_snapshot(&snapshot);
-        apu.load_snapshot(snapshot);
+    void save(apu_snapshot_t& state) const { apu.save_snapshot(&state); }
+
+    void restore(const apu_snapshot_t& state) {
+        // load_snapshot resets the oscillators. Clear only pending samples.
+        for (auto& channel : buffer) channel.clear(false);
+        apu.load_snapshot(state);
     }
 
     /// @brief Set the DMC Reader on the APU. The DMC Reader is a callback for
@@ -92,7 +89,7 @@ class APU {
     inline void reset() {
         apu.reset();
         for (std::size_t i = 0; i < Nes_Apu::osc_count; i++)
-            buffer[i].clear();
+            buffer[i].clear(false);
     }
 
     /// @brief Read the value from the APU status register.
@@ -124,10 +121,13 @@ class APU {
     ///
     inline int16_t get_sample(int channel) {
         if (buffer[channel].samples_avail() == 0) return 0;
-        // copy the buffer to  a local vector and return the first sample
-        std::vector<int16_t> output_buffer(buffer[channel].samples_avail());
-        buffer[channel].read_samples(&output_buffer[0], buffer[channel].samples_avail());
-        return output_buffer[0];
+        // Keep the first sample and advance the filter through the entire batch.
+        // A slow host or a diagnostic caller can accumulate more than one block.
+        int16_t block[64];
+        buffer[channel].read_samples(block, 64);
+        const int16_t first = block[0];
+        while (buffer[channel].samples_avail()) buffer[channel].read_samples(block, 64);
+        return first;
     }
 
     /// @brief Convert the object's state to a JSON object.
@@ -151,7 +151,7 @@ class APU {
     void dataFromJson(json_t* rootJ) {
         json_t* json_data = json_object_get(rootJ, "apu");
         if (json_data) {
-            apu_snapshot_t snapshot;
+            apu_snapshot_t snapshot = {};
             snapshot.dataFromJson(json_data);
             apu.load_snapshot(snapshot);
         }

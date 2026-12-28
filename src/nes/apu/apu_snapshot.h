@@ -21,7 +21,7 @@
 #include <cstring>
 #include <vector>
 #include <jansson.h>
-#include "../../base64.h"
+#include "../state.hpp"
 #include "blargg_common.h"
 
 struct apu_snapshot_t {
@@ -317,9 +317,10 @@ struct apu_snapshot_t {
         {
             json_t* json_data = json_object_get(rootJ, "w40xx");
             if (json_data) {
-                std::string data_string = json_string_value(json_data);
-                data_string = base64_decode(data_string);
-                std::memcpy(&w40xx, data_string.c_str(), data_string.length());
+                std::string bytes;
+                if (NES::decode_memory(json_data, sizeof(w40xx), bytes) &&
+                    bytes.size() == sizeof(w40xx))
+                    std::memcpy(w40xx, bytes.data(), sizeof(w40xx));
             }
         }
         // load w4015

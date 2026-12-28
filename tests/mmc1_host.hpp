@@ -104,7 +104,7 @@ static void check_mmc1_host() {
     json_t* patch = module->dataToJson();
     std::unique_ptr<RackNES> restored(new RackNES);
     restored->dataFromJson(patch);
-    assert(!restored->rom_reload_failed_signal && restored->backup);
+    assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     assert(restored->emulator.get_memory_buffer()[0x10] == 0x5A);
     restored->processCV();
     restored->params[RackNES::PARAM_LOAD].setValue(1.f);
@@ -128,41 +128,47 @@ static void check_mmc1_host() {
 
     // APU register reconstruction can notify a changed IRQ schedule. It must
     // not service an interrupt while the saved CPU and stack are being restored.
-    json_t* irq_state = restored->emulator.dataToJson();
+    json_t* irq_patch = restored->dataToJson();
+    json_t* irq_state = json_object_get(irq_patch, "emulator");
     json_t* cpu_state = json_object_get(irq_state, "cpu");
     json_object_set_new(cpu_state, "flags", json_integer(0));
     json_t* apu_state = json_object_get(json_object_get(irq_state, "apu"), "apu");
     json_object_set_new(apu_state, "w4017", json_integer(0xC0));
-    assert(restored->emulator.dataFromJson(irq_state));
+    restored->dataFromJson(irq_patch);
+    assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     after = restored->emulator.dataToJson();
     assert(json_equal(cpu_state, json_object_get(after, "cpu")));
     assert(json_equal(json_object_get(irq_state, "bus"), json_object_get(after, "bus")));
-    json_decref(after); json_decref(irq_state);
+    json_decref(after); json_decref(irq_patch);
 
     // Missing replacement preserves the active machine, displayed frame, backup.
     before = restored->emulator.dataToJson();
-    json_t* backup = restored->backup;
-    std::vector<uint8_t> screen(restored->screen,
-                                restored->screen + NES::Emulator::SCREEN_BYTES);
-    restored->rom_path_signal = ".build/no-such-mmc1-game.nes";
-    restored->handleNewROM();
-    assert(restored->rom_load_failed_signal && restored->backup == backup);
+    json_t* backup = restored->emulator.backup_json();
+    const auto* pixels = restored->readScreen();
+    std::vector<uint8_t> screen(pixels, pixels + NES::Emulator::SCREEN_BYTES);
+    load_rom(*restored, ".build/no-such-mmc1-game.nes");
+    assert(restored->rom_load_failed_signal && restored->emulator.has_backup());
+    json_t* unchanged = restored->emulator.backup_json();
+    assert(json_equal(backup, unchanged));
+    json_decref(backup);
+    json_decref(unchanged);
     after = restored->emulator.dataToJson();
     assert(json_equal(before, after));
-    assert(std::equal(screen.begin(), screen.end(), restored->screen));
+    assert(std::equal(screen.begin(), screen.end(), restored->readScreen()));
     json_decref(before); json_decref(after);
     // Successful replacement starts a fresh cartridge and clears the backup.
-    restored->rom_path_signal = path;
-    restored->handleNewROM();
-    assert(restored->emulator.has_game() && restored->backup == nullptr);
+    load_rom(*restored, path);
+    assert(restored->emulator.has_game() && !restored->emulator.has_backup());
     after = restored->emulator.dataToJson();
     const auto work_ram = base64_decode(json_string_value(
         json_object_get(json_object_get(after, "bus"), "extended_ram")));
     assert(work_ram == std::string(0x2000, '\0'));
     json_decref(after);
     restored->onReset();
-    assert(!restored->emulator.has_game() && restored->backup == nullptr);
-    for (uint8_t pixel : restored->screen) assert(pixel == 0);
+    assert(!restored->emulator.has_game() && !restored->emulator.has_backup());
+    const auto* blank = restored->readScreen();
+    assert(std::all_of(blank, blank + NES::Emulator::SCREEN_BYTES,
+        [](uint8_t pixel) { return pixel == 0; }));
     assert(std::remove(path) == 0);
 }
 

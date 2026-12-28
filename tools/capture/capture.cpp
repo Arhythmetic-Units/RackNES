@@ -95,7 +95,9 @@ static void check_display_lifecycle() {
 /// @brief Load through the normal module path, then run two seconds at 48 kHz.
 /// @details Processing finishes before any widget reads emulator pixels.
 static void prepare_rom(RackNES* module, const std::string& path) {
-    module->rom_path_signal = path;
+    module->requestROM(path);
+    module->loading.wait();
+    module->pollROM();
     Module::ProcessArgs args = {};
     args.sampleRate = 48000.f;
     args.sampleTime = 1.f / args.sampleRate;
@@ -109,8 +111,9 @@ static void prepare_rom(RackNES* module, const std::string& path) {
     if (ram[0x11] != 0xA7 || ram[0x10] < 60)
         throw std::runtime_error("ROM initialization or frame heartbeat failed");
     std::set<uint32_t> colors;
+    const auto* frame = module->readScreen();
     for (int i = 0; i < NES::Emulator::SCREEN_BYTES; i += 4) {
-        const auto p = module->screen + i;
+        const auto p = frame + i;
         colors.insert((uint32_t(p[0]) << 16) | (uint32_t(p[1]) << 8) | p[2]);
     }
     if (colors.size() < 4)

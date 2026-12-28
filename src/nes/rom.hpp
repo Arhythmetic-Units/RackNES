@@ -20,6 +20,7 @@
 #include <jansson.h>
 #include "../base64.h"
 #include "common.hpp"
+#include "state.hpp"
 
 namespace NES {
 
@@ -411,6 +412,10 @@ class ROM {
 
         /// @brief Clone the mapper, i.e., the virtual copy constructor
         virtual Mapper* clone() = 0;
+
+        /// Copy mutable state between the two mapper instances for one ROM.
+        /// Keep ROM references and mirroring callbacks bound to their owners.
+        virtual void copy_state(const Mapper& source) = 0;
 
         /// @brief Return a boolean determining whether this cartridge uses
         /// extended RAM.

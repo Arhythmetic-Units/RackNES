@@ -127,7 +127,7 @@ ownership, message flips, memory bounds, and disconnected inputs together.
 ### Processing And Ownership
 
 Rack calls `RackNES::process()` on its audio engine thread. The module handles
-pending ROM loads, acquires controls every 16 host samples, consumes expander
+completed ROM handoffs, acquires controls every 16 host samples, consumes expander
 messages every sample, advances the emulator, and updates clock and audio
 outputs. Hang returns after control and expander processing, holding outputs
 while those inputs continue to work. Coincident snapshot controls run in
@@ -147,8 +147,12 @@ not a synchronization contract. Check Jansson reference ownership and failure
 paths when changing snapshots or patch JSON.
 
 Avoid adding allocation, blocking, file I/O, logging, or drawing to per-sample
-processing. The existing path already loads ROMs and serializes snapshots;
-it is not fully real-time safe. Document limitations touched by a change.
+processing. UI ROM requests prepare a cartridge and a shadow mapper on a
+worker. The engine installs the cartridge and returns displaced ownership
+to the UI. A three-buffer exchange keeps the display reader and engine
+writer separate. Live SAVE/LOAD copy state into preallocated storage.
+Rack patch I/O still uses JSON and reads the ROM from disk. Reset and
+snapshot copies still have a cost. Document limitations touched by a change.
 Prefer fixes in first-party integration code over bundled libraries, and
 explain any necessary library changes while retaining upstream notices.
 

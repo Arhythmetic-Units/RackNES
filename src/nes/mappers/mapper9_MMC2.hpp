@@ -66,6 +66,17 @@ class MapperMMC2 : public ROM::Mapper {
 
     /// Standalone mapper copies borrow their source ROM, like existing mappers.
     MapperMMC2* clone() override { return new MapperMMC2(*this); }
+
+    void copy_state(const Mapper& source) override {
+        const auto& other = static_cast<const MapperMMC2&>(source);
+        extended_ram = other.extended_ram;
+        register_prg = other.register_prg;
+        register_chr = other.register_chr;
+        left_latch_fe = other.left_latch_fe;
+        right_latch_fe = other.right_latch_fe;
+        horizontal = other.horizontal;
+    }
+
     bool hasExtendedRAM() const override { return true; }
     bool hasCHRReadLatches() const override { return true; }
     NameTableMirroring getNameTableMirroring() const override {

@@ -22,7 +22,7 @@ Any & 0\% & Unchanged \\
 \bottomrule
 \end{tabular}
 \end{center}
-These are requested ratios before clamping and sample-step rounding. The
+These are requested ratios before clamping. The
 knob's MHz readout describes its base setting; it does not include MOD.
 Use a slow CV first. High speed settings increase the amount of emulation
 work per Rack sample.
@@ -40,11 +40,11 @@ so sending a clock pulse into MOD alternates between two speeds; it does
 not lock RackNES to that pulse train.
 
 \subsection{Timing and sound limits}
-The implementation executes a whole number of CPU cycles on each Rack
-sample, rounding the requested cycle count upward. At 48 kHz and the default
-knob setting, it executes 38 cycles per sample and CLK is about
-\textbf{61.25 Hz}. The ideal requested ratio alone would suggest about
-60.10 Hz. Rack sample rate therefore affects the realized clock.
+RackNES carries fractional CPU cycles into the next Rack sample. At 48 kHz
+and the default knob setting, it alternates between 37 and 38 cycles per
+sample for an average CLK of about \textbf{60.10 Hz}. Versions through 2.2.2
+rounded up to 38 every time (61.25 Hz). Older patches may run more slowly,
+especially at low clock settings or high Rack sample rates.
 
 Audio buffering uses a separate fixed conversion clock in this version.
 Clock Speed should be treated as an experimental game-speed control;

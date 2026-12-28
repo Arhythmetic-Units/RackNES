@@ -20,14 +20,14 @@ Let $k$ be the knob's internal setting ($-4$ to $+4$), $a$ the attenuverter
 f_{\mathrm{request}}=1{,}789{,}773\;2^{\operatorname{clamp}(k+av/5,-4,4)}
 \quad\text{cycles/s}.
 \]
-The implementation converts this to an integer rate, then performs
+Let $r$ be the fraction carried from the last sample and $f_s$ Rack's sample rate.
 \[
-N=\left\lceil\frac{\lfloor f_{\mathrm{request}}\rfloor}{f_s}\right\rceil
-\quad\text{cycles per Rack sample},\qquad
-f_{\mathrm{CLK}}\approx\frac{Nf_s}{29{,}781},
+x=r+\frac{\lfloor f_{\mathrm{request}}\rfloor}{f_s},\qquad
+N=\lfloor x\rfloor,\qquad r_{\mathrm{next}}=x-N.
 \]
-where $f_s$ is Rack's sample rate. Floating-point rounding can affect exact
-boundary cases. These equations describe execution and CLK, not a promised
+RackNES runs $N$ cycles this sample. At a steady rate, CLK averages
+$\lfloor f_{\mathrm{request}}\rfloor / 29{,}781$ Hz.
+These equations describe execution and CLK, not a promised
 pitch ratio for the audio outputs. CLK stops cycling when execution stops.
 
 \subsection{Light and dark panels}
@@ -41,5 +41,5 @@ preference separately from patches.
 \subsection{Persistence at a glance}
 Rack saves panel parameters and cabling with the patch. RackNES adds current
 emulator state and the optional SAVE slot. Theme is stored separately.
-The ROM file must remain accessible, and restoring a snapshot does not
+Reopening a patch requires the original ROM. Restoring a snapshot does not
 restore an exact audio-buffer or clock phase.
