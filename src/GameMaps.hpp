@@ -172,8 +172,13 @@ enum GameIds {
     BALLOON_FIGHT = 98,
     THE_ROCKETEER = 99,
     ORBIT_16 = 100,
+    RADIO_1985 = 101,
     NUM_GAMES
 };
+
+/// Preserve the development catalog's saved ID while slots 101 and 102
+/// are reserved for other cartridges. Menu indices remain contiguous.
+static constexpr int RADIO_PATCH_ID = 103;
 
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
 inline int gameForCRC(uint32_t crc) {
@@ -280,6 +285,7 @@ inline int gameForCRC(uint32_t crc) {
         case 0x9EDD2159: return R_C_PRO_AM_II;
         case 0x401349A8: return BALLOON_FIGHT;
         case 0xB976907C: return ORBIT_16;
+        case 0x66DCBAC3: return RADIO_1985;
         case 0x1D6DECCC: return THE_ROCKETEER;
         default: return -1;
     }
@@ -1082,6 +1088,30 @@ static const GameParameter ORBIT_OUTPUTS[] = {
     {0x77, 0, 1, "Step Clock", true}
 };
 
+/// Radio 1985 samples the dial and publishes reception once per frame.
+/// See demos/radio-1985/main.s for the receiver and transport.
+static const GameParameter RADIO_INPUTS[] = {
+    {0x60, 0, 191, "Dial", Mapping::Stepped},
+    {0x61, 2, 14, "Frames per Step", Mapping::Stepped},
+    {0x62, 0, 7, "Hiss", Mapping::Stepped},
+    {0x63, 0, 1, "Squelch", Mapping::Gate},
+    {0x64, 0, 1, "Hold", Mapping::Gate},
+    {0x65, 0, 1, "Mute", Mapping::Gate},
+    {0x66, 0, 1, "Next Station", Mapping::Trigger},
+    {0x67, 0, 1, "Rewind", Mapping::Trigger}
+};
+
+static const GameParameter RADIO_OUTPUTS[] = {
+    {0x70, 0, 191, "Dial"},
+    {0x71, 0, 5, "Nearest Station"},
+    {0x72, 0, 16, "Signal Strength"},
+    {0x73, 0, 1, "Station Lock", true},
+    {0x74, 60, 91, "Lead Pitch", Mapping::Pitch},
+    {0x75, 0, 1, "Lead Gate", true},
+    {0x76, 0, 1, "Step Clock", true},
+    {0x77, 0, 15, "Noise Level"}
+};
+
 /// Keep each title with its array and derive the length at compile time.
 struct GameDefinition {
     const char* name;
@@ -1195,9 +1225,11 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"R.C. Pro-Am II", R_C_PRO_AM_II_PARAMETERS},
     {"Balloon Fight", BALLOON_FIGHT_PARAMETERS},
     {"The Rocketeer", THE_ROCKETEER_PARAMETERS},
-    {"Orbit 16", ORBIT_INPUTS}
+    {"Orbit 16", ORBIT_INPUTS},
+    {"Radio 1985", RADIO_INPUTS}
 };
 
+static constexpr GameDefinition radioOutput{"Radio 1985", RADIO_OUTPUTS};
 static constexpr GameDefinition orbitOutput{"Orbit 16", ORBIT_OUTPUTS};
 
 /// @brief A container for memory maps of NES games
@@ -1206,6 +1238,7 @@ struct GameMap {
     explicit GameMap(bool isOutput = false) : output(isOutput) { }
 
     const GameDefinition& definition(int id) const {
+        if (output && id == RADIO_1985) return radioOutput;
         return output && id == ORBIT_16 ? orbitOutput : games[id];
     }
 

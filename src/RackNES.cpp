@@ -22,6 +22,7 @@
 #include <string>
 #include <memory>
 #include <mutex>
+#include <random>
 #include <jansson.h>
 #include "plugin.hpp"
 #include "osdialog.h"
@@ -44,7 +45,8 @@ struct BundledROM {
 
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
-    {"Trash Dash", "racknes://trash-dash", "demos/trash-dash/TrashDash.nes"}
+    {"Trash Dash", "racknes://trash-dash", "demos/trash-dash/TrashDash.nes"},
+    {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"}
 };
 
 static json_t* cartridgeData(json_t* state) {
@@ -246,6 +248,7 @@ struct RackNES : Module {
     struct ROMRequest {
         unsigned epoch;
         std::unique_ptr<NES::Cartridge> game;
+        uint16_t radioSeed = 0;
         bool valid = false;
     };
     using Request = std::unique_ptr<ROMRequest>;
@@ -373,6 +376,8 @@ struct RackNES : Module {
                 result->epoch = generation;
                 result->valid = NES::Cartridge::is_valid_rom(path);
                 if (result->valid) result->game.reset(emulator.prepare_game(path));
+                if (result->game && result->game->get_payload_crc() == 0x66DCBAC3)
+                    result->radioSeed = static_cast<uint16_t>(std::random_device{}() | 1u);
                 return result;
             });
         } catch (const std::exception&) {
@@ -421,6 +426,13 @@ struct RackNES : Module {
         if (request->epoch == epoch.load()) {
             invalidateSRAM();
             auto* previous = emulator.install_game(request->game.release());
+            // Only fresh Radio 1985 loads receive a seed. Saved games resume
+            // the receiver's own generator from RAM.
+            if (request->radioSeed) {
+                auto* ram = emulator.get_memory_buffer();
+                ram[0x300] = static_cast<uint8_t>(request->radioSeed);
+                ram[0x301] = static_cast<uint8_t>(request->radioSeed >> 8);
+            }
             request->game.reset(previous);
             scheduler = NES::CycleScheduler();
             sram->publish(emulator);

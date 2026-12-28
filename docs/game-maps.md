@@ -8,6 +8,10 @@ limitations. Map 100 is the original [Orbit 16](../demos/orbit-16/README.md)
 synth bundled with RackNES. Its [cartridge source](../demos/orbit-16/main.s)
 defines the input bytes at `$60-$67` and output bytes at `$70-$77`.
 
+Map 103 is [Radio 1985](../demos/radio-1985/README.md#cv-genie).
+The [receiver](../demos/radio-1985/main.s) reads `$60-$67` and publishes
+tuning, signal and audio state at `$70-$77`.
+
 ## Automatic Map Selection
 
 RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
@@ -18,6 +22,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 
 | Map | Release | CRC-32 |
 | --- | --- | --- |
+| Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Super Mario Bros. | World | `D445F698` |
 | The Legend of Zelda | USA, USA Rev 1 | `3FE272FB`, `EAF7ED72` |

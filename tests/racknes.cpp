@@ -57,7 +57,7 @@ static void check_rom_identity() {
 }
 
 /// Run both expanders and the shipped cartridge through real sample boundaries.
-static void check_orbit() {
+static void check_synth_genies() {
     Plugin plugin;
     plugin.path = "..";
     plugin_instance = &plugin;
@@ -152,6 +152,64 @@ static void check_orbit() {
     assert(restored->emulator.get_memory_buffer()[0x60] == 137);
     assert(hasPath(json_object_get(saved, "emulator"), "racknes://orbit-16"));
     json_decref(saved);
+
+    auto run = [&](int samples) {
+        for (int i = 0; i < samples; ++i) sample();
+    };
+    auto send = [&](int row, float voltage) { input.inputs[row].setVoltage(voltage); };
+    // Pin the startup seed before the first CPU cycle. Different seeds
+    // should change the reception without moving the tuning needle.
+    auto reception = [&](uint8_t seed) {
+        load_rom(*nes, bundledROMs[2].path());
+        auto* memory = nes->emulator.get_memory_buffer();
+        assert(memory[0x300] & 1);
+        memory[0x300] = seed;
+        memory[0x301] = 0;
+        run(8000);
+        std::vector<int> phrase;
+        for (int frame = 0; frame < 24; ++frame) {
+            run(800);
+            assert(memory[0x70] == 16 && memory[0x73] == 1);
+            phrase.push_back(memory[0x75] ? memory[0x74] : 0);
+        }
+        return phrase;
+    };
+    const auto firstPhrase = reception(1);
+    assert(reception(129) != firstPhrase);
+    assert(reception(1) == firstPhrase);
+    load_rom(*nes, bundledROMs[2].path());
+    assert(nes->emulator.get_memory_buffer()[0x300] & 1);
+    run(8000);
+    assert(input.gameMap.gameId == RADIO_1985 && output.gameMap.gameId == RADIO_1985);
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, 0.f);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(1600);  // Arm the trigger rows at 0 V.
+    send(4, 5.f);  // Hold the first note after rewind.
+    send(7, 5.f);
+    run(3200);
+    assert(volts(0) == 0.f && volts(2) == 0.f && volts(3) == 0.f);
+    assert(volts(5) == 0.f && volts(6) == 0.f && volts(7) > 5.f);
+    send(3, 5.f);
+    run(2400);
+    assert(volts(7) == 0.f);  // Squelch suppresses static.
+    for (int station = 0; station < 6; ++station) {
+        send(0, 10.f * (16 + 32 * station) / 191);
+        run(2400);
+        assert(volts(1) == station * 2.f && volts(2) == 10.f && volts(3) == 10.f);
+        if (station == 1) assert(volts(4) == 19.f / 12 && volts(5) == 10.f);
+    }
+    input.inputs[0].channels = 0;
+    send(6, 5.f);
+    run(4800);
+    assert(volts(1) == 0.f && volts(5) == 10.f);  // Seek wraps once.
+    send(5, 5.f);
+    run(2400);
+    assert(volts(5) == 0.f && volts(7) == 0.f && volts(3) == 10.f);
     plugin_instance = nullptr;
 }
 
@@ -1100,7 +1158,9 @@ int main(int argc, char** argv) {
     check_keyboard();
     check_rom_identity();
     check_output_genie();
-    check_orbit();
+    check_synth_genies();
+    check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
+                        "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
     check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash",
                         "demos/trash-dash/TrashDash.nes", 0x9B45D6DF, 0x05);  // P1 lives
     check_bend_targets();

@@ -46,3 +46,59 @@ Map labels describe intended game
 variables, but the game can overwrite those variables or interpret them
 differently in another scene or ROM revision. Make a RackNES SAVE snapshot
 before experimenting and disconnect Genie inputs before restoring it.
+
+\subsection{Tune Radio 1985}
+Load \textbf{Radio 1985} and sweep Dial with a slow 0--10~V LFO.
+Station Lock goes high within four ticks of each station center.
+Patch Signal Strength to a filter and Lead Pitch to a 1~V/octave
+oscillator. Raise Squelch above 2~V to silence unlocked signals.
+For rhythmic tuning, disconnect Dial and trigger Next Station.
+
+\subsection{Find a broadcast}
+Dial spans 0--191. At the center of each station, Signal Strength reaches
+10~V. Move four ticks either way and the signal still locks. Move farther
+to fade into static. The six stations share a 64-step loop, so changing
+stations keeps the beat. Each fresh load seeds new variations. The dial
+and lock stay steady while reception fades and crackles.
+
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+Dial & Approximate voltage & Broadcast \\
+\midrule
+016 & 0.84~V & Night Drive, lead and bass \\
+048 & 2.51~V & Beacon, Morse code on pulse 1 \\
+080 & 4.19~V & Dub Harbor, offbeat chords \\
+112 & 5.86~V & Data Error, scrambled percussion \\
+144 & 7.54~V & Far Orbit, crossing pitch sweeps \\
+176 & 9.21~V & Dawn, rising and falling arpeggios \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Play the receiver}
+Frames per Step sets the length of each step from 2 to 14 video frames.
+Raise Hold to freeze a step or Mute to silence the receiver while the loop
+continues. Trigger Rewind to return to the first step. Hiss adds static
+in place of the drum track.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Input Genie & Output Genie & Output behavior \\
+\midrule
+Dial & Dial & Current position across the band \\
+Frames per Step & Nearest Station & 0 to 10~V in 2~V steps \\
+Hiss & Signal Strength & Peaks at each station center \\
+Squelch & Station Lock & High within four ticks of center \\
+Hold & Lead Pitch & Last pulse 1 note, C4 at 0~V \\
+Mute & Lead Gate & High while pulse 1 sounds \\
+Next Station & Step Clock & One frame per step \\
+Rewind & Noise Level & Includes drums and interference \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Try \textbf{Trigger on byte change} on Nearest Station to strike a drum
+each time the dial crosses into a new station's range. Use Station Lock
+as a gate to hear the same sweep as six separate windows of sound.

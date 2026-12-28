@@ -2,7 +2,7 @@
 
 These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
-framework. Orbit 16 and Trash Dash checks load the cartridges and
+framework. Orbit 16, Radio 1985 and Trash Dash checks load the cartridges and
 restore patches and snapshots after the plugin path changes. No external ROM
 or graphical Rack session is required.
 
@@ -69,7 +69,7 @@ complete emulator or UI validation.
     randomize/reset, finite and non-finite voltage inputs, nonzero endpoints,
     ordinary and descending toggles, one write per edge across buffer flips,
     saved toggle state, malformed JSON, and oversized location arrays.
--   Automatic map selection: the Genie fixture supplies all 102 recognized
+-   Automatic map selection: the Genie fixture supplies all 103 recognized
     checksums and an unknown checksum. It checks map changes, manual choices,
     legacy patches, and stale row requests. The RackNES fixture checks the
     PRG and CHR checksum of a synthetic cartridge, publication on load and
@@ -78,7 +78,9 @@ complete emulator or UI validation.
     `patches/debugCVGenie.vcv`, preserving its game and location indices. The
     fixture's audio settings and ROM path are not used. Generated legacy JSON
     also exercises absent toggle fields and invalid selections.
--   Catalog: all 101 maps pass menu enumeration, selection, address bounds,
+-   Radio 1985 checks cover station centers, squelch, seek wraparound,
+    pitch, mute and patch restoration.
+-   Catalog: all 102 maps pass menu enumeration, selection, address bounds,
     endpoint reads and writes, toggle lifetime, disconnects, and JSON round
     trips. Randomized rows select valid entries. Restored selections produce
     the expected writes, and disconnects clear both expander buffers.

@@ -59,7 +59,8 @@ through its own effects chain.
 
 CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
-of **System Delexandra**. Both expanders support Orbit 16 and 100 games, including
+of **System Delexandra**. Both expanders support Orbit 16, Radio 1985 and
+100 games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact
@@ -90,6 +91,11 @@ through a change trigger before experimenting with writes.
 120 BPM at normal speed. On Output Genie, patch **Lead Pitch** to a V/oct
 input and **Lead Gate** to an envelope. All three pitches use 0 V for C4.
 [See all eight inputs and outputs](demos/orbit-16/README.md#cv-genie).
+
+**Try Radio 1985.** Each load varies the music and reception.
+Sweep **Dial** with a slow 0-10 V LFO. Send **Station
+Lock** to an envelope or use **Signal Strength** to open a filter.
+[See all eight inputs and outputs](demos/radio-1985/README.md#cv-genie).
 
 **Automatic game selection.** Both expanders select a map when you attach
 them or load a [recognized cartridge](docs/game-maps.md#automatic-map-selection).
@@ -147,7 +153,8 @@ an empty SAVE slot and preserves an existing one.
     output through a mixer or attenuator, starting at a low listening level.
     Leave the clock and channel controls at their defaults.
 3.  Right-click RackNES and open **Load bundled example**. Choose
-    [Orbit 16](demos/orbit-16/README.md) for an instant sequence
+    [Orbit 16](demos/orbit-16/README.md) for an instant sequence,
+    [Radio 1985](demos/radio-1985/README.md) to tune six shortwave stations,
     or [Trash Dash](demos/trash-dash/README.md) for a raccoon platformer.
     For your own cartridge, choose **Load ROM** or drop a `.nes` file onto
     the panel.
