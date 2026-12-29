@@ -501,7 +501,7 @@ void check_rom_selection() {
         0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
         0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC, 0xB976907C,
         0x3CB3E1C7, 0x4CD04D58, 0x66DCBAC3, 0x5C3AC50C, 0x79D675C6, 0x9452BA0C,
-        0x29938247, 0xFC8F9D21
+        0x29938247, 0x7FB2C1E3
     };
     static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;
@@ -564,6 +564,9 @@ void check_rom_selection() {
     json_decref(override_data);
     output.process(f.args);
     assert(output.gameMap.gameId == MEGA_MAN_3 && read.pairs[0] == 0x073B);
+    assert(f.genie.gameMap.gameId == TRASH_DASH);
+    reply->romIdentity = 0xFC8F9D21ULL + 1;
+    f.process();
     assert(f.genie.gameMap.gameId == TRASH_DASH);
     sample->romIdentity = 1;
     output.process(f.args);

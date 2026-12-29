@@ -37,6 +37,7 @@ DISTRIBUTABLES += demos/trash-dash/TrashDashCoop.nes demos/trash-dash/TrashDashD
 DISTRIBUTABLES += demos/trash-dash/TrashDashWild.nes demos/trash-dash/TrashDashShowtime.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDashWorlds.nes demos/trash-dash/TrashDashJukebox.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDashMask.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDashCV.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
 # Include the cartridge's corresponding source and shared graphics helpers.
 DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)
