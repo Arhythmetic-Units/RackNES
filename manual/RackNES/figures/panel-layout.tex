@@ -30,53 +30,53 @@
     (0,0) rectangle (720,380);
   \foreach \x in {2,713}
     \fill[manualInk] (\x,48)--(\x+5,51)--(\x,55)--cycle;
-  \foreach \x in {45,124,596,675}
-    \path[group] (\x-36,11) rectangle (\x+36,369);
+  \foreach \x in {47,125,595,673}
+    \path[group] (\x-37,8) rectangle (\x+37,372);
   \PanelBadge{16}{-13}{1}
   \node[heading] at (50,-13) {PLAYER 1};
-  \node[heading] at (124,-13) {TIMING};
+  \node[heading] at (125,-13) {TIMING};
   \node[heading] at (360,-13) {RACKNES};
-  \node[heading] at (596,-13) {STATE};
+  \node[heading] at (595,-13) {STATE};
   \PanelBadge{646}{-13}{2}
   \node[heading] at (680,-13) {PLAYER 2};
 
-  \fill[manualInk,rounded corners=3pt] (168,10) rectangle (552,370);
+  \fill[manualInk,rounded corners=3pt] (166,8) rectangle (554,372);
   \draw[manualAccent,line width=2pt] (344,166)--(376,166);
   \node[font=\sffamily\bfseries\fontsize{20}{22}\selectfont,text=white]
     at (360,190) {NES VIDEO};
   \node[font=\sffamily\fontsize{10}{12}\selectfont,text=white]
     at (360,214) {Click to play};
 
-  \foreach \y/\name in {36/UP,80/DOWN,124/LEFT,168/RIGHT,
-    212/SELECT,256/START,300/B,344/A} {
-    \PanelButton{29}{\y}\PanelJack{61}{\y+5}
-    \PanelJack{659}{\y+5}\PanelButton{691}{\y}
-    \foreach \x in {61,659}
+  \foreach \y/\name in {32.5/UP,77.5/DOWN,122.5/LEFT,167.5/RIGHT,
+    212.5/SELECT,257.5/START,302.5/B,347.5/A} {
+    \PanelButton{31}{\y}\PanelJack{63}{\y+5}
+    \PanelJack{657}{\y+5}\PanelButton{689}{\y}
+    \foreach \x in {63,657}
       \node[heading] at (\x,\y-14) {\name};
   }
-  \foreach \x in {29,691}
-    \foreach \y in {300,344}
+  \foreach \x in {31,689}
+    \foreach \y in {302.5,347.5}
       \fill[manualAccent!85,rounded corners=1pt]
         (\x-7,\y-7) rectangle (\x+7,\y+7);
 
-  \PanelJack{124}{55}\PanelBadge{99}{55}{3}
-  \PanelKnob{124}{101}\PanelBadge{99}{101}{4}
-  \PanelKnob{124}{146}\PanelBadge{99}{146}{5}
-  \PanelJack{124}{185}\PanelBadge{99}{185}{6}
-  \node[heading] at (124,36) {CLK};
-  \node[heading] at (124,78) {RATE};
-  \node[heading] at (124,124) {AMOUNT};
-  \node[heading] at (124,168) {MOD};
+  \PanelJack{125}{58}\PanelBadge{100}{58}{3}
+  \PanelKnob{125}{109}\PanelBadge{100}{109}{4}
+  \PanelKnob{125}{155}\PanelBadge{100}{155}{5}
+  \PanelJack{125}{198}\PanelBadge{100}{198}{6}
+  \node[heading] at (125,40) {CLK};
+  \node[heading] at (125,82) {RATE};
+  \node[heading] at (125,132) {AMOUNT};
+  \node[heading] at (125,181) {MOD};
 
-  \foreach \y/\name/\num in {39/SAVE/7,86/LOAD/8,133/HANG/9,180/RESET/10} {
+  \foreach \y/\name/\num in {35.5/SAVE/7,86.5/LOAD/8,137.5/HANG/9,188.5/RESET/10} {
     \PanelBadge{570}{\y-15}{\num}
     \node[heading] at (599,\y-15) {\name};
-    \PanelJack{586}{\y+3}\PanelButton{614}{\y-2}
+    \PanelJack{585}{\y+3}\PanelButton{613}{\y-2}
   }
 
-  \foreach \x/\y/\name/\num in {124/235/SQ1/11,124/290/SQ2/11,
-    124/345/TRI/11,596/235/NOI/11,596/290/DMC/11,596/345/MIX/12} {
-    \draw[detail] (\x-31,\y-28)--(\x+31,\y-28);
+  \foreach \x/\y/\name/\num in {125/240/SQ1/11,125/292/SQ2/11,
+    125/344/TRI/11,595/240/NOI/11,595/292/DMC/11,595/344/MIX/12} {
+    \draw[detail] (\x-31,\y-26)--(\x+31,\y-26);
     \PanelBadge{\x-24}{\y-16}{\num}
     \node[heading] at (\x,\y-16) {\name};
     \PanelJack{\x-16}{\y+3}\PanelKnob{\x+15}{\y}

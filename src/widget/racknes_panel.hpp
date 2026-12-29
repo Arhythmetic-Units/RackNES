@@ -48,20 +48,32 @@ struct RackNESLayout {
         return buttons[row];
     }
 
-    float player(int side) const { return side ? width - 45 : 45; }
-    float bank(int side) const {
-        const float x = (81 + screen.pos.x) / 2;
+    // Equal side columns, four-pixel gutters and a two-pixel video bezel.
+    // The compact panel keeps the same frame and centers its smaller picture.
+    static constexpr float TOP = 8;
+    static constexpr float GAP = 4;
+    static constexpr float OUTER = 10;
+    static constexpr float BEZEL = 2;
+    float height() const { return rack::app::RACK_GRID_HEIGHT - 2 * TOP; }
+    float radius() const { return (screen.pos.x - BEZEL - OUTER - 2 * GAP) / 4; }
+    float player(int side) const {
+        const float x = OUTER + radius();
         return side ? width - x : x;
     }
-    float bankRadius() const { return bank(0) - 85; }
-    float playerY(int row) const { return 36 + 44 * row; }
-    float stateY(int row) const { return 39 + 47 * row; }
-    float channelY(int row) const { return 235 + 55 * row; }
+    float bank(int side) const {
+        const float x = player(0) + 2 * radius() + GAP;
+        return side ? width - x : x;
+    }
 
-    rack::math::Vec clock() const { return {bank(0), 55}; }
-    rack::math::Vec rate() const { return {bank(0), 101}; }
-    rack::math::Vec amount() const { return {bank(0), 146}; }
-    rack::math::Vec mod() const { return {bank(0), 185}; }
+    // Eight controller tiles and seven bank tiles share the same outer bounds.
+    float playerY(int row) const { return TOP + GAP + 20.5f + 45 * row; }
+    float stateY(int row) const { return TOP + GAP + 23.5f + 51 * row; }
+    float channelY(int row) const { return TOP + GAP + 4 * 51 + 24 + 52 * row; }
+
+    rack::math::Vec clock() const { return {bank(0), 58}; }
+    rack::math::Vec rate() const { return {bank(0), 109}; }
+    rack::math::Vec amount() const { return {bank(0), 155}; }
+    rack::math::Vec mod() const { return {bank(0), 198}; }
 };
 
 /// Static faceplate. Keep video, lights and interactive widgets outside the cache.
@@ -74,35 +86,35 @@ struct RackNESArtwork : PanelArtwork {
 
     void drawPanel(NVGcontext* vg, const Palette& colors) override {
         const auto& screen = layout.screen;
-        field(vg, screen.pos.x - 3, screen.pos.y - 3, screen.size.x + 6,
-              screen.size.y + 6, 4, nvgRGB(0, 0, 0), colors.edge);
+        const float radius = layout.radius();
+        const float inset = radius - layout.GAP;
+        field(vg, screen.pos.x - layout.BEZEL, layout.TOP, screen.size.x + 2 * layout.BEZEL,
+              layout.height(), 6, nvgRGB(0, 0, 0), colors.edge);
 
         const char* channels[] = {"SQ1", "SQ2", "TRI", "NOI", "DMC", "MIX"};
         for (int side = 0; side < 2; ++side) {
             const float x = layout.player(side);
-            field(vg, x - 36, 11, 72, 358, 6, colors.black, colors.edge);
+            field(vg, x - radius, layout.TOP, 2 * radius, layout.height(), 6, colors.black, colors.edge);
             for (int row = 0; row < 8; ++row) {
                 const float y = layout.playerY(row);
                 const bool menu = row == 4 || row == 5;
                 const auto fill = menu ? nvgRGB(161, 160, 159) : colors.white;
-                field(vg, x - 33, y - 21, 66, 40, 4, fill, colors.black);
-                label(vg, x + (side ? -14 : 14), y - 14, layout.button(row).label,
+                field(vg, x - inset, y - 20.5f, 2 * inset, 41, 4, fill, colors.black);
+                label(vg, x + (side ? -16 : 16), y - 14, layout.button(row).label,
                       row >= 6 ? 13 : 9, menu ? colors.black : colors.red);
             }
             const float bank = layout.bank(side);
-            const float radius = layout.bankRadius();
-            field(vg, bank - radius, 11, 2 * radius, 358, 6, colors.surface, colors.edge);
+            field(vg, bank - radius, layout.TOP, 2 * radius, layout.height(), 6, colors.surface, colors.edge);
             for (int row = 0; row < 3; ++row) {
                 const float y = layout.channelY(row);
-                field(vg, bank - radius + 2, y - 25, 2 * radius - 4, 46, 4, colors.base, colors.edge);
+                field(vg, bank - inset, y - 24, 2 * inset, 48, 4, colors.base, colors.edge);
                 label(vg, bank - 16, y - 17, channels[side * 3 + row], 11, colors.ink);
             }
         }
         const char* states[] = {"SAVE", "LOAD", "HANG", "RESET"};
         for (int row = 0; row < 4; ++row) {
             const float y = layout.stateY(row);
-            field(vg, layout.bank(1) - layout.bankRadius() + 3, y - 24,
-                  2 * layout.bankRadius() - 6, 43, 4, colors.base, colors.edge);
+            field(vg, layout.bank(1) - inset, y - 23.5f, 2 * inset, 47, 4, colors.base, colors.edge);
             label(vg, layout.bank(1) - 10, y - 16, states[row], 10, colors.ink);
         }
         const float x = layout.bank(0);
