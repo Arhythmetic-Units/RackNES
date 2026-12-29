@@ -52,7 +52,8 @@ The harness clicks the RackNES display through Rack's event system, presses
 O for Player 1 A, and checks that the hidden window releases the key on the
 next widget step. It checks light and dark defaults at construction, toggles
 Rack's global preference light/dark/light on existing modules and null-module
-browser previews, and checks the shared artwork against the current theme.
+browser previews. Both guides must stay dark while RackNES and the expanders
+follow the preference.
 It verifies the mirrored positions of all eight ports on each Genie, the
 384 by 360 display and all RackNES control IDs. It also loads the layout
 from the legacy debug patch with its cartridge state removed, checks its

@@ -291,4 +291,4 @@
 ### Unreleased
 
 -   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
-    reference panels that follow Rack's light and dark theme setting.
+    reference panels that stay dark in both Rack themes.

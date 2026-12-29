@@ -91,7 +91,7 @@ runtime search paths and sanitizer limitations.
     registration. The plugin slug is `KautenjaDSP-RackNES`; the registered
     module slugs are `RackNES`, `InputGenie`, `OutputGenie`, `RackNESGuide`
     and `CVGenieGuide`.
--   `src/PanelGuides.cpp` draws both passive 48 HP reference panels. Keep
+-   `src/PanelGuides.cpp` draws both dark-only 48 HP reference panels. Keep
     their labels and examples aligned with the controls and game maps.
 -   `src/RackNES.cpp`: controls, audio processing, emulator ownership,
     save/restore, patch JSON, expander consumption, and panel integration.

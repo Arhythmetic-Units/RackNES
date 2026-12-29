@@ -170,7 +170,7 @@ Both expanders use named assignments without typed codes or raw addresses.
 ## Panel Guides
 
 Search for **Panel Guide** in Rack's module browser. Each guide occupies
-48 HP and follows **View > Use dark panels if available**. Put it above or
+48 HP and stays dark in both Rack themes. Put it above or
 below your patch so the Genies stay directly beside RackNES.
 
 -   **RackNES Panel Guide** shows clock modulation, default keyboard controls,

@@ -27,7 +27,7 @@ struct Guide {
     const NVGcolor accent;
 
     Guide(NVGcontext* vg, const PanelArtwork::Palette& colors, const char* wordmark) :
-        vg(vg), c(colors), accent(c.dark ? nvgRGB(255, 87, 77) : nvgRGB(193, 24, 22)) {
+        vg(vg), c(colors), accent(nvgRGB(255, 87, 77)) {
         auto logo = APP->window->loadSvg(asset::plugin(plugin_instance, wordmark));
         if (logo) {
             nvgSave(vg);
@@ -345,7 +345,7 @@ struct GuideWidget : ModuleWidget {
         setModule(module);
         auto* artwork = new Artwork;
         artwork->box.size = Vec(48 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT);
-        setPanel(new CachedPanel(artwork));
+        setPanel(new CachedPanel(artwork, CachedPanel::Theme::Dark));
     }
 };
 

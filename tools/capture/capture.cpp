@@ -305,9 +305,10 @@ static void check_legacy_panel(const std::string& directory) {
 /// Verify the production artwork for Rack's global preference.
 static void check_panel_theme(ModuleWidget* widget, const std::string& name) {
     auto* panel = dynamic_cast<CachedPanel*>(widget->getPanel());
-    if (!panel || panel->artwork->dark != settings::preferDarkPanels)
+    const bool guide = widget->model == modelRackNESGuide || widget->model == modelCVGenieGuide;
+    if (!panel || panel->artwork->dark != (guide || settings::preferDarkPanels))
         throw std::runtime_error(name + " panel theme mismatch");
-    if (widget->model == modelRackNESGuide || widget->model == modelCVGenieGuide) {
+    if (guide) {
         if (!widget->getInputs().empty() || !widget->getOutputs().empty() ||
             !widget->getParams().empty())
             throw std::runtime_error("Expected a passive guide");

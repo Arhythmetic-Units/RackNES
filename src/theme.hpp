@@ -69,16 +69,25 @@ struct PanelArtwork : rack::widget::TransparentWidget {
 
 /// Invalidate only the static artwork when Rack switches themes.
 struct CachedPanel : rack::widget::FramebufferWidget {
+    enum class Theme { FollowRack, Dark };
+    const Theme theme;
     PanelArtwork* artwork;
 
-    explicit CachedPanel(PanelArtwork* art) : artwork(art) {
+    explicit CachedPanel(PanelArtwork* art, Theme theme = Theme::FollowRack) :
+        theme(theme), artwork(art) {
+        artwork->dark = isDark();
         box.size = artwork->box.size;
         addChild(artwork);
     }
 
+    bool isDark() const {
+        return theme == Theme::Dark || rack::settings::preferDarkPanels;
+    }
+
     void step() override {
-        if (artwork->dark != rack::settings::preferDarkPanels) {
-            artwork->dark = rack::settings::preferDarkPanels;
+        const bool dark = isDark();
+        if (artwork->dark != dark) {
+            artwork->dark = dark;
             setDirty();
         }
         FramebufferWidget::step();
