@@ -438,7 +438,7 @@ struct ElementChoice : LedDisplayChoice {
         /// add a label to the top of the menu
 		menu->addChild(createMenuLabel("Game Element"));
         const auto* current = module->gameMap.getParameter(module->memLoc[SELECTOR_ID].load());
-        if (TModule::NUM_OUTPUTS && (!current || current->mapping != Mapping::Trigger)) {
+        if (TModule::NUM_OUTPUTS != 0 && (!current || current->mapping != Mapping::Trigger)) {
             auto* mode = &module->triggerOnChange[SELECTOR_ID];
             menu->addChild(createBoolMenuItem("Trigger on byte change", "",
                 [mode]() { return mode->load(); },

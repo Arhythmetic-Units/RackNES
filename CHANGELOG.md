@@ -190,7 +190,7 @@
     citation. Update manual versions and link the existing technical report
     from the archive metadata. Plugin behavior is unchanged.
 
-### 2.4.0 (Unreleased)
+### 2.4.0 (2026-12-28)
 
 #### Upgrading From 2.2.2
 
@@ -268,3 +268,11 @@
 -   Document the [cartridge license](LICENSING.md#original-cartridges) for
     original games and instruments. The plugin and launcher remain under
     GPL-3.0-or-later. Earlier GPL grants remain valid.
+
+#### Validation
+
+-   Built the plugin and ran headless regressions on macOS arm64 with Rack
+    2.6.0 and on Linux x64 and Windows x64 with the Rack 2.6.3 SDK. Windows
+    tests used the matching Rack Free 2.6.3 runtime.
+-   Verified the macOS arm64 package, both manuals and the technical report.
+    This release check did not cover macOS x64 or an interactive Rack session.

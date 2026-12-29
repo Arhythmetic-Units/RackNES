@@ -23,6 +23,7 @@ identifiers:
     description: Zenodo concept DOI for all software versions
 repository-code: "https://github.com/Arhythmetic-Units/RackNES"
 version: "2.4.0"
+date-released: "2026-12-28"
 license: GPL-3.0-or-later
 keywords:
   - Nintendo Entertainment System

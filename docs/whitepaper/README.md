@@ -62,7 +62,7 @@ for the supported tag layout and release requirements.
 
 ## Sources And Maintenance
 
-The implementation account describes RackNES 2.4.0 (unreleased) at source revision
+The implementation account describes the RackNES 2.4.0 code at revision
 [`de906cc1a65ea7af09cd641e9340468e2977a71b`](https://github.com/Arhythmetic-Units/RackNES/tree/de906cc1a65ea7af09cd641e9340468e2977a71b).
 [sources.md](sources.md) records the literature and source-code evidence behind
 the manuscript. Keep claims tied to that evidence when revising the paper, and

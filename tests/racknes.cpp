@@ -742,6 +742,11 @@ static void check_synth_genies() {
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == TRASH_DASH && output.gameMap.gameId == TRASH_DASH);
     assert(input.gameMap.getNumCheats() == 15 && output.gameMap.getNumCheats() == 49);
+    // Track selection and playback feedback use distinct bytes. The next
+    // output reports jukebox state as a gate, not a track number.
+    assert(input.gameMap.getAddress(0) == 0x600 && output.gameMap.getAddress(0) == 0x656);
+    assert(input.gameMap.getMinValue(0) == 1 && input.gameMap.getMaxValue(0) == 45);
+    assert(!output.gameMap.isToggle(0) && output.gameMap.isToggle(1));
     for (int row = 0; row < 8; ++row) {
         assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
         input.inputs[row].channels = 1;

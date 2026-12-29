@@ -20,7 +20,7 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
-## New In 2.4.0 (Unreleased)
+## New In 2.4.0
 
 Start with **nine bundled cartridges**. No external ROM is required.
 Click the launcher, choose **Orbit 16** with **W/S**, and press **Enter**
@@ -30,7 +30,7 @@ to play a second voice with **Lead Pitch** and **Lead Gate**.
 **Upgrading from 2.2.2?** Move **CV Genie (Input)** to the left of RackNES.
 Its cables and assignments stay with it. Check the tempo of older patches.
 At 48 kHz the default frame clock now averages 60.10 Hz, down from 61.25 Hz.
-See the [release notes](CHANGELOG.md#240-unreleased) for details.
+See the [release notes](CHANGELOG.md#240-2026-12-28) for details.
 
 ## RackNES
 
@@ -309,7 +309,7 @@ same BibTeX entry.
 The [Zenodo software archive][zenodo] links all releases under one DOI.
 
 When referencing the software, link to this repository and identify the version
-or commit used. The report documents RackNES 2.4.0 (unreleased) at source revision
+or commit used. The report documents the RackNES 2.4.0 code at revision
 [`de906cc1a65ea7af09cd641e9340468e2977a71b`](https://github.com/Arhythmetic-Units/RackNES/tree/de906cc1a65ea7af09cd641e9340468e2977a71b).
 It is currently a repository manuscript without an assigned DOI or conference
 publication status.

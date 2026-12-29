@@ -65,7 +65,7 @@ jobs:
 
       - name: Install macOS build tools
         if: runner.os == 'macOS'
-        run: brew install jq
+        run: command -v jq || brew install jq
 
       - name: Install Windows build tools
         if: runner.os == 'Windows'
@@ -77,7 +77,6 @@ jobs:
             mingw-w64-x86_64-gcc
             jq
             make
-            curl
             unzip
 
       - name: Download and verify Rack SDK
@@ -85,6 +84,7 @@ jobs:
           sdk_root="$RUNNER_TEMP"
           if [ "$RUNNER_OS" = Windows ]; then
             sdk_root="$(cygpath -u "$RUNNER_TEMP")"
+            command -v curl || pacman -S --noconfirm --needed curl
           fi
           sdk_archive="$sdk_root/Rack-SDK.zip"
           curl --fail --location --retry 3 \
