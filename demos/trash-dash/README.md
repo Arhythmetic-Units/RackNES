@@ -231,18 +231,6 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/den.txt
 ```
 
-Older bundled patches reopen with their original terrain. The
-[alternating version](TrashDashClassic.nes) is from commit `9893508`
-and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
-The [first den counter version](TrashDashDens.nes) is from `6c37247`.
-The [guardian update](TrashDashWild.nes) is from `4fcc464`.
-The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
-The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
-The [original jukebox version](TrashDashJukebox.nes) is from `9b95dd9`.
-The [first masked mascot version](TrashDashMask.nes) is from `5af4eea`.
-The [first CV Genie version](TrashDashCV.nes) is from `3fb8f6e`.
-Load Trash Dash from the menu for the latest version.
-
 ## License
 
 The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)

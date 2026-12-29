@@ -253,7 +253,7 @@ static void check_synth_genies() {
     run(12000);
     assert(volts(1) == 0.f && volts(3) == 0.f && volts(7) == 0.f);
 
-    load_rom(*nes, bundledROMs[4].path());
+    load_rom(*nes, bundledROMs[3].path());
     run(8000);
     assert(input.gameMap.gameId == BREAKBEAT_BANDIT && output.gameMap.gameId == BREAKBEAT_BANDIT);
     for (int row = 0; row < 8; ++row) {
@@ -352,7 +352,7 @@ static void check_synth_genies() {
     // Pin the startup seed before the first CPU cycle. Different seeds
     // should change the reception without moving the tuning needle.
     auto reception = [&](uint8_t seed) {
-        load_rom(*nes, bundledROMs[5].path());
+        load_rom(*nes, bundledROMs[4].path());
         auto* memory = nes->emulator.get_memory_buffer();
         assert(memory[0x300] & 1);
         memory[0x300] = seed;
@@ -369,7 +369,7 @@ static void check_synth_genies() {
     const auto firstPhrase = reception(1);
     assert(reception(129) != firstPhrase);
     assert(reception(1) == firstPhrase);
-    load_rom(*nes, bundledROMs[5].path());
+    load_rom(*nes, bundledROMs[4].path());
     assert(nes->emulator.get_memory_buffer()[0x300] & 1);
     run(8000);
     assert(input.gameMap.gameId == RADIO_1985 && output.gameMap.gameId == RADIO_1985);
@@ -403,7 +403,7 @@ static void check_synth_genies() {
     run(2400);
     assert(volts(5) == 0.f && volts(7) == 0.f && volts(3) == 10.f);
 
-    load_rom(*nes, bundledROMs[9].path());
+    load_rom(*nes, bundledROMs[7].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == BIT_CRUSHER && output.gameMap.gameId == BIT_CRUSHER);
@@ -494,7 +494,7 @@ static void check_synth_genies() {
     run(1600);
     assert(strike(5) == 0x80 && page() != evolved);
 
-    load_rom(*nes, bundledROMs[11].path());
+    load_rom(*nes, bundledROMs[8].path());
     run(12000);
     assert(input.gameMap.gameId == NOISE_DEPARTMENT);
     assert(output.gameMap.gameId == NOISE_DEPARTMENT);
@@ -553,7 +553,7 @@ static void check_synth_genies() {
     assert(!volts(0) && sliders() == std::vector<uint8_t>({8, 8, 8, 10, 0}));
     for (int row = 0; row < 6; ++row) input.inputs[row].channels = 1;
 
-    load_rom(*nes, bundledROMs[7].path());
+    load_rom(*nes, bundledROMs[5].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == RASTER_DREAMS && output.gameMap.gameId == RASTER_DREAMS);
@@ -625,7 +625,7 @@ static void check_synth_genies() {
     run(1600);
     assert(!volts(0) && !volts(3));
 
-    load_rom(*nes, bundledROMs[8].path());
+    load_rom(*nes, bundledROMs[6].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == CHAOS_CARTRIDGE);
@@ -946,6 +946,31 @@ static void check_launcher() {
     json_decref(state);
     nes->onAdd({});
     assert(!nes->isLauncher() && !nes->emulator.has_game());
+    plugin_instance = nullptr;
+}
+
+/// A retired URI selects the current game without importing old RAM or SAVE.
+static void check_retired_rom(const char* uri, const char* title) {
+    Plugin plugin;
+    plugin.path = "..";
+    plugin_instance = &plugin;
+    std::unique_ptr<RackNES> module(new RackNES);
+    load_rom(*module, bundledROMs[0].path());
+    module->emulator.get_memory_buffer()[0x400] = 99;
+    module->emulator.save();
+    auto* saved = module->dataToJson();
+    for (auto key : {"emulator", "backup"})
+        json_object_set_new(cartridgeData(json_object_get(saved, key)), "rom_path", json_string(uri));
+    module->dataFromJson(saved);
+    const auto* rom = module->activeBundledROM.load();
+    assert(!module->rom_reload_failed_signal && rom && std::string(rom->name) == title);
+    assert(module->emulator.get_rom_path() == rom->path());
+    assert(!module->emulator.has_backup() && module->emulator.get_memory_buffer()[0x400] == 0);
+    assert(hasPath(json_object_get(saved, "emulator"), uri));
+    json_decref(saved);
+    saved = module->dataToJson();
+    assert(hasPath(json_object_get(saved, "emulator"), rom->uri));
+    json_decref(saved);
     plugin_instance = nullptr;
 }
 
@@ -2143,56 +2168,42 @@ int main(int argc, char** argv) {
     check_trash_dash_title();
     check_trash_dash_jumps();
     check_trash_dash_swimming();
-    const auto checkPreviousDash = [](const char* uri, const char* path, uint32_t crc) {
-        const auto* rom = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
-            [uri](const BundledROM& entry) { return std::string(entry.uri) == uri; });
-        assert(rom != std::end(bundledROMs));
-        check_bundled_state(*rom, nullptr, uri, path, crc, 0x05);
-    };
-    checkPreviousDash("racknes://trash-dash-mask", "demos/trash-dash/TrashDashMask.nes", 0xDB7DC7ED);
-    checkPreviousDash("racknes://trash-dash-cv", "demos/trash-dash/TrashDashCV.nes", 0xFC8F9D21);
-    checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
-    checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
-    checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
-    checkPreviousDash("racknes://trash-dash-showtime",
-                      "demos/trash-dash/TrashDashShowtime.nes", 0x4638FB8B);
-    checkPreviousDash("racknes://trash-dash-worlds",
-                      "demos/trash-dash/TrashDashWorlds.nes", 0xF27E386A);
-    checkPreviousDash("racknes://trash-dash-jukebox",
-                      "demos/trash-dash/TrashDashJukebox.nes", 0xF16CDD6C);
+    check_retired_rom("racknes://bit-crusher", "Bit Crusher");
+    check_retired_rom("racknes://breakbeat-bandit", "Breakbeat Bandit");
+    check_retired_rom("racknes://raster-dreams", "Raster Dreams");
+    check_retired_rom("racknes://raster-dreams-sonar", "Raster Dreams");
+    check_retired_rom("racknes://trash-dash", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-coop", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-dens", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-wild", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-showtime", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-worlds", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-jukebox", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-mask", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-cv", "Trash Dash");
     check_rom_identity();
     check_output_genie();
-    check_bundled_state(bundledROMs[11], "Noise Department", "racknes://noise-department",
+    check_bundled_state(bundledROMs[8], "Noise Department", "racknes://noise-department",
                         "demos/noise-department/NoiseDepartment.nes", 0x29938247, 0x06);
-    check_bundled_state(bundledROMs[9], "Bit Crusher", "racknes://bit-crusher-flow",
+    check_bundled_state(bundledROMs[7], "Bit Crusher", "racknes://bit-crusher-flow",
                         "demos/bit-crusher/BitCrusher.nes", 0x9452BA0C, 0x300);
-    check_bundled_state(bundledROMs[12], nullptr, "racknes://bit-crusher",
-                        "demos/bit-crusher/BitCrusherClassic.nes", 0x724B47C1, 0x300);
     assert(gameForCRC(0x724B47C1) == BIT_CRUSHER);
     check_synth_genies();
-    check_bundled_state(bundledROMs[8], "Chaos Cartridge", "racknes://chaos-cartridge",
+    check_bundled_state(bundledROMs[6], "Chaos Cartridge", "racknes://chaos-cartridge",
                         "demos/chaos-cartridge/ChaosCartridge.nes", 0x79D675C6, 0x68);
-    check_bundled_state(bundledROMs[7], "Raster Dreams", "racknes://raster-dreams-score",
+    check_bundled_state(bundledROMs[5], "Raster Dreams", "racknes://raster-dreams-score",
                         "demos/raster-dreams/RasterDreams.nes", 0x5C3AC50C, 0x65);
-    check_bundled_state(bundledROMs[13], nullptr, "racknes://raster-dreams-sonar",
-                        "demos/raster-dreams/RasterDreamsSonar.nes", 0xE1D03BE8, 0x65);
     assert(gameForCRC(0xE1D03BE8) == RASTER_DREAMS);
-    check_bundled_state(bundledROMs[10], nullptr, "racknes://raster-dreams",
-                        "demos/raster-dreams/RasterDreamsClassic.nes", 0x65258BA5, 0x65);
     assert(gameForCRC(0x65258BA5) == RASTER_DREAMS);
-    check_bundled_state(bundledROMs[5], "Radio 1985", "racknes://radio-1985",
+    check_bundled_state(bundledROMs[4], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
-    check_bundled_state(bundledROMs[4], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",
+    check_bundled_state(bundledROMs[3], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",
                         "demos/breakbeat-bandit/BreakbeatBandit.nes", 0x4CD04D58, 0x30);
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
-    check_bundled_state(bundledROMs[6], nullptr, "racknes://breakbeat-bandit",
-                        "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x7FB2C1E3, 0x05);  // Team lives
-    check_bundled_state(bundledROMs[3], nullptr, "racknes://trash-dash",
-                        "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

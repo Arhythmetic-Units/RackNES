@@ -180,7 +180,7 @@ def score(tmp, seconds):
     return samples.ljust(60*8192, b'\0')
 
 
-def build(tmp, sonar=False):
+def build(tmp):
     landscape(tmp)
     wave = np.sin(np.arange(256)*TAU/256)
     radii = np.arange(1, 33)[:, None] * 3
@@ -202,12 +202,10 @@ def build(tmp, sonar=False):
         samples.extend(bytes(15))
     (tmp/'swells').write_bytes(samples)
     obj = tmp/'raster.o'
-    output = HERE/('RasterDreamsSonar.nes' if sonar else 'RasterDreams.nes')
-    prefix = b'' if sonar else score(tmp, seconds)
-    options = ['-D', 'SONAR'] if sonar else []
-    cfg = 'sonar.cfg' if sonar else 'cartridge.cfg'
-    for command in (['ca65', *options, '--bin-include-dir', tmp, 'main.s', '-o', obj],
-                    ['ld65', '-C', cfg, obj, '-o', tmp/'rom']):
+    output = HERE/'RasterDreams.nes'
+    prefix = score(tmp, seconds)
+    for command in (['ca65', '--bin-include-dir', tmp, 'main.s', '-o', obj],
+                    ['ld65', '-C', 'cartridge.cfg', obj, '-o', tmp/'rom']):
         subprocess.run(command, cwd=HERE, check=True)
     # The first 60 physical banks all play through the same $c000 window.
     data = (tmp/'rom').read_bytes()
@@ -219,5 +217,4 @@ def build(tmp, sonar=False):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as folder:
-        build(Path(folder), sonar=True)
         build(Path(folder))

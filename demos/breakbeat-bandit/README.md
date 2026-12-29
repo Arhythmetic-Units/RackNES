@@ -45,9 +45,6 @@ high and one low. Try sending a divided clock to A every eight bars.
 Clock Hold stops automatic changes until you trigger Advance or release
 the hold. The active pattern and generator state travel with SAVE/LOAD.
 
-Patches saved with the earlier bundled ROM reopen that version. Load
-the current bundled example to use FLOW.
-
 ## CV Genie
 
 | Input | Range or action | Output | Meaning |

@@ -1,17 +1,11 @@
 ; Raster Dreams. NTSC MMC3. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
-.ifdef SONAR
-.byte "NES",$1a,2,16,$48
-.else
 .byte "NES",$1a,32,16,$48
-.endif
 .res 9,0
 
 .segment "MAPS"
 .incbin "maps"
-.ifndef SONAR
 mixes: .incbin "mixes"
-.endif
 .segment "TABLES"
 .incbin "orbits"
 
@@ -66,11 +60,9 @@ radius: .res 2
 step: .res 1
 previous: .res 1
 colors: .res 32
-.ifndef SONAR
 cursor: .res 2
 beat: .res 1
 countdown: .res 1
-.endif
 
 .segment "AUDIO"
 .incbin "swells"
@@ -106,15 +98,6 @@ reset:
     bne :-
     jsr wait_frame
     ; Fix the two lower PRG windows to nametables and scaled sine waves.
-.ifdef SONAR
-    lda #6
-    sta $8000
-    stx $8001
-    lda #7
-    sta $8000
-    lda #1
-    sta $8001
-.else
     ; Keep bank 62 at $8000. R6 switches the DMC window at $c000.
     lda #$46
     sta $8000
@@ -125,7 +108,6 @@ reset:
     lda #61
     sta $8001
     lda #1
-.endif
     sta $a000
     lda #$20
     sta $2006
@@ -187,19 +169,11 @@ frame:
     sta $2007
     .endrepeat
     ; Two 2 KiB background banks, plus the last 1 KiB for sprites.
-    .ifdef SONAR
-    lda #0
-    .else
     lda #$40
-    .endif
     sta $8000
     lda bank
     sta $8001
-    .ifdef SONAR
-    ldx #1
-    .else
     ldx #$41
-    .endif
     stx $8000
     ora #2
     sta $8001
@@ -261,11 +235,9 @@ read:
     beq resume
     lda #0
     sta awake
-.ifndef SONAR
     sta beat
     sta countdown
     sta $4015
-.endif
     sta complete
     sta found
     sta chime
@@ -584,11 +556,7 @@ following:
     cmp #8
     bne halo
     inc complete
-    .ifdef SONAR
-    lda #180
-    .else
     lda #64
-    .endif
     sta chime
 halo:
     ; A ring of scattered motes blooms outward on a sonar call.
@@ -746,9 +714,7 @@ sound:
     sta reply
     rts
 listening:
-.ifndef SONAR
     jsr music
-.endif
     lda discovery
     bne sing
     lda chime
@@ -825,7 +791,6 @@ ping:
     cmp #248
     bne fade
 breathe:
-.ifndef SONAR
     ; Once the score starts, a ping must never cut off a musical phrase.
     lda awake
     bne fade
@@ -833,7 +798,6 @@ breathe:
     sta $8000
     lda #60
     sta $8001
-.endif
     ; Choose one of two low resonances from the current location.
     lda #3
     sta $4015
@@ -869,7 +833,6 @@ next_voice:
     bpl voice
     rts
 
-.ifndef SONAR
 ; The first creature enters on its own downbeat. Later voices join the
 ; running cycle at their next entrance, without restarting the other parts.
 music:
@@ -916,7 +879,6 @@ play_mix:
 rest:
     rts
 entrances: .byte 0,3,6,1,4,7,2,5
-.endif
 
 direction:
     ldy #3

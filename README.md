@@ -221,7 +221,12 @@ for board and format limits. Mapper support does not ensure every game or
 modified ROM works. RackNES rejects truncated images, trainers and extended
 NES 2.0 ROM size encodings. Extract archives before loading and keep the
 external ROM at its saved path when reopening a Rack patch. Bundled
-cartridges still load if you move the plugin.
+cartridges still load if you move the plugin. RackNES bundles only the
+latest version of each title. Patches that reference a retired bundled
+version start the current cartridge from the beginning. Their game
+progress and SAVE snapshots cannot transfer to the new program. Keep a
+copy of the patch and the matching plugin version to resume that session.
+
 CV Genie's curated game maps are separate from RackNES's broader ROM support.
 
 ### Try A First Patch

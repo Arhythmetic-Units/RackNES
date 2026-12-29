@@ -86,8 +86,7 @@ Press, Hammer, Gear, Steam and Scrap send 10 V for one video frame per
 strike. Accent marks steps with an accented hit. Step sends 0-10 V across
 positions 0-15. Bar marks step zero and Step Clock marks every step.
 Flow stays high during evolution. Pattern Change pulses on generation
-and each FLOW edit. The original pre-FLOW version is retained for older
-patches and lacks these four generator assignments.
+and each FLOW edit.
 Triggers are sampled once per video frame. Allow a low frame between
 strikes for distinct gates. Chaos and fills leave the grid intact.
 
@@ -109,8 +108,8 @@ make -C tests -j2
 The [generator](build.py) writes a mapper 0 cartridge with 32 KiB PRG and
 8 KiB CHR. Its [program](main.s) stores one track per RAM page at
 `$0300-$07FF`. Update the catalog and regression CRC after ROM changes.
-Retain the original binary and URI when shipping incompatible revisions
-because patches resume at saved CPU addresses.
+Use a new URI for incompatible revisions because patches resume at saved
+CPU addresses.
 
 ## License
 

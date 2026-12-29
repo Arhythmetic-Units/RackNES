@@ -106,17 +106,11 @@ NTSC MMC3 with four-screen mirroring, 512 KiB PRG and 128 KiB CHR.
 
 ```shell
 python3 demos/raster-dreams/build.py
-python3 demos/raster-dreams/classic/build.py
 python3 demos/raster-dreams/check.py
 make -C tests -j2
 ```
 
 The game uses `racknes://raster-dreams-score` (CRC-32 `5C3AC50C`).
-The same build also reproduces the [earlier sonar game](RasterDreamsSonar.nes)
-for patches using `racknes://raster-dreams-sonar` (CRC-32 `E1D03BE8`).
-Older patches using `racknes://raster-dreams` resume the original
-[visualizer](RasterDreamsClassic.nes) (CRC-32 `65258BA5`). Its four
-discovery outputs stay low. The original visualizer can flash.
 
 ## License
 

@@ -52,30 +52,16 @@ static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
     {"Pulse Bay", "racknes://pulse-bay", "demos/pulse-bay/PulseBay.nes"},
     {"Trash Dash", "racknes://trash-dash-cookie", "demos/trash-dash/TrashDash.nes"},
-    // An older patch resumes at a saved CPU address in the original program.
-    {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
-    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"},
     {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
     {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
     {"Bit Crusher", "racknes://bit-crusher-flow", "demos/bit-crusher/BitCrusher.nes"},
-    {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"},
     {"Noise Department", "racknes://noise-department", "demos/noise-department/NoiseDepartment.nes"},
-    {nullptr, "racknes://bit-crusher", "demos/bit-crusher/BitCrusherClassic.nes"},
-    {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
-    {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"},
-    {nullptr, "racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes"},
-    {nullptr, "racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes"},
-    {nullptr, "racknes://trash-dash-showtime", "demos/trash-dash/TrashDashShowtime.nes"},
-    {nullptr, "racknes://trash-dash-worlds", "demos/trash-dash/TrashDashWorlds.nes"},
-    {nullptr, "racknes://trash-dash-jukebox", "demos/trash-dash/TrashDashJukebox.nes"},
-    {nullptr, "racknes://trash-dash-mask", "demos/trash-dash/TrashDashMask.nes"},
-    {nullptr, "racknes://trash-dash-cv", "demos/trash-dash/TrashDashCV.nes"},
     launcherROM
 };
 
-/// Menu order is independent of the patch registry and its hidden revisions.
+/// Menu order is independent of the patch registry.
 struct ROMMenuEntry {
     const char* name;
     const char* description;
@@ -120,6 +106,35 @@ static bool hasPath(json_t* state, const std::string& path) {
     json_t* value = json_object_get(cartridgeData(state), "rom_path");
     return json_is_string(value) && json_string_length(value) == path.size() &&
         path == json_string_value(value);
+}
+
+/// Retired programs have incompatible CPU addresses and RAM layouts.
+static const BundledROM* replacementROM(json_t* state) {
+    static constexpr struct {
+        const char* uri;
+        const char* title;
+    } retired[] = {
+        {"racknes://bit-crusher", "Bit Crusher"},
+        {"racknes://breakbeat-bandit", "Breakbeat Bandit"},
+        {"racknes://raster-dreams", "Raster Dreams"},
+        {"racknes://raster-dreams-sonar", "Raster Dreams"},
+        {"racknes://trash-dash", "Trash Dash"},
+        {"racknes://trash-dash-coop", "Trash Dash"},
+        {"racknes://trash-dash-dens", "Trash Dash"},
+        {"racknes://trash-dash-wild", "Trash Dash"},
+        {"racknes://trash-dash-showtime", "Trash Dash"},
+        {"racknes://trash-dash-worlds", "Trash Dash"},
+        {"racknes://trash-dash-jukebox", "Trash Dash"},
+        {"racknes://trash-dash-mask", "Trash Dash"},
+        {"racknes://trash-dash-cv", "Trash Dash"},
+    };
+    for (const auto& entry : retired) {
+        if (!hasPath(state, entry.uri)) continue;
+        for (const auto& rom : bundledROMs) {
+            if (rom.name && std::strcmp(rom.name, entry.title) == 0) return &rom;
+        }
+    }
+    return nullptr;
 }
 
 /// a trigger for a button with a CV input.
@@ -869,6 +884,17 @@ struct RackNES : Module {
         delete pending.exchange(nullptr);
         launch_request.store(0);
         suppressed_buttons = 0;
+        const auto* replacement = plugin_instance ? replacementROM(emulator_data) : nullptr;
+        if (replacement) {
+            rom_reload_failed_signal = !emulator.load_game(replacement->path());
+            if (!rom_reload_failed_signal) {
+                std::memset(emulator.get_memory_buffer(), 0, 0x800);
+                activeBundledROM.store(replacement);
+                scheduler = NES::CycleScheduler();
+            }
+            sram->publish(emulator);
+            return;
+        }
         if (emulator_data && !emulator.dataFromJson(emulator_data)) {
             rom_reload_failed_signal = true;
             sram->publish(emulator);
