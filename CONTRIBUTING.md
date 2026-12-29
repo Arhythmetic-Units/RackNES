@@ -89,7 +89,10 @@ runtime search paths and sanitizer limitations.
 
 -   `src/plugin.cpp` and `src/plugin.hpp`: plugin initialization and model
     registration. The plugin slug is `KautenjaDSP-RackNES`; the registered
-    module slugs are `RackNES`, `InputGenie`, and `OutputGenie`.
+    module slugs are `RackNES`, `InputGenie`, `OutputGenie`, `RackNESGuide`
+    and `CVGenieGuide`.
+-   `src/PanelGuides.cpp` draws both passive 48 HP reference panels. Keep
+    their labels and examples aligned with the controls and game maps.
 -   `src/RackNES.cpp`: controls, audio processing, emulator ownership,
     save/restore, patch JSON, expander consumption, and panel integration.
 -   `src/CVGenie.cpp` and `src/GameMaps.hpp`: expander processing, game-specific
@@ -109,7 +112,7 @@ runtime search paths and sanitizer limitations.
 -   `src/widget/genie_panel.hpp` defines both 12 HP Genie panels. Use
     `GenieLayout` for the mirrored jacks, numbered rows and selector bounds.
 -   `src/theme.hpp` shares the palette, drawing helpers and framebuffer cache
-    across all three panels. Keep interactive controls outside the cache.
+    across all five panels. Keep interactive controls outside the cache.
     `src/widget/display.hpp` renders the NES video and `src/components.hpp`
     defines custom controls. `res/` holds wordmarks and component SVGs.
 -   `manual/RackNES/` and `manual/CVGenie/`: LaTeX user manuals and artwork.

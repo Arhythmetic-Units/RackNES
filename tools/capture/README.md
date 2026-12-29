@@ -1,7 +1,8 @@
 # Production Panel Captures
 
-This optional desktop tool renders RackNES and both CV Genie widgets
-against Rack 2. It uses the production module code, SVGs, controls, fonts, and
+This optional desktop tool renders RackNES, both CV Genie widgets
+and both panel guides against Rack 2. It uses the production module code,
+SVGs, controls, fonts, and
 NES/NTSC display path. Fourier's native panel inspector inspired the harness;
 Fourier is not a dependency. It opens no audio device and loads no user patch.
 
@@ -34,7 +35,8 @@ Inspect all three PNGs before committing.
 `make -C tools/capture capture` renders without overwriting tracked PNGs.
 
 Captures use an 800 by 420 logical-pixel canvas, with a module at (10, 20).
-RackNES is 720 by 380 and Genie is 180 by 380. Native framebuffer density is
+RackNES and both guides are 720 by 380. Each Genie is 180 by 380.
+Guide captures stay in `.build/` for visual review. Native framebuffer density is
 preserved (2x on the reviewed desktop). The exporter rejects unexpected
 geometry rather than resizing. Review the crop and TikZ diagram whenever
 module dimensions change. No UI content is painted into the captured image.

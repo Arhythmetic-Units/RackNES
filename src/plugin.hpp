@@ -28,6 +28,8 @@ extern Plugin* plugin_instance;
 extern Model *modelRackNES;
 extern Model *modelInputGenie;
 extern Model *modelOutputGenie;
+extern Model *modelRackNESGuide;
+extern Model *modelCVGenieGuide;
 
 /// Both Genies send eight address/value pairs. Reads use only the address.
 /// Source and frame prevent replay after a move or bypass.

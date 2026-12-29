@@ -12,8 +12,6 @@
 #include "../../src/RackNES.cpp"
 #include "host.hpp"
 
-Plugin* plugin_instance = nullptr;
-
 /// Observe real NanoVG image allocation/deletion without changing the renderer.
 struct ImageLifecycleCheck {
     NVGparams* params = nvgInternalParams(APP->window->vg);
@@ -309,6 +307,12 @@ static void check_panel_theme(ModuleWidget* widget, const std::string& name) {
     auto* panel = dynamic_cast<CachedPanel*>(widget->getPanel());
     if (!panel || panel->artwork->dark != settings::preferDarkPanels)
         throw std::runtime_error(name + " panel theme mismatch");
+    if (widget->model == modelRackNESGuide || widget->model == modelCVGenieGuide) {
+        if (!widget->getInputs().empty() || !widget->getOutputs().empty() ||
+            !widget->getParams().empty())
+            throw std::runtime_error("Expected a passive guide");
+        return;
+    }
     if (name == "RackNES") {
         auto* nes = dynamic_cast<RackNESWidget*>(widget);
         if (!nes || nes->display->box.size != Vec(384, 360) ||
@@ -363,10 +367,7 @@ int main(int argc, char** argv) {
     plugin::Plugin plugin;
     plugin.path = argv[2];
     plugin.slug = "KautenjaDSP-RackNES";
-    plugin.addModel(modelRackNES);
-    plugin.addModel(modelInputGenie);
-    plugin.addModel(modelOutputGenie);
-    plugin_instance = &plugin;
+    init(&plugin);
     if (!glfwInit()) {
         std::cerr << "Capture requires an active graphical desktop and OpenGL\n";
         return 2;
@@ -376,7 +377,7 @@ int main(int argc, char** argv) {
         capture_host::open_window(context);
         check_display_lifecycle();
         check_legacy_panel(argv[3]);
-        for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie}) {
+        for (auto model : plugin.models) {
             auto module = model->createModule();
             module->id = 1;
             context.engine->addModule(module);
@@ -384,10 +385,11 @@ int main(int argc, char** argv) {
             settings::preferDarkPanels = false;
             std::unique_ptr<ModuleWidget> widget(model->createModuleWidget(module));
             const bool is_nes = model == modelRackNES;
-            const std::string name = is_nes ? "RackNES" : "CVGenie";
-            const std::string file = model == modelOutputGenie ? "OutputGenie" : name;
+            const std::string name = model->slug;
+            const std::string file = model == modelInputGenie ? "CVGenie" : name;
             check_panel_theme(widget.get(), name);
-            if (widget->box.size != Vec(is_nes ? 720.f : 180.f, 380.f))
+            const bool genie = model == modelInputGenie || model == modelOutputGenie;
+            if (widget->box.size != Vec(genie ? 180.f : 720.f, 380.f))
                 throw std::runtime_error("Module geometry changed; update crop and wireframe");
             if (is_nes) prepare_rom(static_cast<RackNES*>(module),
                 std::string(argv[3]) + "/arhythmetic-units.nes");

@@ -167,6 +167,20 @@ Both expanders use named assignments without typed codes or raw addresses.
 
 [Explore the CV Genie manual][CVGenie]
 
+## Panel Guides
+
+Search for **Panel Guide** in Rack's module browser. Each guide occupies
+48 HP and follows **View > Use dark panels if available**. Put it above or
+below your patch so the Genies stay directly beside RackNES.
+
+-   **RackNES Panel Guide** shows clock modulation, default keyboard controls,
+    snapshot actions and which voices reach MIX.
+-   **CV Genie Panel Guide** shows both expanders, their voltage ranges and
+    an Orbit 16 patch for tempo, pattern changes, pitch and gate.
+
+The controls and jacks on the guides are illustrations. Patch the instrument
+and expanders directly.
+
 ## Get Started
 
 1.  With VCV Rack 2.4 or newer installed, sign in to your VCV account and add the

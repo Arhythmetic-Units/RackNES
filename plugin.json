@@ -48,6 +48,30 @@
       "tags": [
         "Expander"
       ]
+    },
+    {
+      "slug": "RackNESGuide",
+      "name": "RackNES Panel Guide",
+      "description": "Passive reference panel. Clock modulation, default keys, game state and voice routing.",
+      "keywords": "manual help reference RackNES",
+      "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES.pdf",
+      "hidden": false,
+      "tags": [
+        "Blank",
+        "Visual"
+      ]
+    },
+    {
+      "slug": "CVGenieGuide",
+      "name": "CV Genie Panel Guide",
+      "description": "Passive reference panel. Expander placement, voltage mappings and an Orbit 16 patch for both Genies.",
+      "keywords": "manual help reference CV Genie",
+      "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/CVGenie.pdf",
+      "hidden": false,
+      "tags": [
+        "Blank",
+        "Visual"
+      ]
     }
   ]
 }

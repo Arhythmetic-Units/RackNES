@@ -287,3 +287,8 @@
     copy of the original patch and RackNES 2.4.0 to resume the old session.
 -   Patches using current cartridges or external ROMs retain their existing
     restore behavior. Check CV Genie assignments after a cartridge changes.
+
+### Unreleased
+
+-   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
+    reference panels that follow Rack's light and dark theme setting.

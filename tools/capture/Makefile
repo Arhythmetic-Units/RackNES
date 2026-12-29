@@ -19,7 +19,8 @@ $(error Capture currently supports macOS and Linux desktop sessions)
 else
 GL_LIBS := -lGL
 endif
-SOURCES := ../../src/CVGenie.cpp ../../src/base64.cpp $(wildcard ../../src/nes/*.cpp ../../src/nes/apu/*.cpp)
+SOURCES := ../../src/plugin.cpp ../../src/PanelGuides.cpp ../../src/CVGenie.cpp
+SOURCES += ../../src/base64.cpp $(wildcard ../../src/nes/*.cpp ../../src/nes/apu/*.cpp)
 OBJECTS := $(patsubst ../../%.cpp,$(BUILD)/%.o,$(SOURCES)) $(BUILD)/src/nes/ntsc/nes_ntsc.o
 .PHONY: capture screenshots
 capture: $(BUILD)/capture $(BUILD)/arhythmetic-units.nes
