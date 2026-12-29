@@ -246,6 +246,9 @@ struct RackNES : Module {
     /// Shared service retained by UI actions, never a shared emulator pointer.
     std::shared_ptr<SRAMTransfer> sram = std::make_shared<SRAMTransfer>();
 
+    /// NROM mapper clones reference this original ROM, so it outlives the emulator.
+    std::unique_ptr<NES::Cartridge> boot_rom;
+
     /// the NES emulator
     NES::Emulator emulator;
     /// One frame each for the engine, the UI and the exchange slot. The high
@@ -352,8 +355,6 @@ struct RackNES : Module {
     unsigned held_buttons = 0;
     unsigned suppressed_buttons = 0;
 
-    /// Prepare the boot cartridge before Rack takes the engine lock in onAdd.
-    std::unique_ptr<NES::Cartridge> boot_rom;
     std::array<uint8_t, 1024> launcher_names{};
     static_assert(sizeof(romMenu) / sizeof(ROMMenuEntry) <= 28,
                   "Launcher RAM holds 28 titles and four wraparound rows");
@@ -391,11 +392,20 @@ struct RackNES : Module {
     /// Rack restores patch data before adding the module to the engine.
     void onAdd(const AddEvent&) override {
         if (!plugin_instance || epoch.load() || emulator.has_game()) return;
+        bootLauncher();
+    }
+
+    /// Initialize can run repeatedly under the engine lock. Avoid disk access.
+    void bootLauncher() {
         if (!boot_rom) {
             rom_load_failed_signal = true;
             return;
         }
-        emulator.install_game(boot_rom.release());
+        std::unique_ptr<NES::Cartridge> game(boot_rom->clone());
+        game->saved_mapper.reset(game->get_mapper()->clone());
+        delete emulator.install_game(game.release());
+        std::memset(emulator.get_memory_buffer(), 0, 0x800);
+        emulator.set_controllers(0, 0);
         activeBundledROM.store(&launcherROM);
         populateLauncher();
         sram->publish(emulator);
@@ -792,6 +802,7 @@ struct RackNES : Module {
         epoch.fetch_add(1);
         delete pending.exchange(nullptr);
         scheduler = NES::CycleScheduler();
+        if (plugin_instance) bootLauncher();
         std::memset(frames[writer], 0, NES::Emulator::SCREEN_BYTES);
         publishScreen();
     }
@@ -832,7 +843,6 @@ struct RackNES : Module {
     void dataFromJson(json_t* rootJ) override {
         if (!panel_mounted)
             compact_panel = !json_is_true(json_object_get(rootJ, "widePanel"));
-        boot_rom.reset();
         // Keep the caller's JSON untouched, including any saved snapshot.
         std::unique_ptr<json_t, decltype(&json_decref)> resolved(nullptr, json_decref);
         for (const auto& rom : bundledROMs) {
@@ -1092,6 +1102,26 @@ struct PlayDisplay : Display {
     }
 };
 
+/// Render once on the UI thread. Browser widgets share only the finished pixels.
+static const uint8_t* launcherPreview() {
+    if (!plugin_instance) return nullptr;
+    static const auto pixels = []() {
+        std::unique_ptr<RackNES> preview(new RackNES);
+        preview->emulator.set_sample_rate(48000);
+        preview->onAdd({});
+        Module::ProcessArgs args = {};
+        args.sampleRate = 48000.f;
+        args.sampleTime = 1.f / args.sampleRate;
+        // Allow a quarter second for the launcher to draw the title and menu.
+        for (args.frame = 0; args.frame < 12000; ++args.frame)
+            preview->process(args);
+        std::unique_ptr<uint8_t[]> frame(new uint8_t[NES::Emulator::SCREEN_BYTES]);
+        std::memcpy(frame.get(), preview->readScreen(), NES::Emulator::SCREEN_BYTES);
+        return frame;
+    }();
+    return pixels.get();
+}
+
 /// The widget structure that lays out the panel of the module and the UI menus.
 struct RackNESWidget : ModuleWidget {
     /// a pointer to the display to render the NES screen to
@@ -1109,10 +1139,11 @@ struct RackNESWidget : ModuleWidget {
         addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, RackNES::INPUT_LINK));
         addChild(createLight<GenieLink>(Vec(layout.width - 8.5f, 46.5f), module, RackNES::OUTPUT_LINK));
         display = new PlayDisplay(
-            layout.screen.pos, module ? module->readScreen() : nullptr,
+            layout.screen.pos, module ? module->readScreen() : launcherPreview(),
             Vec(NES::Emulator::WIDTH, NES::Emulator::HEIGHT), layout.screen.size
         );
         display->instance = module;
+        display->is_on = true;
         addChild(display);
 
         addOutput(createOutputCentered<PJ301MPort>(layout.clock(), module, RackNES::OUTPUT_CLOCK));
@@ -1182,8 +1213,6 @@ struct RackNESWidget : ModuleWidget {
     void draw(const DrawArgs& args) override {
         // call the super call to get all default behaviors of the superclass
         ModuleWidget::draw(args);
-        // set the screen state based on the existence of the module
-        display->is_on = module != nullptr;
         // make sure the module has been initialized before proceeding. module
         // will be null when viewing the module in the browser
         if (module == nullptr) return;

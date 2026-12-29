@@ -853,6 +853,9 @@ static void check_launcher() {
     run(12000);
     // Both the logo and highlighted row should be visible after boot.
     const auto* pixels = nes->readScreen();
+    const auto* preview = launcherPreview();
+    assert(preview && preview == launcherPreview());
+    assert(std::memcmp(preview, pixels, NES::Emulator::SCREEN_BYTES) == 0);
     const int stride = NES::Emulator::WIDTH * 4;
     for (int y : {16, 112}) {
         int bright = 0;
@@ -914,6 +917,17 @@ static void check_launcher() {
     nes->dataFromJson(state);
     nes->onAdd({});
     assert(!nes->isLauncher() && nes->emulator.has_game());
+    // Rack Initialize after patch restore must boot a playable, clean launcher.
+    for (int repeat = 0; repeat < 2; ++repeat) {
+        nes->emulator.save();
+        assert(nes->emulator.has_backup());
+        static_cast<Module&>(*nes).onReset(Module::ResetEvent{});
+        assert(nes->isLauncher() && !nes->emulator.has_backup());
+        run(12000);
+        assert(nes->emulator.get_memory_buffer()[0] == 0);
+        press(RackNES::INPUT_PLAYER1_DOWN);
+        assert(nes->emulator.get_memory_buffer()[0] == 1);
+    }
     json_object_set_new(cartridgeData(json_object_get(state, "emulator")),
                         "rom_path", json_string("missing.nes"));
     nes.reset(new RackNES);
@@ -968,7 +982,7 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     load_rom(*restored, ".build/missing-bundled.nes");
     assert(restored->activeBundledROM.load() == expected);
     restored->onReset();
-    assert(!restored->activeBundledROM.load());
+    assert(restored->isLauncher() && restored->emulator.get_rom_path() == launcherROM.path());
 
     // An externally loaded copy with identical bytes keeps its original path.
     const auto external = std::string("../") + file;

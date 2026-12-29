@@ -32,8 +32,8 @@ with the current ROM inserted. They leave the SAVE slot available. This is
 a console reset, not a promise that all game RAM becomes a fresh power-on
 image.
 
-Rack's module \textbf{Initialize} action is different: its reset handler
-removes the ROM, clears the snapshot, and blanks the screen. Loading a ROM
+Rack's module \textbf{Initialize} action clears the snapshot and returns
+to the interactive launcher with the first title selected. Loading a ROM
 from the context menu also clears the snapshot when successful.
 
 \subsection{Simultaneous actions and patch saving}
