@@ -74,11 +74,11 @@ through a change trigger before experimenting with writes.
 
 <p align="center">
   <img alt="CV Genie input expander"
-       src="manual/CVGenie/img/Panel.png" height="380px">
+       src="manual/CVGenie/img/Panel.png" width="16%">
   <img alt="RackNES between the two expanders"
-       src="manual/RackNES/img/Panel.png" height="380px">
+       src="manual/RackNES/img/Panel.png" width="64%">
   <img alt="CV Genie output expander"
-       src="manual/CVGenie/img/Output.png" height="380px">
+       src="manual/CVGenie/img/Output.png" width="16%">
 </p>
 
 -   **Write on the left.** Put **CV Genie (Input)** against RackNES's left
