@@ -111,4 +111,4 @@ playerSprites:
     set sy,139
     set ink,65
     jsr runner
-    jmp twinkle
+    jmp snackDance

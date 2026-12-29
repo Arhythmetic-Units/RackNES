@@ -6,6 +6,9 @@ Click the screen and press **Enter** to start. Use **A** and **D** to move,
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
 
+The green raccoon on the title and jukebox screens uses the same round
+form you get from a rainbow mushroom. Watch it hop for a cookie.
+
 Leave the title idle for about eight seconds to watch the selected
 raccoon team play Clover Run. **DEMO** replaces the counters during
 playback. Press Start or A on controller one for a fresh game, or press
@@ -237,7 +240,8 @@ The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
 The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
 The [original jukebox version](TrashDashJukebox.nes) is from `9b95dd9`.
 The [first masked mascot version](TrashDashMask.nes) is from `5af4eea`.
-Load Trash Dash from the menu for CV Genie support.
+The [first CV Genie version](TrashDashCV.nes) is from `3fb8f6e`.
+Load Trash Dash from the menu for the latest version.
 
 ## License
 

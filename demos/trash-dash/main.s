@@ -214,6 +214,11 @@ main:
     ora fine
     jmp scroll
 titleScroll:
+    ; Switch the top sprite bank alongside OAM during vertical blank.
+    set $8000,2
+    jsr snackFrame
+    lda poses,x
+    sta $8001
     set $2000,8
     lda #0
 scroll:
