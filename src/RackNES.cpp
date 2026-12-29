@@ -51,7 +51,7 @@ static constexpr BundledROM launcherROM = {
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
     {"Pulse Bay", "racknes://pulse-bay", "demos/pulse-bay/PulseBay.nes"},
-    {"Trash Dash", "racknes://trash-dash-cv", "demos/trash-dash/TrashDash.nes"},
+    {"Trash Dash", "racknes://trash-dash-cookie", "demos/trash-dash/TrashDash.nes"},
     // An older patch resumes at a saved CPU address in the original program.
     {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
@@ -71,6 +71,7 @@ static constexpr BundledROM bundledROMs[] = {
     {nullptr, "racknes://trash-dash-worlds", "demos/trash-dash/TrashDashWorlds.nes"},
     {nullptr, "racknes://trash-dash-jukebox", "demos/trash-dash/TrashDashJukebox.nes"},
     {nullptr, "racknes://trash-dash-mask", "demos/trash-dash/TrashDashMask.nes"},
+    {nullptr, "racknes://trash-dash-cv", "demos/trash-dash/TrashDashCV.nes"},
     launcherROM
 };
 

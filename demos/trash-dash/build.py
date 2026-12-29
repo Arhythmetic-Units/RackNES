@@ -90,15 +90,29 @@ def graphics():
             for y in (0, 8):
                 for x in (0, 8):
                     banks.extend(tile(image.crop((x, y, x+8, y+8))))
-    # Title-only facial animation in the first sprite slot.
-    assert len(banks) <= 44 * 1024
-    banks = banks.ljust(44 * 1024, b'\0')
-    for shape in [
-        '03333000 33333300 33333300 33333300 03333000 00000000 00000033 00000033',
-        '00000000 00000000 00000000 02222220 22000022 00000000 00000000 00000000',
-        '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
-    ]:
-        banks.extend(icon(shape))
+    # Each title pose occupies a 1 KiB sprite bank. Double the real
+    # mushroom sprite pixel for pixel, including its striped tail.
+    assert len(banks) == 41 * 1024
+    for pose in range(4):
+        frame = Image.new('L', (32,24))
+        # Tuck the tail behind the belly. The upper three rows must
+        # leave two OAM slots per scanline for the approaching cookie.
+        frame.paste(art.tail().resize((8,12), Image.Resampling.NEAREST), (4,12))
+        body = art.plump_raccoon(pose)
+        frame.paste(body, (8,0), body.point(lambda v: 255 if v else 0))
+        assert frame.crop((0,0,4,24)).getbbox() is None
+        assert frame.crop((4,0,8,12)).getbbox() is None
+        frame = frame.resize((64,48), Image.Resampling.NEAREST)
+        for y in range(0,48,8):
+            for x in range(0,64,8):
+                banks.extend(tile(frame.crop((x,y,x+8,y+8))))
+        heart = art.grid(['.11..11.', '12211221', '13222221', '12222221',
+                          '.122221.', '..1221..', '...11...', '........'])
+        heart = heart.resize((16,16), Image.Resampling.NEAREST)
+        for y in (0,8):
+            for x in (0,8):
+                banks.extend(tile(heart.crop((x,y,x+8,y+8))))
+        banks.extend(bytes(12*16))
     banks = banks.ljust(64 * 1024, b'\0')
     for level, bank in enumerate(SCENERY):
         tiles = habitats.paint(art.metatiles(THEMES[level]), level)

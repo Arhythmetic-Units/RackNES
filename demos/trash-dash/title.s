@@ -128,21 +128,14 @@ titleSprites:
     beq :+
     jmp playerSprites
 :
-    lda pulse
-    lsr
-    lsr
-    lsr
-    and #7
-    tax
-    lda bob,x
-    clc
-    adc #141
-    sta sy
+    set sy,145
     set ink,3
-    set sx,16
-    jsr menuCookie
-    set sx,224
-    jsr menuCookie
+    set sx,20
+    lda #138
+    jsr sprite
+    set sx,228
+    lda #138
+    jsr sprite
     ldx duo
     lda menuX,x
     sta sx
@@ -150,49 +143,120 @@ titleSprites:
     set sy,166
     jsr runner
     lda duo
-    beq twinkle
+    beq snackDance
     set sx,216
     set sy,166
     set ink,65
     jsr runner
-twinkle:
-    set sy,41
-    set ink,0
-    set sx,102
+snackDance:
+    ; The snack goes first in OAM so it passes in front of the smile.
+    jsr snack
+    ; Omit the empty left column and the space above the tail.
+    ; Six face sprites plus two cookie sprites fill a scanline exactly.
+    jsr snackFrame
+    lda heights,x
+    sta sy
+    lda stride,x
+    sta origin
+    set ink,2
     ldx #0
+snackRow:
+    lda origin
+    sta sx
+snackTile:
+    txa
+    and #7
+    beq skipTile
+    cpx #24
+    bcs drawTile
+    cmp #2
+    bcc skipTile
+drawTile:
+    txa
+    jsr sprite
+skipTile:
+    lda sx
+    clc
+    adc #8
+    sta sx
+    inx
+    txa
+    and #7
+    bne snackTile
+    lda sy
+    clc
+    adc #8
+    sta sy
+    cpx #48
+    bne snackRow
+    rts
+
+snack:
+    jsr snackFrame
+    lda heights,x
+    clc
+    adc #8
+    sta sy
     lda pulse
     and #127
-    cmp #120
-    bcc :+
-    inx
-:
-    txa
-    jsr sprite
-    set sx,146
-    txa
-    jsr sprite
-    set ink,1
-    set sy,53
-    set sx,94
-    lda #2
-    jsr sprite
-    set sx,154
-    lda #2
-    jsr sprite
+    cmp #80
+    bcs happy
+    sta temp
+    lda #216
+    sec
+    sbc temp
+    sta sx
     set ink,3
-    lda pulse
-    and #32
-    beq :+
-    set sx,44
-    set sy,20
-    lda #138
-    jsr sprite
-    set sx,230
-    set sy,31
-    lda #138
-    jsr sprite
-:
+    lda temp
+    cmp #64
+    bcc whole
+    ; The last morsel fits between the tail and the six body tiles.
+    lda sy
+    clc
+    adc #13
+    sta sy
+    lda #136
+    jmp sprite
+whole:
+    set pattern,218
+    ldx #2
+    jmp rows
+happy:
+    ; A little heart floats away after the bite.
+    cmp #108
+    bcs snackDone
+    sec
+    sbc #80
+    lsr
+    lsr
+    sta temp
+    lda #13
+    sec
+    sbc temp
+    sta sy
+    set sx,156
+    set ink,1
+    set pattern,48
+    ldx #2
+    jmp rows
+snackDone:
     rts
+snackFrame:
+    lda pulse
+    and #127
+    lsr
+    lsr
+    tax
+    rts
+poses:
+.byte 42,42,43,43,42,42,43,43,42,42,43,43,42,42,43,43
+.byte 44,44,44,44,44,44,43,41,41,41,41,41,43,43,42,42
+heights:
+.byte 15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15
+.byte 10,7,5,4,5,9,15,15,15,15,15,15,15,15,15,15
+stride:
+.byte 88,88,89,89,90,90,91,91,92,92,93,93,94,94,95,95
+.byte 96,97,98,99,100,100,100,100,100,100,100,100,97,94,91,89
 runner:
     lda pulse
     and #8
@@ -204,14 +268,4 @@ runner:
 runRows:
     ldx #3
     jmp rows
-menuCookie:
-    lda sy
-    pha
-    set pattern,218
-    ldx #2
-    jsr rows
-    pla
-    sta sy
-    rts
-bob: .byte 0,1,2,1,0,255,254,255
 menuX: .byte 24,156
