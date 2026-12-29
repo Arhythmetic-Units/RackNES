@@ -18,7 +18,7 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 [Changelog](CHANGELOG.md)
 
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
-for the architecture and implementation details. [BibTeX citation](whitepaper/CITATION.bib).
+for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
 ## New In 2.4.0 (Unreleased)
 
@@ -284,13 +284,13 @@ That silent title-card fixture supplies the branded display shown above.
 
 The technical report, [**RackNES: A Voltage-Controlled NES Emulator as a Musical
 Instrument**][research], describes the project's foundations, related
-work, architecture, and implementation. Its [standalone LaTeX source](whitepaper/racknes.tex)
+work, architecture, and implementation. Its [standalone LaTeX source](docs/whitepaper/racknes.tex)
 includes the bibliography and architecture diagram. [Download the latest-release
-PDF][Whitepaper] or follow the [local build instructions](whitepaper/README.md).
+PDF][Whitepaper] or follow the [local build instructions](docs/whitepaper/README.md).
 
 To cite the project and its implementation account, use the report entry below.
 GitHub's **Cite this repository** button uses the preferred citation in
-[CITATION.cff](CITATION.cff); [CITATION.bib](whitepaper/CITATION.bib) provides the
+[CITATION.cff](CITATION.cff); [CITATION.bib](docs/whitepaper/CITATION.bib) provides the
 same BibTeX entry.
 
 ```bibtex
@@ -299,9 +299,9 @@ same BibTeX entry.
   title       = {{RackNES}: A Voltage-Controlled {NES} Emulator as a Musical Instrument},
   institution = {Arhythmetic Units},
   year        = {2026},
-  month       = oct,
+  month       = dec,
   type        = {Technical report},
-  note        = {Manuscript version 2, dated October 14, 2026; repository manuscript},
+  note        = {Manuscript version 3, dated December 28, 2026; repository manuscript},
   url         = {https://arhythmetic-units.com/research/racknes/},
 }
 ```
@@ -309,8 +309,8 @@ same BibTeX entry.
 The [Zenodo software archive][zenodo] links all releases under one DOI.
 
 When referencing the software, link to this repository and identify the version
-or commit used. The report documents RackNES 2.1.0 at source revision
-[`e8c99bf86295318724ef62ad40a17ba6897be696`](https://github.com/Arhythmetic-Units/RackNES/tree/e8c99bf86295318724ef62ad40a17ba6897be696).
+or commit used. The report documents RackNES 2.4.0 (unreleased) at source revision
+[`de906cc1a65ea7af09cd641e9340468e2977a71b`](https://github.com/Arhythmetic-Units/RackNES/tree/de906cc1a65ea7af09cd641e9340468e2977a71b).
 It is currently a repository manuscript without an assigned DOI or conference
 publication status.
 
@@ -324,7 +324,7 @@ RackNES builds on the work of these projects:
 -   [nes_ntsc][nes_ntsc], by Shay Green (blargg): the NTSC video filter.
 -   [cpp-base64][cpp-base64], by René Nyffenegger: Base64 encoding and decoding.
 
-The [technical report](whitepaper/README.md) cites these sources and records
+The [technical report](docs/whitepaper/README.md) cites these sources and records
 the emulator's nes-py lineage. See the [bundled notices](docs/licenses/THIRD-PARTY.txt)
 for component licenses and attribution.
 

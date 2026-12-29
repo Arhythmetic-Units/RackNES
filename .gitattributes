@@ -7,7 +7,6 @@ src/nes/ntsc/** linguist-vendored
 # Exclude documentation, including manuals and the technical report.
 docs/** linguist-documentation
 manual/** linguist-documentation
-whitepaper/** linguist-documentation
 
 # Exclude Rack patches and presets from language statistics.
 patches/** -linguist-detectable

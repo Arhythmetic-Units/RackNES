@@ -114,8 +114,8 @@ runtime search paths and sanitizer limitations.
     defines custom controls. `res/` holds wordmarks and component SVGs.
 -   `manual/RackNES/` and `manual/CVGenie/`: LaTeX user manuals and artwork.
     `patches/debugCVGenie.vcv` is an existing integration/debug patch.
--   `whitepaper/racknes.tex`: standalone technical report, with supporting
-    evidence recorded in `whitepaper/sources.md`.
+-   `docs/whitepaper/racknes.tex`: standalone technical report, with supporting
+    evidence recorded in `docs/whitepaper/sources.md`.
 -   `specs/NNN-feature-name.md`: numbered specifications for planned or active
     work; `specs/archive/` retains completed or abandoned specs and their
     evidence. Follow [Planning And Completion](AGENTS.md#planning-and-completion)
@@ -357,20 +357,20 @@ in ignored build directories.
 
 ## Technical Report And Releases
 
-Follow the [report guide](whitepaper/README.md) for manuscript edits,
+Follow the [report guide](docs/whitepaper/README.md) for manuscript edits,
 evidence, and citation metadata. The canonical standalone source is
-`whitepaper/racknes.tex`; `whitepaper/sources.md` records supporting evidence.
+`docs/whitepaper/racknes.tex`; `docs/whitepaper/sources.md` records supporting evidence.
 Preserve its documented implementation revision unless intentionally updating
 the account, and keep the README citation, `CITATION.cff`, and
-`whitepaper/CITATION.bib` aligned with the actual manuscript status.
+`docs/whitepaper/CITATION.bib` aligned with the actual manuscript status.
 
 ```shell
-make -C whitepaper
-make -C whitepaper source
+make -C docs/whitepaper
+make -C docs/whitepaper source
 ```
 
-These create `whitepaper/.build/racknes.pdf` and
-`whitepaper/.build/racknes-source.tar.gz`. Inspect the rendered report after
+These create `docs/whitepaper/.build/racknes.pdf` and
+`docs/whitepaper/.build/racknes-source.tar.gz`. Inspect the rendered report after
 typesetting changes and independently compile the extracted archive when
 changing source packaging.
 
@@ -395,7 +395,7 @@ make -B -j4
 make dist
 make -C tests -B -j2
 make -C manual
-make -C whitepaper
+make -C docs/whitepaper
 git diff --check
 ```
 

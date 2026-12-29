@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 DOI = "10.5281/zenodo.25516969"
-BIB = Path("whitepaper/CITATION.bib")
+BIB = Path("docs/whitepaper/CITATION.bib")
 ORCID = "0000-0002-5703-4696"
 
 

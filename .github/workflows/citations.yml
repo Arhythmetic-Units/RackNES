@@ -5,7 +5,7 @@ name: Citations
     paths:
       - README.md
       - CITATION.cff
-      - whitepaper/CITATION.bib
+      - docs/whitepaper/CITATION.bib
       - .zenodo.json
       - .github/scripts/check_citations.py
       - .github/workflows/citations.yml
@@ -14,7 +14,7 @@ name: Citations
     paths:
       - README.md
       - CITATION.cff
-      - whitepaper/CITATION.bib
+      - docs/whitepaper/CITATION.bib
       - .zenodo.json
       - .github/scripts/check_citations.py
       - .github/workflows/citations.yml

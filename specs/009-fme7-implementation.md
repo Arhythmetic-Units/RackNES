@@ -224,14 +224,14 @@ From the repository root, use one matching Rack SDK or prepared Rack tree as
 described in [the contributor guide](../CONTRIBUTING.md#configure-the-rack-sdk).
 Use the normal sanitizer configuration; report unavailable instrumentation.
 TeX prerequisites are in the [manual](../manual/README.md) and
-[report](../whitepaper/README.md) guides.
+[report](../docs/whitepaper/README.md) guides.
 
 ```shell
 make -j4
 make -C tests -j2
 make -C manual
-make -C whitepaper
-make -C whitepaper source
+make -C docs/whitepaper
+make -C docs/whitepaper source
 git diff --check
 ```
 
@@ -252,9 +252,9 @@ its register storage is not synthesis. Update affected CV Genie compatibility
 text without inventing new game support, and add an unreleased
 [changelog](../CHANGELOG.md) entry.
 
-Extend the dated mapper addendum in [the manuscript](../whitepaper/racknes.tex),
-update [source evidence](../whitepaper/sources.md), and align the
-[report overview](../whitepaper/README.md). Explain the CPU-cycle hook, bus
+Update the cartridge section in [the manuscript](../docs/whitepaper/racknes.tex),
+update [source evidence](../docs/whitepaper/sources.md), and align the
+[report overview](../docs/whitepaper/README.md). Explain the CPU-cycle hook, bus
 ownership, level IRQs, and audio boundary using verified implementation
 evidence. Preserve the pinned historical account unless intentionally revising
 it; keep citation metadata aligned if manuscript version/status changes.

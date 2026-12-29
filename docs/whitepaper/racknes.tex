@@ -1,0 +1,715 @@
+% Canonical, self-contained manuscript. Build with make -C docs/whitepaper.
+% The bibliography and vector diagram are inline for portable/native editing.
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varqu,varl,scaled=0.95]{zi4}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=5pt]{caption}
+\usepackage{titlesec}
+\usepackage{url}
+\definecolor{ink}{HTML}{214E70}
+\definecolor{pale}{HTML}{F3F5F7}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\usepackage{hyperxmp}
+\hypersetup{
+  keeppdfinfo,
+  pdflang={en-US},
+  pdfmetalang={en-US},
+  pdfdisplaydoctitle=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  pdfpagemode=UseOutlines,
+  pdfstartview=FitH,
+  pdftype={Text},
+  pdfpublisher={Arhythmetic Units},
+  pdfurl={https://arhythmetic-units.com/research/racknes/},
+  pdfcontacturl={https://orcid.org/0000-0002-5703-4696},
+  pdfcontactemail={arhythmetic.units@gmail.com},
+  pdftitle={RackNES: A Voltage-Controlled NES Emulator as a Musical Instrument},
+  pdfauthor={Christian Kauten, Lejandra Matos-Rodr\'iguez},
+  pdfsubject={Technical report, manuscript version 3, RackNES 2.4.0},
+  pdfkeywords={NES, emulation, chiptune, modular synthesis, VCV Rack, musical interfaces}
+}
+\usepackage{needspace}
+\setlength{\columnsep}{0.25in}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{1.5em}
+\titleformat{\section}{\large\bfseries\raggedright}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.5ex minus 0.2ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus 0.4ex minus 0.2ex}{0.7ex}
+\raggedbottom
+\brokenpenalty=10000
+\widowpenalty=10000
+\clubpenalty=10000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{RackNES}}
+\fancyhead[R]{\small Technical report}
+\fancyfoot[C]{\thepage}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\clip}{\operatorname{clip}}
+\title{\textbf{RackNES: A Voltage-Controlled NES Emulator\\as a Musical Instrument}}
+\author{%
+  \href{https://orcid.org/0000-0002-5703-4696}{Christian Kauten}\\
+  \href{https://arhythmetic-units.com/research/racknes/}{Arhythmetic Units}\\
+  \small\href{mailto:arhythmetic.units@gmail.com}{arhythmetic.units@gmail.com}
+  \and Lejandra Matos-Rodr\'iguez\\System Delexandra\\
+  \small\href{mailto:system@delexandra.com}{system@delexandra.com}}
+\date{December 28, 2026}
+
+\begin{document}
+\twocolumn[\maketitle
+{\pdfbookmark[1]{Abstract}{abstract}}
+\begin{abstract}
+\noindent
+A console game can supply both the sound of a musical instrument and the
+rules that determine when it plays. RackNES embeds a Nintendo Entertainment
+System emulator in VCV Rack. A patch can press controller buttons, change
+the rate of execution, recall a machine state, and read or write selected
+bytes of game memory. The console returns five audio voices and a frame
+clock. We examine how these controls interact in RackNES~2.4.0. Carrying
+fractional cycles between host samples bounds the accumulated scheduling
+error to less than one cycle in ideal arithmetic. That bound concerns
+execution time alone. Audio conversion uses a separate clock, and recalling
+a game state leaves the frame clock at its current phase. A worked example
+shows how the two CV Genie expanders distinguish a request to jump from
+the game's report of a jump. The analysis draws on source code and
+documentation and makes no claim about measured latency or usability.
+\end{abstract}
+\par\vspace{0.7em}
+\noindent\textbf{Keywords:} musical interfaces; console emulation; chiptune;
+voltage control; state recall; modular synthesis.\par\vspace{1.5em}
+]
+
+\section{Introduction}
+An NES game already contains a system for organizing sound: a program selects
+events, advances musical sequences, assigns voices, and writes sound-chip
+registers in response to changing game state. Bringing that program into a
+modular synthesizer exposes a different kind of musical material from a bank
+of isolated waveforms. A patch can act on the computation that produces sound,
+as well as on the sound after it leaves the console.
+
+RackNES implements this idea as a VCV Rack module. It loads a cartridge image,
+runs an emulated CPU, picture processing unit (PPU), and audio processing unit
+(APU), and presents the resulting video and five audio voices. Patch signals
+can operate two controllers, change execution rate, request save and restore
+operations, and suspend execution. CV Genie, an expander contributed by
+Lejandra Matos-Rodr\'iguez (\code{@anlexmatos}), supplies a further interface
+to selected memory locations.
+The instrument's vocabulary therefore includes actions such as changing the
+rate at which a game runs, returning to a saved execution state, and changing
+a music driver's current song or sequence position.
+
+This technical report (manuscript version~3) examines the unreleased
+RackNES~2.4.0 source at revision \code{de906cc1a65e}~\cite{racknes}.
+We ask three questions. How much console time does a host sample represent?
+What repeats when a patch restores a state? When can the patch observe the
+effect of its own intervention? The equations follow from the implementation.
+The proposed patches illustrate the mappings without assuming a particular
+performance or a measured response time.
+
+\section{Foundations and Related Work}
+\subsection{Voltage control and musical mappings}
+Moog's account of voltage-controlled oscillators, amplifiers, and filters
+established a modular vocabulary in which one signal can alter the behavior
+of another process~\cite{moog1965}. RackNES extends that vocabulary to program
+execution: its rate control affects the coupled machine that produces both
+graphics and sound. The exponential control law is familiar in synthesis, but
+its target here includes instruction execution and game logic.
+
+The relationship between control and sound is a design choice. Hunt,
+Wanderley, and Paradis argue for treating mapping as a central part of musical
+interface design~\cite{hunt2002}. RackNES makes this issue unusually visible.
+A controller gate can have a discrete and context-dependent effect mediated
+by game rules; changing the clock acts across subsystems; a memory write can
+target a single named variable. These controls differ in semantic reach even
+when all arrive as voltages at adjacent input ports.
+
+Gon\c{c}alves's ADDAC work places programmable computation inside a
+voltage-controlled synthesis environment~\cite{goncalves2011}. It provides a
+foundation for understanding a computer as a module with musical inputs and
+outputs. In RackNES, the computation being exposed is a cartridge program
+and its emulated machine, giving the control interface an additional layer
+of inherited behavior.
+
+\subsection{Games as musical systems}
+Collins traces the relationship between early game-music practices and
+technical constraints, including the organization of repeating musical
+material~\cite{collins2007}. This history matters because an emulated game
+brings its existing musical organization with it. RackNES does not need to
+reconstruct a score from the audio output: the cartridge program continues
+to execute its own sequencing and voice-allocation procedures. Their behavior
+depends on the particular program, so an NES sound palette alone does not
+describe the resulting instrument.
+
+McAlpine's history of chiptunes situates these practices within changing
+hardware, software interfaces, and performance contexts~\cite{mcalpine2018}.
+Purpose-built trackers such as Little Sound Dj make console sound resources
+available through authored patterns and song structures~\cite{lsdj}. Such
+tools establish console hardware as a compositional medium. RackNES uses
+the loaded program's existing sound routines as part of its control
+structure, which can include gameplay as well as explicitly musical software.
+
+Olson's \emph{Emstrument} provides a direct precedent for making an emulated
+game into a musical interface~\cite{olson2016}. It observes game memory through
+Lua scripts and maps game state to MIDI, leaving the game's original audio
+unmodified. The work establishes reverse engineering and game-state mapping
+as musical-interface techniques. RackNES places interventions at controller,
+execution, and memory boundaries and exposes audio from the emulated APU.
+This locates the design within an existing practice without implying a ranking
+of musical value or usability.
+
+SoundCraft treats game activity as compositional input, extracting data from
+a custom StarCraft~2 map and communicating through OSC to ChucK for
+auralization~\cite{soundcraft2013}. Together these systems show how game
+processes can organize music beyond playback of a fixed soundtrack. They
+motivate being explicit about where a musical mapping acts: on observed game
+events, on program state, or on the sound-generation process.
+
+Physical console instruments also make execution speed available to performers.
+LOOK MUM NO COMPUTER's \emph{Gameboy Megamachine} documents voltage-controlled
+button inputs and CPU-speed control in a multi-console instrument~\cite{megamachine}.
+It is a practical precedent for coupled changes in a console's behavior and
+sound. The software setting considered here adds host-managed patching and
+serialized state, while retaining the important idea that the console itself
+can be manipulated as an instrument.
+
+\subsection{Emulation and reusable sound infrastructure}
+The NESdev technical reference documents the console's timing and sound
+architecture, including the NTSC CPU--PPU clock relationship and nonlinear
+audio mixing~\cite{nesclock,nesmixer}. These are useful reference points for
+understanding the system being modeled; they do not certify an emulator's
+fidelity. RackNES adapts Amish Naidu and contributors' SimpleNES core~\cite{simplenes},
+through Christian Kauten's \emph{nes-py} project~\cite{nespy}. Its audio path uses
+Shay Green's (blargg's) \emph{Nes\_Snd\_Emu} and \emph{Blip\_Buffer}
+libraries~\cite{green}.
+Blip\_Buffer represents sound through timed amplitude changes and converts
+these events to band-limited samples. This separates the sound chip's clocked
+events from the host's sample stream.
+
+These dependencies provide substantial prior engineering. RackNES's contribution
+is the integration and control interface around them, rather than a new CPU
+emulation method or a new band-limited synthesis algorithm. The video path
+also uses Green's \emph{nes\_ntsc} filter~\cite{ntsc}. VCV Rack supplies the
+module lifecycle, voltage ports, sample-processing interface, and expander
+messaging~\cite{rack}. Together these components allow a console's internal
+activity to participate in a larger patch.
+
+\section{The Console as a Patchable Process}
+\subsection{Architecture and execution boundary}
+Figure~\ref{fig:architecture} summarizes the implementation. The Rack module
+owns an emulator with a cartridge, two controllers, main and picture buses,
+CPU, PPU, and APU. Memory-mapped callbacks connect CPU-visible addresses to
+controller reads, graphics registers, and sound registers. The DMC channel
+reads sample data through a callback into the main bus. Thus game logic and
+audio remain connected through the program's ordinary register writes.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,
+ box/.style={draw=ink,rounded corners=2pt,fill=pale,align=center,
+ text width=3.25cm,minimum height=1.44cm,inner sep=3pt},
+ flow/.style={->,thick,draw=ink}]
+\node[box] (controls) at (0,0) {\textbf{Performance controls}\\Keys, buttons, gates\\Clock CV and recall};
+\node[box] (host) at (4.55,0) {\textbf{RackNES callback}\\Acquire controls\\Schedule CPU cycles};
+\node[box] (emu) at (9.1,0) {\textbf{Console}\\Cartridge and buses\\CPU, PPU and APU};
+\node[box] (audio) at (13.65,0) {\textbf{Patch outputs}\\Five voices and mix\\Frame clock};
+\node[box] (input) at (0,-2.35) {\textbf{Input Genie}\\Eight write requests\\from patch voltages};
+\node[box] (ram) at (4.55,-2.35) {\textbf{Console RAM}\\Apply writes first\\Then sample reads};
+\node[box] (output) at (9.1,-2.35) {\textbf{Output Genie}\\Eight readouts as CV,\\gates or triggers};
+\node[box] (display) at (13.65,-2.35) {\textbf{Display}\\Filtered video via\\three frame buffers};
+\draw[flow] (controls) -- (host);
+\draw[flow] (host) -- (emu);
+\draw[flow] (emu) -- (audio);
+\draw[flow] (host) -- (ram);
+\draw[flow,<->] (ram.north east) -- (emu.south west);
+\draw[flow] (input) -- (ram);
+\draw[flow] (ram) -- (output);
+\draw[flow] (emu.south east) -- (display.north west);
+\end{tikzpicture}
+\caption{Signal paths through RackNES. The lower row follows a write from
+the left expander to a read by the right expander. The console can change
+the same memory during subsequent execution. For clarity the drawing omits
+read requests, identity replies and the cartridge preparation worker.}
+\label{fig:architecture}
+\end{figure*}
+
+For each host sample, \code{RackNES::process} first handles a pending cartridge
+load, acquires divided-rate controls when due, and consumes expander messages.
+Unless execution is suspended, it then runs a number of emulator cycles,
+updates the frame-derived gate, extracts audio for each voice, and forms the
+mix. An emulator cycle calls the PPU three times, the CPU once, and the APU
+wrapper once. This follows the NTSC 3:1 PPU-to-CPU relation~\cite{nesclock};
+it is a description of the stepping arrangement, not a claim of cycle-accurate
+hardware reproduction.
+
+\subsection{Programs and cartridge hardware}
+A silent launcher offers nine bundled cartridges, including instruments,
+games and a modulation source. RackNES can also load an external ROM.
+For an interactive load a worker validates the image and prepares both
+the active mapper and a second mapper for the save slot. The engine
+installs a completed cartridge and hands displaced storage back to the
+UI. A failed preparation leaves the current program and its save slot
+intact. This separation lets the performer keep playing during file access.
+
+The mapper translates console addresses into cartridge storage. The
+factory accepts NROM (0), MMC1 (1), UNROM (2), CNROM (3), MMC3 (4),
+AxROM (7) and MMC2 (9). Table~\ref{tab:banks} shows the accepted
+program (PRG) and graphics (CHR) memory sizes for the three additions
+since the original report. Bank selection determines which bytes the
+CPU and the sample playback channel can read. A cartridge interrupt
+can also change when a music driver runs.
+
+\begin{table}[ht]
+\centering
+\caption{Supported NTSC layouts for three mappers. Sizes in KiB.
+ROM ranges admit powers of two only.}
+\label{tab:banks}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Mapper & PRG ROM & CHR ROM & CHR RAM \\
+\midrule
+AxROM & 32--256 & --- & 8 \\
+MMC2 & 32--128 & 8--128 & --- \\
+MMC3 & 32--512 & 8--256 & 8 (alternative) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+AxROM switches 32\,KiB program banks and selects a single nametable.
+MMC2 changes graphics banks after a triggering read. The read returns
+the old bank's byte, so repeating the fetch on restore could give a
+different result. RackNES saves fetched pattern bytes for this reason.
+Sprite fetches still follow a coarse scanline model.
+
+The MMC3B/C model observes address line A12 and requires a low interval
+of ten PPU dots before counting a rising edge. This approximates the
+hardware filter. The CPU checks pending mapper and APU interrupts at
+instruction boundaries, giving a latched nonmaskable interrupt priority.
+The model excludes MMC3A, MMC6 and subcycle phase accuracy.
+
+MMC2 and MMC3 use 8\,KiB of program RAM. SAVE and patch storage retain
+that memory. Raw save-file interchange has narrower coverage and supports
+only selected layouts for mapper IDs 0--3.
+The audio outputs cover the five base voices. The factory excludes MMC5
+and FME-7, and the module exposes no cartridge expansion audio.
+
+\subsection{Three intervention layers}
+At the \emph{gameplay layer}, sixteen gate inputs represent the eight buttons
+on each of two controllers. The focused display publishes held keys as two
+bytes in one atomic word.
+The engine combines them with panel and gate states for each player.
+The resulting bitmaps are delivered
+through the emulator's controller interface. A gate therefore retains the
+game's interpretation of a press: it may move an object, start a sequence, or
+have no effect in the current state. This layer preserves the program's
+existing rules as part of the mapping from gesture to sound.
+
+At the \emph{execution layer}, rate, save, load, reset, and hang controls act on
+the machine that interprets those gestures. Their effects cut across individual
+voices. Rate changes how far the coupled machine advances between host samples;
+state recall selects an earlier computational condition from which execution
+continues. These operations make temporal structure available without requiring
+a separate mapping for every game variable.
+
+At the \emph{memory layer}, CV Genie supplies selected values to RAM locations
+named by game-specific maps and returns observed values to the patch.
+A write can bypass the need to reach a condition through
+ordinary gameplay. The layers can be used together, but they provide different
+levels of explanation to a performer: a controller label names an action, an
+execution control names a machine operation, and a memory label interprets an
+address in a particular program.
+
+\section{Timing and Audio Integration}
+\subsection{Requested rate and actual cycle scheduling}
+Let $p\in[-4,4]$ be the clock knob, $a\in[-1,1]$ the attenuverter, and $v[n]$
+the clock input in volts. The requested rate, before conversion to an integer,
+is
+\begin{equation}
+ \begin{aligned}
+ f_r[n]&=f_0\,2^{\clip(p+a\,v[n]/5,-4,4)},\\
+ f_0&=1{,}789{,}773\ \mathrm{Hz}.
+ \end{aligned}
+ \label{eq:rate}
+\end{equation}
+The nominal range is $f_0/16$ to $16f_0$. With $a=1$, an increase of 5~V
+adds one octave to the requested execution rate until clipping occurs. The
+clock input therefore has a different scaling from a conventional 1~V/octave
+pitch input. Because the CPU, PPU, and APU wrapper advance together, the
+control changes the temporal basis of gameplay, graphics, and sound events.
+It is not an independent musical-tempo parameter.
+
+Let $h_n$ be the integer clock request after truncation and $F_n$ the
+host sample rate in Hz. Index only samples that advance the scheduler
+(a cartridge is present and Hang is inactive). With initial fractional
+phase $r_0=0$, the cycle count $N_n$ satisfies
+\begin{equation}
+ \begin{aligned}
+ q_n &= h_n/F_n, & N_n &= \lfloor r_n+q_n\rfloor,\\
+ r_{n+1} &= r_n+q_n-N_n, & 0 &\le r_{n+1}<1.
+ \end{aligned}
+ \label{eq:cycles}
+\end{equation}
+The implementation stores $F_n r_n$ and rescales the stored remainder
+by the ratio of new to old sample rates when the host rate changes.
+Summing the recurrence over $m$ samples gives
+\begin{equation}
+ \sum_{n=0}^{m-1}q_n-\sum_{n=0}^{m-1}N_n=r_m.
+\end{equation}
+Thus the shortfall relative to the integer requests stays below one
+cycle even under modulation, in exact arithmetic. Conversion of the
+exponential request to integer Hz and floating-point rounding lie outside
+this bound.
+
+At 48\,kHz and the default rate, the scheduler distributes 1,789,773
+cycles across one second as 34,227 samples with 37 cycles and 13,773
+with 38. Version~2.2.2 rounded up on every sample, executing 1,824,000
+cycles in the same interval. Dividing by 29,781 cycles per frame gives
+mean clock rates of 60.10 and 61.25\,Hz, respectively. An existing patch
+can therefore slow down even with identical knob settings.
+
+Controller and save/load/reset/hang inputs are acquired every sixteen
+host samples. A pulse shorter than $16/F_n$ can fall between acquisitions.
+The clock request is evaluated once per scheduled sample, while expander
+messages are processed every host sample, including during Hang.
+
+\subsection{Frame clock and video}
+The emulator maintains a counter modulo 29,781 cycles for its frame callback.
+The clock output is 10~V during one half of this counter's period and 0~V
+during the other half. The same counter requests screen-buffer copies. It
+provides a convenient execution-derived clock, but is distinct from the PPU's
+own scanline and rendering state. The counter
+can consequently supply a divider with a regular pulse even when the UI
+skips images.
+
+The PPU passes image data through the bundled NTSC filter. At counter
+wrap the engine copies a frame into its own buffer, then exchanges it
+with a third buffer. The UI can acquire the latest published frame while
+retaining exclusive access to the frame it draws. This separates reader
+and writer ownership while leaving the copy itself on the engine thread.
+
+\subsection{Sound rendering and patch-dependent mixing}
+RackNES routes each of the APU's two pulse voices, triangle voice, noise voice,
+and delta modulation channel to its own Blip\_Buffer. The wrapper ends an
+APU frame and each buffer frame after every emulated CPU step. Here a library
+``frame'' is a span of sound-emulation time, not a video frame. The buffers'
+output sample rate follows the host, while the module sets their source-clock
+conversion rate to a fixed 768,000~Hz. That value is distinct from both $f_0$
+and its voltage-controlled requested rate.
+
+At extraction, an empty buffer yields zero. Otherwise, the wrapper reads
+blocks of up to 64 samples into fixed local storage. It returns the first
+sample and drains the rest to advance the filter. This removes the former
+temporary vector allocation while preserving the choice of sample. A batch
+of several converted samples thus contributes just one value to a host
+output. The scheduling bound in Eq.~\eqref{eq:cycles} gives no bound on
+the resulting waveform error.
+
+For returned signed sample $s_i[n]$ and channel gain $g_i\in[0,2]$, the
+implemented voltage scaling is
+\begin{equation}
+ y_i[n]=g_i\,\frac{10s_i[n]}{32767}.
+\end{equation}
+This is a numerical conversion, not a measured peak-to-peak level. Let
+$\mathcal U[n]$ contain the voices whose individual output ports are
+unconnected, and let $g_m\in[0,2]$ be the mix gain. The mix is
+\begin{equation}
+ y_m[n]=g_m\sum_{i\in\mathcal U[n]}y_i[n].
+ \label{eq:mix}
+\end{equation}
+Connecting a voice removes it from the mix, so patch topology changes the
+mixing rule. A performer can send noise to a separate processor while keeping
+the remaining voices together. This linear summation of separated outputs
+does not reproduce the NES's coupled nonlinear analog mixer~\cite{nesmixer}.
+The resulting interface prioritizes access to individual voices.
+
+\section{State and Memory as Musical Material}
+\subsection{Recalling an executable condition}
+SAVE copies the controllers, CPU, bus state, PPU state and APU snapshot
+into preallocated storage. A second mapper holds bank state and cartridge
+RAM. LOAD copies these fields back into the live machine, preserving bus
+callbacks. Both operations use the installed cartridge.
+
+Patch storage has a different lifetime. RackNES serializes the active
+machine and optional backup as JSON, encoding binary fields with
+\emph{cpp-base64}~\cite{base64}. Bundled titles use stable identifiers
+so a moved installation can resolve them again. External cartridges
+still depend on the saved path. During patch loading the module checks
+decoded memory lengths and sprite indices and reconstructs the backup
+in an isolated machine before accepting it.
+
+When requests coincide, RackNES applies SAVE, reset and LOAD in that
+order, then updates controller bitmaps. Thus a patch can capture a state
+and immediately resume it with different buttons held. Hang stops console
+stepping and holds the previous audio and clock voltages. Control
+acquisition and both expanders continue to run. A patch that also needs
+silence can close a downstream amplifier.
+
+LOAD leaves the scheduler remainder and frame counter at their current
+values. It restores PPU state without rewinding the displayed pixels and
+clears queued Blip\_Buffer samples before loading the APU snapshot.
+For example, recalling the same phrase just before and just after a frame
+clock edge gives different delays to the next edge. An external sequencer
+listening to that clock continues from its own position.
+
+\subsection{Bidirectional memory control}
+Input Genie sits immediately left of RackNES and Output Genie immediately
+right. Each has eight rows. The 109 maps cover nine bundled titles and
+100 external games. A CRC-32 over program bytes followed by graphics bytes
+selects a recognized image independently of its filename. A performer can
+override the selection. Saved row indices retain their meanings even though
+the menu sorts titles alphabetically.
+
+Input Genie clamps numeric inputs to 0--10~V and scales them to a byte
+range. Stepped controls round to the nearest value. Other mappings
+distinguish a held gate, a rising edge and a latched toggle. Output Genie
+can scale a byte to voltage, report a binary state or pulse on a change.
+A pitch mapping converts a nonzero note number $b$ to $(b-60)/12$ volts.
+The zero sentinel for this pitch mapping also produces 0~V.
+
+Each request travels through a double buffer in one host sample. RackNES
+checks the sender, frame and cartridge identity before acting. Address
+zero marks an unused row. Valid addresses run from \code{0x001} through
+\code{0x7FF} in internal RAM. RackNES applies writes before sampling
+reads, then checks Hang before advancing the machine. A reply takes one
+more host sample. Reading a byte just written can therefore confirm the
+write even when the game has yet to execute a single instruction.
+
+\subsection{A request and its consequence}
+In \emph{Trash Dash}, a rising edge on the Player~1 jump input writes
+one to \code{0x60B}. The game copies that command to \code{0x61B},
+clears the mailbox and, during active play, combines the command with
+button presses. The corresponding output watches a different byte,
+the jump counter at \code{0x624}. Its first valid value establishes a
+baseline. A subsequent change, including a wrap from 255 to zero,
+starts a 10~V pulse lasting 1\,ms. A patch can use that pulse to trigger
+a drum when the game registers a jump. During Hang the command can reach
+RAM while the program cannot advance the counter.
+
+Suppose both expanders are already exchanging valid messages and the
+counter is stable. Input Genie sends the command at host sample $k$.
+At $k+1$ RackNES writes it and samples the old counter before executing
+the game. Even if the jump occurs during that same callback, the new
+counter first becomes readable at $k+2$. The earliest corresponding
+pulse at Output Genie is then at $k+3$. At 48\,kHz those three intervals
+span 62.5\,$\mu$s. Waiting for the game to poll its mailbox can add
+many more samples, and an inadmissible jump may produce no pulse at all.
+
+This distinction also limits what can be inferred from an output.
+Several changes between reads can appear as one, and restoring a state
+can change a counter without a new player action. A pulse reports a
+difference between observations. Its interpretation depends on what
+the program and the performer did between them.
+
+\section{Design Implications}
+\subsection{Coupled time as an expressive control}
+RackNES makes the relationship between sound generation and program time
+audible and patchable. A slow modulation of the requested execution rate can
+affect the progression of a game's sound routines alongside graphics and
+gameplay. A conceptual patch sends the same modulation source elsewhere in
+the rack while using the frame-derived gate to drive a divider. The result is
+a shared source of change between console execution and other modules, with
+the timing qualifications of Section~4.
+
+For example, a divider that counts eight rising edges advances after
+eight counter periods at steady speed. Doubling the execution rate halves
+that interval. It also gives each host sample roughly twice as many CPU
+cycles in which to generate sound. The fixed buffer clock and first-sample
+extraction rule prevent us from inferring an octave of pitch change for
+every voice from this timing calculation alone.
+
+\subsection{State recall as a branching phrase}
+A second conceptual patch saves after a musically useful event, then sends a
+divided clock to load. Longer intervals permit more of the program's evolution
+before recall; shorter intervals revisit a smaller portion. Adding controller
+gates or memory writes changes the conditions following each recall. This
+frames the saved state as the beginning of a phrase whose continuation is
+computed. It also explains why a saved-state control belongs at the instrument
+level: its musical meaning depends on program state, future inputs, and the
+recall boundary, not only on the sound chip's oscillator parameters.
+
+Consider saving just before a fork in a game. A repeated LOAD with the
+same directional input can revisit one route. Alternating the direction
+can send successive phrases down different routes. The saved program
+provides a common starting point even though the external divider,
+audio buffers and controller inputs have their own histories.
+
+\subsection{Separating decisions from sound}
+In the \emph{Trash Dash} jukebox, a sequencer can select among 45 tracks
+with a stepped input. A second row can report the current step. Patching
+the noise voice to an external effect removes it from MIX while leaving
+the other voices together. This separates three decisions a musician can
+make independently: which sequence to request, which event to follow
+and which sound to process.
+
+A feedback patch could use the jump pulse to advance a sequencer that
+drives a later action. The two message transfers set a lower bound on
+observation time for a fresh request. The game adds its own delay before
+acting, and a loop through a controller gate must also cross the divided
+control grid. These delays explain why a patch driven by observed events
+can behave differently from one driven by a copy of its own input.
+
+\section{Engineering Boundaries}
+The scheduler bounds the accumulated cycle deficit. Callback cost is a
+separate question. Higher clock
+settings require more iterations per sample. Frame publication copies
+pixels in a burst, and SAVE and LOAD copy machine state in the callback.
+Removing a temporary audio allocation and preparing cartridges on a
+worker leave these sources of variable work in place. Establishing
+deadline margins would require measurements across clock settings,
+host rates and coincident operations.
+
+The account is limited to the inspected source and documentation. Cartridge
+compatibility, hardware fidelity, callback latency, and performance practice
+remain outside its scope. The patch structures identify design possibilities;
+they are not records of measured or observed performances.
+
+\Needspace{7\baselineskip}
+\section{Conclusion}
+Three distinctions govern a RackNES patch. The cycle accumulator keeps
+execution within one cycle of the integrated integer request in ideal
+arithmetic, while a separate conversion clock shapes the audio. LOAD
+returns to a saved program condition while the frame counter continues.
+Finally, a write can request an action before a read reports its outcome.
+Choosing which side of each boundary to patch lets a performer follow
+the console's time, revisit a decision or respond to the game's own
+account of an event.
+
+\Needspace{17\baselineskip}
+\pdfbookmark[1]{Acknowledgments and availability}{availability}
+\section*{Acknowledgments and Availability}
+CV Genie's memory-map source credits the Data Crystal reverse-engineering wiki.
+The implementation builds on
+Amish Naidu and contributors' SimpleNES~\cite{simplenes}, adapted through
+Christian Kauten's nes-py~\cite{nespy}; Shay Green's (blargg's) Nes\_Snd\_Emu,
+Blip\_Buffer, and nes\_ntsc~\cite{green,ntsc}; Ren\'e Nyffenegger's
+cpp-base64~\cite{base64}; and VCV Rack~\cite{rack}. Source, manuals,
+and the report are available from
+\href{https://github.com/Arhythmetic-Units/RackNES}{github.com/Arhythmetic-Units/RackNES}.
+The report's \href{https://github.com/Arhythmetic-Units/RackNES/blob/main/docs/whitepaper/sources.md}{source guide} records the inspected revision, source locations,
+and literature provenance. The plugin and launcher use GPL-3.0-or-later.
+The \href{https://github.com/Arhythmetic-Units/RackNES/blob/main/LICENSING.md}{license guide}
+records the separate RackNES Cartridge License for original games and
+instruments, earlier GPL grants, artwork terms and
+\href{https://github.com/Arhythmetic-Units/RackNES/blob/main/docs/licenses/THIRD-PARTY.txt}{dependency notices}.
+
+\pdfbookmark[1]{Use of generative tools}{tools}
+\section*{Use of generative tools}
+OpenAI Codex assisted with manuscript revision, source inspection,
+the scheduling derivation, figure layout and PDF checks.
+
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{99}
+\small\raggedright
+% Six more inter-entry gaps in the right column balance the front matter.
+\addtolength{\itemsep}{4.88pt}
+\interlinepenalty=10000
+\bibitem{racknes}
+C. Kauten and contributors, ``RackNES,'' software, version 2.4.0 (unreleased), 2026.
+Source revision \code{de906cc1a65e}.
+\href{https://github.com/Arhythmetic-Units/RackNES/tree/de906cc1a65ea7af09cd641e9340468e2977a71b}{Inspected source revision};
+\href{https://github.com/Arhythmetic-Units/RackNES/blob/de906cc1a65ea7af09cd641e9340468e2977a71b/CHANGELOG.md}{project changelog}.
+
+\bibitem{moog1965}
+R. A. Moog, ``Voltage controlled electronic music modules,''
+\emph{Journal of the Audio Engineering Society}, vol. 13, no. 3,
+pp. 200--206, 1965.
+\url{https://aes.org/publications/elibrary-page/?id=1204}.
+
+\bibitem{hunt2002}
+A. Hunt, M. M. Wanderley, and M. Paradis, ``The importance of parameter mapping
+in electronic instrument design,'' in \emph{Proceedings of the International
+Conference on New Interfaces for Musical Expression (NIME)}, pp. 88--93, 2002.
+\href{https://doi.org/10.5281/zenodo.1176424}{doi:10.5281/zenodo.1176424}.
+
+\bibitem{goncalves2011}
+A. Gon\c{c}alves, ``Towards a voltage-controlled computer control and
+interaction beyond an embedded system,'' in \emph{Proceedings of NIME},
+pp. 92--95, 2011.
+\href{https://doi.org/10.5281/zenodo.1178035}{doi:10.5281/zenodo.1178035}.
+
+\bibitem{collins2007}
+K. Collins, ``In the loop: Creativity and constraint in 8-bit video game audio,''
+\emph{twentieth-century music}, vol. 4, no. 2, pp. 209--227, 2007.
+\href{https://doi.org/10.1017/S1478572208000510}{doi:10.1017/S1478572208000510}.
+
+\bibitem{mcalpine2018}
+K. B. McAlpine, \emph{Bits and Pieces: A History of Chiptunes}.
+Oxford University Press, 2018.
+\href{https://doi.org/10.1093/oso/9780190496098.001.0001}{doi:10.1093/oso/9780190496098.001.0001}.
+
+% Balance the final columns at a complete reference.
+\newpage
+\bibitem{lsdj}
+J. Kotlinski, \emph{Little Sound Dj v9.2.6: Operating Manual}, May 9, 2021.
+\url{https://www.littlesounddj.com/lsd/latest/documentation/LSDj_9_2_6.pdf}.
+
+\bibitem{olson2016}
+B. Olson, ``Transforming 8-bit video games into musical interfaces via reverse
+engineering and augmentation,'' in \emph{Proceedings of NIME},
+Brisbane, Australia, pp. 73--77, 2016.
+\href{https://doi.org/10.5281/zenodo.1176100}{doi:10.5281/zenodo.1176100}.
+
+\bibitem{soundcraft2013}
+M. Cerqueira, S. Salazar, and G. Wang, ``SoundCraft: Transducing StarCraft 2,''
+in \emph{Proceedings of NIME}, pp. 243--247, 2013.
+\href{https://doi.org/10.5281/zenodo.1178492}{doi:10.5281/zenodo.1178492}.
+
+\bibitem{megamachine}
+LOOK MUM NO COMPUTER, ``Gameboy Megamachine,'' project documentation.
+Accessed September 30, 2026.
+\url{https://www.lookmumnocomputer.com/gameboy-megamachine}.
+
+\bibitem{nesclock}
+NESdev contributors, ``Cycle reference chart,'' \emph{NESdev Wiki}.
+Accessed September 30, 2026.
+\url{https://www.nesdev.org/wiki/Cycle_reference_chart}.
+
+\bibitem{nesmixer}
+NESdev contributors, ``APU mixer,'' \emph{NESdev Wiki}.
+Accessed September 30, 2026.
+\url{https://www.nesdev.org/wiki/APU_Mixer}.
+
+\bibitem{simplenes}
+A. Naidu and contributors, ``SimpleNES,'' software and project documentation.
+Accessed September 30, 2026.
+\url{https://github.com/amhndu/SimpleNES}.
+
+\bibitem{nespy}
+C. Kauten and contributors, ``nes-py,'' software and project documentation.
+Accessed September 30, 2026.
+\url{https://github.com/Kautenja/nes-py}.
+
+\bibitem{green}
+S. Green (blargg), ``Blargg's audio libraries,'' author documentation for
+Nes\_Snd\_Emu and Blip\_Buffer. Accessed September 30, 2026.
+\url{https://www.slack.net/~ant/libs/audio.html}.
+
+\bibitem{ntsc}
+S. Green (blargg), ``Blargg's NTSC libraries,'' author documentation for nes\_ntsc.
+Accessed September 30, 2026.
+\url{https://www.slack.net/~ant/libs/ntsc.html}.
+
+\bibitem{rack}
+VCV, ``Plugin API guide,'' \emph{VCV Rack Manual}.
+Accessed September 30, 2026.
+\url{https://vcvrack.com/manual/PluginGuide}.
+
+\bibitem{base64}
+R. Nyffenegger, ``cpp-base64,'' software and project documentation.
+Accessed September 30, 2026.
+\url{https://github.com/ReneNyffenegger/cpp-base64}.
+\end{thebibliography}
+\end{document}

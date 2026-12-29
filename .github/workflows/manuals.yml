@@ -2,11 +2,11 @@ name: Manuals and white paper
 
 on:
   pull_request:
-    paths: ['manual/**', 'whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
+    paths: ['manual/**', 'docs/whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
   push:
     branches: [main]
     tags: ['v*', '[0-9]*']
-    paths: ['manual/**', 'whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
+    paths: ['manual/**', 'docs/whitepaper/**', 'src/**', 'res/**', 'tools/capture/**', 'tools/update_game_list.py', 'plugin.json', '.github/workflows/manuals.yml']
   release:
     types: [published]
   workflow_dispatch:
@@ -39,7 +39,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            texlive-latex-extra texlive-pictures texlive-fonts-recommended cm-super lmodern latexmk poppler-utils python3-pypdf
+            texlive-latex-extra texlive-pictures texlive-fonts-recommended texlive-fonts-extra \
+            texlive-plain-generic tex-gyre cm-super lmodern latexmk poppler-utils python3-pypdf
 
       - name: Check CV Genie game list
         run: python3 tools/update_game_list.py --check
@@ -65,12 +66,19 @@ jobs:
       - name: Build PDFs
         run: |
           make -C manual
-          make -C whitepaper
+          report=docs/whitepaper
+          # Older release tags kept the report at the repository root.
+          if [[ ! -f "$report/racknes.tex" && -f whitepaper/racknes.tex ]]; then
+            report=whitepaper
+          fi
+          make -C "$report"
+          echo "REPORT_DIR=$report" >> "$GITHUB_ENV"
 
       - name: Validate PDFs and stage release names
         run: |
           python3 - <<'PY'
           import json
+          import os
           from pathlib import Path
           from pypdf import PdfReader
           version = json.loads(Path('plugin.json').read_text())['version']
@@ -84,17 +92,21 @@ jobs:
               text = '\n'.join(page.extract_text() or '' for page in pdf.pages)
               assert 'Arhythmetic Units' in text and 'KautenjaDSP' not in text, module
               assert '??' not in text, module
-          pdf = PdfReader(Path('whitepaper/.build/racknes.pdf'))
+          report = Path(os.environ['REPORT_DIR'])
+          pdf = PdfReader(report / '.build/racknes.pdf')
           assert len(pdf.pages) > 1, 'white paper'
           assert 'RackNES' in pdf.metadata.title, 'white paper'
           assert pdf.outline, 'white paper'
+          if report == Path('docs/whitepaper'):
+              assert pdf.trailer['/Root']['/Lang'] == 'en-US', 'white paper'
+              assert pdf.xmp_metadata, 'white paper'
           text = '\n'.join(page.extract_text() or '' for page in pdf.pages)
           assert '??' not in text, 'white paper'
           PY
           mkdir -p publication-pdfs
           cp manual/RackNES/.build/manual.pdf publication-pdfs/RackNES.pdf
           cp manual/CVGenie/.build/manual.pdf publication-pdfs/CVGenie.pdf
-          cp whitepaper/.build/racknes.pdf publication-pdfs/RackNES-whitepaper.pdf
+          cp "$REPORT_DIR/.build/racknes.pdf" publication-pdfs/RackNES-whitepaper.pdf
           for pdf in publication-pdfs/*.pdf; do
             test -s "$pdf"
             pdfinfo "$pdf"

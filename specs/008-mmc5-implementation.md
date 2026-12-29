@@ -240,14 +240,14 @@ From the repository root, use a prepared Rack tree or configure `RACK_DIR`
 as described in [the contributor guide](../CONTRIBUTING.md#configure-the-rack-sdk).
 The C++ checks use the same SDK as the plugin; documentation needs the TeX
 prerequisites in the [manual guide](../manual/README.md) and
-[report guide](../whitepaper/README.md).
+[report guide](../docs/whitepaper/README.md).
 
 ```shell
 make -j4
 make -C tests -j2
 make -C manual
-make -C whitepaper
-make -C whitepaper source
+make -C docs/whitepaper
+make -C docs/whitepaper source
 git diff --check
 ```
 
@@ -267,9 +267,9 @@ deferred vertical split and expansion audio. Update any affected CV Genie
 compatibility text without adding unverified game-map claims. Add an accurate
 [changelog](../CHANGELOG.md) entry; do not imply a published release.
 
-Update the canonical [manuscript](../whitepaper/racknes.tex), its
-[source evidence](../whitepaper/sources.md), and [report overview](../whitepaper/README.md).
-Extend the dated mapper addendum with MMC5's memory, fetch, IRQ, and audio
+Update the canonical [manuscript](../docs/whitepaper/racknes.tex), its
+[source evidence](../docs/whitepaper/sources.md), and [report overview](../docs/whitepaper/README.md).
+Update the cartridge section with MMC5's memory, fetch, IRQ, and audio
 boundaries. Preserve the historical implementation revision unless intentionally
 revising that account. Keep citation metadata consistent if the manuscript
 version or publication status changes. Build and inspect the PDFs; keep

@@ -24,7 +24,7 @@ Read the relevant sources before editing:
     headers, and regression checks.
 -   [Markdown Style Guide](docs/style-guides/markdown.md): required for
     documentation changes.
--   [Technical report guide](whitepaper/README.md): manuscript structure,
+-   [Technical report guide](docs/whitepaper/README.md): manuscript structure,
     evidence, citation metadata, and build commands.
 
 These instructions and the contributor guide adapt Fourier's working
@@ -122,20 +122,20 @@ Do not replace screenshots with manually maintained illustrations. Ordinary
 manual builds use committed screenshots without Rack or a graphical session.
 Keep intermediate files and compiled manuals in ignored build folders.
 
-Follow [whitepaper/README.md](whitepaper/README.md) for report edits. Keep the
+Follow [docs/whitepaper/README.md](docs/whitepaper/README.md) for report edits. Keep the
 manuscript, bibliography, and diagram in the canonical standalone
-`whitepaper/racknes.tex`, and tie claims to `whitepaper/sources.md`. Preserve
+`docs/whitepaper/racknes.tex`, and tie claims to `docs/whitepaper/sources.md`. Preserve
 the documented source revision unless intentionally updating the implementation
-account. Keep `CITATION.cff`, `whitepaper/CITATION.bib`, and the README citation
+account. Keep `CITATION.cff`, `docs/whitepaper/CITATION.bib`, and the README citation
 consistent with the manuscript's actual version and publication status.
 
 ```shell
-make -C whitepaper
-make -C whitepaper source
+make -C docs/whitepaper
+make -C docs/whitepaper source
 ```
 
 These targets create `.build/racknes.pdf` and `.build/racknes-source.tar.gz`
-inside `whitepaper/`. Inspect the rendered report after typesetting changes;
+inside `docs/whitepaper/`. Inspect the rendered report after typesetting changes;
 when changing source packaging, extract and compile the archive independently.
 
 ## Releases And Completion
