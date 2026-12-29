@@ -1,4 +1,4 @@
-"""Original 8x8 tile artwork for the Trash Dash marquee. GPL-3.0-or-later."""
+"""Original 8x8 tile artwork for the Trash Dash marquee. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw, ImageFilter
 
 

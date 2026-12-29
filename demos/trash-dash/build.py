@@ -1,4 +1,4 @@
-"""Build Trash Dash from original source and pixel art. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Build Trash Dash from original source and pixel art. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from pathlib import Path
 from random import Random
 import subprocess

@@ -1,4 +1,4 @@
-"""Build Chaos Cartridge. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Build Chaos Cartridge. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from pathlib import Path
 from math import sin, pi, exp
 import subprocess

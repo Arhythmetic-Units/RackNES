@@ -201,6 +201,16 @@ The ROM reads both controllers and writes a one-based selection at
 boundary. The UI resolves it against the catalog and uses the regular
 background ROM loader. No ROM supplies a filesystem path.
 
+### Cartridge Licensing
+
+Keep the GPL launcher and standalone tools separate from the original games
+and instruments. Use `SPDX-License-Identifier: LicenseRef-RackNES-Cartridge`
+for cartridge code and asset generators. Check that contributions can be
+distributed under the [cartridge terms](docs/licenses/LicenseRef-RackNES-Cartridge.txt).
+Keep restricted data out of plugin code. Package the independent ROMs with
+their license and keep their development files in the repository.
+See the [license guide](LICENSING.md) for earlier GPL grants.
+
 ### Build Boundaries
 
 The root [Makefile](Makefile) delegates compilation and packaging to Rack's

@@ -98,3 +98,10 @@ DYLD_LIBRARY_PATH=../.. python3 demos/pulse-bay/check.py
 
 The replay checks tuning, rests, overlapping voices, percussion, loop
 clearing, automatic wrap and pluck decay at 48 kHz.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; A shield changes the silhouette, never the collision probes. The four
 ; poses arrive as tile IDs 96, 102, 108 and 114 with X = 3 rows.
 heroBody:

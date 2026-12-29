@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 """Generate Orbit 16 graphics and tuning tables, then assemble an NROM-128."""
 from pathlib import Path
 import subprocess

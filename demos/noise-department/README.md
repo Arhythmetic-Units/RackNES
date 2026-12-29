@@ -72,5 +72,11 @@ DYLD_LIBRARY_PATH=../.. LD_LIBRARY_PATH=../.. python3 demos/noise-department/che
 ```
 
 The replay check uses the default Rack tree at `../..`. It verifies voice
-activity and release for all nine effects. The ROM and source are licensed
-under GPL-3.0-or-later.
+activity and release for all nine effects.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

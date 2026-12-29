@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Orbit 16 - NTSC NROM-128
 .segment "HEADER"
 .byte "NES",$1a,1,1

@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Each counter occupies a pair of vertically stacked sprites.
 tall:
     sta pattern

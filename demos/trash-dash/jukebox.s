@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The title player uses the same scores, bank pairs and APU driver as play.
 jukebox = $48b
 track = $48c

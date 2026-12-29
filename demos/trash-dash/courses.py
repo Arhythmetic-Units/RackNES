@@ -1,4 +1,4 @@
-"""Trash Dash course notation. SPDX-License-Identifier: GPL-3.0-or-later
+"""Trash Dash course notation. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 
 Each line is a four-screen stretch. Positions are in 16-pixel columns.
 At column X: XgW gap, XrHW raised turf, XpYW timber at row Y, Xs spring,

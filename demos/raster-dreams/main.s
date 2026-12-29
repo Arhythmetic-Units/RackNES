@@ -1,4 +1,4 @@
-; Raster Dreams. NTSC MMC3. SPDX-License-Identifier: GPL-3.0-or-later
+; Raster Dreams. NTSC MMC3. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
 .ifdef SONAR
 .byte "NES",$1a,2,16,$48

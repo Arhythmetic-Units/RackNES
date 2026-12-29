@@ -1,4 +1,4 @@
-"""Build Pulse Bay with Python and cc65. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Build Pulse Bay with Python and cc65. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from pathlib import Path
 import random
 import subprocess

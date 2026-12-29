@@ -1,4 +1,4 @@
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Signed A times Y. Return the full result in lhs, high byte in A.
 multiply:
     sta sign

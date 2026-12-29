@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The guardian crosses the arena, then recovers on the opposite ledge.
 ; Stomp the beetle in motion, catch the owl low, wait out the boar's spikes.
 bossInit:

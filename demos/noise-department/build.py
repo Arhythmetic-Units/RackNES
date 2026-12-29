@@ -1,4 +1,4 @@
-"""Build Noise Department with Python and cc65. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Build Noise Department with Python and cc65. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from pathlib import Path
 import subprocess
 import tempfile

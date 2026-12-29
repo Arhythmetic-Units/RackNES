@@ -111,3 +111,10 @@ The [generator](build.py) writes a mapper 0 cartridge with 32 KiB PRG and
 `$0300-$07FF`. Update the catalog and regression CRC after ROM changes.
 Retain the original binary and URI when shipping incompatible revisions
 because patches resume at saved CPU addresses.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

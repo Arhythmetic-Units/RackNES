@@ -1,4 +1,4 @@
-; Trash Dash. SPDX-License-Identifier: GPL-3.0-or-later
+; Trash Dash. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
 .byte "NES",$1a,16,8,$41
 .res 9,0

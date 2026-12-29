@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Working registers always belong to the current raccoon. The partner's
 ; private fields live 128 bytes higher in zero page. Terrain, loot, boss
 ; timers and the camera belong to the team and only advance once per tick.

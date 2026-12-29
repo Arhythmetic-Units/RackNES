@@ -1,4 +1,4 @@
-"""Original Trash Dash arrangements. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Original Trash Dash arrangements. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from dataclasses import dataclass
 from functools import lru_cache
 

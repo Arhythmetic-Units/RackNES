@@ -1,4 +1,4 @@
-"""Build Breakbeat Bandit. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Build Breakbeat Bandit. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from math import exp, pi, sin, tanh
 from pathlib import Path
 from random import Random

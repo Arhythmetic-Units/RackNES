@@ -1,4 +1,4 @@
-"""Trash Dash score and instrument data. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Trash Dash score and instrument data. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from math import exp, pi, sin
 
 

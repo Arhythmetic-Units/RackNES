@@ -1,4 +1,4 @@
-"""Trash Dash pixel art. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Trash Dash pixel art. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 
 

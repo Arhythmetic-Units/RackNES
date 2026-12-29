@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; MMC3: $8000..$9fff stores columns, $a000..$a7ff attributes,
 ; Score pages use $8c00..$97ff and $a800..$bfff. Engine and DMC remain in the fixed banks.
 banks:

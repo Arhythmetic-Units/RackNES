@@ -1,18 +1,13 @@
 # RackNES Licensing
 
-RackNES uses separate licenses for source code, visual assets, and bundled
-dependencies. These terms apply to their respective materials; they are not
-alternative licenses for the entire repository. The standard software license
-text is in [LICENSE](LICENSE), kept separate from this scope guide for
-GitHub license detection. This layout does not change the license terms.
+The [GPL](LICENSE) covers RackNES itself. The original games and instruments,
+module graphics and third-party dependencies have separate terms.
 
 ## Source Code
 
-RackNES source code in `src/`, the original cartridges and sources in
-`demos/launcher/`, `demos/noise-department/`,
-`demos/bit-crusher/`, `demos/breakbeat-bandit/`, `demos/orbit-16/`, `demos/pulse-bay/`,
-`demos/chaos-cartridge/`, `demos/radio-1985/`, `demos/raster-dreams/` and
-`demos/trash-dash/`, and capture tooling in `tools/capture/` are licensed
+RackNES source code in `src/`, the startup menu and its source in
+`demos/launcher/`, the standalone tests in `demos/*/check.py`
+and capture tooling in `tools/capture/` are licensed
 under the GNU General Public License, version 3 or (at your option)
 any later version (`GPL-3.0-or-later`). This is the software license declared
 in [plugin.json](plugin.json). Existing Christian Kauten and contributor
@@ -24,12 +19,33 @@ by Amish Naidu and contributors, under GPL version 3. Bundled third-party
 code retains its existing copyright and license notices. See
 [third-party notices](docs/licenses/THIRD-PARTY.txt) for component-specific terms.
 
+## Original Cartridges
+
+The [RackNES Cartridge License](docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers the independent games and instruments in `demos/`, including their
+ROMs, assembly, cartridge-specific generators, artwork, levels and music.
+The GPL launcher and tests listed above are exceptions.
+
+You may play, study and privately modify cartridges for noncommercial use.
+You may share unchanged ROMs for free under the license's notice and
+noncommercial terms. You may sell original performances and recordings
+made with these instruments. That permission excludes bundled compositions,
+recordings and sample packs. Contact [Arhythmetic Units](mailto:arhythmetic.units@gmail.com)
+for other commercial uses.
+
+Earlier GPL grants remain valid, including for material already published
+through [revision 5af4eea](https://github.com/Arhythmetic-Units/RackNES/tree/5af4eea9b154e9cbf1de228adb1c023d7c240619).
+Renaming or repackaging an earlier ROM does not revoke those rights.
+The new restrictions apply only to material for which you have no
+independent permission.
+
 ## Visual Assets
 
 The module visual designs and KautenjaDSP logo and icon are copyright
 2020-2024 Christian Kauten. They are licensed under Creative Commons
 Attribution-NonCommercial-NoDerivatives 4.0 International
-(`CC-BY-NC-ND-4.0`). This covers the project graphics in `res/` and `manual/`.
+(`CC-BY-NC-ND-4.0`). This covers the module graphics in `res/` and `manual/`.
+Cartridge content visible in screenshots retains its own terms.
 
 The Arhythmetic Units logo and icon are copyright 2025-2026 Arhythmetic Units
 under the same license. The original demo ROM pixel lettering and pulse

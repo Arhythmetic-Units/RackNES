@@ -1,4 +1,4 @@
-"""Original scenery for Trash Dash. SPDX-License-Identifier: GPL-3.0-or-later"""
+"""Original scenery for Trash Dash. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 
 # Each course gets 64 metatiles. The first ten retain their physics IDs.

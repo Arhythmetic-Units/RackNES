@@ -1,4 +1,4 @@
-"""Trash Dash counters and boss sprites. GPL-3.0-or-later."""
+"""Trash Dash counters and boss sprites. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw, ImageFilter
 
 

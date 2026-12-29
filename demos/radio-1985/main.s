@@ -1,4 +1,4 @@
-; Radio 1985, NTSC NROM-128. SPDX-License-Identifier: GPL-3.0-or-later
+; Radio 1985, NTSC NROM-128. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
 .byte "NES", $1a, 1, 1
 .res 10, 0

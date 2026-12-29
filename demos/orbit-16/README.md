@@ -76,3 +76,10 @@ python3 demos/orbit-16/build.py
 [main.s](main.s) using [cartridge.cfg](cartridge.cfg).
 When changing the image, update the headerless CRC in `src/GameMaps.hpp`,
 `tests/cv_genie.cpp` and `docs/game-maps.md` together.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

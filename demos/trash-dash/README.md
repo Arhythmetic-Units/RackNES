@@ -188,6 +188,9 @@ The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
 The [original jukebox version](TrashDashJukebox.nes) is from `9b95dd9`.
 Load Trash Dash from the menu to play the new soundtrack.
 
-The game source, artwork, music and ROM are provided under
-[GPL-3.0-or-later](../../LICENSE). Include the corresponding source when
-distributing the cartridge.
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

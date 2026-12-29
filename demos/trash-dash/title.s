@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Title and live attract mode. Keep physical controller history in old
 ; while feeding the same movement code the recorded Clover Run inputs.
 idleLo = $480

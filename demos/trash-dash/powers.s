@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Air moves refresh on landing. A held run button never spends the dash.
 powers:
     jsr inWater

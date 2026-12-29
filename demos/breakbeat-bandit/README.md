@@ -84,3 +84,10 @@ make -C tests -j2
 The builder generates the waveform, graphics and DPCM samples, then
 assembles [BreakbeatBandit.nes](BreakbeatBandit.nes). It prints the
 PRG and CHR checksum used by [CV Genie](../../docs/game-maps.md).
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

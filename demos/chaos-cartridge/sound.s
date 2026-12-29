@@ -1,4 +1,4 @@
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Thirty-two bins per scale. The Genie pitch always follows X, even muted.
 note:
     lsr

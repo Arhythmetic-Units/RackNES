@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The air pocket behind the reef door uses ordinary land controls.
 inWater:
     lda stage

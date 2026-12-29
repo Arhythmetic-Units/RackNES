@@ -7,7 +7,7 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 
 [![Latest GitHub Release][ReleaseBadge]][LatestRelease]
 [![VCV Library: Rack 2][VCVBadge]][VCVLibrary]
-[![Source License: GPL-3.0-or-later][LicenseBadge]](LICENSING.md)
+[![Plugin License: GPL-3.0-or-later][LicenseBadge]](LICENSING.md)
 [![DOI][zenodo-badge]][zenodo]
 
 [zenodo-badge]: https://zenodo.org/badge/DOI/10.5281/zenodo.25516969.svg
@@ -320,7 +320,15 @@ of Zelda memory maps. Contact: [system@delexandra.com](mailto:system@delexandra.
 
 ## License
 
-RackNES source code is licensed under [GPL-3.0-or-later](LICENSE).
+The RackNES plugin and launcher use [GPL-3.0-or-later](LICENSE).
+
+The [RackNES Cartridge License](docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers original games, instruments, cartridge artwork and music in `demos/`.
+You can sell your own performances and recordings made with these instruments.
+That permission excludes bundled compositions, recordings and sample packs.
+Commercial reuse of the cartridges or their assets requires separate
+permission. Earlier GPL grants remain valid.
+
 The module graphics and branding in `res/` and `manual/` are separately licensed under
 [CC BY-NC-ND 4.0](docs/licenses/CC-BY-NC-ND-4.0.txt). Bundled dependencies retain
 their own license notices.
@@ -333,7 +341,7 @@ The software license does not grant the same permissions for the artwork.
 [LatestRelease]: https://github.com/Arhythmetic-Units/RackNES/releases/latest
 [VCVBadge]: https://img.shields.io/badge/VCV-Rack%202-0099dd
 [VCVLibrary]: https://library.vcvrack.com/KautenjaDSP-RackNES
-[LicenseBadge]: https://img.shields.io/badge/source%20license-GPL--3.0--or--later-blue
+[LicenseBadge]: https://img.shields.io/badge/plugin%20license-GPL--3.0--or--later-blue
 [RackNES]: https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES.pdf
 [CVGenie]: https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/CVGenie.pdf
 [research]: https://arhythmetic-units.com/research/racknes/

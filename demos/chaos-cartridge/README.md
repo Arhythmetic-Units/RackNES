@@ -152,3 +152,10 @@ assembles a mapper 0 image with 32 KiB PRG and 8 KiB CHR ROM. It prints
 the payload CRC used by [CV Genie](../../docs/game-maps.md). The simulation
 uses integer arithmetic and internal NES RAM. All engines have finite
 state and can repeat. No external ROM, font or audio files are required.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; P1 and P2 evaluate the same position from the shared animation clock.
 ; Neither collision pass advances the creature. Pose also controls thorns.
 critter:

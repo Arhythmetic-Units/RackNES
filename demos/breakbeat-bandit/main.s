@@ -1,4 +1,4 @@
-; Breakbeat Bandit, NTSC NROM-256. SPDX-License-Identifier: GPL-3.0-or-later
+; Breakbeat Bandit, NTSC NROM-256. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
 .byte "NES",$1a,2,1
 .res 10,0

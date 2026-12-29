@@ -1,0 +1,66 @@
+RackNES Cartridge License 1.0
+
+Copyright 2026 Christian Kauten and respective rights holders.
+All rights reserved except as expressly granted below.
+
+1. Scope
+
+This license covers the original games and instruments in demos/ distributed
+with this notice. "Cartridge" includes each ROM, its program, source code,
+cartridge-specific generators, graphics, characters, levels, compositions,
+arrangements, recordings, samples and other embedded or supporting assets.
+
+It excludes the RackNES plugin, emulator, launcher (demos/launcher/),
+separately licensed tools, third-party works and user-supplied ROMs.
+It places no conditions on exercising rights in those works. Prior licenses,
+including GPL grants for earlier versions and material retained from them,
+remain valid on their own terms. Nothing here limits rights under applicable
+law, including fair use.
+
+2. Personal use and development
+
+The rights holders grant you a worldwide, royalty-free, nonexclusive license
+to download, run, study, copy, build and privately modify the Cartridge for
+noncommercial purposes. Noncommercial means not primarily intended for or
+directed toward commercial advantage or monetary compensation. You may make
+backups and load a copy onto your own hardware for these purposes.
+
+3. Sharing
+
+You may distribute complete, unmodified ROMs and unmodified Cartridge source
+trees for free for noncommercial purposes, including with a modified RackNES
+plugin. Keep all copyright and attribution notices and include this license
+with each distribution. The rights holders also permit repository hosts,
+build services and the VCV Library to copy, build, test and deliver these
+materials as needed to host the project and distribute RackNES for free,
+even if the service operator is a commercial entity.
+
+4. Musical output
+
+You may use the Cartridge as an instrument in your own original musical
+performances and recordings, including paid performances. You may publish,
+stream, license, sell and otherwise monetize those performances and
+recordings worldwide without attribution, fees or royalties. This includes
+using synthesized sounds, effects and control signals in your own music.
+
+This permission does not cover reproducing or adapting bundled compositions,
+arrangements or recordings, including jukebox tracks, or distributing sounds
+as samples, sample packs, loops, sound libraries or presets. It does not
+grant rights to include Cartridge artwork, code or ROMs in your output.
+
+5. Reserved rights
+
+Other uses require separate written permission. In particular, you may not
+sell, rent or commercially bundle the Cartridge, manufacture copies for
+sale, distribute modified versions, or extract and redistribute individual
+assets under this license. This includes use in paid games, merchandise,
+subscription libraries and commercial hardware. You may distribute the GPL
+plugin separately under its own terms, including commercially.
+
+For additional permissions, contact arhythmetic.units@gmail.com.
+
+6. Warranty
+
+To the extent permitted by law, the Cartridge is provided as is, without
+warranty of any kind. The rights holders disclaim liability for damages
+arising from its use to the extent permitted by law.

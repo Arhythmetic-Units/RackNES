@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Nine cue slots in the current MMC3 map bank, each with eight 128-byte
 ; columns. Score state follows the title variables, outside the map buffer.
 cue = $487

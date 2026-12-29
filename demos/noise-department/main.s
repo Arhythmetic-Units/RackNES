@@ -1,4 +1,4 @@
-; Noise Department, NTSC NROM-128. SPDX-License-Identifier: GPL-3.0-or-later
+; Noise Department, NTSC NROM-128. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Startup and controller handling adapted from Pulse Bay.
 .segment "HEADER"
 .byte "NES", $1a, 1, 1

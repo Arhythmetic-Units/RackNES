@@ -117,3 +117,10 @@ for patches using `racknes://raster-dreams-sonar` (CRC-32 `E1D03BE8`).
 Older patches using `racknes://raster-dreams` resume the original
 [visualizer](RasterDreamsClassic.nes) (CRC-32 `65258BA5`). Its four
 discovery outputs stay low. The original visualizer can flash.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

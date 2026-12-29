@@ -73,3 +73,10 @@ python3 demos/radio-1985/build.py
 
 The build generates the art and score locally. If the ROM changes, update
 its payload CRC in the Genie catalog, documentation and tests.
+
+## License
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this cartridge, its source, artwork and music. You may sell your
+own performances and recordings under its musical output terms. Earlier
+[license grants](../../LICENSING.md#original-cartridges) remain valid.

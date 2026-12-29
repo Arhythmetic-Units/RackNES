@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Small allowances for jumps and visual feedback. Keep helpers after the
 ; original code so the addresses in existing co-op saves remain valid.
 beginRun:

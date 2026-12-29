@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Actor origins are stored with the terrain, independent of camera motion.
 draw:
     lda #255
