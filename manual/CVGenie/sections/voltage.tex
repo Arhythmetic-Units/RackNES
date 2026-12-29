@@ -34,6 +34,12 @@ Negative voltage selects the first endpoint; voltage above 10 V selects the
 second. Offset and attenuate a bipolar LFO to use its full sweep across the
 range. Non-finite signals are ignored.
 
+\subsection{Bundled cartridge controls}
+\textbf{Stepped} inputs round to the nearest step. A \textbf{Gate} follows
+the signal, high at 2~V or above. A \textbf{Rising trigger} sends one
+command per rising edge. In Orbit 16, hold Pause high to stop playback
+or pulse New Pattern once to generate a sequence.
+
 \subsection{Toggle entries}
 Entries marked \textbf{Trigger toggle} in the menu alternate between the
 first and second displayed endpoint values on each rising trigger. The gate

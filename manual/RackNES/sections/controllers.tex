@@ -35,14 +35,10 @@ a rising signal reaches the high state at about \textbf{2 V}, and must
 return to about \textbf{0.1 V} or below to re-arm. The intermediate region
 retains the previous state. Ordinary 0--5 V or 0--10 V gates are suitable.
 
-These inputs are checked once every \textbf{16 Rack samples}. At 48 kHz,
-that is approximately 0.333 ms. Very short pulses can fall between checks.
-For controller actions, hold a gate long enough for the game itself to read
-it; a pulse that RackNES detects may still be too short for a game's input
-polling. Try tens of milliseconds or longer when a game misses a press.
-
-All inputs read the first channel of a cable. Polyphonic voices do not act
-as separate controllers or combine into a larger gate.
+RackNES checks the first cable channel every \textbf{16 Rack samples}
+(0.333~ms at 48~kHz). Short pulses can fall between checks or between
+game polls. Try gates lasting tens of milliseconds if the game misses
+presses. Extra polyphonic channels are ignored.
 
 \subsection{Triggers and held controls}
 \begin{tabularx}{\textwidth}{@{}p{.26\textwidth}X@{}}

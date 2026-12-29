@@ -6,7 +6,8 @@ abstract: >-
   RackNES integrates a Nintendo Entertainment System emulator with VCV Rack.
   Play either controller with a keyboard, panel buttons, and gates. Modulate
   game speed with CV, recall snapshots, and route individual audio channels
-  through a modular patch. The CV Genie expander controls game memory with CV.
+  through a modular patch. CV Genie expanders read and write game memory.
+  Nine bundled cartridges include instruments, games and sound effects.
 authors:
   - family-names: Kauten
     given-names: Christian
@@ -21,7 +22,7 @@ identifiers:
     value: "10.5281/zenodo.25516969"
     description: Zenodo concept DOI for all software versions
 repository-code: "https://github.com/Arhythmetic-Units/RackNES"
-version: "2.3.1"
+version: "2.4.0"
 license: GPL-3.0-or-later
 keywords:
   - Nintendo Entertainment System

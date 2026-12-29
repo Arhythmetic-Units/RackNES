@@ -1,7 +1,7 @@
 {
   "title": "RackNES: A Nintendo Entertainment System Emulator for VCV Rack",
   "upload_type": "software",
-  "description": "RackNES integrates a Nintendo Entertainment System emulator with VCV Rack. Play either controller with a keyboard, panel buttons, and gates. Modulate game speed with CV, recall snapshots, and route individual audio channels through a modular patch. The CV Genie expander controls game memory with CV. The GPL applies to source code. See LICENSING.md for separate terms for visual assets and third-party materials.",
+  "description": "RackNES integrates a Nintendo Entertainment System emulator with VCV Rack. Play either controller with a keyboard, panel buttons, and gates. Modulate game speed with CV, recall snapshots, and route individual audio channels through a modular patch. CV Genie expanders read and write game memory. Nine bundled cartridges include instruments, games and sound effects. The GPL covers the plugin and launcher. See LICENSING.md for the separate terms covering original cartridges, visual assets and third-party materials.",
   "creators": [
     {
       "name": "Kauten, Christian",

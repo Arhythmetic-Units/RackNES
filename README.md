@@ -20,6 +20,18 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](whitepaper/CITATION.bib).
 
+## New In 2.4.0 (Unreleased)
+
+Start with **nine bundled cartridges**. No external ROM is required.
+Click the launcher, choose **Orbit 16** with **W/S**, and press **Enter**
+to hear a sequence through **MIX**. Add **CV Genie (Output)** on the right
+to play a second voice with **Lead Pitch** and **Lead Gate**.
+
+**Upgrading from 2.2.2?** Move **CV Genie (Input)** to the left of RackNES.
+Its cables and assignments stay with it. Check the tempo of older patches.
+At 48 kHz the default frame clock now averages 60.10 Hz, down from 61.25 Hz.
+See the [release notes](CHANGELOG.md#240-unreleased) for details.
+
 ## RackNES
 
 The game supplies the music, sound effects, and visuals. Your patch controls
@@ -34,7 +46,7 @@ through its own effects chain.
 New RackNES modules use **48 HP**. The 384 by 360 display preserves the
 NES frame proportions. Select **View > Use dark panels if available** for
 the charcoal finish. Older patches keep their 38 HP footprint and 256 by
-240 display so both Genies stay connected.
+240 display.
 
 ### Features
 
@@ -91,7 +103,8 @@ or play a course and use **Cookie** and **P1 Jump** to trigger percussion.
     edge. Use 0-10 V for continuous entries or rising triggers for toggles.
 -   **Read on the right.** Put **CV Genie (Output)** against RackNES's right
     edge. Each of eight rows sends 0-10 V for a continuous value or a gate
-    for a toggle. Choose **Trigger on byte change** in a row menu for a
+    for a toggle. Bundled cartridges also offer pitch and event rows.
+    Choose **Trigger on byte change** in a row menu for a
     1 ms pulse whenever its sampled value changes.
 -   **Use both together.** Check the detected game on each expander,
     then assign named elements to rows. Try patching Player Coins
@@ -139,9 +152,6 @@ If you see **No Game Selected**, click the top display to choose a compatible
 map. You can override either expander independently. A patch remembers your
 choice for that ROM. Switching maps clears all eight assignments on that
 expander. Reloading the same ROM keeps them.
-
-**Upgrading an older patch?** Move Input Genie from the right to the left
-of RackNES. Its cables and assignments stay with the module.
 
 The arrows at each seam are dim when disconnected, amber while waiting for
 a ROM or a map, and green when both are present. Green does not verify that
@@ -210,7 +220,8 @@ see the [manual](manual/RackNES/sections/roms.tex)
 for board and format limits. Mapper support does not ensure every game or
 modified ROM works. RackNES rejects truncated images, trainers and extended
 NES 2.0 ROM size encodings. Extract archives before loading and keep the
-original ROM at its saved path when reopening a Rack patch.
+external ROM at its saved path when reopening a Rack patch. Bundled
+cartridges still load if you move the plugin.
 CV Genie's curated game maps are separate from RackNES's broader ROM support.
 
 ### Try A First Patch

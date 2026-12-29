@@ -24,6 +24,12 @@ Each subsequent change starts or extends a 10~V pulse for 1~ms. Decreases
 and snapshot restores can trigger too. Rapid pulses can merge.
 \end{minipage}
 
+\subsection{Pitch and event outputs}
+Bundled cartridges can send pitch at 1~V/octave with C4 at 0~V. Patch the
+matching gate to an envelope. Event rows such as Trash Dash's Cookie
+already send 10~V pulses for 1~ms. Leave \textbf{Trigger on byte change}
+off for pitch and gate rows to keep their original signals.
+
 \subsection{Timing and patch recall}
 RackNES samples requested bytes once per host sample after Input Genie
 writes, even during Hang. New assignments take two samples to reach the

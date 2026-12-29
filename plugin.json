@@ -1,6 +1,6 @@
 {
   "slug": "KautenjaDSP-RackNES",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "minRackVersion": "2.4.0",
   "license": "GPL-3.0-or-later",
   "name": "RackNES",
@@ -17,7 +17,7 @@
     {
       "slug": "RackNES",
       "name": "RackNES",
-      "description": "Play either NES controller with a keyboard, panel buttons, and gates. Control game speed with CV.",
+      "description": "Play nine bundled cartridges or load your own NES ROM. Control both players with keys, buttons and gates, and change game speed with CV.",
       "keywords": "NES Nintendo Famicom chiptune video game emulator keyboard WASD",
       "manualUrl": "https://github.com/Arhythmetic-Units/RackNES/releases/latest/download/RackNES.pdf",
       "hidden": false,

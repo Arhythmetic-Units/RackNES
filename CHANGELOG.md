@@ -190,32 +190,67 @@
     citation. Update manual versions and link the existing technical report
     from the archive metadata. Plugin behavior is unchanged.
 
-### 2.3.0 (unreleased)
+### 2.4.0 (Unreleased)
 
+#### Upgrading From 2.2.2
+
+-   **Breaking placement change.** Move CV Genie (Input) to the left of
+    RackNES. Cables and assignments stay with the module. Place the new
+    CV Genie (Output) on the right.
+-   New RackNES modules use 48 HP with a 384 by 360 display. Existing patches
+    retain their 38 HP width and 256 by 240 display.
 -   Carry fractional CPU cycles across samples and clock changes. At 48 kHz,
     default CLK now averages 60.10 Hz instead of 61.25 Hz. Existing patches
     may play more slowly, especially at low speed and high sample rates.
--   Drain each audio voice without allocating a temporary vector. Preserve the
-    fixed 768 kHz audio conversion clock and channel routing.
--   Prepare ROMs in the background. Transfer completed cartridges and display
-    frames between the engine and UI without sharing mutable buffers.
--   Keep live SAVE and LOAD in memory, including mapper state and cartridge RAM.
-    Reopening a patch still uses the original ROM path and existing JSON keys.
--   Validate decoded patch memory sizes and sprite indices before use. Ignore
-    stale bank and nametable offsets in favor of the cartridge configuration.
 
-### 2.3.1 (unreleased)
+#### Launcher And Keyboard
 
--   Expand both CV Genie selectors to 100 games and sort their menus
+-   Start in a silent launcher with nine bundled cartridges. Browse with
+    either controller and press A or Start to play. The module browser
+    previews the launcher. Initialize returns to the first title.
+-   Play Orbit 16 and Pulse Bay, build beats with Bit Crusher and Breakbeat
+    Bandit, or design effects in Noise Department. Tune Radio 1985, explore
+    Raster Dreams, or generate modulation with Chaos Cartridge.
+-   Play Trash Dash solo or with a second player. Sequence its 45-track
+    jukebox and trigger percussion from jumps and cookies.
+-   Save bundled cartridge identifiers with the patch and SAVE slot so
+    sessions survive plugin moves. External ROMs still use their saved paths.
+-   Click the RackNES screen to play either controller with a keyboard.
+    Use WASD to move, O for A, P for B, Enter for Start, and Right Shift
+    for Select. Press Esc to release focus. Panel buttons and gates stay
+    active. The patch saves the player and key assignments. Choose
+    Keyboard > Restore defaults to return to Player 1 and the default keys.
+    Choose Keyboard > Two players to play both controllers at once.
+
+#### CV Genie
+
+-   Read eight values as voltages, gates or change triggers with Output
+    Genie. Use either expander alone or both together. Mirrored panels have
+    numbered rows and paired arrows that show connection status.
+-   Add maps for all nine bundled titles, bringing the total to 109.
+    Cartridge-specific assignments include stepped inputs, pitch outputs
+    and event triggers.
+-   Support 100 external games and sort both selectors
     alphabetically. Preserve saved game and assignment IDs. Add channel timers
     for Super Mario Bros. 2, Super Mario Bros. 3 and Mega Man 3.
 -   Both CV Genie expanders select a map when you attach them or load
-    a recognized ROM. All 100 maps support detection by ROM contents. See
+    a recognized ROM. Detection uses ROM contents. See
     [recognized revisions](docs/game-maps.md#automatic-map-selection).
     Click the game display to override the choice or select a compatible map
     for an unknown ROM. Patches retain manual choices for the same ROM and
     preserve selections from older patches. Switching maps clears assignments
     and toggles. RackNES discards pending writes from the previous cartridge.
+
+#### Emulation And Patch Restoration
+
+-   Drain each audio voice without allocating a temporary vector. Preserve the
+    fixed 768 kHz audio conversion clock and channel routing.
+-   Prepare ROMs in the background. Transfer completed cartridges and display
+    frames between the engine and UI without sharing mutable buffers.
+-   Keep live SAVE and LOAD in memory, including mapper state and cartridge RAM.
+    Existing patch JSON keys remain compatible.
+-   Validate decoded patch memory sizes and sprite indices before use. Ignore
+    stale bank and nametable offsets in favor of the cartridge configuration.
 -   Correct nametable and palette mirroring, including the ends of both
     address ranges. Fix buffered PPUDATA reads at the palette boundary and
     wrap CPU video accesses to the 14-bit PPU address space.
@@ -227,13 +262,9 @@
     the current game and SAVE slot.
 -   Fix compiler warnings in the panel widgets and APU period table. Use the
     macOS 11 deployment target for Apple Silicon builds with older Rack SDKs.
--   Click the RackNES screen to play either controller with a keyboard.
-    Use WASD to move, O for A, P for B, Enter for Start, and Right Shift
-    for Select. Press Esc to release focus. Panel buttons and gates stay
-    active. The patch saves the player and key assignments. Choose
-    Keyboard > Restore defaults to return to Player 1 and the default keys.
--   **Breaking placement change.** Move CV Genie (Input) to the left of
-    RackNES in existing patches. The two panels now have mirrored rows,
-    direction labels and paired arrows that show connection status.
--   Add CV Genie (Output) to the right of RackNES. Read eight game variables
-    as voltages, gates or change triggers alongside CV Genie (Input).
+
+#### Licensing
+
+-   Document the [cartridge license](LICENSING.md#original-cartridges) for
+    original games and instruments. The plugin and launcher remain under
+    GPL-3.0-or-later. Earlier GPL grants remain valid.
