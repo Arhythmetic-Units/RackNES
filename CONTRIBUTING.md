@@ -257,8 +257,8 @@ describes exact prerequisites and coverage: CV Genie selections, voltage
 conversion, toggles, expander messages, saved indices, malformed JSON, and
 RackNES snapshot ownership and ROM-load failure handling. The existing
 `patches/debugCVGenie.vcv` supplies saved Genie data for compatibility checks.
-The Orbit 16, Breakbeat Bandit, Radio 1985, Raster Dreams, Chaos Cartridge and
-Trash Dash regressions use the bundled ROMs.
+Orbit 16, Pulse Bay, Breakbeat Bandit, Radio 1985, Raster Dreams,
+Chaos Cartridge, Bit Crusher, Noise Department and Trash Dash tests use the bundled ROMs.
 No external ROM or graphical session is required by these suites.
 
 Add focused deterministic checks at the behavior boundary when practical.

@@ -54,6 +54,7 @@ struct RackNESLayout {
     static constexpr float GAP = 4;
     static constexpr float OUTER = 10;
     static constexpr float BEZEL = 2;
+    static constexpr float BEZEL_RADIUS = 6;
     float height() const { return rack::app::RACK_GRID_HEIGHT - 2 * TOP; }
     float radius() const { return (screen.pos.x - BEZEL - OUTER - 2 * GAP) / 4; }
     float player(int side) const {
@@ -89,7 +90,7 @@ struct RackNESArtwork : PanelArtwork {
         const float radius = layout.radius();
         const float inset = radius - layout.GAP;
         field(vg, screen.pos.x - layout.BEZEL, layout.TOP, screen.size.x + 2 * layout.BEZEL,
-              layout.height(), 6, nvgRGB(0, 0, 0), colors.edge);
+              layout.height(), layout.BEZEL_RADIUS, nvgRGB(0, 0, 0), colors.edge);
 
         const char* channels[] = {"SQ1", "SQ2", "TRI", "NOI", "DMC", "MIX"};
         for (int side = 0; side < 2; ++side) {

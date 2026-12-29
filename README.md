@@ -63,8 +63,9 @@ the charcoal finish. Older patches keep their 38 HP footprint and 256 by
 
 CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
-of **System Delexandra**. Both expanders support Orbit 16, Breakbeat Bandit,
-Radio 1985, Raster Dreams, Chaos Cartridge and 100 games, including
+of **System Delexandra**. Both expanders support Orbit 16, Pulse Bay,
+Breakbeat Bandit, Radio 1985, Raster Dreams, Chaos Cartridge, Bit Crusher,
+Noise Department and 100 games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact
@@ -74,11 +75,11 @@ through a change trigger before experimenting with writes.
 
 <p align="center">
   <img alt="CV Genie input expander"
-       src="manual/CVGenie/img/Panel.png" height="380px">
+       src="manual/CVGenie/img/Panel.png" width="16%">
   <img alt="RackNES between the two expanders"
-       src="manual/RackNES/img/Panel.png" height="380px">
+       src="manual/RackNES/img/Panel.png" width="64%">
   <img alt="CV Genie output expander"
-       src="manual/CVGenie/img/Output.png" height="380px">
+       src="manual/CVGenie/img/Output.png" width="16%">
 </p>
 
 -   **Write on the left.** Put **CV Genie (Input)** against RackNES's left
@@ -96,14 +97,24 @@ through a change trigger before experimenting with writes.
 input and **Lead Gate** to an envelope. All three pitches use 0 V for C4.
 [See all eight inputs and outputs](demos/orbit-16/README.md#cv-genie).
 
-**Try Raster Dreams.** Follow pairs of sonar tones through a sea of sleeping
-creatures. Each one adds a part to the music. Patch **In Reach** to **Impulse**
-to wake them as you pass.
-[Explore the controls and outputs](demos/raster-dreams/README.md#cv-genie).
+**Try Pulse Bay.** Send 6 V to **Lead Note** and 5 V to **Lead Gate** for
+G4. Trigger **Loop Advance** to record, then again to play. Patch **Loop
+Pitch** and **Loop Gate** to an external voice.
+[See all eight inputs and outputs](demos/pulse-bay/README.md#cv-genie).
+
+**Try Bit Crusher.** Press Right Shift, then O for a fresh beat or P to
+toggle FLOW. Patch **Press** to a bass envelope and **Bar** to
+**Fill**. Turn **Chaos** up for variations and back to zero for the
+original beat. [See the drum machine controls](demos/bit-crusher/README.md#cv-genie).
 
 **Try Chaos Cartridge.** Patch **Pitch** to an oscillator and **Event A**
 to an envelope. Switch from Lorenz to Automata with two taps of Right.
 [Explore the eight engines and Genie assignments](demos/chaos-cartridge/README.md#cv-genie).
+
+**Try Raster Dreams.** Follow pairs of sonar tones through a sea of sleeping
+creatures. Each one adds a part to the music. Patch **In Reach** to **Impulse**
+to wake them as you pass.
+[Explore the controls and outputs](demos/raster-dreams/README.md#cv-genie).
 
 **Try Radio 1985.** Each load varies the music and reception.
 Sweep **Dial** with a slow 0-10 V LFO. Send **Station
@@ -149,17 +160,21 @@ Both expanders use named assignments without typed codes or raw addresses.
     **Load bundled ROM**. The menu groups cartridges by use and marks the
     loaded title with a checkmark. Choose
     [Orbit 16](demos/orbit-16/README.md) for an instant sequence,
+    [Pulse Bay](demos/pulse-bay/README.md) to play a synth and record loops,
+    [Bit Crusher](demos/bit-crusher/README.md) to program five drum tracks,
     [Breakbeat Bandit](demos/breakbeat-bandit/README.md) to chop drums,
     [Radio 1985](demos/radio-1985/README.md) to tune six shortwave stations,
     [Raster Dreams](demos/raster-dreams/README.md) to explore by ear,
     [Chaos Cartridge](demos/chaos-cartridge/README.md) for generative CV,
+    [Noise Department](demos/noise-department/README.md) for sound effects,
     or [Trash Dash](demos/trash-dash/README.md) for a raccoon platformer.
     For your own cartridge, choose **Load ROM** or drop a `.nes` file onto
     the panel.
 4.  Click the screen to play as Player 1. Use **WASD** to move,
     **O** for A, **P** for B, **Enter** for Start, and **Right Shift** for
     Select. A green border shows keyboard focus. Press **Esc** or click
-    elsewhere to release it.
+    elsewhere to release it. In Pulse Bay, play **A S W D P O** from low to
+    high. Tap **Enter** to record, again to loop, and again to clear.
     In Trash Dash, press **Enter** to start, **O** to jump and **P** to
     run. Release and tap **P** in midair to dash. For co-op, choose
     **Keyboard > Two players**, click the screen, press **Right Shift**

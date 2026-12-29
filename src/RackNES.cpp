@@ -50,21 +50,25 @@ static constexpr BundledROM launcherROM = {
 
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
+    {"Pulse Bay", "racknes://pulse-bay", "demos/pulse-bay/PulseBay.nes"},
     {"Trash Dash", "racknes://trash-dash-worlds", "demos/trash-dash/TrashDash.nes"},
-    {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
-    {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
-    // Existing snapshots resume at addresses in the original program.
-    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"},
+    // An older patch resumes at a saved CPU address in the original program.
     {nullptr, "racknes://trash-dash", "demos/trash-dash/TrashDashClassic.nes"},
+    {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
+    {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
+    {nullptr, "racknes://breakbeat-bandit", "demos/breakbeat-bandit/BreakbeatBanditClassic.nes"},
     {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
-    {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
+    {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
+    {"Bit Crusher", "racknes://bit-crusher-flow", "demos/bit-crusher/BitCrusher.nes"},
     {nullptr, "racknes://raster-dreams", "demos/raster-dreams/RasterDreamsClassic.nes"},
+    {"Noise Department", "racknes://noise-department", "demos/noise-department/NoiseDepartment.nes"},
+    {nullptr, "racknes://bit-crusher", "demos/bit-crusher/BitCrusherClassic.nes"},
+    {nullptr, "racknes://raster-dreams-sonar", "demos/raster-dreams/RasterDreamsSonar.nes"},
     {nullptr, "racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes"},
-    launcherROM,
     {nullptr, "racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes"},
     {nullptr, "racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes"},
-    {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
-    {nullptr, "racknes://trash-dash-showtime", "demos/trash-dash/TrashDashShowtime.nes"}
+    {nullptr, "racknes://trash-dash-showtime", "demos/trash-dash/TrashDashShowtime.nes"},
+    launcherROM
 };
 
 /// Menu order is independent of the patch registry and its hidden revisions.
@@ -1023,13 +1027,15 @@ struct PlayDisplay : Display {
         if (layer != 1 || !instance || APP->event->getSelectedWidget() != this) return;
         auto* vg = args.vg;
         nvgBeginPath(vg);
-        nvgRect(vg, 1, 1, box.size.x - 2, box.size.y - 2);
+        // Keep the stroke concentric with the bezel and its two-pixel inset.
+        constexpr float radius = RackNESLayout::BEZEL_RADIUS - RackNESLayout::BEZEL - 1;
+        nvgRoundedRect(vg, 1, 1, box.size.x - 2, box.size.y - 2, radius);
         nvgStrokeWidth(vg, 2);
         nvgStrokeColor(vg, nvgRGB(61, 235, 194));
         nvgStroke(vg);
         if (learning < 0) return;
         nvgBeginPath(vg);
-        nvgRect(vg, 2, 2, box.size.x - 4, 28);
+        nvgRoundedRectVarying(vg, 2, 2, box.size.x - 4, 28, radius - 1, radius - 1, 0, 0);
         nvgFillColor(vg, nvgRGBA(0, 0, 0, 220));
         nvgFill(vg);
         nvgFontFaceId(vg, APP->window->uiFont->handle);

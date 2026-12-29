@@ -7,6 +7,10 @@ See the [initial catalog](../specs/archive/003-cv-genie-game-catalog.md) and
 limitations. Map 100 is the original [Orbit 16](../demos/orbit-16/README.md)
 synth bundled with RackNES. Its [cartridge source](../demos/orbit-16/main.s)
 defines the input bytes at `$60-$67` and output bytes at `$70-$77`.
+Map 101 is [Pulse Bay](../demos/pulse-bay/README.md#cv-genie). Its
+[cartridge source](../demos/pulse-bay/main.s) uses the same address ranges
+with different controls. The earlier standalone build (`3383B928`) lacks
+this interface. Load the bundled version for CV Genie support.
 
 Map 102 is [Breakbeat Bandit](../demos/breakbeat-bandit/README.md#cv-genie).
 Its [cartridge source](../demos/breakbeat-bandit/main.s) reads controls at
@@ -25,6 +29,15 @@ Map 105 is [Chaos Cartridge](../demos/chaos-cartridge/README.md#cv-genie).
 The [simulation](../demos/chaos-cartridge/main.s) reads controls at
 `$60-$6F` and publishes values, gates and counters at `$70-$82`.
 
+Map 106 is [Bit Crusher](../demos/bit-crusher/README.md#cv-genie).
+The [sequencer](../demos/bit-crusher/main.s) reads controls at
+`$60-$6C` and publishes drum gates, accent, step, bar, clock and generator
+state at `$70-$7A`. The original build lacks the last two entries on each side.
+
+Map 107 is [Noise Department](../demos/noise-department/README.md#cv-genie).
+The [cartridge](../demos/noise-department/main.s) consumes controls at
+`$60-$67` and publishes pitch, levels and performance state at `$70-$77`.
+
 ## Automatic Map Selection
 
 RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
@@ -35,11 +48,14 @@ A checksum for the entire `.nes` file includes the header and will differ.
 
 | Map | Release | CRC-32 |
 | --- | --- | --- |
+| Bit Crusher | Bundled drum machine, original | `9452BA0C`, `724B47C1` |
 | Breakbeat Bandit | Bundled sampler, original | `4CD04D58`, `8096F1A8` |
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
-| Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |
+| Noise Department | Bundled sound effects | `29938247` |
 | Orbit 16 | Bundled synth | `B976907C` |
+| Pulse Bay | Bundled synth | `3CB3E1C7` |
+| Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |
 | Super Mario Bros. | World | `D445F698` |
 | The Legend of Zelda | USA, USA Rev 1 | `3FE272FB`, `EAF7ED72` |
 | Mega Man | USA | `6EE4BB0A` |

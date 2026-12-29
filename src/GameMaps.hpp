@@ -172,17 +172,19 @@ enum GameIds {
     BALLOON_FIGHT = 98,
     THE_ROCKETEER = 99,
     ORBIT_16 = 100,
-    RADIO_1985 = 101,
+    PULSE_BAY = 101,
     BREAKBEAT_BANDIT = 102,
-    RASTER_DREAMS = 103,
-    CHAOS_CARTRIDGE = 104,
+    RADIO_1985 = 103,
+    RASTER_DREAMS = 104,
+    CHAOS_CARTRIDGE = 105,
+    BIT_CRUSHER = 106,
+    NOISE_DEPARTMENT = 107,
     NUM_GAMES
 };
 
-/// Preserve the development catalog's saved ID while slot 101
-/// is reserved for another cartridge. Menu indices remain contiguous.
+/// Preserve the development catalog's saved ID while slots 101 and 102
+/// are reserved for other cartridges. Menu indices remain contiguous.
 static constexpr int RADIO_PATCH_ID = 103;
-static constexpr int RASTER_PATCH_ID = 104;
 static constexpr int CHAOS_PATCH_ID = 105;
 
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
@@ -290,6 +292,7 @@ inline int gameForCRC(uint32_t crc) {
         case 0x9EDD2159: return R_C_PRO_AM_II;
         case 0x401349A8: return BALLOON_FIGHT;
         case 0xB976907C: return ORBIT_16;
+        case 0x3CB3E1C7: return PULSE_BAY;
         case 0x4CD04D58:
         case 0x8096F1A8: return BREAKBEAT_BANDIT;
         case 0x66DCBAC3: return RADIO_1985;
@@ -297,6 +300,9 @@ inline int gameForCRC(uint32_t crc) {
         case 0x65258BA5:  // Original visualizer
         case 0xE1D03BE8:  // Sonar without the score
         case 0x5C3AC50C: return RASTER_DREAMS;
+        case 0x29938247: return NOISE_DEPARTMENT;
+        case 0x724B47C1:
+        case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;
         default: return -1;
     }
@@ -1099,6 +1105,30 @@ static const GameParameter ORBIT_OUTPUTS[] = {
     {0x77, 0, 1, "Step Clock", true}
 };
 
+/// Pulse Bay polls these controls once per frame. Keep tape and output bytes
+/// read-only from the expander. See demos/pulse-bay/main.s.
+static const GameParameter PULSE_BAY_INPUTS[] = {
+    {0x60, 0, 5, "Lead Note", Mapping::Stepped},
+    {0x62, 0, 1, "Lead Gate", Mapping::Gate},
+    {0x61, 0, 5, "Bass Note", Mapping::Stepped},
+    {0x63, 0, 1, "Bass Gate", Mapping::Gate},
+    {0x64, 1, 4, "Tone", Mapping::Stepped},
+    {0x65, 0, 1, "Loop Advance", Mapping::Trigger},
+    {0x66, 0, 1, "Hi-Hat", Mapping::Trigger},
+    {0x67, 0, 1, "Snare", Mapping::Trigger}
+};
+
+static const GameParameter PULSE_BAY_OUTPUTS[] = {
+    {0x70, 60, 72, "Lead Pitch", Mapping::Pitch},
+    {0x73, 0, 1, "Lead Gate", true},
+    {0x71, 60, 72, "Loop Pitch", Mapping::Pitch},
+    {0x74, 0, 1, "Loop Gate", true},
+    {0x72, 48, 60, "Bass Pitch", Mapping::Pitch},
+    {0x75, 0, 1, "Bass Gate", true},
+    {0x76, 0, 1, "Drum Gate", true},
+    {0x77, 0, 1, "Loop Start", true}
+};
+
 /// Breakbeat Bandit consumes triggers and gates once per video frame.
 /// Keep the playback indicators separate from the selected manual slice.
 static const GameParameter BANDIT_INPUTS[] = {
@@ -1219,6 +1249,61 @@ static const GameParameter CHAOS_OUTPUTS[] = {
     {0x82, 0, 255, "Step Count"}
 };
 
+/// Noise Department consumes one-based knob settings once per frame.
+static const GameParameter NOISE_INPUTS[] = {
+    {0x60, 1, 9, "Effect", Mapping::Stepped},
+    {0x61, 1, 16, "Pitch", Mapping::Stepped},
+    {0x62, 1, 16, "Decay", Mapping::Stepped},
+    {0x63, 1, 16, "Sweep", Mapping::Stepped},
+    {0x64, 1, 16, "Repeat", Mapping::Stepped},
+    {0x65, 1, 16, "Mutation", Mapping::Stepped},
+    {0x66, 0, 1, "Fire", Mapping::Trigger},
+    {0x67, 0, 1, "Burst", Mapping::Gate}
+};
+
+static const GameParameter NOISE_OUTPUTS[] = {
+    {0x70, 0, 8, "Effect"},
+    {0x71, 0, 1, "Active", true},
+    {0x72, 0, 1, "Hit", true},
+    {0x73, 33, 108, "Pitch", Mapping::Pitch},
+    {0x74, 0, 15, "Pulse Level"},
+    {0x75, 0, 15, "Noise Level"},
+    {0x76, 0, 15, "Envelope"},
+    {0x77, 0, 1, "Auto", true}
+};
+
+/// Bit Crusher consumes commands once per frame. The five hit gates
+/// follow the order of the factory machines in demos/bit-crusher/main.s.
+static const GameParameter CRUSHER_INPUTS[] = {
+    {0x60, 40, 240, "Tempo (BPM)", Mapping::Stepped},
+    {0x61, 50, 75, "Swing", Mapping::Stepped},
+    {0x62, 0, 7, "Kit", Mapping::Stepped},
+    {0x63, 0, 15, "Pattern", Mapping::Stepped},
+    {0x64, 0, 15, "Tune", Mapping::Stepped},
+    {0x65, 0, 15, "Decay", Mapping::Stepped},
+    {0x66, 0, 255, "Chaos"},
+    {0x67, 0, 1, "Fill", Mapping::Trigger},
+    {0x68, 0, 1, "Clock Hold", Mapping::Gate},
+    {0x69, 0, 1, "Advance", Mapping::Trigger},
+    {0x6A, 0, 1, "Restart", Mapping::Trigger},
+    {0x6B, 0, 1, "New Pattern", Mapping::Trigger},
+    {0x6C, 0, 1, "Toggle Flow", Mapping::Trigger}
+};
+
+static const GameParameter CRUSHER_OUTPUTS[] = {
+    {0x70, 0, 1, "Press", true},
+    {0x71, 0, 1, "Hammer", true},
+    {0x72, 0, 1, "Gear", true},
+    {0x73, 0, 1, "Steam", true},
+    {0x74, 0, 1, "Scrap", true},
+    {0x75, 0, 1, "Accent", true},
+    {0x76, 0, 15, "Step"},
+    {0x77, 0, 1, "Bar", true},
+    {0x78, 0, 1, "Step Clock", true},
+    {0x79, 0, 1, "Flow", true},
+    {0x7A, 0, 1, "Pattern Change", true}
+};
+
 /// Keep each title with its array and derive the length at compile time.
 struct GameDefinition {
     const char* name;
@@ -1333,16 +1418,22 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"Balloon Fight", BALLOON_FIGHT_PARAMETERS},
     {"The Rocketeer", THE_ROCKETEER_PARAMETERS},
     {"Orbit 16", ORBIT_INPUTS},
-    {"Radio 1985", RADIO_INPUTS},
+    {"Pulse Bay", PULSE_BAY_INPUTS},
     {"Breakbeat Bandit", BANDIT_INPUTS},
+    {"Radio 1985", RADIO_INPUTS},
     {"Raster Dreams", RASTER_INPUTS},
-    {"Chaos Cartridge", CHAOS_INPUTS}
+    {"Chaos Cartridge", CHAOS_INPUTS},
+    {"Bit Crusher", CRUSHER_INPUTS},
+    {"Noise Department", NOISE_INPUTS}
 };
 
-static constexpr GameDefinition rasterOutput{"Raster Dreams", RASTER_OUTPUTS};
+static constexpr GameDefinition noiseOutput{"Noise Department", NOISE_OUTPUTS};
+static constexpr GameDefinition crusherOutput{"Bit Crusher", CRUSHER_OUTPUTS};
 static constexpr GameDefinition chaosOutput{"Chaos Cartridge", CHAOS_OUTPUTS};
-static constexpr GameDefinition banditOutput{"Breakbeat Bandit", BANDIT_OUTPUTS};
+static constexpr GameDefinition rasterOutput{"Raster Dreams", RASTER_OUTPUTS};
 static constexpr GameDefinition radioOutput{"Radio 1985", RADIO_OUTPUTS};
+static constexpr GameDefinition banditOutput{"Breakbeat Bandit", BANDIT_OUTPUTS};
+static constexpr GameDefinition pulseBayOutput{"Pulse Bay", PULSE_BAY_OUTPUTS};
 static constexpr GameDefinition orbitOutput{"Orbit 16", ORBIT_OUTPUTS};
 
 /// @brief A container for memory maps of NES games
@@ -1351,11 +1442,15 @@ struct GameMap {
     explicit GameMap(bool isOutput = false) : output(isOutput) { }
 
     const GameDefinition& definition(int id) const {
-        if (output && id == CHAOS_CARTRIDGE) return chaosOutput;
-        if (output && id == RADIO_1985) return radioOutput;
+        if (output && id == ORBIT_16) return orbitOutput;
+        if (output && id == PULSE_BAY) return pulseBayOutput;
         if (output && id == BREAKBEAT_BANDIT) return banditOutput;
+        if (output && id == RADIO_1985) return radioOutput;
         if (output && id == RASTER_DREAMS) return rasterOutput;
-        return output && id == ORBIT_16 ? orbitOutput : games[id];
+        if (output && id == CHAOS_CARTRIDGE) return chaosOutput;
+        if (output && id == BIT_CRUSHER) return crusherOutput;
+        if (output && id == NOISE_DEPARTMENT) return noiseOutput;
+        return games[id];
     }
 
     /// The engine publishes the selected game for the UI to display.

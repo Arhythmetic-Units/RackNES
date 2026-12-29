@@ -83,7 +83,7 @@ static void check_rom_identity() {
     assert(std::remove(path) == 0);
 }
 
-/// Run both expanders and the shipped cartridge through real sample boundaries.
+/// Run both expanders and the bundled synths through real sample boundaries.
 static void check_synth_genies() {
     Plugin plugin;
     plugin.path = "..";
@@ -180,11 +180,80 @@ static void check_synth_genies() {
     assert(hasPath(json_object_get(saved, "emulator"), "racknes://orbit-16"));
     json_decref(saved);
 
+    // Change cartridges with both expanders still connected. Orbit's rows
+    // must disappear before the new instrument can accept any assignments.
+    load_rom(*nes, bundledROMs[1].path());
     auto run = [&](int samples) {
         for (int i = 0; i < samples; ++i) sample();
     };
+    run(8000);
+    assert(input.gameMap.gameId == PULSE_BAY && output.gameMap.gameId == PULSE_BAY);
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        assert(volts(row) == 0.f);
+        input.inputs[row].setVoltage(0.f);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(1600);
     auto send = [&](int row, float voltage) { input.inputs[row].setVoltage(voltage); };
-    load_rom(*nes, bundledROMs[3].path());
+    send(0, 6.f);  // G4
+    send(1, 2.f);
+    send(2, 4.f);  // E3
+    send(3, 5.f);
+    send(4, 3.33f);
+    send(5, 5.f);
+    run(4800);
+    ram = nes->emulator.get_memory_buffer();
+    assert(ram[0x400] == 8 + 4);  // Reed and degree four, recorded once
+    assert(volts(0) == 7.f / 12 && volts(1) == 10.f);
+    assert(volts(4) == -8.f / 12 && volts(5) == 10.f);
+    assert(volts(3) == 0.f && volts(7) == 0.f);
+    send(5, 0.f);
+    send(1, 1.9f);
+    input.inputs[3].channels = 0;
+    run(3200);
+    assert(volts(0) == 7.f / 12 && volts(1) == 0.f);
+    assert(volts(4) == -8.f / 12 && volts(5) == 0.f);
+
+    // A short trigger closes the loop. Count the first playback and wrap.
+    send(5, 5.f);
+    run(8);
+    send(5, 0.f);
+    int starts = 0;
+    int loopNotes = 0;
+    bool startHigh = false;
+    bool loopHigh = false;
+    for (int i = 0; i < 12000; ++i) {
+        sample();
+        if (volts(7) && !startHigh) ++starts;
+        if (volts(3) && !loopHigh) ++loopNotes;
+        startHigh = volts(7) == 10.f;
+        loopHigh = volts(3) == 10.f;
+        if (loopHigh) assert(volts(2) == 7.f / 12);
+    }
+    assert(starts == 2 && loopNotes == 2 && volts(2) == 7.f / 12);
+    for (int row : {6, 7}) {
+        send(row, 5.f);
+        run(8);
+        send(row, 0.f);
+        int highSamples = 0;
+        for (int i = 0; i < 2400; ++i) {
+            sample();
+            if (volts(6) == 10.f) ++highSamples;
+        }
+        assert(highSamples > 790 && highSamples < 810);
+    }
+    send(5, 5.f);
+    send(0, 10.f);
+    send(1, 10.f);
+    send(4, 10.f);
+    run(2400);
+    assert(volts(0) == 1.f && volts(1) == 10.f);
+    run(12000);
+    assert(volts(1) == 0.f && volts(3) == 0.f && volts(7) == 0.f);
+
+    load_rom(*nes, bundledROMs[4].path());
     run(8000);
     assert(input.gameMap.gameId == BREAKBEAT_BANDIT && output.gameMap.gameId == BREAKBEAT_BANDIT);
     for (int row = 0; row < 8; ++row) {
@@ -283,7 +352,7 @@ static void check_synth_genies() {
     // Pin the startup seed before the first CPU cycle. Different seeds
     // should change the reception without moving the tuning needle.
     auto reception = [&](uint8_t seed) {
-        load_rom(*nes, bundledROMs[2].path());
+        load_rom(*nes, bundledROMs[5].path());
         auto* memory = nes->emulator.get_memory_buffer();
         assert(memory[0x300] & 1);
         memory[0x300] = seed;
@@ -300,7 +369,7 @@ static void check_synth_genies() {
     const auto firstPhrase = reception(1);
     assert(reception(129) != firstPhrase);
     assert(reception(1) == firstPhrase);
-    load_rom(*nes, bundledROMs[2].path());
+    load_rom(*nes, bundledROMs[5].path());
     assert(nes->emulator.get_memory_buffer()[0x300] & 1);
     run(8000);
     assert(input.gameMap.gameId == RADIO_1985 && output.gameMap.gameId == RADIO_1985);
@@ -334,7 +403,157 @@ static void check_synth_genies() {
     run(2400);
     assert(volts(5) == 0.f && volts(7) == 0.f && volts(3) == 10.f);
 
-    load_rom(*nes, bundledROMs[6].path());
+    load_rom(*nes, bundledROMs[9].path());
+    run(12000);
+    ram = nes->emulator.get_memory_buffer();
+    assert(input.gameMap.gameId == BIT_CRUSHER && output.gameMap.gameId == BIT_CRUSHER);
+    assert(input.gameMap.getNumCheats() == 13 && output.gameMap.getNumCheats() == 11);
+    assert(ram[0x60] == 128 && ram[0x61] == 50 && ram[0x300] == 3);
+    const int controls[] = {0, 1, 8, 9, 10, 7, 2, 6};
+    const float crusher_volts[] = {4.f, 2.f, 5.f, 0.f, 0.f, 0.f, 10.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, crusher_volts[row]);
+        input.selectElement(row, controls[row]);
+        output.selectElement(row, row);
+    }
+    run(2400);
+    assert(ram[0x60] == 120 && ram[0x61] == 55 && ram[0x62] == 7);
+    auto strike = [&](int command) {
+        unsigned gates = 0;
+        for (int i = 0; i < 2400; ++i) {
+            send(command, i < 48 ? 5.f : 0.f);
+            sample();
+            for (int row : {0, 1, 2, 3, 4, 5, 7})
+                if (volts(row) == 10.f) gates |= 1u << row;
+        }
+        return gates;
+    };
+    assert(strike(4) == 0xA9);  // Press, Steam, Accent and Bar
+    run(12000);
+    assert(ram[0x76] == 0);
+    assert(strike(3) == 0 && ram[0x76] == 1);
+    assert(std::abs(volts(6) - 10.f / 15) < 0.001f);
+    assert(strike(5) == 0);
+    assert(strike(3) == 0x1E);  // Fill adds all four upper voices.
+    assert(ram[0x300] == 3 && ram[0x302] == 0);
+    press(RackNES::INPUT_PLAYER1_A);
+    assert(ram[0x300] == 2 && strike(4) == 0xA8);
+    send(7, 10.f);
+    run(1600);
+    assert(strike(3) == 0x1F);  // Chaos inverts the empty second step.
+    send(7, 0.f);
+    run(1600);
+    assert(strike(4) == 0xA8 && strike(3) == 0);
+    assert(ram[0x300] == 2 && ram[0x301] == 0);
+    press(RackNES::INPUT_PLAYER1_SELECT);
+    press(RackNES::INPUT_PLAYER1_UP);  // Wrap to Chance.
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x300] == 0x82);
+    press(RackNES::INPUT_PLAYER1_UP);  // Repeat
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x300] == 0xA2);
+    press(RackNES::INPUT_PLAYER1_UP);  // Sound
+    press(RackNES::INPUT_PLAYER1_RIGHT);
+    assert(ram[0x300] == 0xA6);
+
+    // In edit mode A generates a page, B toggles bar-by-bar evolution.
+    auto page = [&]() {
+        std::vector<uint8_t> result;
+        for (int address = 0x300; address <= 0x700; address += 256)
+            result.insert(result.end(), ram + address, ram + address + 16);
+        return result;
+    };
+    const auto written = page();
+    press(RackNES::INPUT_PLAYER1_A);
+    const auto fresh = page();
+    assert(fresh != written && !ram[0x79]);
+    for (int i = 0; i < 16; ++i) strike(3);
+    assert(page() == fresh);
+    output.selectElement(6, 9);
+    press(RackNES::INPUT_PLAYER1_B);
+    assert(volts(6) == 10.f);
+    strike(4);
+    const auto evolved = page();
+    for (int row = 0; row < 5; ++row) {
+        int differences = 0;
+        for (int i = row * 16; i < (row + 1) * 16; ++i)
+            if (fresh[i] != evolved[i]) ++differences;
+        assert(differences == 1);
+    }
+    for (int i : {0, 4, 8, 12, 20, 28, 50, 54, 58, 62}) assert(evolved[i] == 3);
+    input.selectElement(5, 12);
+    run(1600);
+    strike(5);
+    assert(!volts(6));
+    strike(4);
+    assert(page() == evolved);
+    input.selectElement(5, 11);
+    output.selectElement(7, 10);
+    run(1600);
+    assert(strike(5) == 0x80 && page() != evolved);
+
+    load_rom(*nes, bundledROMs[11].path());
+    run(12000);
+    assert(input.gameMap.gameId == NOISE_DEPARTMENT);
+    assert(output.gameMap.gameId == NOISE_DEPARTMENT);
+    assert(input.gameMap.getNumCheats() == 8 && output.gameMap.getNumCheats() == 8);
+    const float noise_settings[] = {10.f, 5.f, 0.f, 5.f, 10.f, 0.f, 0.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        send(row, noise_settings[row]);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(2400);
+    assert(volts(0) == 10.f && !volts(1) && !volts(6));
+    send(6, 5.f);
+    run(48);
+    send(6, 0.f);
+    run(1000);
+    assert(volts(1) == 10.f && volts(4) > 0.f && volts(5) > 0.f);
+    run(16000);
+    assert(!volts(1) && !volts(4) && !volts(5) && !volts(6));
+    send(7, 5.f);
+    run(12000);
+    assert(volts(1) == 10.f);
+    input.inputs[7].channels = 0;
+    run(18000);
+    assert(!volts(1));
+    press(RackNES::INPUT_PLAYER1_START);
+    assert(volts(7) == 10.f);
+    press(RackNES::INPUT_PLAYER1_START);
+    for (int row = 1; row < 6; ++row) input.inputs[row].channels = 0;
+    auto* lab_ram = nes->emulator.get_memory_buffer();
+    auto sliders = [&]() { return std::vector<uint8_t>(lab_ram + 6, lab_ram + 11); };
+    auto chord = [&](int button) {
+        nes->inputs[RackNES::INPUT_PLAYER1_SELECT].setVoltage(5.f);
+        run(1600);
+        press(button);
+        nes->inputs[RackNES::INPUT_PLAYER1_SELECT].setVoltage(0.f);
+        run(1600);
+    };
+    press(RackNES::INPUT_PLAYER1_SELECT);
+    const auto rolled = sliders();
+    assert(volts(0) == 10.f && !volts(7) && !lab_ram[0x78]);
+    run(24000);
+    assert(sliders() == rolled);
+    chord(RackNES::INPUT_PLAYER1_START);
+    assert(volts(7) == 10.f && lab_ram[0x78] && sliders() != rolled);
+    const auto flowing = sliders();
+    run(32000);
+    assert(sliders() != flowing && volts(0) == 10.f);
+    press(RackNES::INPUT_PLAYER1_START);
+    const auto locked_sound = sliders();
+    run(32000);
+    assert(!lab_ram[0x78] && !volts(7) && sliders() == locked_sound);
+    input.inputs[0].channels = 0;
+    chord(RackNES::INPUT_PLAYER1_B);
+    assert(!volts(0) && sliders() == std::vector<uint8_t>({8, 8, 8, 10, 0}));
+    for (int row = 0; row < 6; ++row) input.inputs[row].channels = 1;
+
+    load_rom(*nes, bundledROMs[7].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == RASTER_DREAMS && output.gameMap.gameId == RASTER_DREAMS);
@@ -406,7 +625,7 @@ static void check_synth_genies() {
     run(1600);
     assert(!volts(0) && !volts(3));
 
-    load_rom(*nes, bundledROMs[13].path());
+    load_rom(*nes, bundledROMs[8].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == CHAOS_CARTRIDGE);
@@ -515,6 +734,7 @@ static void check_synth_genies() {
     assert(ram[0x60] == 6);
     press(RackNES::INPUT_PLAYER1_SELECT);
     assert(ram[0x6E] == 0);
+
     plugin_instance = nullptr;
 }
 
@@ -1812,27 +2032,36 @@ int main(int argc, char** argv) {
                       "demos/trash-dash/TrashDashShowtime.nes", 0x4638FB8B);
     check_rom_identity();
     check_output_genie();
+    check_bundled_state(bundledROMs[11], "Noise Department", "racknes://noise-department",
+                        "demos/noise-department/NoiseDepartment.nes", 0x29938247, 0x06);
+    check_bundled_state(bundledROMs[9], "Bit Crusher", "racknes://bit-crusher-flow",
+                        "demos/bit-crusher/BitCrusher.nes", 0x9452BA0C, 0x300);
+    check_bundled_state(bundledROMs[12], nullptr, "racknes://bit-crusher",
+                        "demos/bit-crusher/BitCrusherClassic.nes", 0x724B47C1, 0x300);
+    assert(gameForCRC(0x724B47C1) == BIT_CRUSHER);
     check_synth_genies();
-    check_bundled_state(bundledROMs[6], "Raster Dreams", "racknes://raster-dreams-score",
+    check_bundled_state(bundledROMs[8], "Chaos Cartridge", "racknes://chaos-cartridge",
+                        "demos/chaos-cartridge/ChaosCartridge.nes", 0x79D675C6, 0x68);
+    check_bundled_state(bundledROMs[7], "Raster Dreams", "racknes://raster-dreams-score",
                         "demos/raster-dreams/RasterDreams.nes", 0x5C3AC50C, 0x65);
-    check_bundled_state(bundledROMs[7], nullptr, "racknes://raster-dreams-sonar",
+    check_bundled_state(bundledROMs[13], nullptr, "racknes://raster-dreams-sonar",
                         "demos/raster-dreams/RasterDreamsSonar.nes", 0xE1D03BE8, 0x65);
     assert(gameForCRC(0xE1D03BE8) == RASTER_DREAMS);
-    check_bundled_state(bundledROMs[8], nullptr, "racknes://raster-dreams",
+    check_bundled_state(bundledROMs[10], nullptr, "racknes://raster-dreams",
                         "demos/raster-dreams/RasterDreamsClassic.nes", 0x65258BA5, 0x65);
     assert(gameForCRC(0x65258BA5) == RASTER_DREAMS);
-    check_bundled_state(bundledROMs[13], "Chaos Cartridge", "racknes://chaos-cartridge",
-                        "demos/chaos-cartridge/ChaosCartridge.nes", 0x79D675C6, 0x68);
-    check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
+    check_bundled_state(bundledROMs[5], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
-    check_bundled_state(bundledROMs[3], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",
+    check_bundled_state(bundledROMs[4], "Breakbeat Bandit", "racknes://breakbeat-bandit-flow",
                         "demos/breakbeat-bandit/BreakbeatBandit.nes", 0x4CD04D58, 0x30);
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
-    check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
+    check_bundled_state(bundledROMs[6], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-worlds",
+    check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
+                        "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-worlds",
                         "demos/trash-dash/TrashDash.nes", 0xF27E386A, 0x05);  // Team lives
-    check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
+    check_bundled_state(bundledROMs[3], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {
         std::unique_ptr<RackNES> module(new RackNES);

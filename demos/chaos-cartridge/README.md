@@ -1,6 +1,6 @@
 # Chaos Cartridge
 
-Choose **Load bundled example > Chaos Cartridge** in RackNES or load
+Choose **Load bundled ROM > Chaos Cartridge** in RackNES or load
 [ChaosCartridge.nes](ChaosCartridge.nes) in an NTSC NES emulator. Connect
 MIX and click the display. Lorenz starts immediately. The bright dot is
 the newest sample. Watch it travel between lobes and listen for the kick

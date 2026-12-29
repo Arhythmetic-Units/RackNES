@@ -47,6 +47,55 @@ variables, but the game can overwrite those variables or interpret them
 differently in another scene or ROM revision. Make a RackNES SAVE snapshot
 before experimenting and disconnect Genie inputs before restoring it.
 
+\clearpage
+\subsection{Play Pulse Bay}
+Right-click RackNES and choose \textbf{Pulse Bay} under
+\textbf{Load bundled ROM}. Both Genies detect the bundled cartridge.
+The synth starts silent. Assign Lead Note and Lead Gate on Input Genie.
+Send 6~V to Lead Note and 5~V to Lead Gate to play G4.
+
+\subsection{Sequence the lead and bass}
+These are two independent lists. Assign any element to any row on its
+expander. A high gate overrides that player's note buttons. Hold the gate
+at 2~V or more for at least one video frame (about 17~ms at normal speed).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input Genie & Control & Output Genie \\
+\midrule
+Lead Note & C4, D4, E4, G4, A4, C5 & Lead Pitch \\
+Lead Gate & Play the lead note & Lead Gate \\
+Bass Note & C3, D3, E3, G3, A3, C4 & Loop Pitch \\
+Bass Gate & Play the bass note & Loop Gate \\
+Tone & Square, Reed, Pin, Pluck & Bass Pitch \\
+Loop Advance & Record, play, clear & Bass Gate \\
+Hi-Hat & Trigger a short noise hit & Drum Gate \\
+Snare & Trigger a longer hit & Loop Start \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use 0, 2, 4, 6, 8 and 10~V for the six notes. Tone uses 0, 3.33, 6.67
+and 10~V. Intermediate voltages round to the nearest step. Disconnect Tone
+to change sounds with Select.
+
+\subsection{Loop a phrase}
+Trigger Loop Advance on the downbeat to start recording the lead. Trigger
+again to play the phrase and improvise over it. A third trigger clears it.
+Playback starts automatically after 512 frames (about 8.5 seconds). Bass
+and drums stay live. Loop Advance, Hi-Hat and Snare trigger at 2~V and
+rearm at 0.1~V or below. Multiple hits in one frame can merge.
+
+\subsection{Double the loop with another oscillator}
+Patch Loop Pitch to the oscillator's pitch input and Loop Gate to an
+envelope. Lead, Loop and Bass hold the last note at 1~V/octave with C4 at
+0~V. These pitches assume normal emulation speed. Gates send 10~V while
+sounding and close when Pluck decays. Drum Gate pulses for one frame per
+hit. Loop Start pulses on the first frame of each playback cycle. Leave
+\textbf{Trigger on byte change} off to use these signals directly.
+
 \subsection{Chop a break with Breakbeat Bandit}
 Load \textbf{Breakbeat Bandit}. Hold Clock Hold at 5~V and trigger Advance
 on eighth notes to follow Rack. Sample Rate repitches hits. Mix selects
@@ -110,6 +159,43 @@ Try \textbf{Trigger on byte change} on Nearest Station to strike a drum
 each time the dial crosses into a new station's range. Use Station Lock
 as a gate to hear the same sweep as six separate windows of sound.
 
+\subsection{Trigger Noise Department}
+Choose \textbf{Noise Department} under \textbf{Load bundled ROM}.
+Patch a clock into Fire and a slow 0--10~V LFO into Effect to cycle
+through nine sounds. Raise Decay for longer tails or hold Burst high
+and increase Repeat for rapid shots. Send Envelope to a filter cutoff
+and Hit to a drum voice. Pitch follows the contour at 1~V/octave.
+
+\subsection{Clock Bit Crusher}
+Choose \textbf{Bit Crusher} under \textbf{Load bundled ROM}.
+Patch 5~V to Clock Hold and send sixteenth-note triggers to Advance.
+Restart plays the first step. For internal playback, disconnect Clock Hold
+and send 4~V to Tempo for 120 BPM at normal speed. Swing, Kit, Pattern,
+Tune, Decay and Chaos shape the beat. Return Chaos to zero to recover
+the programmed hits. Trigger New Pattern to replace the page or Toggle
+Flow to start or freeze variation. Flow stays high while evolving and
+Pattern Change pulses on each generated edit.
+
+Press, Hammer, Gear, Steam and Scrap send one-frame gates for triangle,
+pulse 1, pulse 2, noise and DMC hits. Patch Press to a bass envelope and
+Bar to Fill for four steps of rolls after each downbeat. Accent marks
+accented steps, Step rises from 0 to 10~V across the bar and Step Clock
+marks each sixteenth note.
+
+\subsection{Clock Chaos Cartridge}
+Choose \textbf{Chaos Cartridge} in RackNES. Set Engine to 7.14~V for
+Register, Rate to 0~V for external clocking and Chaos to 0~V for a
+repeating pattern. Trigger Clock. Connect Pitch to a V/oct input and
+enable \textbf{Trigger on byte change} on Step Count to fire an envelope.
+Raise Chaos briefly to mutate the pattern. Reset replays the current seed.
+
+Engine selects Lorenz, Logistic, Automata, Particles, Walk, Register,
+Pendulum or Swarm. X, Y, Z and W follow their state. Energy measures
+movement. Event A and B are gates. Use their counters for separate
+triggers on consecutive steps. For eight drum gates, set Engine to
+2.86~V for Automata and assign Probe 1 through Probe 8. Shape rotates
+the probes. Freeze blocks clocks while Single Step still advances.
+
 \subsection{Explore Raster Dreams}
 Patch two slow 0--10~V LFOs at different rates to X and Y. The white
 diamond stays centered as you travel. When the particle ring brightens,
@@ -142,17 +228,3 @@ Rate sets the speed of the animation and its Phase, Sine and Cosine
 outputs. At 5~V the animation stops and you can still navigate by ear.
 Cycle fires at each phase wrap. Event fires on subdivisions and sonar
 calls. Both gates last one video frame.
-
-\subsection{Clock Chaos Cartridge}
-Choose \textbf{Chaos Cartridge} in RackNES. Set Engine to 7.14~V for
-Register, Rate to 0~V for external clocking and Chaos to 0~V for a
-repeating pattern. Trigger Clock. Connect Pitch to a V/oct input and
-enable \textbf{Trigger on byte change} on Step Count to fire an envelope.
-Raise Chaos briefly to mutate the pattern. Reset replays the current seed.
-
-Engine selects Lorenz, Logistic, Automata, Particles, Walk, Register,
-Pendulum or Swarm. X, Y, Z and W follow their state. Energy measures
-movement. Event A and B are gates. Use their counters for separate
-triggers on consecutive steps. For eight drum gates, set Engine to
-2.86~V for Automata and assign Probe 1 through Probe 8. Shape rotates
-the probes. Freeze blocks clocks while Single Step still advances.
