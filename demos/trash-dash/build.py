@@ -1,7 +1,6 @@
 """Build Trash Dash from original source and pixel art. SPDX-License-Identifier: GPL-3.0-or-later"""
 from pathlib import Path
 from random import Random
-import runpy
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -12,12 +11,10 @@ import visuals
 import marquee
 import score
 import soundtrack
+from tiles import glyph, icon, tile
 from courses import BONUS, DENS, FINISH, STAGES
 
 HERE = Path(__file__).resolve().parent
-arcade = runpy.run_path(str(HERE.parent/'acid-arcade/build.py'))
-tile = arcade['moth']['tile']
-glyph = arcade['glyph']
 
 
 def graphics():
@@ -32,8 +29,8 @@ def graphics():
     for shape in ['00111100 01322210 13221221 12122211 12222122 12122221 01221210 00111100',
                   '02200220 23322332 23222222 22222222 02222220 00222200 00022000 00000000',
                   '00033000 00033000 00022000 33222233 33222233 00022000 00033000 00033000']:
-        sprites.append(arcade['icon'](shape))
-    sprites.extend(arcade['icon'](s) for s in [
+        sprites.append(icon(shape))
+    sprites.extend(icon(s) for s in [
         '00111100 01233210 12311321 13131331 13123331 12333321 01233210 00111100',
         '01111100 01333310 01322231 01311110 01310000 01310000 01310000 01110000',
     ])
@@ -49,17 +46,17 @@ def graphics():
     sprites[12] = tile(art.tail().crop((0,0,8,8)))
     sprites[13] = tile(art.tail().crop((0,8,8,16)))
     # Down marker under den entrances and slash in the den counter.
-    sprites[14] = arcade["icon"]("00011000 00133100 00133100 11133111 13333331 01333310 00133100 00011000")
-    sprites[15] = arcade["icon"]("00000110 00001310 00013110 00013100 00131000 01131000 01310000 01100000")
+    sprites[14] = icon("00011000 00133100 00133100 11133111 13333331 01333310 00133100 00011000")
+    sprites[15] = icon("00000110 00001310 00013110 00013100 00131000 01131000 01310000 01100000")
     # Snow owl quill and boar shockwave.
-    sprites[25] = arcade['icon']('00001110 00013331 00133321 01333210 01332110 01221000 12110000 11000000')
-    sprites[26] = arcade['icon']('00011000 01031010 01333130 01323310 13222331 13222231 13333331 01111110')
-    sprites[27] = arcade['icon']('00030000 00000000 00000300 00300300 00300000 00030000 00030000 00030000')
-    sprites[28] = arcade['icon']('00000000 00000000 03000000 00000030 00033000 00000000 00333330 00000000')
-    sprites[16] = arcade['icon']('00000000 00111100 01330210 01300210 01200210 00111100 00000000 00000000')
-    sprites[30] = arcade["icon"]("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
-    sprites[31] = arcade["icon"]("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
-    sprites[29] = arcade['icon']('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
+    sprites[25] = icon('00001110 00013331 00133321 01333210 01332110 01221000 12110000 11000000')
+    sprites[26] = icon('00011000 01031010 01333130 01323310 13222331 13222231 13333331 01111110')
+    sprites[27] = icon('00030000 00000000 00000300 00300300 00300000 00030000 00030000 00030000')
+    sprites[28] = icon('00000000 00000000 03000000 00000030 00033000 00000000 00333330 00000000')
+    sprites[16] = icon('00000000 00111100 01330210 01300210 01200210 00111100 00000000 00000000')
+    sprites[30] = icon("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
+    sprites[31] = icon("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
+    sprites[29] = icon('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
     # Unused sprite font space, before the regular hero at tile 96.
     slot = 32
     for compact in (False, True):
@@ -101,7 +98,7 @@ def graphics():
         '00000000 00000000 00000000 02222220 22000022 00000000 00000000 00000000',
         '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
     ]:
-        banks.extend(arcade['icon'](shape))
+        banks.extend(icon(shape))
     banks = banks.ljust(64 * 1024, b'\0')
     for level, bank in enumerate(SCENERY):
         tiles = habitats.paint(art.metatiles(THEMES[level]), level)

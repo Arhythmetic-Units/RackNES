@@ -12,8 +12,7 @@ RackNES source code in `src/`, the original cartridges and sources in
 `demos/launcher/`, `demos/noise-department/`,
 `demos/bit-crusher/`, `demos/breakbeat-bandit/`, `demos/orbit-16/`, `demos/pulse-bay/`,
 `demos/chaos-cartridge/`, `demos/radio-1985/`, `demos/raster-dreams/` and
-`demos/trash-dash/`, the shared build helpers in `demos/acid-arcade/` and
-`demos/hex-moth/`, and capture tooling in `tools/capture/` are licensed
+`demos/trash-dash/`, and capture tooling in `tools/capture/` are licensed
 under the GNU General Public License, version 3 or (at your option)
 any later version (`GPL-3.0-or-later`). This is the software license declared
 in [plugin.json](plugin.json). Existing Christian Kauten and contributor

@@ -151,9 +151,8 @@ python3 demos/trash-dash/build.py
 
 The [generator](build.py) combines [courses](courses.py), [instruments](score.py),
 [arrangements](soundtrack.py), [jukebox](jukebox.s),
-[art](art.py), [scenery](habitats.py), [title artwork](marquee.py), [additional graphics](visuals.py)
-and helpers from
-[Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
+[art](art.py), [scenery](habitats.py), [title artwork](marquee.py),
+[additional graphics](visuals.py) and [tile and font helpers](tiles.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
 NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
 

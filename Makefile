@@ -37,11 +37,10 @@ DISTRIBUTABLES += demos/trash-dash/TrashDashCoop.nes demos/trash-dash/TrashDashD
 DISTRIBUTABLES += demos/trash-dash/TrashDashWild.nes demos/trash-dash/TrashDashShowtime.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDashWorlds.nes demos/trash-dash/TrashDashJukebox.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
-# Include the cartridge's corresponding source and shared graphics helpers.
+# Include the cartridge's corresponding source.
 DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)
 DISTRIBUTABLES += demos/trash-dash/cartridge.cfg demos/trash-dash/README.md
 DISTRIBUTABLES += demos/trash-dash/clear.txt demos/trash-dash/den.txt demos/trash-dash/coop.txt
-DISTRIBUTABLES += demos/acid-arcade/build.py demos/hex-moth/build.py
 
 RACK_DIR ?= ../..
 include $(RACK_DIR)/plugin.mk
