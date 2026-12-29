@@ -74,6 +74,8 @@ moveHero:
     ; Rejoin on the next safe landing, never above an open pit.
     dec waiting
     bne doneTeam
+    jsr inWater
+    bcs rejoin
     lda ground+partner
     cmp #5
     beq rejoin

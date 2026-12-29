@@ -15,28 +15,25 @@ banks:
     sta realm
     lda courses,y
     sta course
+    set $8000,0
     lda scenery,y
-    asl
-    asl
-    asl
-    sta temp
-    ldx #0
-:
-    stx $8000
-    lda chrSlots,x
-    clc
-    adc temp
     sta $8001
-    inx
-    cpx #6
-    bne :-
+    clc
+    adc #2
+    ldx #1
+    stx $8000
+    sta $8001
+    set $8000,2
+    set $8001,4
+    set $8000,3
+    set $8001,5
     set $8000,4
     set $8001,32
     set $8000,5
     lda section
     cmp #7
     beq guardianBank
-    lda #40
+    lda animals,y
     bne selectBank
 guardianBank:
     lda realm
@@ -45,7 +42,8 @@ guardianBank:
 selectBank:
     sta $8001
     rts
-chrSlots: .byte 0,2,4,5,6,7
+
+animals: .byte 40,40,40,40,58,40,40,59,59
 realms: .byte 0,0,0,1,1,1,2,2,2
 courses: .byte 0,1,2,0,1,2,0,1,2
 entrance: .incbin "entrance"

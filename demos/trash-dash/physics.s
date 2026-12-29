@@ -1,9 +1,31 @@
+; The air pocket behind the reef door uses ordinary land controls.
+inWater:
+    lda stage
+    cmp #4
+    bne dry
+    lda section
+    cmp #2
+    bcs dry
+    sec
+    rts
+dry:
+    clc
+    rts
+
 ; Signed X speed in 32nds, Y in sixteenths. Sweep one pixel at a time.
 physics:
     lda immune
     beq :+
     dec immune
 :
+    jsr inWater
+    bcc dryLand
+    ; Swim rather than walking off the floor with residual jump grace.
+    lda ground
+    beq acceleration
+    dec ground
+    jmp acceleration
+dryLand:
     lda jumpbuf
     beq :+
     dec jumpbuf
@@ -41,8 +63,21 @@ walking:
     bmi right
     and #64
     bne left
+    jsr inWater
+    bcs brake
     lda ground
     beq horizontal
+    ; Frost Hall slides on release. Countersteering stays responsive.
+    lda stage
+    cmp #5
+    bne brake
+    lda section
+    cmp #2
+    bcs brake
+    lda anim
+    and #3
+    bne horizontal
+brake:
     lda vx
     beq horizontal
     bmi brakeLeft
@@ -189,6 +224,42 @@ vertical:
     set fracy,0
     jmp progress
 gravity:
+    jsr inWater
+    bcc dryGravity
+    ; Ease into the stroke, drift down on release, dive with Down.
+    lda input
+    and #1
+    beq sink
+    lda vy
+    bpl lift
+    cmp #$d8
+    bcc swimLimit
+lift:
+    sec
+    sbc #4
+    jmp integrate
+swimLimit:
+    lda #$d8
+    jmp integrate
+sink:
+    ldx #28
+    lda input
+    and #32
+    beq :+
+    ldx #48
+:
+    stx limit
+    lda vy
+    bmi settle
+    cmp limit
+    bcc settle
+    txa
+    jmp integrate
+settle:
+    clc
+    adc #3
+    jmp integrate
+dryGravity:
     lda vy
     bpl falling
     lda spring

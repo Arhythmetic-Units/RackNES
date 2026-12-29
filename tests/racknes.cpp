@@ -650,6 +650,43 @@ static void check_trash_dash_jumps() {
     }
 }
 
+/// Swim through the real room loader and recover a partner in open water.
+static void check_trash_dash_swimming() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, player = 1, duo = 2, stage = 3, timer = 17;
+    const int y = 47, ground = 52, waiting = 116, partner = 128;
+    auto run = [&](int samples) {
+        // The two private register sets trade places during P2 movement.
+        while (samples-- > 0 || ram[player]) {
+            assert(args.frame < 160000);
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    run(24000);
+    ram[duo] = 1;
+    ram[stage] = 3;
+    ram[mode] = 4;
+    ram[timer] = 1;
+    run(8000);
+    assert(ram[stage] == 4 && ram[mode] == 1);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
+    run(40000);
+    assert(ram[y] < 96 && !ram[ground] && ram[y + partner] == 192);
+    ram[waiting + partner] = 2;
+    run(6400);
+    assert(!ram[waiting + partner] && ram[y + partner] < 96);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(0.f);
+    run(56000);
+    assert(ram[y] > 128 && ram[y + partner] > 128);
+}
+
 /// Trigger the owl checkpoint, bait its quill and leave P2 in the marked lane.
 static void check_trash_dash_quill() {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -1652,6 +1689,7 @@ int main(int argc, char** argv) {
     check_trash_dash_quill();
     check_trash_dash_title();
     check_trash_dash_jumps();
+    check_trash_dash_swimming();
     const auto checkPreviousDash = [](const char* uri, const char* path, uint32_t crc) {
         const auto* rom = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
             [uri](const BundledROM& entry) { return std::string(entry.uri) == uri; });
@@ -1661,6 +1699,8 @@ int main(int argc, char** argv) {
     checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
     checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
     checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
+    checkPreviousDash("racknes://trash-dash-showtime",
+                      "demos/trash-dash/TrashDashShowtime.nes", 0x4638FB8B);
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
@@ -1679,8 +1719,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-showtime",
-                        "demos/trash-dash/TrashDash.nes", 0x4638FB8B, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-worlds",
+                        "demos/trash-dash/TrashDash.nes", 0xF27E386A, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

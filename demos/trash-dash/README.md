@@ -18,6 +18,18 @@ Later courses span seven to eight screens. Each has a checkpoint flag,
 a hidden den and no time limit. The third course in each
 world ends in a boss arena with its own checkpoint.
 
+## Three Worlds
+
+-   **World 1.** Learn the jumps in Clover Run. Follow the crystals
+    through low tunnels in Quartz Mine or climb the upper boards for
+    cookies. Cross Honey Keep to face the beetle.
+-   **World 2.** Ride the springs in Moon Pines, swim between the kelp
+    and jellyfish of Bubble Reef, then challenge the owl in Frost Hall.
+    The icy floor carries you forward after you let go. Press back to brake.
+-   **World 3.** Chain spring jumps in Spore Leap. Watch for rising
+    embers in the pits of Cinder Pit and Ember Keep. Jump past them
+    instead of trying to bounce on them. The boar guards the last gate.
+
 ## Play Together
 
 In RackNES choose **Keyboard > Two players**, click the screen, then press
@@ -48,6 +60,11 @@ spends one life and restarts at the checkpoint.
     prickly hedgehogs.
 -   Tap B in midair to dash once before landing. If you are holding B
     to run, release it and press again.
+-   **Bubble Reef.** Hold A to swim up, release to sink or hold Down
+    to dive faster. Hold B to swim forward faster. Swimming replaces
+    the air dash and double jump. There is no oxygen timer. Settle on
+    the star board and hold Down to enter a dry den. A partner can
+    rejoin in open water.
 -   While paused, press B on controller one to toggle music.
     Sound effects stay on. In solo play, press A to retry with the lives
     and cookies you had at the checkpoint. Select on controller one
@@ -110,7 +127,7 @@ python3 demos/trash-dash/build.py
 ```
 
 The [generator](build.py) combines [courses](courses.py), [music](score.py),
-[art](art.py), [title artwork](marquee.py), [additional graphics](visuals.py)
+[art](art.py), [scenery](habitats.py), [title artwork](marquee.py), [additional graphics](visuals.py)
 and helpers from
 [Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
@@ -143,7 +160,8 @@ Older bundled patches reopen with their original terrain. The
 and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
 The [first den counter version](TrashDashDens.nes) is from `6c37247`.
 The [guardian update](TrashDashWild.nes) is from `4fcc464`.
-Load Trash Dash from the menu to see the new title and demos.
+The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
+Load Trash Dash from the menu to play the new worlds.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when
