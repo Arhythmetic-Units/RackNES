@@ -49,7 +49,7 @@ static constexpr BundledROM launcherROM = {
 
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
-    {"Trash Dash", "racknes://trash-dash-showtime", "demos/trash-dash/TrashDash.nes"},
+    {"Trash Dash", "racknes://trash-dash-worlds", "demos/trash-dash/TrashDash.nes"},
     {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     // Existing snapshots resume at addresses in the original program.
@@ -62,7 +62,8 @@ static constexpr BundledROM bundledROMs[] = {
     launcherROM,
     {nullptr, "racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes"},
     {nullptr, "racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes"},
-    {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"}
+    {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
+    {nullptr, "racknes://trash-dash-showtime", "demos/trash-dash/TrashDashShowtime.nes"}
 };
 
 /// Menu order is independent of the patch registry and its hidden revisions.

@@ -15,7 +15,7 @@ critter:
     cmp #$90
     beq crayfish
     cmp #$b0
-    beq puffer
+    bcs puffer
     ; The flower is safe to stomp for half the cycle. Flash before opening.
     cpx #64
     bcc ready
@@ -25,6 +25,12 @@ ready:
 
 ; Bob just below the lip to signal the lane, then breach once per second.
 puffer:
+    cmp #$c0
+    bne :+
+    txa
+    eor #32
+    tax
+:
     txa
     and #63
     cmp #32
@@ -116,6 +122,15 @@ offEdge:
     rts
 
 drawCritter:
+    cmp #$c0
+    bne :+
+    set ink,1
+    lda critterPose
+    asl
+    asl
+    adc #224
+    jmp specialPose
+:
     cmp #$b0
     bne regularCritter
     set ink,3
@@ -124,6 +139,7 @@ drawCritter:
     beq :+
     lda #132
 :
+specialPose:
     sta pattern
     ldx #2
     jmp rows

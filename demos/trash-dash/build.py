@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw
 import art
+import habitats
 import visuals
 import marquee
 import score
@@ -54,6 +55,7 @@ def graphics():
     sprites[26] = arcade['icon']('00011000 01031010 01333130 01323310 13222331 13222231 13333331 01111110')
     sprites[27] = arcade['icon']('00030000 00000000 00000300 00300300 00300000 00030000 00030000 00030000')
     sprites[28] = arcade['icon']('00000000 00000000 03000000 00000030 00033000 00000000 00333330 00000000')
+    sprites[16] = arcade['icon']('00000000 00111100 01330210 01300210 01200210 00111100 00000000 00000000')
     sprites[30] = arcade["icon"]("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
     sprites[31] = arcade["icon"]("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
     sprites[29] = arcade['icon']('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
@@ -75,14 +77,10 @@ def graphics():
             sprites[slot+j] = tile(image.crop((x,y,x+8,y+8)))
     title, title_tiles = marquee.title_card(glyph,tile)
     sprites.extend([bytes(16)]*(256-len(sprites)))
-    banks = bytearray()
-    for phase in range(4):
-        for im in art.metatiles(phase):
-            for y in (0, 8):
-                for x in (0, 8):
-                    banks.extend(tile(im.crop((x, y, x+8, y+8))))
-
-        banks.extend(b''.join(sprites).ljust(4096, b'\0'))
+    # Each course owns 4 KiB of background tiles. All share sprite banks
+    # 4 and 5. Banks 32-44 hold the HUD, bosses, title and extra actors.
+    banks = bytearray(32 * 1024)
+    banks[4096:8192] = b''.join(sprites)
     banks.extend(visuals.game_banks(sprites,glyph,tile))
     banks.extend(title_tiles)
     # Bank 40 replaces boss graphics only during side-scrolling play.
@@ -103,6 +101,26 @@ def graphics():
         '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
     ]:
         banks.extend(arcade['icon'](shape))
+    banks = banks.ljust(64 * 1024, b'\0')
+    for level, bank in enumerate(SCENERY):
+        tiles = habitats.paint(art.metatiles(THEMES[level]), level)
+        data = b''.join(tile(im.crop((x,y,x+8,y+8))) for im in tiles
+                        for y in (0,8) for x in (0,8))
+        assert len(data) == 4096 and bank % 2 == 0
+        banks[bank*1024:(bank+4)*1024] = data
+    # Reef jellies replace bats. Embers use the vacant frog poses in
+    # the two volcanic courses. Retain the HUD at the start of each bank.
+    for bank, slot, draw in [(58,232,habitats.swimmer), (59,224,habitats.ember)]:
+        offset = bank*1024
+        banks[offset:offset+1024] = banks[40*1024:41*1024]
+        pos = offset+(slot-192)*16
+        for pose in (0,1):
+            image = draw(pose)
+            for y in (0,8):
+                for x in (0,8):
+                    banks[pos:pos+16] = tile(image.crop((x,y,x+8,y+8)))
+                    pos += 16
+    assert len(banks) == 64 * 1024
     return banks, title
 
 
@@ -122,7 +140,7 @@ def course(level):
                 put(x+i, y+j, start+j*w+i, color)
 
     floor = [13]*512
-    objects, bridges, springs = [], [], []
+    objects, bridges, springs, roofs = [], [], [], []
     for section, line in enumerate(STAGES[level][1]+[""]*4+[BONUS[level]]):
         for token in line.split():
             split = next(i for i,c in enumerate(token) if c.islower())
@@ -135,6 +153,9 @@ def course(level):
             elif cmd == 'r':
                 height, width = args
                 floor[x:x+width] = [13-height]*width
+            elif cmd == 'a':
+                height, width = args
+                roofs.append((x,height,width))
             elif cmd == 's':
                 springs.append(x)
             elif cmd == 'p':
@@ -143,7 +164,7 @@ def course(level):
                 if section == 6:
                     objects.append((x+1,1,row-2))
             else:
-                kind = 'cbwhmtfvkuj'.index(cmd)+1
+                kind = 'cbwhmtfvkujl'.index(cmd)+1
                 y = args[0] if args else floor[x]-{'w': 3, 'v': 5}.get(cmd, 1)
                 objects.append((x,kind,y))
     theme = THEMES[level]
@@ -152,7 +173,20 @@ def course(level):
             for y in range(2,12):
                 if rng.randrange(11)==0:
                     put(x,y,7,0)
-        if theme in (0,2):
+        if level in habitats.MINES:
+            for x in range(start,stop-3,7):
+                stamp(x,0,4,3,10,0)
+        elif level in habitats.KEEPS:
+            for x in range(start+2,stop-3,13):
+                stamp(x,2,4,3,10,0)
+                if x+10 <= stop:
+                    stamp(x+5,0,5,2,51,0)
+        elif level == habitats.REEF:
+            for x in range(start,stop-5,6):
+                stamp(x,0,6,2,50,0)
+            for x in range(start+5,stop-3,17):
+                stamp(x,3+(x%3),4,3,10,0)
+        elif theme in (0,2):
             for x in range(start+1,stop-13,38):
                 stamp(x+4,3,6,2,50,0)
                 stamp(x,3,4,3,10,0)
@@ -171,11 +205,18 @@ def course(level):
                 x += 1
     for x,y in enumerate(floor):
         if y == 15:
+            if level in habitats.MINES + habitats.KEEPS:
+                put(x,14,50,0)
             continue
         if cells[x][y-1] in (0,7) and rng.randrange(3):
             put(x,y-1,rng.choice((6,6,9)),1)
         for j in range(y,15):
             put(x,j,1 if j == y else 2,2)
+    for x,height,width in roofs:
+        for i in range(x,x+width):
+            assert floor[i] >= height+3
+            for j in range(height):
+                put(i,j,1 if j==height-1 else 2,2)
     for x,y,w in bridges:
         for i in range(x,x+w):
             put(i,y,5,3)
@@ -204,6 +245,7 @@ def course(level):
     return b''.join(cells)+attrs+score.song(TRACKS[level])+bytes(5120)
 
 
+SCENERY = [0,12,20,8,28,46,16,50,54]
 THEMES = [0,0,0,1,1,1,2,2,3]
 TRACKS = [0,1,0,2,4,2,3,4,5]
 
@@ -231,7 +273,7 @@ def build():
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
-                           ('names',names.encode()), ('tiles',chrdata), ('title',title),
+                           ('scenery',bytes(SCENERY)), ('names',names.encode()), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:

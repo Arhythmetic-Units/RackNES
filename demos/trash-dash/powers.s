@@ -1,5 +1,7 @@
 ; Air moves refresh on landing. A held run button never spends the dash.
 powers:
+    jsr inWater
+    bcs noMove
     lda ground
     ora dash
     bne noMove

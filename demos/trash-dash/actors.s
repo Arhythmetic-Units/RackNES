@@ -80,7 +80,9 @@ heroSprites:
 :
     lda immune
     and #4
-    bne label
+    beq :+
+    rts
+:
     lda px
     sta sx
     lda py
@@ -116,6 +118,14 @@ tint:
     lda #96
     ldx ground
     bne :+
+    jsr inWater
+    bcc airbornePose
+    lda anim
+    and #8
+    beq airbornePose
+    lda #108
+    jmp hero
+airbornePose:
     lda #114
     jmp hero
 :
@@ -139,6 +149,28 @@ hero:
     beq label
 :
     jsr heroTail
+    jsr inWater
+    bcc noBubble
+    lda anim
+    and #31
+    sta temp
+    lda py
+    sec
+    sbc #11
+    bcc noBubble
+    sbc temp
+    bcc noBubble
+    cmp #27
+    bcc noBubble
+    sta sy
+    lda px
+    clc
+    adc #4
+    sta sx
+    set ink,0
+    lda #16
+    jsr sprite
+noBubble:
     lda rush
     beq :+
     jsr aura
@@ -293,6 +325,8 @@ body:
     ldx dash
     bne grab
     cmp #$40
+    beq hurt
+    cmp #$c0
     beq hurt
     cmp #$a0
     bne :+
