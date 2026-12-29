@@ -90,6 +90,7 @@ struct CVGenie : Module {
     static std::string elementDescription(const GameParameter* parameter) {
         if (OUTPUTS) {
             if (!parameter) return "Unassigned: 0 V";
+            if (parameter->mapping == Mapping::Trigger) return "Event: 10 V trigger for 1 ms";
             if (parameter->mapping == Mapping::Pitch) return "1 V/oct, C4 = 0 V";
             return parameter->toggle
                 ? string::f("Gate: 10 V at %d, otherwise 0 V", parameter->maximum)
@@ -203,7 +204,7 @@ struct CVGenie : Module {
     /// Convert a mapped byte or detect a change between consecutive valid samples.
     float readVoltage(int row, const GameParameter& parameter, uint8_t value, float dt) {
         auto& change = changes[row];
-        if (triggerOnChange[row].load()) {
+        if (parameter.mapping == Mapping::Trigger || triggerOnChange[row].load()) {
             if (change.previous >= 0 && change.previous != value)
                 change.pulse.trigger(0.001f);
             change.previous = value;
@@ -436,7 +437,8 @@ struct ElementChoice : LedDisplayChoice {
 		ui::Menu* menu = createMenu();
         /// add a label to the top of the menu
 		menu->addChild(createMenuLabel("Game Element"));
-        if (TModule::NUM_OUTPUTS) {
+        const auto* current = module->gameMap.getParameter(module->memLoc[SELECTOR_ID].load());
+        if (TModule::NUM_OUTPUTS && (!current || current->mapping != Mapping::Trigger)) {
             auto* mode = &module->triggerOnChange[SELECTOR_ID];
             menu->addChild(createBoolMenuItem("Trigger on byte change", "",
                 [mode]() { return mode->load(); },

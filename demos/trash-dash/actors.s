@@ -340,6 +340,7 @@ body:
     adc #7
     cmp sy
     bcs hurt
+    inc evStomp
     jsr stompBounce
     nop
     set ground,0
@@ -351,8 +352,11 @@ grab:
     lda kind
     cmp #$10
     beq :+
+    inc evEnemy
     set fx,49
+    rts
 :
+    inc evCookie
     rts
 hurt:
     lda immune
@@ -361,6 +365,8 @@ hurt:
     bne :+
     jmp die
 :
+    ldx player
+    inc evHit,x
     set shield,0
     set immune,96
     set fx,97
@@ -504,6 +510,7 @@ fire:
     clc
     adc #5
     sta shotY
+    inc evShot
     set fx,193
     set shot,6
     lda facing

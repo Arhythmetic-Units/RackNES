@@ -153,6 +153,7 @@ reset:
     lda #0
 :
     sta 0,x
+    sta $600,x
     inx
     bne :-
     waitframe
@@ -169,9 +170,11 @@ reset:
     jsr titleScreen
 main:
     jsr controls
+    jsr cvRead
     jsr music
-    jsr state
+    jsr cvTitle
     jsr draw
+    jsr cvPublish
     lda pending
     beq :+
     lda mode
@@ -266,6 +269,16 @@ newGame:
     sta stage,x
     dex
     bpl :-
+    lda demo
+    bne :+
+    lda cvCourse
+    beq :+
+    cmp #10
+    bcs :+
+    sec
+    sbc #1
+    sta stage
+:
     jsr beginRun
     nop
     jmp start
@@ -326,9 +339,11 @@ timed:
     lda mode
     cmp #3
     bne advance
+    inc evLife
     dec lives
     lda lives
     bne start
+    inc evOver
     set mode,5
     rts
 advance:
@@ -339,6 +354,7 @@ advance:
     cmp #9
     bcc start
     dec stage
+    inc evWin
     set mode,6
     rts
 start:
@@ -602,3 +618,4 @@ title: .incbin "title"
 
 .include "title.s"
 .include "jukebox.s"
+.include "genie.s"

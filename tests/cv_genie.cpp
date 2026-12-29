@@ -342,9 +342,10 @@ void check_catalog() {
         "Raster Dreams",
         "Chaos Cartridge",
         "Bit Crusher",
-        "Noise Department"
+        "Noise Department",
+        "Trash Dash"
     };
-    static_assert(NUM_GAMES == 108, "Update the catalog coverage checks");
+    static_assert(NUM_GAMES == 109, "Update the catalog coverage checks");
     static_assert(sizeof(expected_names) / sizeof(*expected_names) == NUM_GAMES,
         "Check every saved game ID");
     assert(games[PLUMBER].count == 53 && games[TUNIC].count == 55);
@@ -500,7 +501,7 @@ void check_rom_selection() {
         0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
         0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC, 0xB976907C,
         0x3CB3E1C7, 0x4CD04D58, 0x66DCBAC3, 0x5C3AC50C, 0x79D675C6, 0x9452BA0C,
-        0x29938247
+        0x29938247, 0xFC8F9D21
     };
     static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;
@@ -563,7 +564,7 @@ void check_rom_selection() {
     json_decref(override_data);
     output.process(f.args);
     assert(output.gameMap.gameId == MEGA_MAN_3 && read.pairs[0] == 0x073B);
-    assert(f.genie.gameMap.gameId == NOISE_DEPARTMENT);
+    assert(f.genie.gameMap.gameId == TRASH_DASH);
     sample->romIdentity = 1;
     output.process(f.args);
     assert(output.gameMap.gameId == -1 && read.pairs[0] == 0);

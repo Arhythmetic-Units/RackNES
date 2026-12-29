@@ -105,6 +105,7 @@ secret:
     sta startLives
     lda gems
     sta startCookies
+    inc evFlag
     set fx,121
     rts
 checkBoard:
@@ -123,6 +124,7 @@ checkBoard:
     lda input
     and #32
     beq stay
+    inc evDen
     set section,6
     jsr loadRoom
     set fx,73

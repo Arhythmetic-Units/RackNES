@@ -38,6 +38,13 @@ Map 107 is [Noise Department](../demos/noise-department/README.md#cv-genie).
 The [cartridge](../demos/noise-department/main.s) consumes controls at
 `$60-$67` and publishes pitch, levels and performance state at `$70-$77`.
 
+Map 108 is [Trash Dash](../demos/trash-dash/README.md#cv-genie).
+The [cartridge](../demos/trash-dash/genie.s) consumes inputs at
+`$600-$60E`, reserves `$610-$61F` for its own copies, counts events at
+`$620-$640` and publishes state at `$650-$65B`. Jukebox, Lives, Cookies
+and Dens read `$48B`, `$05`, `$07` and `$78` directly. Each event counter
+change, including wraparound, triggers a 1 ms pulse.
+
 ## Automatic Map Selection
 
 RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
@@ -53,6 +60,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
+| Trash Dash | Bundled platformer and jukebox | `FC8F9D21` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |
 | Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |

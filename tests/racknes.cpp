@@ -735,6 +735,93 @@ static void check_synth_genies() {
     press(RackNES::INPUT_PLAYER1_SELECT);
     assert(ram[0x6E] == 0);
 
+    // Drive the 6502 jukebox through both real expander buffers. A held
+    // selector changes songs only once. Play also retriggers the same song.
+    load_rom(*nes, bundledROMs[2].path());
+    run(12000);
+    ram = nes->emulator.get_memory_buffer();
+    assert(input.gameMap.gameId == TRASH_DASH && output.gameMap.gameId == TRASH_DASH);
+    assert(input.gameMap.getNumCheats() == 15 && output.gameMap.getNumCheats() == 49);
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, 0.f);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(6400);
+    assert(volts(1) == 10.f && volts(0) == 0.f && ram[0x656] == 1);
+    const auto firstCue = ram[0x620];
+    run(3200);
+    assert(ram[0x620] == firstCue);
+    for (int track = 1; track <= 45; ++track) {
+        const float selector = 10.f * (track - 1) / 44;
+        send(0, selector);
+        run(3200);
+        assert(ram[0x656] == track && ram[0x48C] == track - 1);
+        assert(std::abs(volts(0) - selector) < 0.001f);
+    }
+    send(0, 5.f);
+    run(4800);
+    assert(ram[0x656] == 23 && volts(0) == 5.f);
+    send(4, 5.f);
+    send(0, 10.f);
+    run(4800);
+    assert(ram[0x656] == 23);
+    auto triggerWidth = [&](int in, int out) {
+        int width = 0;
+        send(in, 5.f);
+        for (int i = 0; i < 4800; ++i) {
+            if (i == 8) send(in, 0.f);
+            sample();
+            assert(volts(out) == 0.f || volts(out) == 10.f);
+            if (volts(out)) ++width;
+        }
+        assert(width == 48 || width == 49);
+    };
+    triggerWidth(1, 3);
+    assert(ram[0x656] == 45 && volts(0) == 10.f);
+    triggerWidth(1, 3);
+    assert(ram[0x656] == 45);
+    triggerWidth(2, 3);
+    assert(ram[0x656] == 1);
+    triggerWidth(3, 3);
+    assert(ram[0x656] == 45);
+    send(5, 5.f);
+    run(3200);
+    const auto heldSteps = ram[0x621];
+    run(16000);
+    assert(ram[0x621] == heldSteps);
+    input.inputs[5].channels = 0;
+    run(16000);
+    assert(ram[0x621] != heldSteps);
+    send(7, 5.f);
+    run(6400);
+    assert(!volts(1) && !ram[0x48b]);
+    for (int row = 0; row < 8; ++row) {
+        input.inputs[row].channels = 0;
+        send(row, 0.f);
+    }
+    run(2400);
+    input.selectElement(1, 9);   // Start
+    input.selectElement(2, 11);  // P1 jump
+    input.selectElement(3, 13);  // P1 action
+    output.selectElement(2, 7);  // P1 jump event
+    output.selectElement(3, 9);  // P1 dash event
+    for (int row = 1; row <= 3; ++row) input.inputs[row].channels = 1;
+    run(1600);
+    send(1, 5.f);
+    run(8000);
+    send(1, 0.f);
+    assert(ram[0] == 1 && ram[0x65b] == 1);
+    input.inputs[0].channels = 1;
+    send(0, 10.f);
+    triggerWidth(2, 2);
+    triggerWidth(3, 3);
+    assert(ram[0x624] == 1 && ram[0x626] == 1 && !ram[0x48b]);
+    assert(ram[0] == 1 && ram[0x652] < 192);
+    assert(gameForCRC(0xDB7DC7ED) == -1);
+
     plugin_instance = nullptr;
 }
 
@@ -2043,6 +2130,7 @@ int main(int argc, char** argv) {
         assert(rom != std::end(bundledROMs));
         check_bundled_state(*rom, nullptr, uri, path, crc, 0x05);
     };
+    checkPreviousDash("racknes://trash-dash-mask", "demos/trash-dash/TrashDashMask.nes", 0xDB7DC7ED);
     checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
     checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
     checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
@@ -2081,8 +2169,8 @@ int main(int argc, char** argv) {
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-mask",
-                        "demos/trash-dash/TrashDash.nes", 0xDB7DC7ED, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cv",
+                        "demos/trash-dash/TrashDash.nes", 0xFC8F9D21, 0x05);  // Team lives
     check_bundled_state(bundledROMs[3], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

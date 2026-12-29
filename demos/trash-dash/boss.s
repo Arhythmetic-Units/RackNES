@@ -4,6 +4,7 @@ bossInit:
     lda section
     cmp #7
     bne noBoss
+    inc evBoss
     set shield,1
     set bossX,192
     set bossY,176
@@ -33,6 +34,7 @@ bossStep:
     lda bossTick
     cmp #34
     bne :+
+    inc evAttack
     set fx,217
 :
     lda bossTick
@@ -207,12 +209,15 @@ open:
     set ground,0
     set bossHurt,76
     set fx,49
+    inc evStrike
     dec bossHP
     bne safe
     jmp clear
 wound:
     lda shield
     beq fatal
+    ldx player
+    inc evHit,x
     set shield,0
     set immune,96
     set fx,97

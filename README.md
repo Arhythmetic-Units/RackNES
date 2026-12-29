@@ -65,13 +65,18 @@ CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
 of **System Delexandra**. Both expanders support Orbit 16, Pulse Bay,
 Breakbeat Bandit, Radio 1985, Raster Dreams, Chaos Cartridge, Bit Crusher,
-Noise Department and 100 games, including
+Noise Department, [Trash Dash](demos/trash-dash/README.md#cv-genie)
+and 100 other games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact
 cartridges. Try the per-channel timers in **Super Mario Bros. 2**, **Super
 Mario Bros. 3**, or **Mega Man 3**. Use Output Genie to hear a timer's rhythm
 through a change trigger before experimenting with writes.
+
+On the **Trash Dash** title screen, patch a 0–10 V sequencer to **Track**
+to play the 45 jukebox tracks. Patch **Quarter Note** to a drum voice,
+or play a course and use **Cookie** and **P1 Jump** to trigger percussion.
 
 <p align="center">
   <img alt="CV Genie input expander"
