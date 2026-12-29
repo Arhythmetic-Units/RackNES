@@ -10,8 +10,9 @@ trackNames: .incbin "labels"
 playerScreen: .incbin "player"
 
 openPlayer:
-    set jukebox,1
     set track,0
+openAtTrack:
+    set jukebox,1
     waitframe
     set $2001,0
     set $2000,0

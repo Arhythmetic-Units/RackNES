@@ -179,6 +179,7 @@ enum GameIds {
     CHAOS_CARTRIDGE = 105,
     BIT_CRUSHER = 106,
     NOISE_DEPARTMENT = 107,
+    TRASH_DASH = 108,
     NUM_GAMES
 };
 
@@ -301,6 +302,7 @@ inline int gameForCRC(uint32_t crc) {
         case 0xE1D03BE8:  // Sonar without the score
         case 0x5C3AC50C: return RASTER_DREAMS;
         case 0x29938247: return NOISE_DEPARTMENT;
+        case 0xFC8F9D21: return TRASH_DASH;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;
@@ -1304,6 +1306,78 @@ static const GameParameter CRUSHER_OUTPUTS[] = {
     {0x7A, 0, 1, "Pattern Change", true}
 };
 
+/// Trash Dash consumes input mailboxes once per game frame. See genie.s.
+static const GameParameter DASH_INPUTS[] = {
+    {0x600, 1, 45, "Track", Mapping::Stepped},
+    {0x601, 0, 1, "Play / Replay", Mapping::Trigger},
+    {0x602, 0, 1, "Next Track", Mapping::Trigger},
+    {0x603, 0, 1, "Previous Track", Mapping::Trigger},
+    {0x604, 0, 1, "Clocked Select", Mapping::Gate},
+    {0x605, 0, 1, "Hold Jukebox", Mapping::Gate},
+    {0x606, 1, 5, "Song Speed", Mapping::Stepped},
+    {0x607, 0, 1, "Exit Jukebox", Mapping::Trigger},
+    {0x608, 0, 1, "Mute Game Music", Mapping::Gate},
+    {0x609, 0, 1, "Start / Pause", Mapping::Trigger},
+    {0x60A, 1, 9, "Start Course", Mapping::Stepped},
+    {0x60B, 0, 1, "P1 Jump", Mapping::Trigger},
+    {0x60C, 0, 1, "P2 Jump", Mapping::Trigger},
+    {0x60D, 0, 1, "P1 Action", Mapping::Trigger},
+    {0x60E, 0, 1, "P2 Action", Mapping::Trigger}
+};
+
+/// Event counters generate a pulse on change, including 255 back to zero.
+static const GameParameter DASH_OUTPUTS[] = {
+    {0x656, 1, 45, "Track"},
+    {0x48B, 0, 1, "Jukebox", true},
+    {0x658, 0, 15, "Step"},
+    {0x620, 0, 255, "Cue Start", Mapping::Trigger},
+    {0x621, 0, 255, "Sixteenth", Mapping::Trigger},
+    {0x622, 0, 255, "Quarter Note", Mapping::Trigger},
+    {0x623, 0, 255, "Bar", Mapping::Trigger},
+    {0x624, 0, 255, "P1 Jump", Mapping::Trigger},
+    {0x625, 0, 255, "P2 Jump", Mapping::Trigger},
+    {0x626, 0, 255, "P1 Dash", Mapping::Trigger},
+    {0x627, 0, 255, "P2 Dash", Mapping::Trigger},
+    {0x628, 0, 255, "P1 Land", Mapping::Trigger},
+    {0x629, 0, 255, "P2 Land", Mapping::Trigger},
+    {0x62A, 0, 255, "Spring", Mapping::Trigger},
+    {0x62B, 0, 255, "Cookie", Mapping::Trigger},
+    {0x62C, 0, 255, "Enemy Defeated", Mapping::Trigger},
+    {0x62D, 0, 255, "Stomp", Mapping::Trigger},
+    {0x62E, 0, 255, "Mushroom", Mapping::Trigger},
+    {0x62F, 0, 255, "Trash Pickup", Mapping::Trigger},
+    {0x630, 0, 255, "P1 Shield Hit", Mapping::Trigger},
+    {0x631, 0, 255, "P2 Shield Hit", Mapping::Trigger},
+    {0x632, 0, 255, "P1 Knockout", Mapping::Trigger},
+    {0x633, 0, 255, "P2 Knockout", Mapping::Trigger},
+    {0x634, 0, 255, "Life Lost", Mapping::Trigger},
+    {0x635, 0, 255, "Checkpoint", Mapping::Trigger},
+    {0x636, 0, 255, "Enter Den", Mapping::Trigger},
+    {0x637, 0, 255, "Enter Boss", Mapping::Trigger},
+    {0x638, 0, 255, "Boss Hit", Mapping::Trigger},
+    {0x639, 0, 255, "Course Clear", Mapping::Trigger},
+    {0x63A, 0, 255, "Win", Mapping::Trigger},
+    {0x63B, 0, 255, "Game Over", Mapping::Trigger},
+    {0x63C, 0, 255, "Kick", Mapping::Trigger},
+    {0x63D, 0, 255, "Star Shot", Mapping::Trigger},
+    {0x63E, 0, 255, "Block Break", Mapping::Trigger},
+    {0x63F, 0, 255, "Boss Attack", Mapping::Trigger},
+    {0x640, 0, 255, "Snare", Mapping::Trigger},
+    {0x65B, 0, 1, "Playing", true},
+    {0x65A, 1, 9, "Course"},
+    {0x005, 0, 9, "Lives"},
+    {0x007, 0, 49, "Cookies"},
+    {0x078, 0, 9, "Dens"},
+    {0x659, 0, 4, "Boss HP"},
+    {0x657, 0, 1, "Trash Mode", true},
+    {0x650, 0, 240, "P1 X"},
+    {0x651, 0, 240, "P2 X"},
+    {0x652, 0, 224, "P1 Y"},
+    {0x653, 0, 224, "P2 Y"},
+    {0x654, 0, 1, "P1 Plump", true},
+    {0x655, 0, 1, "P2 Plump", true}
+};
+
 /// Keep each title with its array and derive the length at compile time.
 struct GameDefinition {
     const char* name;
@@ -1424,9 +1498,11 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"Raster Dreams", RASTER_INPUTS},
     {"Chaos Cartridge", CHAOS_INPUTS},
     {"Bit Crusher", CRUSHER_INPUTS},
-    {"Noise Department", NOISE_INPUTS}
+    {"Noise Department", NOISE_INPUTS},
+    {"Trash Dash", DASH_INPUTS}
 };
 
+static constexpr GameDefinition dashOutput{"Trash Dash", DASH_OUTPUTS};
 static constexpr GameDefinition noiseOutput{"Noise Department", NOISE_OUTPUTS};
 static constexpr GameDefinition crusherOutput{"Bit Crusher", CRUSHER_OUTPUTS};
 static constexpr GameDefinition chaosOutput{"Chaos Cartridge", CHAOS_OUTPUTS};
@@ -1449,6 +1525,7 @@ struct GameMap {
         if (output && id == RASTER_DREAMS) return rasterOutput;
         if (output && id == CHAOS_CARTRIDGE) return chaosOutput;
         if (output && id == BIT_CRUSHER) return crusherOutput;
+        if (output && id == TRASH_DASH) return dashOutput;
         if (output && id == NOISE_DEPARTMENT) return noiseOutput;
         return games[id];
     }

@@ -44,6 +44,8 @@ dryLand:
     set jumpbuf,0
     set ground,0
     set vy,$a6
+    ldx player
+    inc evJump,x
     set fx,1
 acceleration:
     lda dash
@@ -360,9 +362,15 @@ surface:
     set spring,1
     set ground,0
     set vy,$92
+    inc evSpring
     set fx,73
     jmp progress
 land:
+    lda ground
+    bne :+
+    ldx player
+    inc evLand,x
+:
     set ground,5
     jmp ceiling
 head:
@@ -381,6 +389,7 @@ head:
     sta delayed
     stx col
     set pending,1
+    inc evBlock
     set fx,217
 ceiling:
     set spring,0
@@ -398,6 +407,12 @@ progress:
     adc cam
     jmp route
 clear:
+    ; Both players can reach the same exit on one frame.
+    lda mode
+    cmp #4
+    beq :+
+    inc evClear
+:
     set fx,145
     set mode,4
     set timer,95

@@ -175,6 +175,8 @@ homeSpark:
 
 ; A knockout costs a team life only if nobody is left standing.
 die:
+    ldx player
+    inc evKO,x
     lda duo
     beq wipe
     lda waiting+partner

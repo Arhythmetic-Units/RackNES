@@ -95,6 +95,7 @@ changeCue:
     and #$70
     sta beat
 :
+    inc evSong
     sty cue
     lda cueTempo,y
     sta tempo
@@ -122,6 +123,8 @@ changeCue:
 music:
     lda jukebox
     beq inGameScore
+    lda cvHold
+    bne pausedMusic
     ldy beat
     ldx tick
     lda cue
@@ -140,6 +143,7 @@ inGameScore:
     ldy beat
     ldx tick
     lda muted
+    ora cvMute
     bne silent
     lda cue
 checkEnd:
@@ -185,8 +189,19 @@ clockMusic:
     bcs holdEnd
 :
     inc tick
+    lda cvSpeed
+    beq defaultSpeed
+    cmp #6
+    bcs defaultSpeed
+    ; Five ordered settings, 10 to 6 frames per sixteenth.
+    clc
+    adc tick
+    cmp #11
+    jmp compareTick
+defaultSpeed:
     lda tick
     cmp tempo
+compareTick:
     bcc holdEnd
     set tick,0
     inc beat
@@ -196,6 +211,10 @@ clockMusic:
 holdEnd:
     rts
 band:
+    cpx #0
+    bne :+
+    jsr cvClock
+:
     lda (songptr),y
     sta $4002
     lda (songptr+2),y
@@ -267,6 +286,7 @@ noDrum:
     bne :+
     lda (songptr+14),y
     beq :+
+    inc evKick
     set $4015,15
     set $4015,31
 :

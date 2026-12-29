@@ -41,6 +41,56 @@ Each boss gets a second theme on its last hit point.
 The 45 selections also include nine secret dens, three Trash Mode
 themes, nine short course clears, the title and both endings.
 
+## CV Genie
+
+Load the current bundled Trash Dash. Place Input Genie immediately left
+of RackNES and Output Genie immediately right. Both recognize the game.
+Click a row to assign any of the eight jacks on that side.
+
+### Sequence The Jukebox
+
+At the title screen, patch a sequencer to **Track**. Try 0, 5 and 10 V
+for tracks 1, 23 and 45. For track N send `10 × (N − 1) / 44` volts.
+Changes open the jukebox and start the selected song. A steady voltage
+lets it play. Track changes during a run or pause leave the game alone.
+
+For clocked changes, hold **Clocked Select** at 5 V, set **Track** and
+trigger **Play / Replay** on each downbeat. Repeating the same voltage
+restarts that song. **Next Track** and **Previous Track** wrap around
+the list. Gate **Hold Jukebox** to freeze playback and trigger
+**Exit Jukebox** to return to the title.
+
+**Song Speed** selects 10, 9, 8, 7 or 6 video frames per sixteenth from
+0 to 10 V in the player and game. Disconnect it for the score's own
+tempo. **Mute Game Music** leaves sound effects and the jukebox audible.
+
+### Play From A Patch
+
+Set **Start Course** from 0 to 10 V for courses 1 through 9 before
+triggering **Start / Pause**. **P1 Jump**, **P2 Jump**, **P1 Action**
+and **P2 Action** tap A and B. Use RackNES controller gates for holds.
+Gates turn on at 2 V. Triggers fire at 2 V and rearm at 0.1 V or less.
+Repeated commands on one input before the next game update can merge.
+
+### Patch Events And Motion
+
+Event outputs send **10 V for 1 ms** automatically. Try **Cookie** into
+a bell, **P1 Jump** into a kick and **P2 Jump** into a snare. The title
+demo plays real inputs, so it can drive a patch on its own.
+
+-   Music events include Cue Start, Sixteenth, Quarter Note, Bar, Kick
+    and Snare. Step rises across the 16 steps of a bar. Track uses the
+    same scale as the input. Check the Jukebox gate to distinguish
+    track 1 from a closed player.
+-   Each player has Jump, Dash, Land, Shield Hit and Knockout triggers,
+    X and Y position voltages and a Plump gate.
+-   Shared triggers include Spring, Cookie, Enemy Defeated, Stomp,
+    Mushroom, Trash Pickup, Life Lost, Checkpoint, Enter Den, Enter Boss,
+    Boss Hit, Course Clear, Win, Game Over, Star Shot, Block Break and
+    Boss Attack.
+-   Playing and Trash Mode are gates. Course, Lives, Cookies, Dens and
+    Boss HP report progress as 0–10 V.
+
 ## Three Worlds
 
 -   **World 1.** Learn the jumps in Clover Run. Follow the crystals
@@ -186,7 +236,8 @@ The [guardian update](TrashDashWild.nes) is from `4fcc464`.
 The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
 The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
 The [original jukebox version](TrashDashJukebox.nes) is from `9b95dd9`.
-Load Trash Dash from the menu to play the new soundtrack.
+The [first masked mascot version](TrashDashMask.nes) is from `5af4eea`.
+Load Trash Dash from the menu for CV Genie support.
 
 ## License
 

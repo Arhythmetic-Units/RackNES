@@ -25,6 +25,8 @@ tryDash:
     bne noMove
     set dashed,1
     set dash,8
+    ldx player
+    inc evDash,x
     set fx,193
     set dashDir,1
     lda input
@@ -130,11 +132,13 @@ pickup:
     lda kind
     cmp #$60
     beq trash
+    inc evMushroom
     set shield,1
     set extraJump,0
     set fx,73
     rts
 trash:
+    inc evTrash
     set rush,240
     set immune,0
     set fx,145
