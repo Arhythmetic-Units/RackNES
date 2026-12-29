@@ -20,6 +20,13 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
+## New In 2.4.1
+
+RackNES now ships only the current version of each of its nine cartridges.
+If a patch uses a retired version, the current title starts from the
+beginning. Keep the original patch and RackNES 2.4.0 to resume that session.
+See the [upgrade notes](CHANGELOG.md#241-2026-12-28).
+
 ## New In 2.4.0
 
 Start with **nine bundled cartridges**. No external ROM is required.

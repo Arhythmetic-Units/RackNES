@@ -29,7 +29,10 @@ choices and Output saves change switches. Reopening the patch with the
 same ROM restores each override. A choice made before the first ROM loads,
 including a selection from a patch without a checksum, takes priority for
 that first ROM.
-Check the display before connecting CV.
+If RackNES replaces a retired cartridge with its current version, the game
+starts over. Check both Genie displays and reassign any cleared rows before
+applying CV. To resume the original session, open a copy of the original
+patch with RackNES 2.4.0.
 
 Rack also saves your cables and external CV settings. The next detected
 rising edge continues the saved toggle sequence. A high gate already present

@@ -276,3 +276,14 @@
     tests used the matching Rack Free 2.6.3 runtime.
 -   Verified the macOS arm64 package, both manuals and the technical report.
     This release check did not cover macOS x64 or an interactive Rack session.
+
+### 2.4.1 (2026-12-28)
+
+-   Remove 13 older cartridge revisions from the package. The launcher and
+    all nine playable titles remain available.
+-   Patches that reference retired versions of Bit Crusher, Breakbeat Bandit,
+    Raster Dreams or Trash Dash open the current title from the beginning.
+    Progress and SAVE snapshots from those versions cannot transfer. Keep a
+    copy of the original patch and RackNES 2.4.0 to resume the old session.
+-   Patches using current cartridges or external ROMs retain their existing
+    restore behavior. Check CV Genie assignments after a cartridge changes.
