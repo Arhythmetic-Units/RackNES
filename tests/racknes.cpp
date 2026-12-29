@@ -32,6 +32,35 @@ static void load_rom(RackNES& module, const std::string& path) {
 #include "ntsc.hpp"
 #include "accuracy.hpp"
 
+/// Exercise the native submenu without a window or a rendering context.
+static void check_bundled_menu() {
+    std::unique_ptr<RackNES> module(new RackNES);
+    ui::Menu menu;
+    appendBundledROMs(&menu, module.get());
+    std::vector<std::string> titles;
+    std::vector<std::string> labels;
+    unsigned separators = 0;
+    for (auto* child : menu.children) {
+        if (auto* label = dynamic_cast<ui::MenuLabel*>(child)) labels.push_back(label->text);
+        else if (auto* item = dynamic_cast<ui::MenuItem*>(child)) titles.push_back(item->text);
+        else {
+            assert(dynamic_cast<ui::MenuSeparator*>(child));
+            ++separators;
+        }
+    }
+    assert((labels == std::vector<std::string>{
+        "Instruments", "Generative & sound design", "Games & experiences"}));
+    assert(separators == 2);
+    size_t visible = 0;
+    for (const auto& rom : bundledROMs) {
+        if (!rom.name) continue;
+        assert(std::count(titles.begin(), titles.end(), rom.name) == 1);
+        ++visible;
+    }
+    assert(titles.size() == visible);
+    for (const auto& entry : romMenu) assert(*entry.description);
+}
+
 /// Verify the published identity against an independent CRC of PRG + CHR.
 static void check_rom_identity() {
     const char* path = ".build/identity.nes";
@@ -308,6 +337,78 @@ static void check_synth_genies() {
     load_rom(*nes, bundledROMs[6].path());
     run(12000);
     ram = nes->emulator.get_memory_buffer();
+    assert(input.gameMap.gameId == RASTER_DREAMS && output.gameMap.gameId == RASTER_DREAMS);
+    const float raster[] = {10.f, 10.f, 5.f, 0.f, 10.f, 0.f, 10.f, 0.f};
+    for (int row = 0; row < 8; ++row) {
+        assert(input.memLoc[row] == -1 && output.memLoc[row] == -1);
+        input.inputs[row].channels = 1;
+        send(row, raster[row]);
+        input.selectElement(row, row);
+        output.selectElement(row, row);
+    }
+    run(18000);
+    assert(ram[0x60] == 7 && ram[0x61] == 15 && ram[0x62] == 8);
+    assert(!ram[0x63] && ram[0x64] == 255 && !ram[0x65] && ram[0x66] == 255);
+    const auto phase = ram[0x70];
+    run(3200);
+    assert(ram[0x70] == phase && !volts(6) && !volts(7));
+    for (int row = 0; row < 5; ++row)
+        assert(std::abs(volts(row) - ram[0x70 + row] * 10.f / 255) < 0.001f);
+    send(7, 5.f);
+    run(1600);
+    assert(volts(5) > 9.f);
+    run(28000);
+    assert(!volts(5) && !ram[0x67]);  // Held high through the entire decay.
+    send(2, 10.f);
+    int wraps = 0;
+    int events = 0;
+    bool wasCycle = false;
+    bool wasEvent = false;
+    for (int i = 0; i < 40000; ++i) {
+        sample();
+        if (volts(6) && !wasCycle) ++wraps;
+        if (volts(7) && !wasEvent) ++events;
+        wasCycle = volts(6);
+        wasEvent = volts(7);
+    }
+    assert(wraps >= 1 && wraps <= 2 && events >= 12 && events <= 13);
+    send(2, 0.f);
+    run(1600);
+    const auto reverse = ram[0x70];
+    run(1600);
+    assert(ram[0x70] == static_cast<uint8_t>(reverse - 16));
+
+    // Visit every eye through the two position cables. Only a fresh ping
+    // within reach should light a diamond, even with the tide stopped.
+    send(2, 5.f);
+    for (int row = 0; row < 4; ++row) output.selectElement(row, 8 + row);
+    const int sites[][2] = {
+        {158, 109}, {198, 41}, {74, 53}, {26, 113},
+        {94, 164}, {42, 224}, {158, 220}, {230, 160}
+    };
+    for (int i = 0; i < 8; ++i) {
+        send(7, 0.f);
+        send(3, sites[i][0] * 10.f / 255);
+        send(4, sites[i][1] * 10.f / 255);
+        run(2400);
+        assert(volts(1) == 10.f && volts(0) == i * 1.25f);
+        send(7, 5.f);
+        int highSamples = 0;
+        for (int j = 0; j < 2400; ++j) {
+            sample();
+            if (volts(2)) ++highSamples;
+        }
+        assert(highSamples >= 780 && highSamples <= 820);
+        assert(volts(1) == 0.f && volts(0) == (i + 1) * 1.25f);
+        assert(volts(3) == (i == 7 ? 10.f : 0.f));
+    }
+    press(RackNES::INPUT_PLAYER1_START);
+    run(1600);
+    assert(!volts(0) && !volts(3));
+
+    load_rom(*nes, bundledROMs[13].path());
+    run(12000);
+    ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == CHAOS_CARTRIDGE);
     assert(output.gameMap.gameId == CHAOS_CARTRIDGE);
     assert(input.gameMap.getNumCheats() == 16 && output.gameMap.getNumCheats() == 19);
@@ -417,6 +518,111 @@ static void check_synth_genies() {
     plugin_instance = nullptr;
 }
 
+/// Exercise the real launcher CPU, both serial ports and the UI loader.
+static void check_launcher() {
+    Plugin plugin;
+    plugin.path = "..";
+    plugin_instance = &plugin;
+    std::unique_ptr<RackNES> nes(new RackNES);
+    nes->onAdd({});
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    auto press = [&](int input) {
+        auto& port = nes->inputs[input];
+        port.channels = 1;
+        port.setVoltage(5.f);
+        run(3200);
+        port.setVoltage(0.f);
+        run(2400);
+    };
+    assert(nes->isLauncher() && nes->emulator.get_rom_path() == launcherROM.path());
+    run(12000);
+    // Both the logo and highlighted row should be visible after boot.
+    const auto* pixels = nes->readScreen();
+    const int stride = NES::Emulator::WIDTH * 4;
+    for (int y : {16, 112}) {
+        int bright = 0;
+        for (int i = y * stride; i < (y + 8) * stride; i += 4)
+            if (pixels[i] > 120 || pixels[i + 1] > 120) ++bright;
+        assert(bright > 40);
+    }
+    auto* ram = nes->emulator.get_memory_buffer();
+    assert(ram[0x3fe] == nes->title_count && ram[0] == 0);
+    assert(nes->outputs[RackNES::OUTPUT_MIX].getVoltage() == 0.f);
+    ram[0x3ff] = 255;
+    run(1600);
+    nes->pollROM();
+    assert(!nes->loading.valid() && !nes->pending.load());
+    press(RackNES::INPUT_PLAYER2_UP);
+    assert(ram[0] == nes->title_count - 1);
+    auto* state = nes->dataToJson();
+    assert(hasPath(json_object_get(state, "emulator"), launcherROM.uri));
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    ram = nes->emulator.get_memory_buffer();
+    assert(nes->isLauncher() && ram[0] == nes->title_count - 1);
+    press(RackNES::INPUT_PLAYER1_DOWN);
+    assert(ram[0] == 0);
+
+    unsigned index = 0;
+    for (const auto& entry : romMenu) {
+        const auto* rom = entry.cartridge();
+        if (!rom) continue;
+        if (index) {
+            load_rom(*nes, launcherROM.path());
+            run(12000);
+        }
+        for (unsigned i = 0; i < index; ++i) press(RackNES::INPUT_PLAYER1_DOWN);
+        assert(nes->emulator.get_memory_buffer()[0] == index);
+        auto& button = nes->params[index % 2 ? RackNES::PARAM_PLAYER1_START : RackNES::PARAM_PLAYER2_A];
+        button.setValue(1.f);
+        run(3200);
+        assert(nes->launch_request.load() == index + 1);
+        nes->pollROM();
+        if (nes->loading.valid()) nes->loading.wait();
+        nes->pollROM();
+        run(3200);
+        assert(nes->activeBundledROM.load() == rom && nes->emulator.get_rom_path() == rom->path());
+        assert(!*nes->emulator.get_controller(0) && !*nes->emulator.get_controller(1));
+        button.setValue(0.f);
+        run(32);
+        assert(!nes->suppressed_buttons);
+        nes->emulator.get_memory_buffer()[0x3ff] = 1;
+        run(1600);
+        assert(!nes->launch_request.load());
+        ++index;
+    }
+    assert(index == nes->title_count && index > 0);
+    state = nes->dataToJson();
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    nes->onAdd({});
+    assert(!nes->isLauncher() && nes->emulator.has_game());
+    json_object_set_new(cartridgeData(json_object_get(state, "emulator")),
+                        "rom_path", json_string("missing.nes"));
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    assert(nes->rom_reload_failed_signal && !nes->emulator.has_game());
+    state = nes->dataToJson();
+    nes.reset(new RackNES);
+    nes->dataFromJson(state);
+    json_decref(state);
+    nes->onAdd({});
+    assert(!nes->isLauncher() && !nes->emulator.has_game());
+    plugin_instance = nullptr;
+}
+
 /// Preserve distinct live and SAVE values when the plugin moves.
 static void check_bundled_state(const BundledROM& rom, const char* name, const char* uri,
                                 const char* file, uint32_t crc, unsigned address) {
@@ -427,7 +633,13 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     if (name) assert(rom.name && std::string(rom.name) == name);
     else assert(!rom.name);
     assert(std::string(rom.file) == file);
-    load_rom(*nes, rom.path());
+    const auto* expected = name ? &rom : nullptr;
+    nes->requestROM(rom.path());
+    nes->loading.wait();
+    nes->pollROM();
+    assert(!nes->activeBundledROM.load());
+    nes->handleNewROM();
+    assert(nes->activeBundledROM.load() == expected);
     assert(nes->emulator.rom_identity() == uint64_t(crc) + 1);
     nes->emulator.get_memory_buffer()[address] = 3;
     nes->emulator.save();
@@ -438,6 +650,7 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     restored->dataFromJson(saved);
     assert(!restored->rom_reload_failed_signal && restored->emulator.has_backup());
     assert(restored->emulator.get_rom_path() == rom.path());
+    assert(restored->activeBundledROM.load() == expected);
     assert(restored->emulator.get_memory_buffer()[address] == 6);
     restored->emulator.restore();
     assert(restored->emulator.get_memory_buffer()[address] == 3);
@@ -445,13 +658,148 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
         assert(hasPath(json_object_get(saved, key), uri));
     json_decref(saved);
 
+    load_rom(*restored, ".build/missing-bundled.nes");
+    assert(restored->activeBundledROM.load() == expected);
+    restored->onReset();
+    assert(!restored->activeBundledROM.load());
+
     // An externally loaded copy with identical bytes keeps its original path.
     const auto external = std::string("../") + file;
     load_rom(*nes, external);
+    assert(!nes->activeBundledROM.load());
     saved = nes->dataToJson();
     assert(hasPath(json_object_get(saved, "emulator"), external.c_str()));
     json_decref(saved);
     plugin_instance = nullptr;
+}
+
+/// Skip only the title wait. Drive the demo and interruption through Rack
+/// to verify that simulated button edges cannot leak into a new co-op run.
+static void check_trash_dash_title() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    run(24000);
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, duo = 2, lives = 5, cookies = 7, flag = 9;
+    const int x = 46, camera = 54, shield = 56, partner = 128;
+    const int idleLo = 0x480, idleHi = 0x481, demo = 0x482;
+    auto almostIdle = [&]() {
+        assert(!ram[mode] && !ram[demo]);
+        ram[idleLo] = 254;
+        ram[idleHi] = 1;
+    };
+    almostIdle();
+    run(16000);
+    assert(ram[demo] && ram[mode] == 1 && ram[x] > 40);
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(1.f);
+    run(6400);
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(0.f);
+    run(3200);
+    assert(ram[duo] == 1);
+    almostIdle();
+    run(56000);
+    assert(ram[demo] && ram[camera] && ram[shield] && ram[x + partner] > 16);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    // Sample the fresh room before switchHero swaps the two X registers.
+    const auto deadline = args.frame + 8000;
+    while (ram[mode] == 1 && args.frame < deadline) run(1);
+    assert(!ram[demo] && ram[mode] == 0);
+    while (ram[mode] != 1 && args.frame < deadline) run(1);
+    assert(!ram[demo] && ram[mode] == 1 && ram[duo] == 1);
+    assert(ram[lives] == 4 && !ram[cookies] && !ram[flag] && !ram[camera]);
+    assert(ram[x] == 40 && ram[x + partner] == 16);
+    assert(!ram[shield] && !ram[shield + partner]);
+}
+
+/// Probe both ends of Clover Run's first overhead board at column 38.
+/// In each case the player starts directly below the board, rising.
+static void check_trash_dash_jumps() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    run(24000);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    run(6400);
+    nes->params[RackNES::PARAM_PLAYER1_START].setValue(0.f);
+    run(4000);
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int x = 46, y = 47, vy = 49, fractionY = 51, ground = 52, camera = 54;
+    assert(ram[0] == 1 && ram[x] == 40);
+    for (int side : {-1, 1}) {
+        ram[camera] = side < 0 ? 32 : 36;
+        const int clearX = side < 0 ? 82 : 94;
+        for (int clip = 1; clip <= 4; ++clip) {
+            ram[x] = clearX - side * clip;
+            ram[y] = 160;
+            ram[vy] = 256 - 60;
+            ram[fractionY] = ram[ground] = 0;
+            run(1600);
+            if (clip <= 3) assert(ram[x] == clearX && ram[y] < 160);
+            else assert(ram[x] == clearX - side * clip && ram[y] == 160);
+        }
+    }
+}
+
+/// Trigger the owl checkpoint, bait its quill and leave P2 in the marked lane.
+static void check_trash_dash_quill() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    const auto run = [&]() {
+        assert(args.frame < 128000);
+        nes->process(args);
+        ++args.frame;
+    };
+    while (args.frame < 24000) run();
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, duo = 2, stage = 3, checkpoint = 9, timer = 17;
+    const int x = 46, shield = 56, partner = 128, tick = 102, kind = 105;
+    const int phase = 124, target = 125, tile = 127;
+    ram[duo] = 1;
+    ram[stage] = 5;
+    ram[checkpoint] = 7;
+    ram[mode] = 3;  // Retry
+    ram[timer] = 1;
+    while (ram[mode] != 1 || ram[tick] < 4) run();
+    assert(ram[kind] == 1 && ram[phase] == 3);
+    ram[phase] = 2;
+    const auto waitForTurn = [&](int turn) {
+        while (ram[tick] < turn) run();
+        // bossStep increments the tick before updating the projectile and
+        // exchanging both sets of player registers for collision checks.
+        for (int sample = 0; sample < 300; ++sample) run();
+    };
+    waitForTurn(31);
+    assert(ram[tile] == 30 && ram[target] == ram[x] + 4);
+    ram[x + partner] = ram[x];
+    ram[x] = 8;
+    waitForTurn(60);
+    assert(ram[tile] == 25 && ram[target] == ram[x + partner] + 4);
+    assert(ram[shield] && ram[shield + partner]);
+    waitForTurn(97);
+    assert(!ram[tile] && ram[shield] && !ram[shield + partner]);
 }
 
 /// Exercise the cartridge's real clear countdown and room loader. Stop when
@@ -1406,12 +1754,34 @@ int main(int argc, char** argv) {
     context.engine = new engine::Engine;
     context.event = new widget::EventState;
     contextSet(&context);
+    check_bundled_menu();
     check_keyboard();
+    check_launcher();
     check_trash_dash_forms();
+    check_trash_dash_quill();
+    check_trash_dash_title();
+    check_trash_dash_jumps();
+    const auto checkPreviousDash = [](const char* uri, const char* path, uint32_t crc) {
+        const auto* rom = std::find_if(std::begin(bundledROMs), std::end(bundledROMs),
+            [uri](const BundledROM& entry) { return std::string(entry.uri) == uri; });
+        assert(rom != std::end(bundledROMs));
+        check_bundled_state(*rom, nullptr, uri, path, crc, 0x05);
+    };
+    checkPreviousDash("racknes://trash-dash-coop", "demos/trash-dash/TrashDashCoop.nes", 0xA5A44027);
+    checkPreviousDash("racknes://trash-dash-dens", "demos/trash-dash/TrashDashDens.nes", 0x4735E849);
+    checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
     check_rom_identity();
     check_output_genie();
     check_synth_genies();
-    check_bundled_state(bundledROMs[6], "Chaos Cartridge", "racknes://chaos-cartridge",
+    check_bundled_state(bundledROMs[6], "Raster Dreams", "racknes://raster-dreams-score",
+                        "demos/raster-dreams/RasterDreams.nes", 0x5C3AC50C, 0x65);
+    check_bundled_state(bundledROMs[7], nullptr, "racknes://raster-dreams-sonar",
+                        "demos/raster-dreams/RasterDreamsSonar.nes", 0xE1D03BE8, 0x65);
+    assert(gameForCRC(0xE1D03BE8) == RASTER_DREAMS);
+    check_bundled_state(bundledROMs[8], nullptr, "racknes://raster-dreams",
+                        "demos/raster-dreams/RasterDreamsClassic.nes", 0x65258BA5, 0x65);
+    assert(gameForCRC(0x65258BA5) == RASTER_DREAMS);
+    check_bundled_state(bundledROMs[13], "Chaos Cartridge", "racknes://chaos-cartridge",
                         "demos/chaos-cartridge/ChaosCartridge.nes", 0x79D675C6, 0x68);
     check_bundled_state(bundledROMs[2], "Radio 1985", "racknes://radio-1985",
                         "demos/radio-1985/Radio1985.nes", 0x66DCBAC3, 0x60);
@@ -1420,8 +1790,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[4], nullptr, "racknes://breakbeat-bandit",
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
-    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-coop",
-                        "demos/trash-dash/TrashDash.nes", 0xA5A44027, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[1], "Trash Dash", "racknes://trash-dash-showtime",
+                        "demos/trash-dash/TrashDash.nes", 0x4638FB8B, 0x05);  // Team lives
     check_bundled_state(bundledROMs[5], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

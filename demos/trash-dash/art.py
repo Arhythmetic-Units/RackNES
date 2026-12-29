@@ -329,3 +329,68 @@ def trash():
         '1222112222222221', '.12212222222121.', '..111111111111..',
         '................'
     ])
+
+
+def critter(kind, pose):
+    """Two poses per woodland creature, including the gap puffer."""
+    im = Image.new("L", (16, 16))
+    d = ImageDraw.Draw(im)
+    if kind == 'f':  # Pond frog. Folded haunches, then trailing toes.
+        y = 2 if pose else 5
+        for x in (2, 9):
+            d.ellipse((x, y-2, x+4, y+3), 3, 1)
+            d.line((x+2, y, x+2, y+1), 1)
+        d.rounded_rectangle((1,y+2,14,y+8), 3, 2, 1)
+        d.line([(4,y+4),(6,y+5),(9,y+5),(11,y+4)], 1)
+        d.line((5,y+6,10,y+6),3)
+        for x in (0,11):
+            d.ellipse((x,y+6,x+4,y+9),2,1)
+            dx = 3 if x == 0 else 1
+            d.line((x+dx,y+9,x+dx,14),1,2)
+            d.line((x,15,x+4,15),1)
+    elif kind == 'v':  # Cave bat with a scalloped wing and two fangs.
+        for x in (4,9):
+            d.polygon([(x,2),(x+3,6),(x,9)],2,1)
+        d.ellipse((4,5,11,14),2,1)
+        for x in (6,9):
+            d.line((x,7,x,9),3)
+            d.point((x,11),3)
+        tip = 1 if pose else 13
+        for side in (0,1):
+            wing = [(5,7),(0,tip),(0,10),(2,9),(3,12),(5,10)]
+            d.polygon([(15-x if side else x,y) for x,y in wing],2,1)
+    elif kind == 'k':  # Crayfish. Claws go up just before it skitters.
+        d.rounded_rectangle((2,7,13,13),3,2,1)
+        for x in (5,9):
+            d.rectangle((x,4,x+2,9),3,1)
+            d.point((x+1,6),1)
+        for side in (0,1):
+            claw = [(0,5),(1,3),(2,6),(4,4),(4,8),(2,10),(0,8)]
+            d.polygon([(15-x if side else x,y+(0 if pose else 3)) for x,y in claw],2,1)
+        for x in (3,6,10,13):
+            d.line((x,13,x+(1 if pose else -1),15),1,2)
+        d.line((6,11,9,11),1)
+    elif kind == 'j':  # Puffer. Fins pull in at the top of the jump.
+        for x in (0, 11):
+            y = 4 if pose else 9
+            d.ellipse((x,y,x+4,y+5),3,1)
+        d.ellipse((2,1,13,14),2,1)
+        d.ellipse((4,8,11,13),3)
+        for x in (4,9):
+            d.rectangle((x,4,x+2,7),3,1)
+        d.ellipse((6,8,9,11),2,1)
+        d.point((3,8),1)
+        d.point((12,8),1)
+    else:  # Thorn bulb opens into a soft flower between defensive cycles.
+        if pose:
+            for x in (2,7,12):
+                d.polygon([(x-2,9),(x,0),(x+3,9)],3,1)
+        else:
+            for x,y in [(3,4),(7,2),(11,4)]:
+                d.ellipse((x-2,y-2,x+2,y+2),3,1)
+            d.ellipse((5,3,9,7),2,1)
+        d.ellipse((1,6,14,15),2,1)
+        for x in (5,9):
+            d.rectangle((x,9,x+1,11),3)
+        d.line((6,13,9,13),1)
+    return im

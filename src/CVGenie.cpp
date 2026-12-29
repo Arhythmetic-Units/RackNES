@@ -311,6 +311,7 @@ struct CVGenie : Module {
         json_t* rootJ = json_object();
         const int game = gameMap.gameId.load();
         const int saved = game == RADIO_1985 ? RADIO_PATCH_ID :
+                          game == RASTER_DREAMS ? RASTER_PATCH_ID :
                           game == CHAOS_CARTRIDGE ? CHAOS_PATCH_ID : game;
         json_object_set_new(rootJ, "Game", json_integer(saved));
         if (boundROM)
@@ -337,8 +338,9 @@ struct CVGenie : Module {
         const json_int_t saved = json_integer_value(gameJ);
         json_int_t game = saved;
         if (saved == RADIO_PATCH_ID) game = RADIO_1985;
+        else if (saved == RASTER_PATCH_ID) game = RASTER_DREAMS;
         else if (saved == CHAOS_PATCH_ID) game = CHAOS_CARTRIDGE;
-        else if (saved == RADIO_1985 || saved == CHAOS_CARTRIDGE) return;
+        else if (saved == RADIO_1985 || saved == RASTER_DREAMS) return;
         if (game < (OUTPUTS ? -1 : 0) || game >= NUM_GAMES) return;
         selectGame(static_cast<int>(game));
         json_t* crc = json_object_get(rootJ, "ROM CRC32");

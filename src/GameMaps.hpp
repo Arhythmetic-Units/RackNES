@@ -174,13 +174,15 @@ enum GameIds {
     ORBIT_16 = 100,
     RADIO_1985 = 101,
     BREAKBEAT_BANDIT = 102,
-    CHAOS_CARTRIDGE = 103,
+    RASTER_DREAMS = 103,
+    CHAOS_CARTRIDGE = 104,
     NUM_GAMES
 };
 
 /// Preserve the development catalog's saved ID while slot 101
 /// is reserved for another cartridge. Menu indices remain contiguous.
 static constexpr int RADIO_PATCH_ID = 103;
+static constexpr int RASTER_PATCH_ID = 104;
 static constexpr int CHAOS_PATCH_ID = 105;
 
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
@@ -292,6 +294,9 @@ inline int gameForCRC(uint32_t crc) {
         case 0x8096F1A8: return BREAKBEAT_BANDIT;
         case 0x66DCBAC3: return RADIO_1985;
         case 0x1D6DECCC: return THE_ROCKETEER;
+        case 0x65258BA5:  // Original visualizer
+        case 0xE1D03BE8:  // Sonar without the score
+        case 0x5C3AC50C: return RASTER_DREAMS;
         case 0x79D675C6: return CHAOS_CARTRIDGE;
         default: return -1;
     }
@@ -1142,6 +1147,35 @@ static const GameParameter RADIO_OUTPUTS[] = {
     {0x77, 0, 15, "Noise Level"}
 };
 
+/// Raster Dreams samples the controls once per frame. The center rate
+/// holds phase. Impulse is consumed once, even when the cable stays high.
+static const GameParameter RASTER_INPUTS[] = {
+    {0x60, 0, 7, "Scene", Mapping::Stepped},
+    {0x61, 0, 15, "Palette", Mapping::Stepped},
+    {0x62, 0, 16, "Rate", Mapping::Stepped},
+    {0x63, 0, 255, "X"},
+    {0x64, 0, 255, "Y"},
+    {0x65, 0, 255, "Depth"},
+    {0x66, 0, 255, "Warp"},
+    {0x67, 0, 1, "Impulse", Mapping::Trigger}
+};
+
+static const GameParameter RASTER_OUTPUTS[] = {
+    {0x70, 0, 255, "Phase"},
+    {0x71, 0, 255, "Sine"},
+    {0x72, 0, 255, "Cosine"},
+    {0x73, 0, 255, "Motion X"},
+    {0x74, 0, 255, "Motion Y"},
+    {0x75, 0, 248, "Energy"},
+    {0x76, 0, 1, "Cycle", true},
+    {0x77, 0, 1, "Event", true},
+    // The original visualizer clears these bytes and leaves them at zero.
+    {0x79, 0, 8, "Awake Count"},
+    {0x7A, 0, 1, "In Reach", true},
+    {0x7B, 0, 1, "Awakened", true},
+    {0x7C, 0, 1, "All Awake", true}
+};
+
 /// Chaos Cartridge latches controls on the NES side and publishes completed
 /// iterations separately. See demos/chaos-cartridge/main.s.
 static const GameParameter CHAOS_INPUTS[] = {
@@ -1301,9 +1335,11 @@ static constexpr GameDefinition games[NUM_GAMES] = {
     {"Orbit 16", ORBIT_INPUTS},
     {"Radio 1985", RADIO_INPUTS},
     {"Breakbeat Bandit", BANDIT_INPUTS},
+    {"Raster Dreams", RASTER_INPUTS},
     {"Chaos Cartridge", CHAOS_INPUTS}
 };
 
+static constexpr GameDefinition rasterOutput{"Raster Dreams", RASTER_OUTPUTS};
 static constexpr GameDefinition chaosOutput{"Chaos Cartridge", CHAOS_OUTPUTS};
 static constexpr GameDefinition banditOutput{"Breakbeat Bandit", BANDIT_OUTPUTS};
 static constexpr GameDefinition radioOutput{"Radio 1985", RADIO_OUTPUTS};
@@ -1318,6 +1354,7 @@ struct GameMap {
         if (output && id == CHAOS_CARTRIDGE) return chaosOutput;
         if (output && id == RADIO_1985) return radioOutput;
         if (output && id == BREAKBEAT_BANDIT) return banditOutput;
+        if (output && id == RASTER_DREAMS) return rasterOutput;
         return output && id == ORBIT_16 ? orbitOutput : games[id];
     }
 

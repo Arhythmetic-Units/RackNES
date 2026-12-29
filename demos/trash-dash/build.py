@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw
 import art
 import visuals
+import marquee
 import score
 from courses import BONUS, DENS, FINISH, STAGES
 
@@ -45,14 +46,14 @@ def graphics():
             sprites[17+4*i+j] = tile(im.crop((x,y,x+8,y+8)))
     sprites[12] = tile(art.tail().crop((0,0,8,8)))
     sprites[13] = tile(art.tail().crop((0,8,8,16)))
-    # Tiny status icons for the dash, second jump and rush meter.
-    for i, shape in enumerate([
-        '00000000 12001200 13201320 01320132 13201320 12001200 00000000 00000000',
-        '00022000 00233200 02333320 23022032 00022000 00022000 00022000 00000000',
-        '00000000 11111111 13333331 12222221 12222221 11111111 00000000 00000000',
-        '00000000 11111111 10000001 10000001 10000001 11111111 00000000 00000000'
-    ]):
-        sprites[25+i] = arcade['icon'](shape)
+    # Down marker under den entrances and slash in the den counter.
+    sprites[14] = arcade["icon"]("00011000 00133100 00133100 11133111 13333331 01333310 00133100 00011000")
+    sprites[15] = arcade["icon"]("00000110 00001310 00013110 00013100 00131000 01131000 01310000 01100000")
+    # Snow owl quill and boar shockwave.
+    sprites[25] = arcade['icon']('00001110 00013331 00133321 01333210 01332110 01221000 12110000 11000000')
+    sprites[26] = arcade['icon']('00011000 01031010 01333130 01323310 13222331 13222231 13333331 01111110')
+    sprites[27] = arcade['icon']('00030000 00000000 00000300 00300300 00300000 00030000 00030000 00030000')
+    sprites[28] = arcade['icon']('00000000 00000000 03000000 00000030 00033000 00000000 00333330 00000000')
     sprites[30] = arcade["icon"]("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
     sprites[31] = arcade["icon"]("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
     sprites[29] = arcade['icon']('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
@@ -66,7 +67,13 @@ def graphics():
                     sprites[slot] = tile(image.crop((x, y, x+8, y+8)))
                     slot += 1
     assert slot == 92
-    title, title_tiles = visuals.title_card(glyph,tile)
+    # Four spare tiles after the plump forms and the reserved frame.
+    for pose, slot in enumerate((92, 132)):
+        image = art.critter('j', pose)
+        for j in range(4):
+            x, y = 8*(j%2), 8*(j//2)
+            sprites[slot+j] = tile(image.crop((x,y,x+8,y+8)))
+    title, title_tiles = marquee.title_card(glyph,tile)
     sprites.extend([bytes(16)]*(256-len(sprites)))
     banks = bytearray()
     for phase in range(4):
@@ -78,6 +85,24 @@ def graphics():
         banks.extend(b''.join(sprites).ljust(4096, b'\0'))
     banks.extend(visuals.game_banks(sprites,glyph,tile))
     banks.extend(title_tiles)
+    # Bank 40 replaces boss graphics only during side-scrolling play.
+    assert len(banks) == 40 * 1024
+    banks.extend(b''.join(sprites[192:224]))
+    for kind in 'fvku':
+        for pose in (0, 1):
+            image = art.critter(kind, pose)
+            for y in (0, 8):
+                for x in (0, 8):
+                    banks.extend(tile(image.crop((x, y, x+8, y+8))))
+    # Title-only facial animation in the first sprite slot.
+    assert len(banks) <= 44 * 1024
+    banks = banks.ljust(44 * 1024, b'\0')
+    for shape in [
+        '03333000 33333300 33333300 33333300 03333000 00000000 00000022 00000022',
+        '00000000 00000000 00000000 02222220 22000022 00000000 00000000 00000000',
+        '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
+    ]:
+        banks.extend(arcade['icon'](shape))
     return banks, title
 
 
@@ -118,8 +143,8 @@ def course(level):
                 if section == 6:
                     objects.append((x+1,1,row-2))
             else:
-                kind = 'cbwhmt'.index(cmd)+1
-                y = args[0] if args else floor[x]-(3 if kind == 3 else 1)
+                kind = 'cbwhmtfvkuj'.index(cmd)+1
+                y = args[0] if args else floor[x]-{'w': 3, 'v': 5}.get(cmd, 1)
                 objects.append((x,kind,y))
     theme = THEMES[level]
     for start, stop in [(0,144),(384,432),(448,464)]:
@@ -183,6 +208,19 @@ THEMES = [0,0,0,1,1,1,2,2,3]
 TRACKS = [0,1,0,2,4,2,3,4,5]
 
 
+def attract(filename):
+    """Run lengths and controller masks from the first course of a tested replay."""
+    rows = [tuple(map(int, line.split())) for line in (HERE/filename).read_text().splitlines()]
+    start = next(i for i, (_, p1, _) in enumerate(rows) if p1 & 128)
+    result = bytearray()
+    for (frame, p1, p2), (following, _, _) in zip(rows[start:], rows[start+1:]):
+        if not p1:
+            break
+        result.extend((following-frame, p1, p2))
+    result.append(0)
+    return result
+
+
 def build():
     chrdata, title = graphics()
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
@@ -192,7 +230,8 @@ def build():
     assert len(levels)==9*16384
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
-        for name, data in [('names',names.encode()), ('tiles',chrdata), ('title',title),
+        for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
+                           ('names',names.encode()), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:

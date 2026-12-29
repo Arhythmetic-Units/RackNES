@@ -16,6 +16,11 @@ Map 103 is [Radio 1985](../demos/radio-1985/README.md#cv-genie).
 The [receiver](../demos/radio-1985/main.s) reads `$60-$67` and publishes
 tuning, signal and audio state at `$70-$77`.
 
+Map 104 is [Raster Dreams](../demos/raster-dreams/README.md#cv-genie).
+The [cartridge](../demos/raster-dreams/main.s) reads `$60-$67` and publishes
+motion, phase and gates at `$70-$77`. The sonar game adds discovery outputs
+at `$79-$7C`. The original visualizer leaves these at zero.
+
 Map 105 is [Chaos Cartridge](../demos/chaos-cartridge/README.md#cv-genie).
 The [simulation](../demos/chaos-cartridge/main.s) reads controls at
 `$60-$6F` and publishes values, gates and counters at `$70-$82`.
@@ -33,6 +38,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Breakbeat Bandit | Bundled sampler, original | `4CD04D58`, `8096F1A8` |
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
+| Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Super Mario Bros. | World | `D445F698` |
 | The Legend of Zelda | USA, USA Rev 1 | `3FE272FB`, `EAF7ED72` |

@@ -338,9 +338,10 @@ void check_catalog() {
         "Orbit 16",
         "Radio 1985",
         "Breakbeat Bandit",
+        "Raster Dreams",
         "Chaos Cartridge"
     };
-    static_assert(NUM_GAMES == 104, "Update the catalog coverage checks");
+    static_assert(NUM_GAMES == 105, "Update the catalog coverage checks");
     static_assert(sizeof(expected_names) / sizeof(*expected_names) == NUM_GAMES,
         "Check every saved game ID");
     assert(games[PLUMBER].count == 53 && games[TUNIC].count == 55);
@@ -422,6 +423,8 @@ void check_catalog() {
                 assert(message[1] == parameter->maximum);
             }
             json_t* saved = f.genie.dataToJson();
+            if (game == RASTER_DREAMS)
+                assert(json_integer_value(json_object_get(saved, "Game")) == 104);
             if (game == CHAOS_CARTRIDGE)
                 assert(json_integer_value(json_object_get(saved, "Game")) == 105);
             if (game == RADIO_1985)
@@ -493,7 +496,7 @@ void check_rom_selection() {
         0x8927FD4C, 0xB3783F2A, 0xAA20F73D, 0x86670C93, 0xFDF4569B,
         0x889129CB, 0x7FF76219, 0x9C537919, 0x9C9F3571, 0x09C083B7,
         0xB1612FE6, 0xD054FFB0, 0x9EDD2159, 0x401349A8, 0x1D6DECCC, 0xB976907C, 0x66DCBAC3,
-        0x4CD04D58, 0x79D675C6
+        0x4CD04D58, 0x5C3AC50C, 0x79D675C6
     };
     static_assert(sizeof(crc) / sizeof(*crc) == NUM_GAMES, "Check every cartridge");
     Fixture f;

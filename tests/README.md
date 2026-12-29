@@ -2,9 +2,8 @@
 
 These checks run the actual module processing and serialization code against
 Rack's headers and library. They use assertions rather than a separate test
-framework. Orbit 16, Breakbeat Bandit, Radio 1985, Chaos Cartridge and Trash
-Dash checks load the cartridges and
-restore patches and snapshots after the plugin path changes. No external ROM
+framework. Orbit 16, Breakbeat Bandit, Radio 1985, Raster Dreams, Chaos Cartridge and
+Trash Dash checks load the cartridges and restore patches and snapshots after the plugin path changes. No external ROM
 or graphical Rack session is required.
 
 ## Run
@@ -67,7 +66,7 @@ complete emulator or UI validation.
     ordinary and descending toggles, one write per edge across buffer flips,
     saved toggle state, malformed JSON, and oversized location arrays.
 -   Automatic map selection: the Genie fixture supplies a checksum for each of
-    the 104 maps and an unknown checksum. It checks map changes, manual choices,
+    the 105 maps and an unknown checksum. It checks map changes, manual choices,
     legacy patches, and stale row requests. The RackNES fixture checks the
     PRG and CHR checksum of a synthetic cartridge, publication on load and
     patch restore, failed replacement, reset, and stale write rejection.
@@ -78,11 +77,14 @@ complete emulator or UI validation.
 -   Breakbeat Bandit checks cover clock hold, manual chops, snare gates,
     reverse sequencing, disconnects, generated patterns, one offbeat change
     per bar, locking and restoration of both bundled ROM versions.
+-   Raster Dreams checks cover both maps, phase freeze and reverse,
+    Impulse decay, Cycle and Event rate at maximum speed, all eight discoveries,
+    gate length, restart and restoration of all three cartridge versions.
 -   Chaos Cartridge checks cover external clocks, deterministic replay for
     eight engines, probe gates, freeze, single steps and patch restoration.
 -   Radio 1985 checks cover station centers, squelch, seek wraparound,
     pitch, mute and patch restoration.
--   Catalog: all 104 maps pass menu enumeration, selection, address bounds,
+-   Catalog: all 105 maps pass menu enumeration, selection, address bounds,
     endpoint reads and writes, toggle lifetime, disconnects, and JSON round
     trips. Randomized rows select valid entries. Restored selections produce
     the expected writes, and disconnects clear both expander buffers.

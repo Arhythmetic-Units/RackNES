@@ -9,36 +9,11 @@ draw:
     stx oam
     lda mode
     bne gameDraw
-    set sy,179
-    set ink,3
-    lda duo
-    beq :+
-    ; Flank START with the two playable raccoons in co-op.
-    set sx,56
-    set sy,138
-    set pattern,96
-    set ink,0
-    ldx #3
-    jsr rows
-    set sx,184
-    set sy,138
-    set pattern,96
-    set ink,65
-    ldx #3
-    jsr rows
-    set sy,179
-    set ink,3
-    set sx,178
-    jmp cursor
-:
-    set sx,130
-cursor:
-    lda #138
-    jmp sprite
+    jmp titleSprites
 gameDraw:
     cmp #1
     beq :+
-    jmp overlay
+    jmp results
 :
     lda py
     cmp #36
@@ -61,7 +36,7 @@ drawHero:
 :
     jsr switchHero
 sceneryPass:
-    jsr sparks
+    jsr hintAndSparks
     lda section
     cmp #7
     bne objectsNear
@@ -238,6 +213,10 @@ skip:
 
 object:
     lda kind
+    cmp #$70
+    bcc :+
+    jmp critter
+:
     cmp #$50
     bcc :+
     jmp pickup
@@ -315,6 +294,11 @@ body:
     bne grab
     cmp #$40
     beq hurt
+    cmp #$a0
+    bne :+
+    ldx critterPose
+    bne hurt
+:
     lda vy
     bmi hurt
     lda py
@@ -322,7 +306,8 @@ body:
     adc #7
     cmp sy
     bcs hurt
-    set vy,$bf
+    jsr stompBounce
+    nop
     set ground,0
 grab:
     jsr sparkle
@@ -358,6 +343,10 @@ show:
     ldx #2
     jmp rows
 enemy:
+    cmp #$70
+    bcc :+
+    jmp drawCritter
+:
     lsr
     lsr
     clc

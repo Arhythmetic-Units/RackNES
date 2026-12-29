@@ -1,10 +1,16 @@
 # Trash Dash
 
-Right-click RackNES and choose **Load bundled example > Trash Dash**.
+Right-click RackNES and choose **Load bundled ROM > Trash Dash**.
 Click the screen and press **Enter** to start. Use **A** and **D** to move,
 **O** to jump and **P** to run or dash. Press **Right Shift** at the title
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
+
+Leave the title idle for about eight seconds to watch the selected
+raccoon team play Clover Run. **DEMO** replaces the counters during
+playback. Press Start or A on controller one for a fresh game, or press
+Select to switch player count and return to the title. Other button
+presses on either controller return to the title.
 
 Take a raccoon through three worlds of three courses each. Follow the
 cookies to the glowing exit. The opener spans just under six screens.
@@ -38,7 +44,8 @@ spends one life and restarts at the checkpoint.
 -   Move with Left and Right. Hold B to run. The camera limits how far
     you can backtrack.
 -   Tap A for a short hop or hold it to jump higher. Bounce off ladybugs
-    and wasps. Avoid the prickly hedgehogs.
+    and wasps. Hold A as you land on one to bounce higher. Avoid the
+    prickly hedgehogs.
 -   Tap B in midair to dash once before landing. If you are holding B
     to run, release it and press again.
 -   While paused, press B on controller one to toggle music.
@@ -52,8 +59,9 @@ for the run-up. A brief trigger can miss a poll.
 ## Secrets And Power-Ups
 
 -   **Hidden den.** Before the first flag, look for an amber block marked
-    with a star on a high path. Stand on it and hold Down. Reach the
-    den's exit for an extra life and a shortcut to the first flag.
+    with a star and a bouncing arrow below it. Stand on it and hold Down. Reach the
+    den's exit for an extra life and a shortcut to the first flag. Pause
+    to see your den count. Complete all nine for a crown on the win screen.
 -   **Rainbow mushroom.** Your raccoon gets a big round belly and a second
     jump. One hit shrinks you back to normal. The extra fluff leaves your
     speed and hitbox unchanged. In solo play you turn green. In co-op
@@ -67,11 +75,30 @@ for the run-up. A brief trigger can miss a poll.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 
+## Woodland Creatures
+
+-   Ladybugs patrol the turf and wasps bob in the air. Hedgehogs always
+    have their spikes out. Dash through them or fire a star.
+-   Wait for a frog to land or run under it mid-hop. A crayfish holds
+    its claws up at the ends of its run, then bolts across the trail.
+-   Watch the bats swoop and pass underneath as they climb. Look down
+    into the gaps for puffers before you leap. Both make good bounce pads.
+-   A thorn bulb flashes gold just before its spikes open. Stomp the
+    flower while it's soft or dash through the spikes.
+
 ## Bosses
 
 Watch for the exclamation mark before an attack. The number beside BOSS
-shows hits remaining. Stomp the charging beetle, catch the owl at the
-bottom of its dive and wait for the boar to lower its spikes after landing.
+shows hits remaining. Each boss changes its next attack after a hit.
+
+-   **Beetle.** Jump the charge, then watch for a hop at center stage.
+    On its last charge it brakes in the middle before lunging again.
+-   **Snow owl.** Stomp at the bottom of the dive. Later it hovers longer
+    and marks a raccoon's position with a second exclamation mark. Step
+    away from that spot before the feather drops.
+-   **Boar.** Wait for the spikes to go down after the final landing.
+    Jump over the ground wave. Later it hops twice and eventually sends
+    a wave from both landings.
 
 ## Build And Replay
 
@@ -83,13 +110,15 @@ python3 demos/trash-dash/build.py
 ```
 
 The [generator](build.py) combines [courses](courses.py), [music](score.py),
-[art](art.py), [additional graphics](visuals.py) and helpers from
+[art](art.py), [title artwork](marquee.py), [additional graphics](visuals.py)
+and helpers from
 [Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
 NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
 
 The [solo replay](clear.txt) and [co-op replay](coop.txt) both reach
-YOU WIN in world 3. The
+YOU WIN in world 3. The generator also packs the opening run from each
+replay into the [title demo](title.s). The
 [den replay](den.txt) visits the first secret and returns with five lives.
 All use the replay format described in the repository's `tests/README.md`.
 To capture them on macOS, run these commands in a full RackNES checkout
@@ -109,9 +138,12 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/den.txt
 ```
 
-RackNES loads [the previous cartridge](TrashDashClassic.nes) only to
-resume older bundled patches. Its source is in RackNES commit
-`9893508`. Load Trash Dash from the menu to start the new version.
+Older bundled patches reopen with their original terrain. The
+[alternating version](TrashDashClassic.nes) is from commit `9893508`
+and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
+The [first den counter version](TrashDashDens.nes) is from `6c37247`.
+The [guardian update](TrashDashWild.nes) is from `4fcc464`.
+Load Trash Dash from the menu to see the new title and demos.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when
