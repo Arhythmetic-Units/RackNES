@@ -33,9 +33,16 @@ banks:
     set $8000,4
     set $8001,32
     set $8000,5
+    lda section
+    cmp #7
+    beq guardianBank
+    lda #40
+    bne selectBank
+guardianBank:
     lda realm
     clc
     adc #33
+selectBank:
     sta $8001
     rts
 chrSlots: .byte 0,2,4,5,6,7

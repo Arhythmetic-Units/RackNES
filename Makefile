@@ -9,6 +9,8 @@ SOURCES += $(wildcard src/nes/apu/*.cpp)
 SOURCES += $(wildcard src/nes/ntsc/*.c)
 
 DISTRIBUTABLES += LICENSE LICENSING.md docs/licenses res
+DISTRIBUTABLES += demos/launcher/Launcher.nes demos/launcher/main.s
+DISTRIBUTABLES += demos/launcher/build.py demos/launcher/cartridge.cfg
 DISTRIBUTABLES += demos/radio-1985/Radio1985.nes demos/radio-1985/main.s
 DISTRIBUTABLES += demos/radio-1985/build.py demos/radio-1985/cartridge.cfg demos/radio-1985/README.md
 DISTRIBUTABLES += demos/breakbeat-bandit/BreakbeatBandit.nes
@@ -23,7 +25,8 @@ DISTRIBUTABLES += demos/raster-dreams/classic/build.py
 DISTRIBUTABLES += demos/raster-dreams/RasterDreams.nes demos/raster-dreams/main.s
 DISTRIBUTABLES += demos/raster-dreams/build.py demos/raster-dreams/cartridge.cfg demos/raster-dreams/README.md
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes
-DISTRIBUTABLES += demos/trash-dash/TrashDashCoop.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDashCoop.nes demos/trash-dash/TrashDashDens.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDashWild.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
 # Include the cartridge's corresponding source and shared graphics helpers.
 DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)

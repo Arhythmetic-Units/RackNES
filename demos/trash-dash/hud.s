@@ -26,6 +26,11 @@ digit:
 hud:
     set sy,10
     set ink,3
+    lda demo
+    beq :+
+    ldx #0
+    jmp textRow
+:
     lda rush
     bne rushHUD
     lda section
@@ -148,6 +153,6 @@ moreText:
 doneText:
     rts
 messages:
-.byte "        ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
+.byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
 .byte "B SONG  ","B MUTE  ","A REDO  ","CO OP   ","DENS    "," TRASH  "," BOSS   "
 .incbin "names"

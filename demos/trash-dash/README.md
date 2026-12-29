@@ -6,6 +6,12 @@ Click the screen and press **Enter** to start. Use **A** and **D** to move,
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
 
+Leave the title idle for about eight seconds to watch the selected
+raccoon team play Clover Run. **DEMO** replaces the counters during
+playback. Press Start or A on controller one for a fresh game, or press
+Select to switch player count and return to the title. Other button
+presses on either controller return to the title.
+
 Take a raccoon through three worlds of three courses each. Follow the
 cookies to the glowing exit. The opener spans just under six screens.
 Later courses span seven to eight screens. Each has a checkpoint flag,
@@ -69,11 +75,30 @@ for the run-up. A brief trigger can miss a poll.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 
+## Woodland Creatures
+
+-   Ladybugs patrol the turf and wasps bob in the air. Hedgehogs always
+    have their spikes out. Dash through them or fire a star.
+-   Wait for a frog to land or run under it mid-hop. A crayfish holds
+    its claws up at the ends of its run, then bolts across the trail.
+-   Watch the bats swoop and pass underneath as they climb. Look down
+    into the gaps for puffers before you leap. Both make good bounce pads.
+-   A thorn bulb flashes gold just before its spikes open. Stomp the
+    flower while it's soft or dash through the spikes.
+
 ## Bosses
 
 Watch for the exclamation mark before an attack. The number beside BOSS
-shows hits remaining. Stomp the charging beetle, catch the owl at the
-bottom of its dive and wait for the boar to lower its spikes after landing.
+shows hits remaining. Each boss changes its next attack after a hit.
+
+-   **Beetle.** Jump the charge, then watch for a hop at center stage.
+    On its last charge it brakes in the middle before lunging again.
+-   **Snow owl.** Stomp at the bottom of the dive. Later it hovers longer
+    and marks a raccoon's position with a second exclamation mark. Step
+    away from that spot before the feather drops.
+-   **Boar.** Wait for the spikes to go down after the final landing.
+    Jump over the ground wave. Later it hops twice and eventually sends
+    a wave from both landings.
 
 ## Build And Replay
 
@@ -85,13 +110,15 @@ python3 demos/trash-dash/build.py
 ```
 
 The [generator](build.py) combines [courses](courses.py), [music](score.py),
-[art](art.py), [additional graphics](visuals.py) and helpers from
+[art](art.py), [title artwork](marquee.py), [additional graphics](visuals.py)
+and helpers from
 [Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
 NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
 
 The [solo replay](clear.txt) and [co-op replay](coop.txt) both reach
-YOU WIN in world 3. The
+YOU WIN in world 3. The generator also packs the opening run from each
+replay into the [title demo](title.s). The
 [den replay](den.txt) visits the first secret and returns with five lives.
 All use the replay format described in the repository's `tests/README.md`.
 To capture them on macOS, run these commands in a full RackNES checkout
@@ -114,7 +141,9 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
 Older bundled patches reopen with their original terrain. The
 [alternating version](TrashDashClassic.nes) is from commit `9893508`
 and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
-Load Trash Dash from the menu to start the revised courses.
+The [first den counter version](TrashDashDens.nes) is from `6c37247`.
+The [guardian update](TrashDashWild.nes) is from `4fcc464`.
+Load Trash Dash from the menu to see the new title and demos.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when

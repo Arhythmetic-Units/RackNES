@@ -111,6 +111,12 @@ roomForms: .res 2
 denCount: .res 1
 savedProbe: .res 1
 candidateX: .res 1
+critterPose: .res 1
+bossPhase: .res 1
+hazardX: .res 1
+hazardY: .res 1
+hazardTile: .res 1
+.assert * <= $80, lderror, "Player registers overlap shared memory"
 
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
@@ -245,19 +251,13 @@ controls:
     rts
 
 state:
+    lda demo
+    beq :+
+    jmp playDemo
+:
     lda mode
     bne inGame
-    lda press
-    and #4
-    beq :+
-    lda duo
-    eor #1
-    sta duo
-:
-    lda press
-    and #9
-    bne newGame
-    rts
+    jmp titleInput
 newGame:
     lda #0
     sta player
@@ -396,6 +396,7 @@ loadRoom:
     jmp palette
 
 titleScreen:
+    jsr resetTitle
     waitframe
     set $2001,0
     set mode,0
@@ -407,6 +408,8 @@ titleScreen:
     set $8001,36
     set $8000,1
     set $8001,38
+    set $8000,2
+    set $8001,44
     jsr songSetup
     set pending,0
     set $2000,0
@@ -568,6 +571,7 @@ column:
 .include "boss.s"
 .include "physics.s"
 .include "actors.s"
+.include "critters.s"
 .include "hud.s"
 .include "powers.s"
 .include "music.s"
@@ -582,9 +586,11 @@ colors:
 .byte $22,$25,$37,$30, $22,$04,$25,$34, $22,$03,$14,$34, $22,$06,$27,$38
 .byte $13,$03,$25,$36, $13,$02,$12,$32, $13,$02,$11,$31, $13,$06,$27,$38
 .byte $0f,$14,$24,$34, $0f,$04,$15,$35, $0f,$06,$16,$36, $0f,$06,$27,$38
-.byte $01,$0f,$10,$30, $01,$13,$25,$35, $01,$12,$2c,$39, $01,$16,$27,$38
+.byte $03,$0f,$21,$30, $03,$0f,$27,$38, $03,$12,$2c,$39, $03,$0f,$15,$36
 title: .incbin "title"
 
 ; Keep existing code and data addresses stable for saved co-op games.
 .include "mushroom.s"
 .include "assist.s"
+
+.include "title.s"
