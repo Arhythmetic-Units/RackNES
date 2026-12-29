@@ -186,6 +186,7 @@ The [first den counter version](TrashDashDens.nes) is from `6c37247`.
 The [guardian update](TrashDashWild.nes) is from `4fcc464`.
 The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
 The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
+The [original jukebox version](TrashDashJukebox.nes) is from `9b95dd9`.
 Load Trash Dash from the menu to play the new soundtrack.
 
 The game source, artwork, music and ROM are provided under

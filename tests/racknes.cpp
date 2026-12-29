@@ -2050,6 +2050,8 @@ int main(int argc, char** argv) {
                       "demos/trash-dash/TrashDashShowtime.nes", 0x4638FB8B);
     checkPreviousDash("racknes://trash-dash-worlds",
                       "demos/trash-dash/TrashDashWorlds.nes", 0xF27E386A);
+    checkPreviousDash("racknes://trash-dash-jukebox",
+                      "demos/trash-dash/TrashDashJukebox.nes", 0xF16CDD6C);
     check_rom_identity();
     check_output_genie();
     check_bundled_state(bundledROMs[11], "Noise Department", "racknes://noise-department",
@@ -2079,8 +2081,8 @@ int main(int argc, char** argv) {
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-jukebox",
-                        "demos/trash-dash/TrashDash.nes", 0xF16CDD6C, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-mask",
+                        "demos/trash-dash/TrashDash.nes", 0xDB7DC7ED, 0x05);  // Team lives
     check_bundled_state(bundledROMs[3], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

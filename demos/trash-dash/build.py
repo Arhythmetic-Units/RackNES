@@ -97,7 +97,7 @@ def graphics():
     assert len(banks) <= 44 * 1024
     banks = banks.ljust(44 * 1024, b'\0')
     for shape in [
-        '03333000 33333300 33333300 33333300 03333000 00000000 00000022 00000022',
+        '03333000 33333300 33333300 33333300 03333000 00000000 00000033 00000033',
         '00000000 00000000 00000000 02222220 22000022 00000000 00000000 00000000',
         '00000000 00200200 02202200 02002000 00000000 00000000 00000000 00000000'
     ]:
@@ -271,13 +271,14 @@ def attract(filename):
 
 def build():
     chrdata, title, player = graphics()
+    font = [chrdata[i:i+16] for i in range(60*1024,64*1024,16)]
     album = list(soundtrack.album())
     assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45
     labels = bytearray()
     for number, (_, _, name, _) in enumerate(album, 1):
         label = f'{number:02}  {name.upper()}'.center(24)
         assert len(label) == 24
-        labels.extend(218+marquee.ALPHABET.index(c) for c in label)
+        labels.extend(font.index(tile(glyph(c))) for c in label)
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
                     for name, _ in STAGES)
     assert len(names) == 144

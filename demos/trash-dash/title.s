@@ -186,7 +186,7 @@ twinkle:
     set sy,20
     lda #138
     jsr sprite
-    set sx,183
+    set sx,230
     set sy,31
     lda #138
     jsr sprite
