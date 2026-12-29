@@ -18,6 +18,29 @@ Later courses span seven to eight screens. Each has a checkpoint flag,
 a hidden den and no time limit. The third course in each
 world ends in a boss arena with its own checkpoint.
 
+## Jukebox
+
+Press **B** on controller one at the title (**P** on the default RackNES
+keyboard). Use **Left** and **Right** to change tracks, **A** to replay
+and **B** to return. The jukebox uses the same NES sound driver as the
+game. It plays even if you muted the music during play.
+
+Clover Run, Moon Pines and Spore Leap keep their original themes.
+Elsewhere the arrangement changes on a bar line after the checkpoint.
+Each boss gets a second theme on its last hit point.
+
+| Location | Opening theme | After the flag |
+| --- | --- | --- |
+| Quartz Mine | 06 Geode Radio | 07 Prism Lift |
+| Honey Keep | 10 Royal Jelly | 11 Waxwork Waltz |
+| Bubble Reef | 20 Glass Tides | 21 Sunken Lanterns |
+| Frost Hall | 24 Mirror Court | 25 Polar Steps |
+| Cinder Pit | 34 Smelter Shift | 35 Copper Wire |
+| Ember Keep | 38 Black Iron | 39 Furnace Crown |
+
+The 45 selections also include nine secret dens, three Trash Mode
+themes, nine short course clears, the title and both endings.
+
 ## Three Worlds
 
 -   **World 1.** Learn the jumps in Clover Run. Follow the crystals
@@ -126,7 +149,8 @@ cc65 tools `ca65` and `ld65` on PATH. No reference ROMs are required.
 python3 demos/trash-dash/build.py
 ```
 
-The [generator](build.py) combines [courses](courses.py), [music](score.py),
+The [generator](build.py) combines [courses](courses.py), [instruments](score.py),
+[arrangements](soundtrack.py), [jukebox](jukebox.s),
 [art](art.py), [scenery](habitats.py), [title artwork](marquee.py), [additional graphics](visuals.py)
 and helpers from
 [Acid Arcade](../acid-arcade/build.py) and [Hex Moth](../hex-moth/build.py).
@@ -161,7 +185,8 @@ and the [earlier co-op version](TrashDashCoop.nes) is from `f81161f`.
 The [first den counter version](TrashDashDens.nes) is from `6c37247`.
 The [guardian update](TrashDashWild.nes) is from `4fcc464`.
 The [animated title version](TrashDashShowtime.nes) is from `1d2213e`.
-Load Trash Dash from the menu to play the new worlds.
+The [first swimming version](TrashDashWorlds.nes) is from `307b959`.
+Load Trash Dash from the menu to play the new soundtrack.
 
 The game source, artwork, music and ROM are provided under
 [GPL-3.0-or-later](../../LICENSE). Include the corresponding source when

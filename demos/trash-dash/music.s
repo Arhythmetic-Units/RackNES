@@ -1,9 +1,105 @@
-; Eight 128-byte columns per course. Even columns occupy the low half-page.
+; Nine cue slots in the current MMC3 map bank, each with eight 128-byte
+; columns. Score state follows the title variables, outside the map buffer.
+cue = $487
+leadDuty = $488
+resumeCue = $489
+resumeBeat = $48a
+cueTempo = $8b00
+cueDuty = $8b10
+cuePages: .incbin "pages"
+
 songSetup:
-    ldy stage
-    lda tempos,y
+    set cue,255
+    set fx,0
+    rts
+
+; Decide after loadRoom sets the mode. Freeze a paused cue in place.
+selectCue:
+    lda mode
+    beq bookend
+    cmp #6
+    beq bookend
+    cmp #5
+    beq lost
+    cmp #4
+    beq cleared
+    lda section
+    cmp #7
+    beq arenaMusic
+    cmp #6
+    beq denMusic
+    lda rush
+    bne trashMusic
+    lda section
+    beq mainMusic
+    lda cueTempo+1
+    beq mainMusic
+    ; On a continuous run let the current bar finish at the flag.
+    lda cue
+    bne returnMusic
+    lda beat
+    and #15
+    ora tick
+    bne mainMusic
+returnMusic:
+    lda #1
+    bne choose
+mainMusic:
+    lda #0
+    beq choose
+denMusic:
+    lda #2
+    bne choose
+arenaMusic:
+    lda bossHP
+    cmp #1
+    beq lastHit
+    lda #3
+    bne choose
+lastHit:
+    lda #4
+    bne choose
+trashMusic:
+    lda #5
+    bne choose
+cleared:
+    lda #6
+    bne choose
+lost:
+    lda #7
+    bne choose
+bookend:
+    lda #8
+choose:
+    cmp cue
+    bne changeCue
+    rts
+changeCue:
+    tay
+    cpy #5
+    bne :+
+    lda cue
+    sta resumeCue
+    lda beat
+    sta resumeBeat
+:
+    set beat,0
+    set tick,0
+    lda cue
+    cmp #5
+    bne :+
+    cpy resumeCue
+    bne :+
+    lda resumeBeat
+    and #$70
+    sta beat
+:
+    sty cue
+    lda cueTempo,y
     sta tempo
-    lda #$a8
+    lda cueDuty,y
+    sta leadDuty
+    lda cuePages,y
     ldx #0
 :
     sta songptr+1,x
@@ -20,26 +116,51 @@ songSetup:
     inx
     cpx #16
     bne :-
-    set tick,0
-    set beat,0
-    set fx,0
     rts
 
 music:
+    lda jukebox
+    beq inGameScore
+    ldy beat
+    ldx tick
+    lda cue
+    cmp #6
+    bne checkEnd
+    cpy #16
+    bcc soundTrack
+    jmp quietBand
+inGameScore:
+    lda mode
+    cmp #2
+    beq pausedMusic
+    cmp #3
+    beq silent
+    jsr selectCue
     ldy beat
     ldx tick
     lda muted
     bne silent
-    lda mode
-    cmp #2
+    lda cue
+checkEnd:
+    cmp #7
+    bne :+
+    cpy #64
     bcs silent
+:
+soundTrack:
     jsr band
     jmp effects
+pausedMusic:
+    jmp quietBand
 silent:
+    jsr quietBand
+    jmp effects
+quietBand:
     set $4000,$30
     set $400c,$30
     set $4008,$80
     set $4004,$30
+    rts
 effects:
     ldx fx
     beq clockMusic
@@ -55,16 +176,23 @@ effects:
 release:
     set fx,0
 clockMusic:
+    lda cue
+    cmp #7
+    bne :+
+    lda beat
+    cmp #64
+    bcs holdEnd
+:
     inc tick
     lda tick
     cmp tempo
-    bcc :+
+    bcc holdEnd
     set tick,0
     inc beat
     lda beat
     and #127
     sta beat
-:
+holdEnd:
     rts
 band:
     lda (songptr),y
@@ -91,7 +219,7 @@ band:
 attack:
     lda lead,x
 volume:
-    ora #$b0
+    ora leadDuty
     sta $4000
     lda (songptr+4),y
     sta $4006
@@ -149,7 +277,6 @@ highTwo:
     sta $4007
 :
     rts
-tempos: .byte 9,8,9,10,9,10,8,9,7
 lead: .byte 5,6,6,5,5,5,4,4,4,4
 sustain: .byte 0,4,3,2,2,1,1,0
 comp: .byte 3,3,3,2,2,1,1,0,0,0

@@ -176,7 +176,8 @@ Both expanders use named assignments without typed codes or raw addresses.
     elsewhere to release it. In Pulse Bay, play **A S W D P O** from low to
     high. Tap **Enter** to record, again to loop, and again to clear.
     In Trash Dash, press **Enter** to start, **O** to jump and **P** to
-    run. Release and tap **P** in midair to dash. For co-op, choose
+    run. Release and tap **P** in midair to dash. At the title, press
+    **P** for the jukebox and browse with **A** and **D**. For co-op, choose
     **Keyboard > Two players**, click the screen, press **Right Shift**
     for 2P and press **Enter**. Use **WASD + F/G** and **arrows + K/L**.
 5.  Press **SAVE** at an interesting moment, let the game continue, then

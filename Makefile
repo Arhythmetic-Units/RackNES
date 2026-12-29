@@ -35,6 +35,7 @@ DISTRIBUTABLES += demos/raster-dreams/build.py demos/raster-dreams/cartridge.cfg
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes demos/pulse-bay/PulseBay.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDashCoop.nes demos/trash-dash/TrashDashDens.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDashWild.nes demos/trash-dash/TrashDashShowtime.nes
+DISTRIBUTABLES += demos/trash-dash/TrashDashWorlds.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes demos/trash-dash/TrashDashClassic.nes
 # Include the cartridge's corresponding source and shared graphics helpers.
 DISTRIBUTABLES += $(wildcard demos/trash-dash/*.s demos/trash-dash/*.py)

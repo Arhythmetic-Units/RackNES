@@ -913,6 +913,24 @@ static void check_trash_dash_title() {
     const int mode = 0, duo = 2, lives = 5, cookies = 7, flag = 9;
     const int x = 46, camera = 54, shield = 56, partner = 128;
     const int idleLo = 0x480, idleHi = 0x481, demo = 0x482;
+    // Visit both ends of the soundtrack. The last track uses the last
+    // course's map bank, so returning to the demo must restore bank zero.
+    const int jukebox = 0x48b, track = 0x48c, cue = 0x487, page = 23;
+    auto tap = [&](int button) {
+        nes->params[button].setValue(1.f);
+        run(4800);
+        nes->params[button].setValue(0.f);
+        run(3200);
+    };
+    tap(RackNES::PARAM_PLAYER1_B);
+    assert(ram[jukebox] && !ram[track] && ram[cue] == 8);
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    assert(ram[track] == 1 && !ram[cue] && ram[page] == 0xa8);
+    tap(RackNES::PARAM_PLAYER1_LEFT);
+    tap(RackNES::PARAM_PLAYER1_LEFT);
+    assert(ram[track] == 44 && ram[cue] == 8 && ram[page] == 0x94);
+    tap(RackNES::PARAM_PLAYER1_B);
+    assert(!ram[jukebox] && !ram[mode] && !ram[demo]);
     auto almostIdle = [&]() {
         assert(!ram[mode] && !ram[demo]);
         ram[idleLo] = 254;
@@ -2030,6 +2048,8 @@ int main(int argc, char** argv) {
     checkPreviousDash("racknes://trash-dash-wild", "demos/trash-dash/TrashDashWild.nes", 0xD624B6B8);
     checkPreviousDash("racknes://trash-dash-showtime",
                       "demos/trash-dash/TrashDashShowtime.nes", 0x4638FB8B);
+    checkPreviousDash("racknes://trash-dash-worlds",
+                      "demos/trash-dash/TrashDashWorlds.nes", 0xF27E386A);
     check_rom_identity();
     check_output_genie();
     check_bundled_state(bundledROMs[11], "Noise Department", "racknes://noise-department",
@@ -2059,8 +2079,8 @@ int main(int argc, char** argv) {
                         "demos/breakbeat-bandit/BreakbeatBanditClassic.nes", 0x8096F1A8, 0x63);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-worlds",
-                        "demos/trash-dash/TrashDash.nes", 0xF27E386A, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-jukebox",
+                        "demos/trash-dash/TrashDash.nes", 0xF16CDD6C, 0x05);  // Team lives
     check_bundled_state(bundledROMs[3], nullptr, "racknes://trash-dash",
                         "demos/trash-dash/TrashDashClassic.nes", 0x9B45D6DF, 0x05);
     {

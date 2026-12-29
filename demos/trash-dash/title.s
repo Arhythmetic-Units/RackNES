@@ -15,6 +15,15 @@ resetTitle:
     rts
 
 titleInput:
+    lda jukebox
+    beq :+
+    jmp playerInput
+:
+    lda press
+    and #2
+    beq :+
+    jmp openPlayer
+:
     lda press
     and #4
     beq :+
@@ -114,6 +123,10 @@ duoInputs: .incbin "duoDemo"
 
 ; Both the menu and demo stay readable within eight sprites per scanline.
 titleSprites:
+    lda jukebox
+    beq :+
+    jmp playerSprites
+:
     lda pulse
     lsr
     lsr

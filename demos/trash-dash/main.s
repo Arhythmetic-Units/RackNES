@@ -601,3 +601,4 @@ title: .incbin "title"
 .include "assist.s"
 
 .include "title.s"
+.include "jukebox.s"

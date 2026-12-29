@@ -11,6 +11,7 @@ import habitats
 import visuals
 import marquee
 import score
+import soundtrack
 from courses import BONUS, DENS, FINISH, STAGES
 
 HERE = Path(__file__).resolve().parent
@@ -120,8 +121,10 @@ def graphics():
                 for x in (0,8):
                     banks[pos:pos+16] = tile(image.crop((x,y,x+8,y+8)))
                     pos += 16
+    player, player_tiles = marquee.title_card(glyph, tile, player=True)
+    banks[60*1024:] = player_tiles
     assert len(banks) == 64 * 1024
-    return banks, title
+    return banks, title, player
 
 
 def course(level):
@@ -242,12 +245,15 @@ def course(level):
         for y in range(0,16,2):
             attrs.append(sum(colors[x+i][y+j] << (2*i+4*j)
                              for i in range(2) for j in range(2)))
-    return b''.join(cells)+attrs+score.song(TRACKS[level])+bytes(5120)
+    # Discard the unreachable columns after decoration so that the random
+    # sequence and palettes in dens and arenas match the previous cartridge.
+    cells[144:384] = [bytes(16)] * 240
+    data = bytearray(b''.join(cells)+attrs+bytes(6144))
+    return soundtrack.install(level, data)
 
 
 SCENERY = [0,12,20,8,28,46,16,50,54]
 THEMES = [0,0,0,1,1,1,2,2,3]
-TRACKS = [0,1,0,2,4,2,3,4,5]
 
 
 def attract(filename):
@@ -264,7 +270,14 @@ def attract(filename):
 
 
 def build():
-    chrdata, title = graphics()
+    chrdata, title, player = graphics()
+    album = list(soundtrack.album())
+    assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45
+    labels = bytearray()
+    for number, (_, _, name, _) in enumerate(album, 1):
+        label = f'{number:02}  {name.upper()}'.center(24)
+        assert len(label) == 24
+        labels.extend(218+marquee.ALPHABET.index(c) for c in label)
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
                     for name, _ in STAGES)
     assert len(names) == 144
@@ -273,6 +286,10 @@ def build():
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
+                           ('player',bytes(player)), ('labels',labels),
+                           ('stages',bytes(2*i for i,_,_,_ in album)),
+                           ('slots',bytes(slot for _,slot,_,_ in album)),
+                           ('pages',bytes(soundtrack.PAGES)),
                            ('scenery',bytes(SCENERY)), ('names',names.encode()), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),

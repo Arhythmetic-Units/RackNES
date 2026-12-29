@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFilter
 
 
-def title_card(glyph, tile):
+def title_card(glyph, tile, player=False):
     canvas = Image.new('L', (256, 240))
     d = ImageDraw.Draw(canvas)
     # The stripes share tiles across both sides of the night sky.
@@ -62,14 +62,20 @@ def title_card(glyph, tile):
             image = glyph(c).resize((8*scale,8*scale), Image.Resampling.NEAREST)
             canvas.paste(image, (x+i*8*scale,y))
 
-    text(40, 144, 'PRESS START', 2)
-    text(48, 176, '1P', 2)
-    text(176, 176, '2P', 2)
-    text(104, 180, 'SELECT')
-    text(56, 208, 'A  JUMP    B  DASH')
-    for x in (8, 208):
-        for j in range(5):
-            d.rectangle((x+j*8,210,x+j*8+4,212), 2)
+    if player:
+        text(72, 144, 'JUKEBOX', 2)
+        d.rounded_rectangle((20,168,235,191),6,outline=2,width=2)
+        text(48, 200, 'LEFT  TRACKS  RIGHT')
+        text(56, 216, 'A REPLAY    B BACK')
+    else:
+        text(40, 144, 'PRESS START', 2)
+        text(48, 176, '1P', 2)
+        text(176, 176, '2P', 2)
+        text(104, 180, 'SELECT')
+        text(88, 208, 'B  JUKEBOX')
+        for x in (32, 184):
+            for j in range(5):
+                d.rectangle((x+j*8,210,x+j*8+4,212), 2)
     tiles, table = [], bytearray()
     for y in range(0,240,8):
         for x in range(0,256,8):
@@ -90,4 +96,12 @@ def title_card(glyph, tile):
         for x in range(0,16,2):
             table.append(sum(palette(x+i,y+j) << (2*i+4*j)
                              for i in range(2) for j in range(2)))
+    if player:
+        # Fixed IDs let the 6502 write a single title row between songs.
+        assert len(tiles) <= 218, len(tiles)
+        tiles.extend([bytes(16)]*(218-len(tiles)))
+        tiles.extend(tile(glyph(c)) for c in ALPHABET)
     return table, b''.join(tiles).ljust(4096,b'\0')
+
+
+ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'
