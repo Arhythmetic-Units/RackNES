@@ -13,7 +13,17 @@ Created: September 30, 2026
 
 ## Current Progress
 
-### December 28, 2026 - 2.3.1 correctness fixes
+### RackNES 2.4.0 Baseline
+
+The [cartridge factory][cartridge] supports IDs 0 through 4, 7 and 9.
+Preserve those implementations while working through the [issue checks](#github-issue-tracking)
+and [completion gates](#completion-gates). Specs [008](008-mmc5-implementation.md)
+and [009](009-fme7-implementation.md) cover the two planned mappers.
+The [2.4.0 changes](../CHANGELOG.md) supersede the original host assumptions
+about scheduling, ROM loading, live snapshots and CV Genie placement.
+The dated records below describe the revisions tested at the time.
+
+### December 28, 2026 - 2.3.1 Correctness Fixes
 
 Adapted [nes-py][upstream] nametable and palette mirroring, PPUDATA read
 address selection, DCP absolute,X and cartridge read validation. Palette reads
@@ -33,7 +43,7 @@ both themes, and both light panel crops matched the tracked images. Checked
 manual metadata and the rendered format limits. No interactive listening,
 Metroid or Bubble Bobble gameplay validation was performed.
 
-### Previous review
+### Previous Review
 
 Reviewed September 30, 2026 against committed revision `62cbf7a`:
 
@@ -60,7 +70,7 @@ resolve either issue. Track game-specific failures in
 
 The following issue gates can be completed before the entire integration:
 
-- [ ] For #1, implement and validate both remaining requested families,
+- [ ] For #1, finish validating the two integrated families,
     AxROM/AOROM (7) and MMC3 (4), including banks, mirroring, IRQs where
     applicable, audio, legacy patches, and snapshot restoration. IDs 5, 9,
     and 69 remain goals of this spec but are not required to close #1.
@@ -185,8 +195,8 @@ observations; it is not evidence of a fully cycle-accurate hardware bus.
 ### RackNES Manual And Mapper Presentation
 
 The [RackNES user manual][racknes-manual] includes a "Supported cartridge
-mappers" table in [ROMs and compatibility][manual-roms]. It currently lists
-IDs 0 through 3 and 7 by ID and name at committed revision `4e11320`. Update
+mappers" table in [ROMs and compatibility][manual-roms]. In 2.4.0 it lists
+IDs 0 through 4, 7 and 9. Update
 that table alongside each newly enabled mapper, checking it against
 [the cartridge factory][cartridge] and validation
 evidence. Keep the README compatibility summary aligned. The target matrix
@@ -261,9 +271,9 @@ emulator and destroying/replacing the source, not just same-instance restore.
 Separate cold cartridge insertion, NES reset, and Rack module reset. Preserve
 the existing NES reset behavior for IDs 0 through 3; do not clear their writable
 RAM or bank state simply because upstream objects are easier to reconstruct.
-Specify and test each new mapper's reset behavior. Module reset removes the
-cartridge and backup, disconnects bus references, and leaves safe empty-device
-state; successful ROM replacement starts fresh mapper/APU state.
+Specify and test each new mapper's reset behavior. Rack module reset clears
+the game and backup, resets the scheduler and boots the bundled launcher.
+Successful ROM replacement starts fresh mapper/APU state.
 
 ### CPU And Picture Bus
 
@@ -307,10 +317,9 @@ PPU, CPU, and APU events coincide.
 
 Preserve the current 29,781-cycle frame callback and approximately 50% frame
 clock duty cycle. Do not replace the frame output with nes-py's blocking
-`step()` or silently retime it to a new PPU frame convention. RackNES currently
-uses a loop comparing an integer index with `getClockSpeed() / sampleRate`;
-retain its observed cycle quantization in this work. A fractional clock
-accumulator would be a separate audible behavior change.
+`step()` or silently retime it to a new PPU frame convention. Retain
+[`CycleScheduler`](../src/nes/common.hpp) and its fractional carry across
+samples, clock changes and host sample-rate changes.
 
 Keep the fixed 768,000 Hz Blip clock, host sample-rate setting, and clock
 control range from `CLOCK_RATE / 16` to `CLOCK_RATE * 16`. CPU speed modulation
@@ -360,7 +369,7 @@ clock/sample-rate behavior, and a routing/UI policy before enabling sound.
 
 ### Saved Patches And Snapshots
 
-Keep the module's `emulator` and `backup` objects and the existing nested
+Keep the `emulator` and `backup` patch JSON objects and the existing nested
 `cartridge`, `controllers[0]`, `controllers[1]`, `bus`, `picture_bus`, `cpu`,
 `ppu`, and `apu` meanings. Add an emulator `state_version` integer for the new
 schema; absence means the legacy schema. Reject unknown newer versions safely.
@@ -370,7 +379,8 @@ in the new implementation.
 Implement an explicit legacy migration rather than relying on similarly named
 upstream members:
 
--   Preserve `cartridge.rom_path` and existing mapper-0-through-3 JSON keys.
+-   Preserve `cartridge.rom_path`, bundled cartridge identifiers and existing
+    JSON keys for IDs 0 through 4, 7 and 9.
     Recompute derived bank windows from validated state. Translate old MMC1
     shift-register/write-count fields into SxROM state without losing an
     in-progress serial write.
@@ -409,14 +419,13 @@ for this migration or a portable state format.
 New per-cycle mapper paths must be bounded and allocation-free. Allocate RAM
 and wiring during cartridge preparation; prohibit hot-path file access,
 blocking, logging, and drawing. Do not introduce lazy caches that allocate
-while running. The current APU sample accessor allocates a vector and drains
-all available samples while returning only the first; characterize that
-behavior and do not silently replace it with a different resampler.
+while running. Preserve the [APU][apu] sample accessor's fixed-size buffer.
+It returns the first available sample and drains the rest of the batch
+to advance the filter.
 
-Existing ROM loading and JSON snapshots can occur in processing, so this port
-must not claim full real-time safety. Record their measured cost as a known
-limitation. Any allocation removal must preserve observable audio behavior
-and be reviewed separately from mapper logic.
+Keep ROM preparation and patch JSON outside sample processing. Preserve the
+in-memory SAVE/LOAD path and the [engine and UI ownership rules](../CONTRIBUTING.md#processing-and-ownership).
+Measure any new work on the audio thread. Avoid claims of full real-time safety.
 
 Retain the palette-index-to-`nes_ntsc` rendering path and the existing filtered
 screen dimensions. Upstream's 256-by-240 RGB output is not a drop-in buffer for
@@ -425,10 +434,11 @@ load-status/capability information or buffers cross engine/UI boundaries,
 define ownership and a synchronized handoff; shared flags or strings alone
 are not a synchronization design.
 
-## Implementation Sequence
+## Original Implementation Sequence
 
-Each stage is a separate reviewable change with its tests and evidence. Do not
-enable a mapper in the factory before its audio and JSON checks pass.
+This sequence records the original staging plan. Check [current progress](#current-progress)
+before starting a stage. Keep existing mapper support enabled and verify audio
+and JSON compatibility before enabling a new mapper.
 
 1.  **Characterization and provenance.** Reconcile the independent working
     tree changes, pin upstream, inventory changed native files, and capture
@@ -438,7 +448,7 @@ enable a mapper in the factory before its audio and JSON checks pass.
     and MIT notice alongside existing [project/dependency notices][license].
 2.  **Parser, ownership, and legacy migration.** Introduce validated metadata,
     wide mapper IDs, bank helpers, mapper-owned RAM, explicit rebinding, and
-    legacy state conversion. Keep only IDs 0 through 3 enabled initially.
+    legacy state conversion. Protect existing mapper support during migration.
 3.  **Audio-aware bus and IRQ hooks.** Implement the routing table, safe DMA
     handling, PPU hooks, four-screen storage, mirroring synchronization, and
     combined IRQ contract. Demonstrate base APU/DMC preservation before adding
@@ -479,9 +489,9 @@ non-audio behavior, not an audio oracle or proof of hardware accuracy.
 | Base sound | CPU programs exercise both pulses, triangle, noise, and DMC on every target mapper; scripted register traces and PCM are compared with the characterized base engine. Intentional IRQ/status changes have explicit new expectations. |
 | Timing | Test 44.1, 48, 96, and 192 kHz host rates at clock minimum, unity, maximum, and modulated CV; check frame pulses, bounded stepping, finite output, and sample-rate changes during playback. No unexplained audio/timing change on IDs 0 through 3. |
 | Interrupts | Independent APU/mapper pending state, masking, acknowledgements, NMI priority, DMA overlap, DMC bank switches, and restore near an IRQ boundary pass. |
-| State | Legacy live/backup JSON for IDs 0 through 3 loads; every target mapper round-trips modified RAM/banks/latches/IRQs; malformed state leaves the live instance intact; source destruction after clone exposes no dangling references. |
+| State | Legacy live/backup JSON for IDs 0 through 4, 7 and 9 loads; every target mapper round-trips modified RAM/banks/latches/IRQs; malformed state leaves the live instance intact; source destruction after clone exposes no dangling references. |
 | Host controls | Save/reset/load coincidence, hang/resume, module reset, both controllers, CV divider/gate thresholds, and connected-output exclusion remain compatible. |
-| CV Genie | Right adjacency, eight address/value pairs, address-zero sentinel, buffer flips, detached/disconnected inputs, bounded internal RAM writes, and saved selections remain correct. |
+| CV Genie | Test Input Genie on the left and Output Genie on the right, alone and together. Check eight address/value pairs, the address-zero sentinel, buffer flips, cartridge identity, disconnection, bounded RAM access and saved selections. |
 | Lifecycle | Repeated load/replace/remove/save/restore and sample-rate changes pass AddressSanitizer/UndefinedBehaviorSanitizer checks without failures attributable to the port. |
 
 Require both exact deterministic assertions and listening checks. For unchanged

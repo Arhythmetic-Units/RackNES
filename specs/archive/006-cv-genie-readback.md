@@ -11,7 +11,16 @@ Created: September 30, 2026
 
 Abandoned: September 30, 2026
 
-## Disposition
+## Later Implementation
+
+RackNES 2.4.0 includes [Output Genie](../../README.md#cv-genie), introduced
+in `18a10f5`. It reads eight mapped game values as voltages, gates or change
+triggers. The original proposal also called for arbitrary RAM addresses and
+a general APU register menu. Its status and the design below describe the
+September decision. See [the map catalog](../../docs/game-maps.md) for
+current coverage.
+
+## September 30, 2026 Disposition
 
 RAM and 2A03 register CV readback are not planned. The maintainer chose to
 abandon this proposal and close #51 as not planned. Delivering it would require
@@ -47,7 +56,7 @@ For example, byte values 0, 128, and 255 produce 0 V, approximately 5.02 V,
 and 10 V. Observing a register never acknowledges an IRQ, advances a controller
 stream, changes audio, or triggers another emulated bus side effect.
 
-## Current Code And Dependencies
+## Original Code And Dependencies
 
 [CVGenie.cpp](../../src/CVGenie.cpp) contains unfinished Output Genie code, but
 [plugin.cpp](../../src/plugin.cpp) does not register it. Processing currently

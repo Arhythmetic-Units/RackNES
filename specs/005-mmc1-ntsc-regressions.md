@@ -9,6 +9,13 @@ Status: IN PROGRESS
 
 Created: September 30, 2026
 
+## Remaining Work
+
+The [game replays](#september-30-2026-integration-and-game-verification) passed
+for the recorded fixtures. Listen in Rack at 44.1 and 48 kHz, check individual
+channels and MIX at normal and extreme clock settings, and record the outcome
+for each issue against the [acceptance criteria](#acceptance-criteria).
+
 ## Goal And Behavior
 
 Metroid should reach its title screen and gameplay with correct assets and
@@ -91,14 +98,13 @@ git diff --check
 ```
 
 Run `make -C manual` and inspect the PDFs if behavior documentation changes.
-Add exact capture/replay commands here when fixtures are implemented; no
-unimplemented runner is presumed to exist. Follow the production capture guide
-if a visible widget or runtime SVG changes, which is not currently planned.
+Use the [capture and replay commands](../tests/README.md#mmc1-host-and-game-replays)
+with the recorded fixtures. Follow the production capture guide if a visible
+widget or runtime SVG changes.
 
 Record dates, commits, fixture hashes, reference-emulator versions, screenshots
 or artifact locations, listening observations, executed commands, and skipped
-checks here. The existing synthetic checks and this planning pass are not a
-manual Rack validation. Archive only after both issue dispositions have evidence.
+checks here. Archive only after both issue dispositions have evidence.
 
 ### September 30, 2026: Metroid Work RAM Fix
 
