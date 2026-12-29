@@ -19,16 +19,69 @@
 #include <string>
 #include "rack.hpp"
 
-/// @brief A widget base class following Rack's global light/dark preference.
-/// @details Rack's themed panel switches SVGs on the UI thread, including
-/// browser previews. No plugin-specific preference or patch state is needed.
-struct ThemedWidget : rack::ModuleWidget {
-    /// Create a panel that follows View > Use dark panels if available.
-    explicit ThemedWidget(const std::string& basename) {
-        setPanel(rack::createPanel(
-            rack::asset::plugin(plugin_instance, basename + "-Light.svg"),
-            rack::asset::plugin(plugin_instance, basename + "-Dark.svg")
-        ));
+/// Shared static faceplate drawing. Live controls stay outside the cache.
+struct PanelArtwork : rack::widget::TransparentWidget {
+    bool dark = rack::settings::preferDarkPanels;
+
+    struct Palette {
+        explicit Palette(bool dark) : dark(dark) {}
+        const bool dark;
+        const NVGcolor black = nvgRGB(12, 12, 13);
+        const NVGcolor white = nvgRGB(246, 245, 241);
+        const NVGcolor red = nvgRGB(231, 32, 32);
+        const NVGcolor ink = dark ? white : black;
+        const NVGcolor edge = dark ? nvgRGB(68, 67, 67) : nvgRGB(159, 157, 154);
+        const NVGcolor surface = dark ? nvgRGB(29, 28, 29) : nvgRGB(232, 231, 227);
+        const NVGcolor base = dark ? nvgRGB(18, 18, 19) : nvgRGB(203, 202, 199);
+    };
+
+    static void label(NVGcontext* vg, float x, float y, const char* text,
+                      float size, NVGcolor color) {
+        nvgFontSize(vg, size);
+        nvgFillColor(vg, color);
+        nvgText(vg, x, y, text, nullptr);
+    }
+
+    virtual void drawPanel(NVGcontext* vg, const Palette& colors) = 0;
+
+    static void field(NVGcontext* vg, float x, float y, float w, float h,
+                      float radius, NVGcolor fill, NVGcolor edge) {
+        nvgBeginPath(vg);
+        nvgRoundedRect(vg, x, y, w, h, radius);
+        nvgFillColor(vg, fill);
+        nvgFill(vg);
+        nvgStrokeWidth(vg, 1);
+        nvgStrokeColor(vg, edge);
+        nvgStroke(vg);
+    }
+
+    void draw(const DrawArgs& args) override {
+        auto* vg = args.vg;
+        const Palette colors(dark);
+        field(vg, .5f, .5f, box.size.x - 1, box.size.y - 1, 1, colors.base, colors.edge);
+        auto font = APP->window->loadFont(rack::asset::system("res/fonts/Nunito-Bold.ttf"));
+        if (!font) return;
+        nvgFontFaceId(vg, font->handle);
+        nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+        drawPanel(vg, colors);
+    }
+};
+
+/// Invalidate only the static artwork when Rack switches themes.
+struct CachedPanel : rack::widget::FramebufferWidget {
+    PanelArtwork* artwork;
+
+    explicit CachedPanel(PanelArtwork* art) : artwork(art) {
+        box.size = artwork->box.size;
+        addChild(artwork);
+    }
+
+    void step() override {
+        if (artwork->dark != rack::settings::preferDarkPanels) {
+            artwork->dark = rack::settings::preferDarkPanels;
+            setDirty();
+        }
+        FramebufferWidget::step();
     }
 };
 

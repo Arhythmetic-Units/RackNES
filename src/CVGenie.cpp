@@ -23,7 +23,7 @@
 
 #include "plugin.hpp"
 #include "GameMaps.hpp"
-#include "theme.hpp"
+#include "widget/genie_panel.hpp"
 
 // ---------------------------------------------------------------------------
 // MARK: Module
@@ -473,25 +473,6 @@ struct ElementChoice : LedDisplayChoice {
     }
 };
 
-/// An LED display containing an indicator for the currently selected memory location
-/// The display's child widget (the indicator) also spawns a selection menu upon being clicked
-template <class TModule, int SELECTOR_ID>
-struct GenieMemorySelectorWidget : LedDisplay {
-    /// the child indicator widget for this display
-    ElementChoice<TModule, SELECTOR_ID>* elementChoice;
-
-    /// create the indicator, set its position & size, and set its associated module
-    void setModule(TModule* module) {
-        if (!module) return;
-
-        Vec pos = Vec(-4, -2);
-        elementChoice = createWidget<ElementChoice<TModule, SELECTOR_ID>>(pos);
-        elementChoice->box.size = this->box.size;
-        elementChoice->setModule(module);
-        addChild(elementChoice);
-    }
-};
-
 /// A menu item for selecting a game
 template <class TModule>
 struct GameItem : ui::MenuItem {
@@ -554,110 +535,46 @@ struct GameChoice : LedDisplayChoice {
 	}
 };
 
-/// An LED display containing an indicator for the currently selected game
-/// The display's child widget (the indicator) also spawns a selection menu upon being clicked
+/// The artwork and interactive widgets use the same mirrored geometry.
 template <class TModule>
-struct GenieGameSelectorWidget : LedDisplay {
-    /// the child indicator widget for this display
-    GameChoice<TModule>* gameChoice;
+struct GenieWidget : ModuleWidget {
+    const GenieLayout layout{TModule::NUM_OUTPUTS != 0};
 
-    /// create the indicator, set its position & size, and set its associated module
-    void setModule(TModule* module) {
+    /// The full inset is clickable. Rack clips long labels to the choice bounds.
+    template <class Choice>
+    void addChoice(TModule* module, Rect bounds) {
         if (!module) return;
-
-        Vec pos = Vec(-4, -2);
-        gameChoice = createWidget<GameChoice<TModule>>(pos);
-        gameChoice->box.size = this->box.size;
-        gameChoice->setModule(module);
-        addChild(gameChoice);
+        auto* choice = new Choice;
+        choice->box = bounds;
+        choice->textOffset = Vec(6, 15);
+        choice->setModule(module);
+        addChild(choice);
     }
-};
 
-/// The panel path shared by both Genie widgets.
-const char GENIE_BASENAME[] = "res/CVGenie";
-
-/// Contrast backing distinguishes outputs in live panels and browser previews.
-struct GenieOutputPort : PJ301MPort {
-    void draw(const DrawArgs& args) override {
-        nvgBeginPath(args.vg);
-        nvgRoundedRect(args.vg, -3.f, -3.f, box.size.x + 6.f, box.size.y + 6.f, 4.f);
-        nvgFillColor(args.vg, settings::preferDarkPanels ? nvgRGB(220, 220, 220) : nvgRGB(30, 30, 30));
-        nvgFill(args.vg);
-        PJ301MPort::draw(args);
-    }
-};
-
-/// Pixel lettering between the map display and the first assignment.
-struct GenieLabel : widget::TransparentWidget {
-    bool input = false;
-
-    void draw(const DrawArgs& args) override {
-        auto vg = args.vg;
-        const NVGcolor ink = settings::preferDarkPanels ? nvgRGB(236, 236, 236) : nvgRGB(24, 24, 24);
-        // Seven rows of five pixels for I, N, P, U, T and O.
-        static const uint8_t glyphs[][7] = {
-            {31, 4, 4, 4, 4, 4, 31}, {17, 25, 25, 21, 19, 19, 17},
-            {30, 17, 17, 30, 16, 16, 16}, {17, 17, 17, 17, 17, 17, 14},
-            {31, 4, 4, 4, 4, 4, 4}, {14, 17, 17, 17, 17, 17, 14}
-        };
-        static const int in[] = {0, 1, 2, 3, 4};
-        static const int out[] = {5, 3, 4, 2, 3, 4};
-        const int count = input ? 5 : 6;
-        const float start = input ? 74.f : 70.f;
-        nvgBeginPath(vg);
-        nvgRect(vg, 11, 3, start - 16, 1);
-        nvgRect(vg, 185 - start, 3, start - 16, 1);
-        for (int i = 0; i < count; i++) {
-            const auto* glyph = glyphs[input ? in[i] : out[i]];
-            for (int y = 0; y < 7; y++)
-                for (int x = 0; x < 5; x++)
-                    if (glyph[y] & (16 >> x)) nvgRect(vg, start + 7 * i + x, y, 1, 1);
-        }
-        nvgFillColor(vg, ink);
-        nvgFill(vg);
-    }
-};
-
-/// Mirror the rows so both banks of cables sit outside the displays.
-template <class TModule>
-struct GenieWidget : ThemedWidget {
     template <int ROW>
-    void addRow(TModule* module, float y) {
-        auto* selector = createWidget<GenieMemorySelectorWidget<TModule, ROW>>(Vec(TModule::NUM_OUTPUTS ? 13.f : 66.5895f, y));
-        selector->box.size = mm2px(Vec(34.f, 7.809f));
-        selector->setModule(module);
-        addChild(selector);
-        const Vec pos(TModule::NUM_OUTPUTS ? 142.f : 14.007f, ROW == 0 ? 57.397 : y);
-        if (TModule::NUM_OUTPUTS)
-            addOutput(createOutput<GenieOutputPort>(pos, module, TModule::OUTPUT_MEMVAL + ROW));
+    void addRow(TModule* module) {
+        addChoice<ElementChoice<TModule, ROW>>(module, layout.selector(ROW));
+        if (layout.output)
+            addOutput(createOutputCentered<PJ301MPort>(
+                layout.jack(ROW), module, TModule::OUTPUT_MEMVAL + ROW));
         else
-            addInput(createInput<PJ301MPort>(pos, module, TModule::INPUT_MEMVAL + ROW));
+            addInput(createInputCentered<PJ301MPort>(
+                layout.jack(ROW), module, TModule::INPUT_MEMVAL + ROW));
     }
 
-    explicit GenieWidget(TModule* module) : ThemedWidget(GENIE_BASENAME) {
+    explicit GenieWidget(TModule* module) {
         setModule(module);
-        addChild(createWidget<ScrewSilver>(Vec(15, 0)));
-        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 0)));
-        addChild(createWidget<ScrewSilver>(Vec(15, 365)));
-        addChild(createWidget<ScrewSilver>(Vec(box.size.x - 30, 365)));
-        auto* game = createWidget<GenieGameSelectorWidget<TModule>>(Vec(9.507, 22));
-        game->box.size = mm2px(Vec(55.f, 7.809f));
-        game->setModule(module);
-        addChild(game);
-        auto* label = createWidget<GenieLabel>(Vec(0, 48));
-        label->box.size = Vec(180, 7);
-        label->input = TModule::NUM_INPUTS != 0;
-        addChild(label);
-        const float edge = TModule::NUM_INPUTS ? 171.5f : 0.5f;
-        addChild(createLight<GenieLink>(Vec(edge, 46.5f), module, TModule::LINK));
-        addRow<0>(module, 58.397);
-        addRow<1>(module, 96.842);
-        addRow<2>(module, 135.283);
-        addRow<3>(module, 173.728);
-        addRow<4>(module, 212.173);
-        addRow<5>(module, 250.614);
-        addRow<6>(module, 289.059);
-        addRow<7>(module, 327.504);
+        setPanel(new CachedPanel(new GenieArtwork(layout)));
+        addChoice<GameChoice<TModule>>(module, layout.game());
+        addChild(createLight<GenieLink>(layout.link(), module, TModule::LINK));
+        addRow<0>(module);
+        addRow<1>(module);
+        addRow<2>(module);
+        addRow<3>(module);
+        addRow<4>(module);
+        addRow<5>(module);
+        addRow<6>(module);
+        addRow<7>(module);
     }
 };
 

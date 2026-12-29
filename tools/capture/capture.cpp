@@ -306,22 +306,22 @@ static void check_legacy_panel(const std::string& directory) {
 
 /// Verify the production artwork for Rack's global preference.
 static void check_panel_theme(ModuleWidget* widget, const std::string& name) {
+    auto* panel = dynamic_cast<CachedPanel*>(widget->getPanel());
+    if (!panel || panel->artwork->dark != settings::preferDarkPanels)
+        throw std::runtime_error(name + " panel theme mismatch");
     if (name == "RackNES") {
-        auto* panel = dynamic_cast<RackNESPanel*>(widget->getPanel());
-        if (!panel || panel->artwork->dark != settings::preferDarkPanels)
-            throw std::runtime_error("RackNES panel theme mismatch");
         auto* nes = dynamic_cast<RackNESWidget*>(widget);
         if (!nes || nes->display->box.size != Vec(384, 360) ||
             nes->display->box.getCenter() != Vec(360, 190))
             throw std::runtime_error("Incorrect RackNES screen bounds");
         return;
     }
-    auto panel = dynamic_cast<app::ThemedSvgPanel*>(widget->getPanel());
-    const std::string theme = settings::preferDarkPanels ? "Dark" : "Light";
-    auto expected = window::Svg::load(asset::plugin(plugin_instance,
-        "res/" + name + "-" + theme + ".svg"));
-    if (!panel || !expected || panel->svg != expected)
-        throw std::runtime_error("Panel did not follow Rack's " + theme + " preference");
+    const bool output = widget->model == modelOutputGenie;
+    for (int row = 0; row < 8; ++row) {
+        auto* port = output ? widget->getOutput(row) : widget->getInput(row);
+        if (!port || port->box.getCenter() != Vec(output ? 157 : 23, 73 + 36.5f * row))
+            throw std::runtime_error("Incorrect Genie row or port order");
+    }
 }
 
 /// Send a real Rack click and key through the production panel. The hidden

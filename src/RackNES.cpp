@@ -1094,7 +1094,7 @@ struct RackNESWidget : ModuleWidget {
         setModule(module);
         const RackNESLayout layout(module && module->compact_panel);
         if (module) module->panel_mounted = true;
-        setPanel(new RackNESPanel(layout));
+        setPanel(new CachedPanel(new RackNESArtwork(layout)));
         addChild(createLight<GenieLink>(Vec(0.5f, 46.5f), module, RackNES::INPUT_LINK));
         addChild(createLight<GenieLink>(Vec(layout.width - 8.5f, 46.5f), module, RackNES::OUTPUT_LINK));
         display = new PlayDisplay(

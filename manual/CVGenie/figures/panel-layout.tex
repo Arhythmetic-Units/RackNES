@@ -1,18 +1,20 @@
-% Spatial guide to GenieWidget in src/CVGenie.cpp.
+% Spatial guide to GenieLayout in src/widget/genie_panel.hpp.
 \begin{tikzpicture}[x=1pt,y=-1pt]
   \draw[panel,rounded corners=3pt] (0,0) rectangle (180,380);
-  \draw[panel] (9.5,22) rectangle (172,45);
-  \node[label] at (90,33) {GAME SELECTION};
-  \PanelBadge{-13}{33}{1}
-  \node[label] at (90,51) {INPUT};
+  \node[label] at (59,15) {CV GENIE};
+  \node[label] at (139,15) {INPUT};
+  \draw[panel,rounded corners=3pt] (9,28) rectangle (171,51);
+  \node[label] at (90,40) {GAME SELECTION};
+  \PanelBadge{-13}{40}{1}
   \fill[manualInk] (173,48)--(178,51)--(173,55)--cycle;
   \foreach \i in {0,...,7} {
-    \pgfmathsetmacro{\y}{69+38.5*\i}
-    \PanelJack{26}{\y}
-    \draw[detail] (66,\y-12) rectangle (168,\y+12);
-    \node[label] at (117,\y) {ROW \the\numexpr\i+1\relax};
+    \pgfmathsetmacro{\y}{73+36.5*\i}
+    \draw[detail,rounded corners=4pt] (5,\y-16.5) rectangle (175,\y+16.5);
+    \PanelJack{23}{\y}
+    \node[label] at (53,\y) {0\the\numexpr\i+1\relax};
+    \draw[detail,rounded corners=3pt] (66,\y-11) rectangle (170,\y+11);
+    \node[label] at (118,\y) {ASSIGNMENT};
   }
-  \draw[draw=manualAccent] (-4,55)--(-10,55)--(-10,351)--(-4,351);
+  \draw[draw=manualAccent] (-4,56)--(-10,56)--(-10,345)--(-4,345);
   \PanelBadge{-13}{201}{2}
-  \node[label] at (90,368) {CV GENIE};
 \end{tikzpicture}
