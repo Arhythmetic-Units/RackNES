@@ -260,14 +260,68 @@ static void capture_genie_help(ModuleWidget* widget, const std::string& director
     delete overlay;
 }
 
-/// Verify the production panel selected the SVG for Rack's global preference.
+/// Exercise both footprints and every saved port/parameter ID.
+static void check_controls(ModuleWidget* widget) {
+    for (int id = 0; id < RackNES::NUM_PARAMS; ++id)
+        if (!widget->getParam(id)) throw std::runtime_error("Missing RackNES parameter");
+    for (int id = 0; id < RackNES::NUM_INPUTS; ++id)
+        if (!widget->getInput(id)) throw std::runtime_error("Missing RackNES input");
+    for (int id = 0; id < RackNES::NUM_OUTPUTS; ++id)
+        if (!widget->getOutput(id)) throw std::runtime_error("Missing RackNES output");
+}
+
+/// Use the checked-in Rack 1 patch without opening its external cartridge.
+static void check_legacy_panel(const std::string& directory) {
+    const auto path = asset::plugin(plugin_instance, "patches/debugCVGenie.vcv");
+    std::unique_ptr<json_t, decltype(&json_decref)> patch(
+        json_load_file(path.c_str(), 0, nullptr), json_decref);
+    json_t* modules = json_object_get(patch.get(), "modules");
+    size_t index;
+    json_t* entry;
+    json_array_foreach(modules, index, entry) {
+        auto* slug = json_string_value(json_object_get(entry, "model"));
+        if (!slug || std::string(slug) != "RackNES") continue;
+        auto* data = json_object_get(entry, "data");
+        json_object_del(data, "emulator");
+        auto* module = modelRackNES->createModule();
+        module->id = 1;
+        APP->engine->addModule(module);
+        module->dataFromJson(data);
+        std::unique_ptr<ModuleWidget> widget(modelRackNES->createModuleWidget(module));
+        auto* panel = static_cast<RackNESWidget*>(widget.get());
+        check_controls(panel);
+        if (panel->box.size != Vec(570, 380) || panel->display->box.size != Vec(256, 240))
+            throw std::runtime_error("Legacy RackNES geometry changed");
+        json_object_set_new(data, "widePanel", json_true());
+        module->dataFromJson(data);
+        auto* saved = module->dataToJson();
+        const bool compact = json_is_false(json_object_get(saved, "widePanel"));
+        json_decref(saved);
+        if (!compact) throw std::runtime_error("Preset changed mounted RackNES width");
+        capture(panel, directory + "/RackNES-Compact.ppm");
+        return;
+    }
+    throw std::runtime_error("Missing legacy RackNES fixture");
+}
+
+/// Verify the production artwork for Rack's global preference.
 static void check_panel_theme(ModuleWidget* widget, const std::string& name) {
-    auto panel = dynamic_cast<app::ThemedSvgPanel*>(widget->getPanel());
-    const std::string theme = settings::preferDarkPanels ? "Dark" : "Light";
-    auto expected = window::Svg::load(asset::plugin(plugin_instance,
-        "res/" + name + "-" + theme + ".svg"));
-    if (!panel || !expected || panel->svg != expected)
-        throw std::runtime_error("Panel did not follow Rack's " + theme + " preference");
+    auto* panel = dynamic_cast<CachedPanel*>(widget->getPanel());
+    if (!panel || panel->artwork->dark != settings::preferDarkPanels)
+        throw std::runtime_error(name + " panel theme mismatch");
+    if (name == "RackNES") {
+        auto* nes = dynamic_cast<RackNESWidget*>(widget);
+        if (!nes || nes->display->box.size != Vec(384, 360) ||
+            nes->display->box.getCenter() != Vec(360, 190))
+            throw std::runtime_error("Incorrect RackNES screen bounds");
+        return;
+    }
+    const bool output = widget->model == modelOutputGenie;
+    for (int row = 0; row < 8; ++row) {
+        auto* port = output ? widget->getOutput(row) : widget->getInput(row);
+        if (!port || port->box.getCenter() != Vec(output ? 157 : 23, 73 + 36.5f * row))
+            throw std::runtime_error("Incorrect Genie row or port order");
+    }
 }
 
 /// Send a real Rack click and key through the production panel. The hidden
@@ -321,6 +375,7 @@ int main(int argc, char** argv) {
     try {
         capture_host::open_window(context);
         check_display_lifecycle();
+        check_legacy_panel(argv[3]);
         for (auto model : {modelRackNES, modelInputGenie, modelOutputGenie}) {
             auto module = model->createModule();
             module->id = 1;
@@ -332,7 +387,7 @@ int main(int argc, char** argv) {
             const std::string name = is_nes ? "RackNES" : "CVGenie";
             const std::string file = model == modelOutputGenie ? "OutputGenie" : name;
             check_panel_theme(widget.get(), name);
-            if (widget->box.size != Vec(is_nes ? 570.f : 180.f, 380.f))
+            if (widget->box.size != Vec(is_nes ? 720.f : 180.f, 380.f))
                 throw std::runtime_error("Module geometry changed; update crop and wireframe");
             if (is_nes) prepare_rom(static_cast<RackNES*>(module),
                 std::string(argv[3]) + "/arhythmetic-units.nes");
@@ -342,6 +397,7 @@ int main(int argc, char** argv) {
                 check_panel_theme(widget.get(), name);
             }
             if (is_nes) {
+                check_controls(widget.get());
                 check_keyboard_focus(static_cast<RackNESWidget*>(widget.get()));
                 check_links(static_cast<RackNES*>(module), widget.get(), argv[3]);
             } else if (model == modelInputGenie) capture_genie_help(widget.get(), argv[3]);

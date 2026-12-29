@@ -34,7 +34,7 @@ Inspect all three PNGs before committing.
 `make -C tools/capture capture` renders without overwriting tracked PNGs.
 
 Captures use an 800 by 420 logical-pixel canvas, with a module at (10, 20).
-RackNES is 570 by 380 and Genie is 180 by 380. Native framebuffer density is
+RackNES is 720 by 380 and Genie is 180 by 380. Native framebuffer density is
 preserved (2x on the reviewed desktop). The exporter rejects unexpected
 geometry rather than resizing. Review the crop and TikZ diagram whenever
 module dimensions change. No UI content is painted into the captured image.
@@ -50,8 +50,14 @@ The harness clicks the RackNES display through Rack's event system, presses
 O for Player 1 A, and checks that the hidden window releases the key on the
 next widget step. It checks light and dark defaults at construction, toggles
 Rack's global preference light/dark/light on existing modules and null-module
-browser previews, and verifies their selected production SVGs. It also
-checks display image reuse, retry after allocation failure, cleanup on context
+browser previews, and checks the shared artwork against the current theme.
+It verifies the mirrored positions of all eight ports on each Genie, the
+384 by 360 display and all RackNES control IDs. It also loads the layout
+from the legacy debug patch with its cartridge state removed, checks its
+570 by 380 footprint and 256 by 240 screen, and verifies that loading a
+preset cannot resize a mounted module.
+
+The harness checks display image reuse, retry after allocation failure, cleanup on context
 events, recreation, and deletion. Context events are simulated against the
 live renderer; this is not a full OS graphics-context replacement test.
 Additional Genie captures show a long assignment's hover help and its menu.

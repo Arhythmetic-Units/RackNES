@@ -56,8 +56,9 @@ rejects an output directory containing a copied `manual.tex`.
 ## Maintain Panel Figures
 
 Edit the TikZ wireframes when control positions, labels, or groups change.
-Keep coordinates aligned with the constructors in `src/RackNES.cpp` and
-`src/CVGenie.cpp`, and keep the numbered explanations aligned with the figures.
+Match the coordinates in `src/widget/racknes_panel.hpp` and
+`src/widget/genie_panel.hpp`.
+Keep the numbered explanations aligned with the figures.
 The diagrams intentionally omit live values and video content. Rebuild the
 manuals directly; there are no intermediate SVG/PDF diagram exports.
 
@@ -87,8 +88,8 @@ stay in the tool's ignored `.build/` directory.
 The `ArhythmeticUnits.pdf` wordmarks are copied from Fourier's manual assets.
 The panel logo outlines in `../res/ArhythmeticUnits.svg` come from Fourier's
 `src/rack_extensions/panel_artwork.hpp` at revision
-`12ac3236e332b7d0a01b2d750fa07a0849132341`. Keep the four runtime panel SVGs
-aligned with that source; captures inherit their artwork directly. Retain the
+`12ac3236e332b7d0a01b2d750fa07a0849132341`. The panel captures use the production
+NanoVG artwork and module wordmarks in `res/`. Retain the
 CV Genie developer credit for Lejandra Matos-Rodríguez (System Delexandra)
 alongside the brand. Preserve the visual-asset
 license terms in [LICENSING.md](../LICENSING.md).

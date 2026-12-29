@@ -25,76 +25,60 @@
     \draw[draw=manualInk!12,line width=.5pt,rounded corners=1pt]
       (#1-7,#2-7) rectangle (#1+7,#2+7);}
 
-  % Soft group fields separate the controllers, timing, state, and audio.
+  % Match the wide RackNESLayout in src/widget/racknes_panel.hpp.
   \draw[panel,draw=manualInk!35,fill=white,rounded corners=5pt]
-    (0,0) rectangle (570,380);
-  \foreach \x in {2,563}
+    (0,0) rectangle (720,380);
+  \foreach \x in {2,713}
     \fill[manualInk] (\x,48)--(\x+5,51)--(\x,55)--cycle;
-  \path[group] (12,12) rectangle (92,368);
-  \path[group] (478,12) rectangle (558,368);
-  \path[group] (98,28) rectangle (151,258);
-  \path[group] (418,28) rectangle (472,258);
-  \path[group] (157,263) rectangle (369,374);
-  \path[group,fill=manualAccent!7] (375,263) rectangle (413,374);
-
-  % Group captions sit outside the panel instead of competing with controls.
-  \PanelBadge{20}{-13}{1}
-  \node[heading,anchor=west] at (32,-13) {PLAYER 1};
+  \foreach \x in {47,125,595,673}
+    \path[group] (\x-37,8) rectangle (\x+37,372);
+  \PanelBadge{16}{-13}{1}
+  \node[heading] at (50,-13) {PLAYER 1};
   \node[heading] at (125,-13) {TIMING};
-  \node[heading] at (285,-13) {RACKNES};
-  \node[heading] at (445,-13) {STATE};
-  \PanelBadge{486}{-13}{2}
-  \node[heading,anchor=west] at (498,-13) {PLAYER 2};
+  \node[heading] at (360,-13) {RACKNES};
+  \node[heading] at (595,-13) {STATE};
+  \PanelBadge{646}{-13}{2}
+  \node[heading] at (680,-13) {PLAYER 2};
 
-  % A quiet, dark screen anchors the drawing without implying live content.
-  \fill[manualInk,rounded corners=3pt] (157,18) rectangle (413,258);
-  \draw[white!18!manualInk,line width=.6pt,rounded corners=1pt]
-    (164,25) rectangle (406,251);
-  \draw[manualAccent,line width=2pt] (269,109)--(301,109);
+  \fill[manualInk,rounded corners=3pt] (166,8) rectangle (554,372);
+  \draw[manualAccent,line width=2pt] (344,166)--(376,166);
   \node[font=\sffamily\bfseries\fontsize{20}{22}\selectfont,text=white]
-    at (285,134) {NES VIDEO};
-  \node[font=\sffamily\fontsize{9}{11}\selectfont,text=white!75!manualInk]
-    at (285,156) {Display only};
+    at (360,190) {NES VIDEO};
+  \node[font=\sffamily\fontsize{10}{12}\selectfont,text=white]
+    at (360,214) {Click to play};
 
-  % Controller order: UP, DOWN, LEFT, RIGHT, SELECT, START, B, A.
-  \foreach \y/\name in {34/UP,80/DOWN,126/LEFT,172/RIGHT,
-    218/SELECT,264/START,301/B,347/A} {
-    \PanelButton{37}{\y}\PanelJack{74}{\y}
-    \PanelJack{494}{\y}\PanelButton{528}{\y}
-    \node[label,font=\sffamily\bfseries\fontsize{7}{8}\selectfont]
-      at (55,\y-17) {\name};
-    \node[label,font=\sffamily\bfseries\fontsize{7}{8}\selectfont]
-      at (511,\y-17) {\name};
+  \foreach \y/\name in {32.5/UP,77.5/DOWN,122.5/LEFT,167.5/RIGHT,
+    212.5/SELECT,257.5/START,302.5/B,347.5/A} {
+    \PanelButton{31}{\y}\PanelJack{63}{\y+5}
+    \PanelJack{657}{\y+5}\PanelButton{689}{\y}
+    \foreach \x in {63,657}
+      \node[heading] at (\x,\y-14) {\name};
   }
-  \foreach \x in {37,528} {
-    \foreach \y in {301,347} {
+  \foreach \x in {31,689}
+    \foreach \y in {302.5,347.5}
       \fill[manualAccent!85,rounded corners=1pt]
         (\x-7,\y-7) rectangle (\x+7,\y+7);
-    }
+
+  \PanelJack{125}{58}\PanelBadge{100}{58}{3}
+  \PanelKnob{125}{109}\PanelBadge{100}{109}{4}
+  \PanelKnob{125}{155}\PanelBadge{100}{155}{5}
+  \PanelJack{125}{198}\PanelBadge{100}{198}{6}
+  \node[heading] at (125,40) {CLK};
+  \node[heading] at (125,82) {RATE};
+  \node[heading] at (125,132) {AMOUNT};
+  \node[heading] at (125,181) {MOD};
+
+  \foreach \y/\name/\num in {35.5/SAVE/7,86.5/LOAD/8,137.5/HANG/9,188.5/RESET/10} {
+    \PanelBadge{570}{\y-15}{\num}
+    \node[heading] at (599,\y-15) {\name};
+    \PanelJack{585}{\y+3}\PanelButton{613}{\y-2}
   }
 
-  \PanelJack{128}{61}\PanelBadge{102}{61}{3}
-  \PanelKnob{128}{113}\PanelBadge{102}{113}{4}
-  \PanelKnob{128}{168}\PanelBadge{102}{168}{5}
-  \PanelJack{128}{225}\PanelBadge{102}{225}{6}
-  \node[label] at (128,41) {CLK};
-  \node[label] at (128,91) {SPEED};
-  \node[label] at (125,195) {AMOUNT};
-  \node[label] at (128,247) {MOD};
-
-  % Keep each state number beside its label, clear of the following row.
-  \foreach \y/\name/\num in {60/SAVE/7,115/LOAD/8,170/HANG/9,225/RESET/10} {
-    \PanelBadge{427}{\y-20}{\num}
-    \node[label,anchor=west,inner sep=0pt] at (439,\y-20) {\name};
-    \PanelJack{433}{\y}\PanelButton{463}{\y}
+  \foreach \x/\y/\name/\num in {125/240/SQ1/11,125/292/SQ2/11,
+    125/344/TRI/11,595/240/NOI/11,595/292/DMC/11,595/344/MIX/12} {
+    \draw[detail] (\x-31,\y-26)--(\x+31,\y-26);
+    \PanelBadge{\x-24}{\y-16}{\num}
+    \node[heading] at (\x,\y-16) {\name};
+    \PanelJack{\x-16}{\y+3}\PanelKnob{\x+15}{\y}
   }
-
-  \foreach \x/\name in {174/SQ1,218/SQ2,262/TRI,306/NOI,350/DMC,394/MIX} {
-    \node[heading] at (\x,273) {\name};
-    \PanelJack{\x}{291}\PanelKnob{\x}{338}
-  }
-  \draw[detail] (166,357)--(360,357);
-  \PanelBadge{239}{366}{11}
-  \node[heading,anchor=west,inner sep=0pt] at (251,366) {VOICES};
-  \PanelBadge{394}{366}{12}
 \end{tikzpicture}

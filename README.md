@@ -31,6 +31,11 @@ through its own effects chain.
        src="manual/RackNES/img/Panel.png" height="380px">
 </p>
 
+New RackNES modules use **48 HP**. The 384 by 360 display preserves the
+NES frame proportions. Select **View > Use dark panels if available** for
+the charcoal finish. Older patches keep their 38 HP footprint and 256 by
+240 display so both Genies stay connected.
+
 ### Features
 
 -   **Control game time.** Change emulation speed with the clock knob and
