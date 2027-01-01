@@ -20,16 +20,16 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | Enter a road or jump | A | O |
 | Run, fire or air dash | B | P |
 
-### The Midnight Crew
+### Select Raccoon
 
-| Runner | On stage | On the street |
+| Runner | Specialty | How they play |
 | --- | --- | --- |
-| Crumbs | The DJ scratches cookies between snacks. | Balanced jumps and braking. Look for the headphones and head nod. |
-| Pop Top | The drummer turns empty cans into a kit. | Jumps highest and takes longer to stop. Bounces under a backwards cap. |
-| Lint | The laundromat synth player collects lost socks. | Hold A while falling to float. Look for a daisy, big sleeves and a raised tail. |
-| Zip Tie | The producer patches discarded cables together. | Fastest sprint and lowest jump. Leans into the run behind racing shades. |
+| Crumbs | Balanced | Steady handling and a predictable stop. |
+| Pop Top | High jump | Reaches the highest ledges. Leave extra room to brake. |
+| Lint | Float | Hold A while falling to drift across a gap. |
+| Zip Tie | Fastest run | Sprints fastest and stops quickly. Jumps lowest. |
 
-Press Select in the crew lineup for
+Press Select on the lineup screen for
 **Beat Shield**. The switch lights up when enabled.
 Each bar restores a mushroom shield that can bounce you out of a pit.
 Leave the setting off for the normal challenge.

@@ -23,6 +23,12 @@ Dawn arrives when the last truck lands. There is no countdown.
 
 ## The Midnight Crew
 
+January 1, 2027 UTC. Cartridge `8DB27BCE` shows movement abilities
+and a float control hint in place of the musical roles and instruments.
+Repeated the build and regression commands below successfully. Checked
+solo and co-op replays through the lineup, including both flags on Lint.
+The co-op replay reached the map at frame 300.
+
 January 1, 2027 UTC. The **SELECT RACCOON** backdrop in `2127A5CB`
 looks across Washday Row. A shooting star travels above the flags.
 Repeated the build and regression commands below successfully. Checked

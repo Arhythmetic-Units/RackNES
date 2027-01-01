@@ -1006,16 +1006,16 @@ fixedFlag:
     ldx target
     dex
     bpl flagLoop
-    ; Keep the bouncing instruments above the two overlapping flags.
+    ; Keep the bouncing icons above the two overlapping flags.
     ldx #3
-instrument:
+traitIcon:
     stx ink
     txa
     clc
     adc beat
     and #2
     clc
-    adc instrumentY,x
+    adc traitY,x
     sta sy
     set sx,184
     txa
@@ -1028,7 +1028,7 @@ instrument:
     ora #1
     jsr sprite
     dex
-    bpl instrument
+    bpl traitIcon
     ; A shooting star crosses the strip between the meters and cards.
     ; The side flags already fill all eight sprite slots on their rows.
     lda pulse
@@ -1053,7 +1053,7 @@ instrument:
     jmp sprite
 starGone:
     rts
-instrumentY: .byte 49,81,113,145
+traitY: .byte 49,81,113,145
 meterX: .byte 12,20,28,220,228,236
 flagInk: .byte 3,2
 flagX: .byte 8,216

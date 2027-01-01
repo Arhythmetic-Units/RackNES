@@ -107,7 +107,7 @@ def panel():
                 im.paste(1,(u,21+j,u+13,22+j),strip)
                 im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+13,19+j),strip)
     for n,(name,skill) in enumerate(zip(('CRUMBS','POP TOP','LINT','ZIP TIE'),
-                                        ('DJ / BALANCE','DRUMS / HI JUMP','SYNTH / FLOAT','BEATS / SPEED'))):
+                                        ('BALANCED','HIGH JUMP','HOLD A TO FLOAT','FASTEST RUN'))):
         y=48+n*32
         ink[y//16]=ink[y//16+1]=[n]*16
         d.rounded_rectangle((40,y,215,y+30),6,1)
@@ -116,9 +116,6 @@ def panel():
         im.paste(face(n),(40,y))
         label(im,80,y+5,name)
         label(im,80,y+16,skill,2)
-        for i,h in enumerate((1,3,2,4,1)):
-            x=148+4*i
-            d.line((x,y+9-h,x,y+9+h),2,2)
     for row in ink[3:11]:
         row[:2]=row[14:]=[3,3]
 
@@ -191,28 +188,22 @@ def indicators():
         for y in range(16-h,16,4):
             ImageDraw.Draw(im).rectangle((1,y,6,y+2),3 if y==16-h else 2)
         append(im)
-    # Each performer has a two-tile instrument beside their name.
+    # Cookie, spring arrows, feather and lightning bolt.
     for n in range(4):
         im=Image.new('L',(16,8))
         d=ImageDraw.Draw(im)
         if n==0:
-            d.ellipse((1,0,14,7),1,3)
-            d.ellipse((5,1,10,6),2)
-            d.point((7,3),1)
-            d.line((11,4,15,0),3)
+            d.ellipse((4,0,11,7),2,3)
+            d.point([(6,2),(9,3),(7,5)],1)
         elif n==1:
-            d.rectangle((3,3,12,7),2,3)
-            d.line((0,0,5,3),3)
-            d.line((15,0,10,3),3)
-            d.line((5,6,10,6),1)
+            for y in (0,4):
+                d.line([(3,y+3),(7,y),(8,y),(12,y+3)],3 if y==0 else 2,2)
         elif n==2:
-            d.rectangle((0,1,15,7),3)
-            for x in (3,6,10,13):
-                d.line((x,1,x,5),1,2)
+            d.polygon([(4,6),(6,2),(10,0),(14,0),(12,4),(8,6)],3)
+            d.line((2,7,11,2),2)
+            d.line((9,6,10,4),0)
         else:
-            for x in (1,5,9,13):
-                d.line((x,0,x,7),1)
-                d.rectangle((x-1,x%3+1,x+1,x%3+3),3)
+            d.polygon([(8,0),(14,0),(9,3),(13,3),(3,7),(7,4),(2,4)],3)
         append(im)
     assert len(data)==1024
-    return data.ljust(1024,b'\0')
+    return data
