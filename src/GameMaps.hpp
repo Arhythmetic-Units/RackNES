@@ -303,7 +303,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x5C3AC50C: return RASTER_DREAMS;
         case 0x29938247: return NOISE_DEPARTMENT;
         case 0xFC8F9D21:
-        case 0x7FB2C1E3: return TRASH_DASH;
+        case 0x7FB2C1E3:
+        case 0x391BF40E: return TRASH_DASH;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;

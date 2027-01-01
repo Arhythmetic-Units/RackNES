@@ -2203,7 +2203,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
-                        "demos/trash-dash/TrashDash.nes", 0x7FB2C1E3, 0x05);  // Team lives
+                        "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {
