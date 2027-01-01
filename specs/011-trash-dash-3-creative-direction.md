@@ -1,8 +1,8 @@
 # Trash Dash 3 Creative Direction
 
 Give four raccoons a whole city to raid before garbage day. Choose a
-route across the rooftops, chase down the flying garbage trucks and turn
-the sounds of each neighborhood into a victory parade.
+route across the rooftops, chase the flying garbage trucks and bring
+color back to eight districts before dawn.
 
 Status: IN PROGRESS
 
@@ -15,15 +15,38 @@ the players can change. The first game has nine courses, three bosses and
 45 jukebox selections. For the sequel, let players see the boss ship from
 the start, decide how to board it and hear which route they took.
 
-Working subtitle **The Midnight Pickup**. A magpie called the Collector
-has mistaken everything shiny for garbage, including the lids, pans and
-horns of the neighborhood marching band. Each ship carries one missing
-part of the band. Bring it home and the musicians join the map procession.
-Dawn arrives when the last truck lands. There is no countdown.
+**The Midnight Pickup** follows Crumbs on his first night out in
+weeks. Lint starts a fight with a red sock. A passing truck swallows
+it. The two friends raid the market, share a green apple in silence
+and steal a sink full of violets. By the last district Crumbs is the
+one knocking on Lint's bin. There is no countdown.
+
+## After Rain
+
+January 1, 2027 UTC. The [playable build][play] has headerless CRC
+`D23C0FC9`. Crumbs narrates for every playable raccoon. Each district
+gets three lines, on arrival, after the first clear and at the truck.
+That first clear lifts the blue tint from the streets. Stars replace
+notes and optional flags unlock After Rain. Keep the score and jukebox
+independent of the story.
+
+The macOS build and regression suite passed with `make -j4` and
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=`. Two runs of
+`python3.11 demos/trash-dash-3/build.py` produced identical ROMs.
+All 114,688 bytes of track data match the previous build. The RackNES
+Sock Hop replay collected all three stars. Washday reached four clears
+and the 1,500-frame save and restore replay passed.
+
+Local controller harnesses cleared all 99 courses individually in
+co-op with retries in RackNES and FCEUmm. A continuous FCEUmm run
+reached First Light after 55 clears at frame 60,055. Reviewed title,
+map and ending captures. For After Rain, the harness set all eight
+flags before beating the final captain. No physical NES or interactive
+Rack session was tested.
 
 ## Final Cartridge Review
 
-January 1, 2027 UTC. The [playable build][play] has headerless CRC
+January 1, 2027 UTC. The earlier build had headerless CRC
 `6F6CF592`. Its 512 KiB PRG and 256 KiB CHR use NTSC MMC3. A second
 build produced identical bytes. Music banks and drum samples match
 `2edf2ae`.
@@ -430,23 +453,13 @@ revival. A character shortcut must reconnect before the next checkpoint.
 
 ## Opening Sequence
 
-A garbage truck floats past the moon on six overfilled bags. A magnet
-pulls the cymbals out of a raccoon's paws. The raccoon claps empty paws
-on the downbeat. Cut to a silent pair of cymbal stands on the map.
+Crumbs peers over the rim of a dumpster. Windows blink on in the
+apartments behind him. Start opens Select Raccoon.
 
-1.  Choose the team. Drop through a laundry chute onto a broad awning in
-    **Sock Hop**. A line of cookies teaches a running jump. A second arc
-    over a clothesline invites an air dash. Missing it lands on a porch.
-2.  Reach the exit. The laundry line stretches across the map to reveal
-    two paths. The truck's shadow passes over both docks. Its winch holds
-    the missing cymbals.
-3.  Choose **Tin Roof** to get above the winch or **Lint Trap** to come
-    up through the cargo bay. The first route rewards confident jumping.
-    The second gives wide landings between gusts. Both lead to Steam Press.
-4.  Jam the press to release the mooring. Board **The Hamper**.
-    Ride the clothesline past the cab or climb out of the hold. Both
-    routes meet at the same checkpoint. Knock the cymbals loose and
-    hear their first crash as they land on the map.
+1.  Enter **Sock Hop** from Washday Row. Follow the cookie arcs.
+2.  Clear the street to bring up the lights and find out what Lint did.
+3.  Choose **Tin Roof** or **Lint Trap**. Both lead to Steam Press.
+4.  Reach **The Hamper** to learn where the sock went.
 
 ## Map Rules
 
@@ -470,30 +483,31 @@ Either branch -- hidden den -- Button Box -- Sock Exchange -- Peg Leg
 -   The first dock branch cleared sets the boarding route. After both,
     use Left or Right at the ship to choose. The ship circles until its
     gates clear. Waiting never changes access. Show open locks on the map.
--   Clear the den to unlock a float route. Repair all eight floats to see
-    the full band ending. No collectible gates the next district.
+-   Clear the den to unlock a flag route. Raise all eight flags to see
+    After Rain. No collectible gates the next district.
 -   A wipe spends one life and returns to the last flag. At zero lives,
-    continue from home with cleared roads, floats and docks intact. A new
+    continue from home with cleared roads, flags and docks intact. A new
     game resets the map. Allow travel back to cleared districts.
 
 ## Captains
 
-Seven stolen instruments ride aboard trucks. The Collector keeps the
-eighth in the final crane. Show every machine working safely once before
+Each truck marks a turn in the story. The third map line appears when
+the players reach it. Props in the story need no inventory slots.
+Show every machine working safely once before
 the captain takes control. Require three successful counters. Give each
 hit one exposed window, lock out duplicate co-op hits and restore the
 machine on a miss. The last column specifies the second and third phases.
 
-| District and ship | Recovery | First counter | Escalation |
+| District and ship | Story | First counter | Escalation |
 | --- | --- | --- | --- |
-| Washday Row, The Hamper | Lid cymbals | Bait the gull into a clothespin. | Slide the line, then obscure the bird behind a sheet. |
-| Neon Market, Price Chopper | Till bells | Lure a ferret cart under the stamp. | Reverse the belt, then telegraph a false stamp with an empty outline. |
-| Bottle Beach, Glass Bottom | Bottle bass | Float a cork under a crab claw. | Drain one side, then alternate claws as water rises. |
-| Big Bin Borough, Wide Load | Tub drum | Stand on the seesaw opposite the possum and drop a tin. | Move the pivot, then catch a falling tin on the short arm. |
-| Paper Heights, Late Edition | Paper snare | Reverse a vent to blow the moth off its lamp. | Switch lamps, then blow through a moving page gap. |
-| Freezer Pier, Cold Storage | Kettle drums | Slide a tin into the seal's fan. | Tilt the deck, then brake the tin at a thawed patch. |
-| Garden Exchange, Hanging Gardens | Reed pipes | Lead the mantis shears into a vine loop. | Raise the loop, then water it before the next strike. |
-| Daybreak Dump, The Last Pickup | Brass lead | Switch polarity when the magpie lowers its magnet. | Shed armor onto the floor, then attract the plates back through the exposed coil. |
+| Washday Row, The Hamper | Red sock | Bait the gull into a clothespin. | Slide the line, then obscure the bird behind a sheet. |
+| Neon Market, Price Chopper | Crate of oranges | Lure a ferret cart under the stamp. | Reverse the belt, then telegraph a false stamp with an empty outline. |
+| Bottle Beach, Glass Bottom | Yellow boot | Float a cork under a crab claw. | Drain one side, then alternate claws as water rises. |
+| Big Bin Borough, Wide Load | Green apple | Stand on the seesaw opposite the possum and drop a tin. | Move the pivot, then catch a falling tin on the short arm. |
+| Paper Heights, Late Edition | Blue envelope | Reverse a vent to blow the moth off its lamp. | Switch lamps, then blow through a moving page gap. |
+| Freezer Pier, Cold Storage | Purple sled | Slide a tin into the seal's fan. | Tilt the deck, then brake the tin at a thawed patch. |
+| Garden Exchange, Hanging Gardens | Violets | Lead the mantis shears into a vine loop. | Raise the loop, then water it before the next strike. |
+| Daybreak Dump, The Last Pickup | Last raid | Switch polarity when the magpie lowers its magnet. | Shed armor onto the floor, then attract the plates back through the exposed coil. |
 
 ### Boarding The Hamper
 
@@ -539,10 +553,8 @@ already folded the paper.
 
 ## Music And Rack Performance
 
-Write a new score around the sound of an improvised street band. Give
-each district a short musical call. The map leaves a gap for the stolen
-instrument. The ship engine interrupts the call. After victory the
-returning player hears the missing answer on the next bar.
+Keep the existing dance score. Let the map arrangements change after
+a rescue. Use color and text to tell the story even with audio muted.
 
 | Jukebox group | Selections |
 | --- | ---: |
@@ -562,10 +574,10 @@ returning player hears the missing answer on the next bar.
 | Paper Heights | Staccato pulses pass a phrase between rooftops. | A brushed noise roll unfolds the map corners. |
 | Freezer Pier | Long high notes leave gaps over the ice. | Pitch-bent triangle fills wake the harbor cranes. |
 | Garden Exchange | Two short calls trade places over a seed rattle. | A sustained pulse reply opens the flowers. |
-| Daybreak Dump | The convoy engine masks the missing pickup. | Two pulse voices reunite as the parade crosses the skyline. |
+| Daybreak Dump | The convoy engine masks the missing pickup. | Two pulse voices reunite above the sleeping city. |
 
 Use playback events for map decoration alone. Trade voices between parts
-in the final parade to fit the five base channels. Compose original DMC
+in the ending to fit the five base channels. Compose original DMC
 hits and give urgent gameplay cues priority over musical accents.
 
 Give each fortress in a district its own variation on the suite. Score
@@ -580,7 +592,7 @@ dock bring in the upper pulse first and the low dock start with bass.
 Join the same arrangement at the flag. Count both intros as one jukebox
 entry with a selectable entrance. Save the long noise crash for rescue.
 
-Keep gameplay cues audible over the band. Test a jump and pickup during
+Keep gameplay cues audible over the score. Test a jump and pickup during
 a rescue transition. Music mute and Song Speed must leave hazard timing
 unchanged. Retain the title jukebox, clocked selection, replay, hold and
 beat outputs. Give the sequel a separate CV Genie map. Add District,

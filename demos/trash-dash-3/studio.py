@@ -243,6 +243,16 @@ def scenery(w,ship,frame):
     return b''.join(tile(t) for im in tiles for t in cut(im))
 
 
+# Screens 10-12 and the unlit district palette. The two horizons use
+# four strips of 16-pixel attribute cells, each with its own window light.
+SKIES=bytes([
+    15,2,34,48, 15,3,37,55, 15,2,33,49, 15,12,27,57,
+    15,1,17,33, 15,2,34,55, 15,4,36,55, 15,6,38,56,
+    15,6,22,39, 15,9,42,48, 15,12,44,33, 15,3,36,53,
+    15,1,17,48, 15,12,17,49, 15,2,18,33, 15,1,17,60,
+])
+
+
 def screen(index):
     canvas=Image.new('L',(256,240))
     d=ImageDraw.Draw(canvas)
@@ -270,36 +280,39 @@ def screen(index):
         text(184,'LEFT/RIGHT 1    UP/DOWN 10')
         text(208,'A RESTART    B BACK')
     else:
-        text(24,'FULL PARADE' if index==12 else 'FIRST LIGHT',2)
-        # The last bell rings above the same roofs as the first street.
-        for x,h in enumerate((2,4,3,5,3,2,1,1,1,1,3,4,2,3,5,2)):
-            left=x*16
-            roof=120-8*h
-            d.rectangle((left,roof,left+15,119),1)
+        text(24,'AFTER RAIN' if index==12 else 'FIRST LIGHT',2)
+        # Apartment windows reflected in a broken strip of canal water.
+        for i,h in enumerate((3,5,4,6,3,4,2,1,2,4,5,3,6,4,5,3)):
+            left=i*16
+            roof=104-8*h
+            d.rectangle((left,roof,left+15,103),1)
             d.line((left,roof,left+15,roof),2)
-            for y in range(roof+3,119,8):
-                for u in (left+3,left+11):
-                    d.rectangle((u,y,u+2,y+2),3 if (u//8+y//8)%4==0 else 0)
-        for x in (16,176):
-            for i in range(4):
-                u=x+16*i
-                v=48+4*(i in (1,2))
-                d.polygon([(u,v),(u+15,v),(u+7,v+10)],2 if i%2 else 3)
-                d.line((u,v,u+15,v),1)
-        for x in ((40,88,168,208) if index==12 else (88,168)):
-            for dx,dy in ((0,7),(5,5),(7,0),(5,-5),(0,-7),(-5,-5),(-7,0),(-5,5)):
-                d.line((x+dx//2,72+dy//2,x+dx,72+dy),3 if dx*dy else 2)
-        canvas.paste(bell(1),(104,56))
-        d.line((16,168,239,168),2)
-        # The four runners dance above the closing lines.
+            for y in range(roof+3,103,8):
+                for u in (left+3,left+10):
+                    phase=(u//8+y//8)%3
+                    light=2 if index==12 and phase==1 else 0
+                    d.rectangle((u,y,u+2,y+3),3 if phase==0 else light)
+            for j in range(4):
+                u=left+(i*3+j*5)%9
+                d.line((u,107+3*j,u+7-j,107+3*j),3-j//2)
+        for x in (24,56,168,200):
+            d.line((x,56,x,46),2)
+            d.line((x-4,49,x+4,49),2)
+        d.ellipse((108,50,147,89),3)
         if index==12:
-            text(128,'ALL EIGHT FLOATS ROLL BY')
-            text(176,'THE COLLECTOR GRABS A BIN')
-            text(192,'AND PLAYS IT LIKE A DRUM')
+            d.ellipse((116,46,151,81),0)
         else:
-            text(128,'THE BAND PLAYS AT DAWN')
-            text(176,'REPAIR ALL EIGHT FLOATS')
-            text(192,'THEN WIN THE LAST PICKUP')
+            for y in (78,83,88):
+                d.line((108,y,147,y),0,2)
+        d.line((16,168,239,168),2)
+        if index==12:
+            text(128,'ON THE NIGHTS I STAY IN')
+            text(176,'LINT STILL THROWS THAT SOCK')
+            text(192,'I THROW IT BACK')
+        else:
+            text(128,'WE WATCHED THE SUN COME UP')
+            text(176,'RAISE ALL EIGHT FLAGS')
+            text(192,'THEN RAID THE LAST TRUCK')
         text(216,'START  BACK TO THE MAP')
     # The jukebox writes track names using ASCII tile indices.
     tiles=[tile(glyph(chr(i))) for i in range(96)] if index==10 else []
@@ -312,6 +325,8 @@ def screen(index):
     for y in range(0,16,2):
         for x in range(0,16,2):
             def color(a,b):
+                if index!=10:
+                    return a//4 if 3<=b<=7 else 1
                 return (b//2)%4
             data.append(sum(color(x+i,y+j)<<(2*i+4*j) for i in range(2) for j in range(2)))
     return data,b''.join(tiles).ljust(4096,b'\0')

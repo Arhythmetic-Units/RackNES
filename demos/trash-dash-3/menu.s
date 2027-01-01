@@ -647,39 +647,39 @@ status:
     set $2007,'/'
     set $2007,'3'
 painted:
-    ldx #0
     lda screen
-    cmp #10
-    bcs :+
+    cmp #8
+    bcs mapInk
+    tax
+    ldy home,x
+    lda clears,y
+    ora restored,x
+    bne districtLit
+    lda #13                 ; Unvisited streets share the same night ink.
+    bne mapInk
+districtLit:
+    txa
+mapInk:
     asl
     asl
     asl
     asl
     tax
-:
     jmp palette
 totals: .byte "01121223"
 welcome:
 .byte " PRESS DOWN ON A STAR BOARD "
-.byte "   BAND HOME  FLOAT READY   "
-boardingLines:
-.byte "GET THE DRUMS OFF THAT SHIP "
-.byte " TAKE BACK THE MARKET BELLS "
-.byte "   HAUL THE HORNS ABOARD    "
-.byte "FREE THE BASS FROM THE HOLD "
-.byte "INTERCEPT THE FLUTE DELIVERY"
-.byte "    THAW THE PIANO KEYS     "
-.byte "    CUT THE REEDS LOOSE     "
-.byte " RING THE GONG FOR DAYBREAK "
+.byte "     DEN SAFE  FLAG UP      "
+boardingLines: .incbin "boarding"
 floatLines:
-.byte "     FLOAT / BUTTON BOX     "
-.byte "     FLOAT / CART STACK     "
-.byte "    FLOAT / ONE BIG BITE    "
-.byte "   FLOAT / DOUBLE VISION    "
-.byte "      FLOAT / FORGERY       "
-.byte "     FLOAT / UNDER ICE      "
-.byte "     FLOAT / TEN BELLS      "
-.byte "      FLOAT / FLY TIP       "
+.byte "     FLAG  / BUTTON BOX     "
+.byte "     FLAG  / CART STACK     "
+.byte "    FLAG  / ONE BIG BITE    "
+.byte "   FLAG  / DOUBLE VISION    "
+.byte "      FLAG  / FORGERY       "
+.byte "     FLAG  / UNDER ICE      "
+.byte "     FLAG  / TEN BELLS      "
+.byte "      FLAG  / FLY TIP       "
 chase: .incbin "chase"
 flipArt:
     ldx screen
@@ -713,7 +713,7 @@ switchArt:
 :
     rts
 notices:
-.byte " OPEN ROAD   NOTES      "," LOCKED      NOTES      "," ROAD CLEAR  NOTES      "
+.byte " OPEN ROAD   STARS      "," LOCKED      STARS      "," ROAD CLEAR  STARS      "
 labelRow:
     sta count
     cpx #0
@@ -830,7 +830,7 @@ maskColumn:
     lda duo
     ora #120
     jmp sprite
-maskInk: .byte 3,0,0,0,64,64,64,67
+maskInk: .byte 0,0,0,0,64,64,64,64
 maskOffset: .byte 0,1,2,3,3,2,1,0
 mapSprites:
     ldy district

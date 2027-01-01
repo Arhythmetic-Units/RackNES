@@ -1,9 +1,12 @@
 # Trash Dash 3
 
-The Collector mistook the band's instruments for trash. First the drums
-went missing from Washday Row. Now the Midnight Pickup is heading for
-the market bells. Chase it across eight districts and bring the band
-back together for the dawn parade.
+Crumbs spent weeks in a bin behind the laundromat. Then Lint hit him
+with a wet red sock. He was halfway over the fence to get her back
+when the garbage truck took it.
+
+Raid the city before the last pickup. Crumbs tells the story on the
+map, whoever you play. Clear the first street in each district to see
+the neighborhood in color.
 
 Load [TrashDash3.nes](TrashDash3.nes) in an NTSC MMC3 emulator or drop
 it on RackNES. Click the screen, press **Enter** twice and press **O**
@@ -32,7 +35,7 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | Zip Tie | Fastest run | Sprints fastest and stops quickly. Jumps lowest. |
 
 Press Select on the lineup screen for
-**Beat Shield**. The switch lights up when enabled.
+**Bin Shield**. The switch lights up when enabled.
 Each bar restores a mushroom shield that can bounce you out of a pit.
 Leave the setting off for the normal challenge.
 
@@ -53,7 +56,7 @@ normal speed. Every 50 points earns a life up to nine.
 
 Finish Sock Hop to open the first junction. You land on Tin Roof.
 Walk left to the junction, then down to Lint Trap or left to Lost Socks.
-Sock Hop's three notes are reachable with walking and jumping alone.
+Sock Hop's three stars are reachable with walking and jumping alone.
 Follow the short cookie trails and tap A for a short hop between ledges.
 Tin Roof links staircases across the roofs. Lint Trap uses springs
 to reach the upper route.
@@ -65,29 +68,29 @@ pushes low jumps back and high jumps forward. In Pollination, hold
 jump to let the pollen carry any runner down slowly.
 
 Locks mark stops you cannot enter yet. A crown marks each clear.
-Follow the changing clues under the street name to catch the rig
-carrying the band's instruments.
+Check the line below the street name when you reach each truck.
+It changes again when you return to a district after beating its captain.
 
 Cross the flag for a checkpoint. Jump through the bell at the end of
 a street. A low crossing pays one cookie, the star pays three and the
 crown pays five. A boss guards the finish on some routes. Beating one
 earns the full five cookies.
 
-Look for three gold music notes on each approach. Take the higher
+Look for three gold stars on each approach. Take the higher
 platforms and follow the cookie trails to find them. Both players
-share the notes. They survive retries and revisits in the same game.
-The third note adds a life up to the nine-life cap. Finish with all
-three for a **Perfect** banner and a note in place of the map crown.
+share the stars. They survive retries and revisits in the same game.
+The third star adds a life up to the nine-life cap. Finish with all
+three for a **Perfect** banner and a star in place of the map crown.
 
 On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
 upper boarding platform. Start on the map returns to raccoon selection.
 
 Stand on an amber star board and hold Down to enter a den. Finish it to
-open the district's float route. Hold A as you descend to glide after a
+open the district's flag route. Hold A as you descend to glide after a
 den rescue. Look for D and F beside the district name as you complete
-the den and repair the float. Return to the final ship after repairing
-all eight floats for the second ending.
+the den and raise the flag. Return to the final ship after raising
+all eight flags for the second ending.
 
 Stomp a boss as you descend. Stay clear of the warning mark. On the
 captain ships you can also land on the gold pad to counter.
@@ -155,12 +158,12 @@ The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
-Crumbs at the cookie decks and the Arhythmetic Units patch panel. The
+Crumbs peeking over the dumpster beneath the apartment windows. The
 title follows the music clock. [lineup.py](lineup.py) draws the raccoon
 portraits, flags and ready prompts. [band.py](band.py) packs the
 runner animation pages. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws
-the enemy poses and [encore.s](encore.s) handles notes and rewards.
+the enemy poses and [encore.s](encore.s) handles stars and rewards.
 [layouts.py](layouts.py) packs hand-authored terrain and checks that all
 99 playable layouts are distinct. The opening fork lives there. The
 remaining streets are in [coast.py](coast.py), [heights.py](heights.py)
@@ -179,8 +182,8 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash-3/washday.txt
 ```
 
-For a shorter replay, watch Crumbs take all three notes and finish Sock
-Hop without running, dashing or Beat Shield.
+For a shorter replay, watch Crumbs take all three stars and finish Sock
+Hop without running, dashing or Bin Shield.
 
 ```shell
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
@@ -192,7 +195,7 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
 
 The [two-player runner](../../tests/td3.hpp) uses Start Course at the
 lineup. Both pilots play through the normal controller ports with
-Beat Shield off. It checks the course number and clear event. Each
+Bin Shield off. It checks the course number and clear event. Each
 invocation takes a ROM, course number, runner index, jump timing and
 second controller pattern. Pattern 0 mirrors the leader, 1 jumps
 independently and 2 periodically reverses.

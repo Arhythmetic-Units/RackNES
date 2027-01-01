@@ -123,7 +123,7 @@ def panel():
         d.rounded_rectangle((x-3,y-2,x+8*len(s)+2,y+9),2,3)
         label(im,x,y,s,0)
     key(32,182,'SELECT')
-    label(im,96,182,'BEAT SHIELD')
+    label(im,96,182,'BIN SHIELD')
     key(24,200,'PAD')
     label(im,56,200,'PICK')
     key(104,200,'A')

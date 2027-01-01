@@ -602,13 +602,7 @@ palette:
 readColor:
     lda mode
     bne levelColor
-    lda screen
-    cmp #10
-    bcs :+
     lda atlasColors,x
-    rts
-:
-    lda menuColors,x
     rts
 levelColor:
     lda colorTable,x
@@ -763,8 +757,6 @@ tints: .incbin "tints"
 spriteColors:
 .byte 15,$0f,$10,$30, 15,$0f,$16,$30, 15,$0f,$24,$30, 15,$0f,$27,$30
 colorTable: .incbin "colors"
-menuColors:
-.byte 15,$02,$22,$30, 15,$03,$25,$37, 15,$02,$21,$31, 15,$0c,$1b,$39
 .include "../trash-dash/mushroom.s"
 .include "assist.s"
 .include "encore.s"

@@ -58,7 +58,7 @@ chime:
 quietChime:
     rts
 
-; The band jumps onto the stage in a shower of notes. The number
+; The runners jump through a shower of stars. The number
 ; of cookies shown under the banner matches the awarded score.
 curtainCall:
     set sy,52
@@ -165,7 +165,7 @@ danceStart: .byte 64,76,88,100
 footlights: .byte 49,91,145,187
 confetti: .byte 21,54,87,113,150,179,222,39,77,128,192,232
 
-; The band's missing notes are shared by the crew and survive retries.
+; Stars are shared by both players and survive retries.
 ; Keep them outside of the per-room actor windows.
 notes = $790
 .segment "AI"

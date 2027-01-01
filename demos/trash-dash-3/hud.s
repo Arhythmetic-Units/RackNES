@@ -173,4 +173,4 @@ doneText:
 messages:
 .byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
 .byte "B MUTE  ","B UNMUTE","A RETRY ","SEL MAP ","DENS    "," TRASH  "," BOSS   "
-.byte " ENCORE "," BRAVO  ","PERFECT "," START  "
+.byte " CLEAR  "," GOT IT ","PERFECT "," START  "

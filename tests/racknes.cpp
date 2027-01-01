@@ -1083,7 +1083,7 @@ static void check_trash_dash_3() {
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 9 && ram[2] == 1);
     // Both players can choose Crumbs. Their badges share eight sprite
-    // slots per line, even with both checkmarks and Beat Shield on.
+    // slots per line, even with both checkmarks and Bin Shield on.
     tap(RackNES::PARAM_PLAYER2_UP);
     tap(RackNES::PARAM_PLAYER1_SELECT);
     tap(RackNES::PARAM_PLAYER1_A);
@@ -2394,7 +2394,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x6F6CF592, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0xD23C0FC9, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

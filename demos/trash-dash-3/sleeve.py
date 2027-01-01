@@ -13,8 +13,6 @@ def dj():
     for wink in (False,True):
         im=Image.new('L',(32,56))
         d=ImageDraw.Draw(im)
-        d.arc((3,2,60,55),180,360,2,4)
-        d.arc((4,3,59,54),180,360,3,1)
         d.polygon([(6,25),(8,4),(12,3),(24,13),(32,11),(32,53),
                    (22,52),(14,48),(8,45),(11,44),(4,39),(7,37)],1)
         d.polygon([(8,25),(10,5),(22,15),(30,13),(32,13),(32,52),
@@ -41,11 +39,9 @@ def dj():
         d.line((29,47,31,46),2)
         d.point((21,43),1)
         d.point((24,41),1)
-        # Cushions use the amber sprite palette at both edges.
-        d.rounded_rectangle((0,23,8,42),3,1)
-        d.rounded_rectangle((1,24,6,40),2,2)
-        d.rectangle((2,26,3,36),3)
-        d.line((5,25,5,38),1)
+        # Tufts of fur interrupt the silhouette beside each cheek.
+        d.polygon([(10,31),(1,28),(6,36),(0,36),(11,45),(12,40)],1)
+        d.polygon([(9,34),(4,31),(9,39),(4,38),(12,43)],2)
         for y in range(0,56,8):
             for x in range(0,32,8):
                 data.extend(tile(im.crop((x,y,x+8,y+8))))
@@ -128,45 +124,31 @@ def cover(f):
     for j in range(3):
         d.rectangle((12+j*4,68+8*j,39,71+8*j),2)
     text(48,100,'THE MIDNIGHT PICKUP')
-    # Twin monitors, stepped meters and a pair of spinning cookie decks.
-    for side in (0,160):
-        for y in (120,144):
-            x=208 if side else 16
-            d.rectangle((x,y,x+31,y+23),1,2)
-            d.ellipse((x+6,y+2,x+25,y+21),0,3 if f else 2,2)
-            d.ellipse((x+11-f,y+7-f,x+20+f,y+16+f),2,0)
-            d.ellipse((x+13,y+9,x+18,y+14),3)
-        for j,h in enumerate((3,5,4,2,3)):
-            x=56+8*j if not side else 192-8*j
-            for n in range(h+((j+f)%2)):
-                y=160-8*n
-                d.rectangle((x,y,x+5,y+4),2 if n==h-1+((j+f)%2) else 1)
-        for x in (64,88):
-            u=x if not side else 248-x
-            v=112 if x==64 else 128
-            if x==64:
-                d.line((u,v+3,u+6,v+3),3 if f else 2)
-                d.line((u+3,v,u+3,v+6),3 if f else 2)
-            else:
-                d.ellipse((u,v+4,u+4,v+7),3)
-                d.line((u+4,v+5,u+4,v,u+7,v+f),3,2)
-    for x in (16,208):
-        d.rectangle((x,168,x+31,183),1,2)
-        for j in range(4):
-            d.rectangle((x+3+7*j,171,x+6+7*j,174),3 if (j+f)%3 else 0)
-        d.line((x+4,179,x+27,179),0,2)
-    # Mixer housing and a cable curving behind each turntable.
-    d.rounded_rectangle((48,168,207,186),4,1)
-    for x in (48,160):
-        d.ellipse((x,169,x+47,182),1,3)
-        d.ellipse((x+13,173,x+34,182),2 if f else 3,0)
-        for u,v in ((18,177),(24,179),(28,176)):
-            d.rectangle((x+u,v,x+u+1,v+1),0)
-        d.line((x+4,176+2*f,x+10,176+2*f),3)
-    for x in range(104,152,8):
-        d.rectangle((x,168,x+5,183),1)
-        y=170+6*((x//8+f)%2)
-        d.rectangle((x,y,x+5,y+3),3)
+    # Crumbs peers over a dumpster as the apartments light up.
+    for i,h in enumerate((4,6,5,3,4,2,1,1,1,1,2,4,3,6,4,5)):
+        x=i*16
+        y=168-h*8
+        d.rectangle((x,y,x+15,167),1)
+        d.line((x,y,x+15,y),2)
+        for v in range(y+3,168,8):
+            for u in (x+3,x+10):
+                d.rectangle((u,v,u+2,v+3),3 if (u//8+v//8+f)%4==0 else 0)
+    d.ellipse((58,112,79,133),3)
+    d.ellipse((64,109,82,128),0)
+    for x in (12,46,86,174,197,234):
+        y=113+x%7
+        d.line((x-2,y,x+2,y),2+f)
+        d.line((x,y-2,x,y+2),2+f)
+    d.rectangle((0,168,255,183),1)
+    d.rounded_rectangle((42,165,213,184),3,1,2)
+    d.rounded_rectangle((38,163,217,171),3,2,3)
+    for x in range(48,204,16):
+        d.rectangle((x,174,x+7,182),0)
+        d.line((x+8,174,x+8,182),2)
+    for x in (16,220):
+        d.ellipse((x,164,x+19,183),2,3)
+        for u,v in ((4,8),(12,4),(11,13)):
+            d.rectangle((x+u,164+v,x+u+2,166+v),0)
     for mirror in (False,True):
         def paw(points,c):
             d.polygon([(255-x if mirror else x,y) for x,y in points],c)
