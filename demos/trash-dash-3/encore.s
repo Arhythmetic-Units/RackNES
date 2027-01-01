@@ -114,16 +114,7 @@ dancers:
     lda footlights,x
     sta sx
     stx ink
-    lda pulse
-    and #8
-    beq :+
-    set pattern,102
-    bne :++
-:
-    set pattern,108
-:
-    ldx #3
-    jsr rows
+    jsr bow
     dec target
     bpl dancers
     ldx #11
@@ -138,12 +129,39 @@ dancers:
     clc
     adc confetti,x
     eor #255
+    ; The banner and the dancers can each fill an entire scanline.
+    cmp #125
+    bcs skipNote
+    cmp #45
+    bcc dropNote
+    cmp #68
+    bcc skipNote
+dropNote:
     sta sy
-    lda #14
+    lda #34
     jsr sprite
+skipNote:
     dex
     bpl :-
     rts
+; R3 page 91 is shared by the course clear, jukebox and endings.
+bow:
+    lda danceStart,x
+    sta pattern
+    txa
+    asl
+    asl
+    eor pulse
+    and #8
+    beq :+
+    lda pattern
+    clc
+    adc #6
+    sta pattern
+:
+    ldx #3
+    jmp rows
+danceStart: .byte 64,76,88,100
 footlights: .byte 49,91,145,187
 confetti: .byte 21,54,87,113,150,179,222,39,77,128,192,232
 

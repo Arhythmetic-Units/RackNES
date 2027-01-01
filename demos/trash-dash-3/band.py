@@ -119,6 +119,18 @@ def runner(n):
 
 def install(rom):
     # Each pair uses 48 tiles. Keep the street enemies at both ends.
+    # A victory brings all four runners together. Store their two
+    # six-tile poses consecutively, independent of either player's pick.
+    quartet=bytearray()
+    for n in range(4):
+        sprites=runner(n)
+        for pose in range(2):
+            quartet.extend(sprites[64*pose:64*(pose+1)])
+            start=16*(20 if pose else 12)
+            quartet.extend(sprites[start:start+32])
+    assert len(quartet)==48*16
+    assert not any(rom[91*1024:92*1024])
+    rom[91*1024:92*1024]=quartet.ljust(1024,b'\0')
     pages={}
     for (a,b),bank in zip(combinations(range(4),2),(27,31,39,47,51,55)):
         page=bytearray(rom[5120:6144])

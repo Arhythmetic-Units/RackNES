@@ -9,7 +9,7 @@
 .segment "TILES"
 .incbin "tiles"
 .segment "VECTORS"
-.word reset,reset,horizonIRQ
+.word latchFrame,reset,horizonIRQ
 
 .segment "ZEROPAGE"
 partner = $80
@@ -218,11 +218,27 @@ main:
     beq :+
     jsr prepare
 :
-    waitframe
+    ; Polling PPUSTATUS on the vblank edge can suppress the event.
+    ; Wait for a fresh edge even if a crowded update ran into vblank,
+    ; so the next DMA and column always get a full blanking interval.
+    lda frameEdge
+:
+    cmp frameEdge
+    beq :-
+    bit $2002
     set $2003,0
     set $4014,2
     lda mode
-    beq titleScroll
+    bne :+
+    jmp titleScroll
+:
+    ; The clear animation replaces only the runners' 1 KiB bank.
+    ; Both paintScreen and banks reinstall the next screen's sprites.
+    cmp #4
+    bne :+
+    set $8000,3
+    set $8001,91
+:
     lda pending
     beq :+
     jsr column
@@ -255,7 +271,7 @@ main:
     lsr
     lsr
     lsr
-    ora #8
+    ora #$88
     sta roadPage
     lda cam
     asl
@@ -270,7 +286,7 @@ main:
     set $c000,59
     sta $c001
     sta $e001
-    set $2000,8
+    set $2000,$88
     lda cam
     asl
     asl
@@ -283,7 +299,7 @@ main:
 titleScroll:
     jsr flipArt
     set $e000,0
-    set $2000,8
+    set $2000,$88
     lda #0
 scroll:
     sta $2005
@@ -291,6 +307,11 @@ scroll:
     set $2001,$1e
     inc pulse
     jmp main
+
+frameEdge = $4be
+latchFrame:
+    inc frameEdge
+    rti
 
 ; A12 clocks once per scanline with BG low and sprites high. The seam
 ; is in the empty band below the moon. Never change banks in the IRQ.
@@ -309,19 +330,46 @@ horizonIRQ:
     pla
     rti
 
-controls:
+; With sampled drums, NTSC DMC DMA can clock an extra bit out of
+; either pad. Keep adjacent polls shorter than a sample-byte interval
+; and accept only a matching pair. See NESdev "Controller reading code".
+pollPads:
     set $4016,1
     set $4016,0
-    ldx #8
-:
+    .repeat 8
     lda $4016
     lsr
     ror pad
     lda $4017
     lsr
     ror pad+1
-    dex
-    bne :-
+    .endrepeat
+    rts
+
+controls:
+    jsr pollPads
+    ldy #3
+verifyPads:
+    lda pad
+    sta sx
+    lda pad+1
+    sta sy
+    jsr pollPads
+    lda pad
+    cmp sx
+    bne retryPads
+    lda pad+1
+    cmp sy
+    beq padsReady
+retryPads:
+    dey
+    bne verifyPads
+    ; Bound the cost even if the controller never settles.
+    lda old
+    sta pad
+    lda old+1
+    sta pad+1
+padsReady:
     ldx #1
 :
     lda old,x
@@ -547,6 +595,8 @@ palette:
     inx
     cpx #16
     bne :-
+    bit $2002
+    set $2000,$88
     rts
 
 readColor:

@@ -190,9 +190,17 @@ def note_spots(terrain):
         for x in range(start,start+10):
             col=terrain[x*16:x*16+16]
             for y in range(5,11):
+                # Don't lead a player into a gap between the moving
+                # platforms. Leave a landing below each note.
+                if not any(t in (1,2,3,5,8) for t in col[y+1:15]):
+                    continue
                 if any(t in (1,2,3,5,7,8) for t in col[y-1:y+1]):
                     continue
                 if col[15] and abs(col[15]%16-y)<2:
+                    continue
+                # Keep a cell of braking room on both sides of a
+                # turret, vent or rotor anchored on this same row.
+                if any(terrain[j*16+15]==12*16+y for j in (x-1,x+1)):
                     continue
                 cost=(0 if col[y+1]==5 else 10)+abs(y-8)+abs(x-start-4)
                 choices.append((cost,x,y))

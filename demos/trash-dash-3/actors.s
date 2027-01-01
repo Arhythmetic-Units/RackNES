@@ -583,34 +583,46 @@ collect:
     rts
 
 rows:
-    lda sx
-    sta temp
+    ; Emit a 16-pixel row together. Leave entry 63 unused just as
+    ; sprite does, so advancing the OAM byte offset cannot wrap.
+    ldy oam
 row:
+    cpy #248
+    bcs rowsDone
+    lda sy
+    sta $200,y
+    sta $204,y
+    adc #8
+    sta sy
     lda ink
+    sta $202,y
+    sta $206,y
     and #64
     beq :+
     lda pattern
     ora #1
-    jsr sprite
-    lda pattern
-    jmp second
+    bne rowTiles
 :
     lda pattern
-    jsr sprite
-    lda pattern
-    ora #1
-second:
-    jsr nextSprite
+rowTiles:
+    sta $201,y
+    eor #1
+    sta $205,y
     inc pattern
     inc pattern
-    lda temp
-    sta sx
-    lda sy
+    lda sx
+    sta $203,y
     clc
     adc #8
-    sta sy
+    sta $207,y
+    tya
+    clc
+    adc #8
+    tay
     dex
     bne row
+rowsDone:
+    sty oam
     rts
 nextSprite:
     pha

@@ -455,7 +455,11 @@ paintScreen:
     jmp screenBanks
 :
     cmp #9
-    bne screenBanks
+    beq :+
+    set $8000,3
+    set $8001,91
+    jmp screenBanks
+:
     set $8000,3
     set $8001,19
     set $8000,2
@@ -563,23 +567,42 @@ writeDock:
     asl
     asl
     tax
-    point $2300
-    ldy #32
+    ; Preserve the frame at columns 1 and 30 on every map update.
+    point $2302
+    ldy #28
 chaseLine:
-    lda chase,x
+    lda chase+2,x
     sta $2007
     inx
     dey
     bne chaseLine
     jmp storyDone
 boarding:
-    ldx #32
-    bne storyLine
+    lda #<boardingLines
+    ldy #>boardingLines
+    jmp districtLine
 homecoming:
+    lda floats,x
+    bne floatReady
+    lda dens,x
+    beq hintDen
+    lda #<floatLines
+    ldy #>floatLines
+districtLine:
+    sta ptr
+    sty ptr+1
+    point $2302
+    lda #28
+    jsr labelRow
+    jmp storyDone
+hintDen:
     ldx #0
+    beq storyLine
+floatReady:
+    ldx #28
 storyLine:
-    point $2300
-    ldy #32
+    point $2302
+    ldy #28
 homeLine:
     lda welcome,x
     sta $2007
@@ -636,8 +659,27 @@ painted:
 :
     jmp palette
 totals: .byte "01121223"
-welcome: .byte "       THE BAND IS BACK         "
-.byte "      BOARD THE NIGHT RIG       "
+welcome:
+.byte " PRESS DOWN ON A STAR BOARD "
+.byte "   BAND HOME  FLOAT READY   "
+boardingLines:
+.byte "GET THE DRUMS OFF THAT SHIP "
+.byte " TAKE BACK THE MARKET BELLS "
+.byte "   HAUL THE HORNS ABOARD    "
+.byte "FREE THE BASS FROM THE HOLD "
+.byte "INTERCEPT THE FLUTE DELIVERY"
+.byte "    THAW THE PIANO KEYS     "
+.byte "    CUT THE REEDS LOOSE     "
+.byte " RING THE GONG FOR DAYBREAK "
+floatLines:
+.byte "     FLOAT / BUTTON BOX     "
+.byte "     FLOAT / CART STACK     "
+.byte "    FLOAT / ONE BIG BITE    "
+.byte "   FLOAT / DOUBLE VISION    "
+.byte "      FLOAT / FORGERY       "
+.byte "     FLOAT / UNDER ICE      "
+.byte "     FLOAT / TEN BELLS      "
+.byte "      FLOAT / FLY TIP       "
 chase: .incbin "chase"
 flipArt:
     ldx screen
@@ -708,14 +750,30 @@ titleSprites:
 :
     cmp #8
     beq playerMarker
+    cmp #10
+    bne finaleLineup
+    ; Keep clear of the twelve-column style label in the jukebox.
     set sy,143
-    set sx,68
+    set sx,48
     set ink,0
-    jsr runIcon
+    ldx #0
+    jsr bow
     set sy,143
-    set sx,172
+    set sx,192
     set ink,65
-    jsr runIcon
+    ldx #1
+    jmp bow
+finaleLineup:
+    set target,3
+:
+    ldx target
+    lda footlights,x
+    sta sx
+    set sy,143
+    stx ink
+    jsr bow
+    dec target
+    bpl :-
     rts
 playerMarker:
     ; Seven eight-sprite rows. Bob the entire mask, then blink just
@@ -1087,15 +1145,4 @@ badgeTile:
     lda temp
     sta sx
     rts
-runIcon:
-    lda pulse
-    and #8
-    beq :+
-    set pattern,102
-    bne :++
-:
-    set pattern,108
-:
-    ldx #3
-    jmp rows
 .segment "CODE"

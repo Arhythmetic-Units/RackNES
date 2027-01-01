@@ -1,23 +1,32 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Each counter occupies a pair of vertically stacked sprites.
 tall:
-    sta pattern
-    jsr sprite
+    ; Counters and overlay text always start on a fresh OAM page.
+    ldy oam
+    cpy #248
+    bcs tallDone
+    sta $201,y
+    adc #1
+    sta $205,y
     lda sy
+    sta $200,y
     clc
     adc #8
-    sta sy
-    inc pattern
-    lda pattern
-    jsr sprite
-    lda sy
-    sec
-    sbc #8
-    sta sy
+    sta $204,y
+    lda ink
+    sta $202,y
+    sta $206,y
     lda sx
+    sta $203,y
+    sta $207,y
     clc
     adc #10
     sta sx
+    tya
+    clc
+    adc #8
+    sta oam
+tallDone:
     rts
 digit:
     asl
@@ -113,6 +122,12 @@ overlay:
     set ink,3
     jsr textRow
     lda mode
+    cmp #5
+    bne :+
+    set sy,112
+    ldx #136
+    jmp textRow
+:
     cmp #2
     bne doneText
     set sy,108
@@ -123,9 +138,12 @@ overlay:
 :
     jsr textRow
     set sy,132
-    ldx #72
     lda duo
-    beq textRow
+    bne :+
+    ldx #72
+    jsr textRow
+    set sy,183
+:
     ldx #80
 textRow:
     set sx,89
@@ -154,5 +172,5 @@ doneText:
     rts
 messages:
 .byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
-.byte "B SONG  ","B MUTE  ","A REDO  ","CO OP   ","DENS    "," TRASH  "," BOSS   "
-.byte " ENCORE "," BRAVO  ","PERFECT "
+.byte "B MUTE  ","B UNMUTE","A RETRY ","SEL MAP ","DENS    "," TRASH  "," BOSS   "
+.byte " ENCORE "," BRAVO  ","PERFECT "," START  "

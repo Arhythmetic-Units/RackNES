@@ -21,6 +21,58 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Final Cartridge Review
+
+January 1, 2027 UTC. The [playable build][play] has headerless CRC
+`6F6CF592`. Its 512 KiB PRG and 256 KiB CHR use NTSC MMC3. A second
+build produced identical bytes. Music banks and drum samples match
+`2edf2ae`.
+
+-   Each district now identifies a missing instrument and gives clues
+    during the chase, boarding and return. The Collector joins the
+    parade on a bin drum. Reworked the jukebox, pause prompts and both
+    endings. Reproduced the split faces at the bell and reserved page
+    91 for all four complete dancers. The regression checks both poses.
+-   Reviewed the opening, escalation and landing of challenges using
+    [Mark Brown's level design analysis](https://wnhub.io/news/game-design/item-11856).
+    Checked all 99 layouts and 297 note placements. Moved 17 notes on
+    13 courses and widened three Root Canal passages to two tiles.
+-   Replaced gameplay status polling with an NMI frame latch. Paired
+    sprite writes preserve capacity for the visible runners. Controller
+    reads compare adjacent samples and fall back to the previous input
+    if four polls disagree. See [controller reads](https://www.nesdev.org/wiki/Controller_reading_code)
+    and [sprite evaluation](https://www.nesdev.org/wiki/PPU_sprite_evaluation).
+
+### Final Validation
+
+Ran `python3.11 demos/trash-dash-3/build.py`, `make -j4`,
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` and `git diff --check`
+on macOS. The [replays][replay] cleared Sock Hop with three notes,
+reached Neon Market with four clears and passed a 1,500-frame
+`--replay-roundtrip` with `washday.txt`. Checked the opening with all
+four solo choices and all 16 ordered pairs.
+
+The [two-player checks](../demos/trash-dash-3/README.md#two-player-course-checks)
+cleared all 99 courses with Beat Shield off. Each run used Start Course
+at selection, then controller inputs. Eleven courses needed different
+input patterns from the previous script. The README records the working
+patterns. A local FCEUmm build (`dac51b8`) independently cleared all 99.
+In a separate controller-only FCEUmm run, Crumbs and Pop Top reached
+First Light through all eight districts and 55 clears, including retries
+and continues. Tested Full Parade by setting all eight float flags
+before the ending transition after beating The Last Pickup.
+
+Local RackNES diagnostics recorded 94,405 uninterrupted gameplay
+updates across the successful co-op routes. Rendering resumed during
+blanking in all sampled updates. The maximum from the DMA callback to
+render enable was 1,564 CPU cycles. There were 88 intervals longer
+than 40,000 cycles, including 35 on Street Sweeper. A separate test
+injected 2,449 extra serial reads across courses 1, 39, 76 and 99 with
+no wrong pad values at the input handoff. These were emulator probes.
+No physical NES, interactive Rack session or continuous full-secret
+playthrough was tested. The historical design checklist below includes
+optional checks outside this pass.
+
 ## The Midnight Crew
 
 January 1, 2027 UTC. Cartridge `8DB27BCE` shows movement abilities

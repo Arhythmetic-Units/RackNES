@@ -1,7 +1,9 @@
 # Trash Dash 3
 
-The Midnight Pickup has stolen the neighborhood band. Take a raccoon
-across eight districts, board the fleet and bring the instruments home.
+The Collector mistook the band's instruments for trash. First the drums
+went missing from Washday Row. Now the Midnight Pickup is heading for
+the market bells. Chase it across eight districts and bring the band
+back together for the dawn parade.
 
 Load [TrashDash3.nes](TrashDash3.nes) in an NTSC MMC3 emulator or drop
 it on RackNES. Click the screen, press **Enter** twice and press **O**
@@ -14,7 +16,7 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | Start or pause | Start | Enter |
 | Change player count at the title | Select | Right Shift |
 | Select a raccoon | D-pad | WASD |
-| Accept the displayed crew | Start | Enter |
+| Accept the lineup | Start | Enter |
 | Walk to an adjacent open stop | D-pad | WASD |
 | Cycle unlocked districts | Select | Right Shift |
 | Enter a road or jump | A | O |
@@ -79,7 +81,7 @@ three for a **Perfect** banner and a note in place of the map crown.
 
 On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
-upper boarding platform. Start on the map returns to crew selection.
+upper boarding platform. Start on the map returns to raccoon selection.
 
 Stand on an amber star board and hold Down to enter a den. Finish it to
 open the district's float route. Hold A as you descend to glide after a
@@ -115,7 +117,7 @@ NES sound driver in the jukebox and in the game.
 | 81-88 | Duels |
 | 89-96 | Dens |
 | 97-104 | Works |
-| 105-112 | Title, crew, Trash Mode, clear, homecoming, continue and endings |
+| 105-112 | Title, lineup, Trash Mode, clear, homecoming, continue and endings |
 
 Try 17 for house, 23 for two-step, 28 for liquid drum and bass, 37 for
 dubstep, 62 for juke and 71 for jungle. Patch DMC separately for the
@@ -132,7 +134,7 @@ requires the new checksum. Keep Input Genie left and Output Genie right.
 At the title send `10 * (track - 1) / 111` volts to Track. Gate Clocked
 Select and trigger Play / Replay to cue on a downbeat. Start Course
 selects 1 through 99 in [manifest order](streets.txt) when you press
-Start to accept a fresh crew. Disconnect it for normal map progression.
+Start to accept a new lineup. Disconnect it for normal map progression.
 
 Patch Board Ship and Rescue to trigger percussion. Dock reports 0 V
 before a choice, 5 V for high and 10 V for low. District spans 0 to 10 V.
@@ -154,7 +156,7 @@ encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
 Crumbs at the cookie decks and the Arhythmetic Units patch panel. The
-title follows the music clock. [lineup.py](lineup.py) draws the crew
+title follows the music clock. [lineup.py](lineup.py) draws the raccoon
 portraits, flags and ready prompts. [band.py](band.py) packs the
 runner animation pages. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws
@@ -197,12 +199,15 @@ independently and 2 periodically reverses.
 
 ```shell
 for course in $(seq 1 99); do
+    partner=1
     case "$course" in
-        39|55|84|90|91|95|97|98) runner=2; rhythm=35 ;;
+        7|16|31) runner=0; rhythm=13; partner=0 ;;
+        39|69|90|91|96|98) runner=2; rhythm=35 ;;
+        40|68|97) runner=1; rhythm=5 ;;
         *) runner=0; rhythm=0 ;;
     esac
     DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --td3-pair \
-        demos/trash-dash-3/TrashDash3.nes "$course" "$runner" "$rhythm" 1 || exit 1
+        demos/trash-dash-3/TrashDash3.nes "$course" "$runner" "$rhythm" "$partner" || exit 1
 done
 ```
 

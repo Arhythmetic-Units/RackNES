@@ -1190,6 +1190,24 @@ static void check_trash_dash_3() {
     ram[7] = 0;
     run(6400);
     assert(ram[0] == 4 && ram[7] == 5 && ram[0x639] == 1);
+    // A clear uses four complete six-tile dancers. The old runner
+    // offsets showed fragments from the two-player page instead.
+    auto checkDancers = [&]() {
+        const auto oam = readSprites();
+        int dancers[4] = {};
+        for (int i = 0; i < 256; i += 4) {
+            if (static_cast<unsigned char>(oam[i]) >= 239) continue;
+            const int tile = static_cast<unsigned char>(oam[i + 1]);
+            if (tile < 64 || tile >= 112) continue;
+            const int runner = (tile - 64) / 12;
+            assert((oam[i + 2] & 3) == runner);
+            dancers[runner] |= 1 << ((tile - 64) % 6);
+        }
+        for (int mask : dancers) assert(mask == 0x3f);
+    };
+    checkDancers();
+    run(6400);
+    checkDancers();
 }
 
 /// Skip only the title wait. Drive the demo and interruption through Rack
@@ -2376,7 +2394,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x8DB27BCE, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x6F6CF592, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

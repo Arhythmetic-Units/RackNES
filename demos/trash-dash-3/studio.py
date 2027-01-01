@@ -256,18 +256,53 @@ def screen(index):
     if index==10:
         text(32,'JUKEBOX',3)
         for x in range(32,224,8):
-            y=112-4*(1+(x//8*5)%5)
-            d.rectangle((x,y,x+4,112),2)
+            # Mirror the peaks above the track name.
+            column=min((x-32)//8,(216-x)//8)
+            height=(1,2,3,2,4,5,3,2,4,3,1,2)[column]
+            for i in range(height):
+                y=110-4*i
+                d.rectangle((x,y,x+4,y+2),3 if i==height-1 else 2)
+        for x in (16,216):
+            d.rounded_rectangle((x,144,x+23,167),4,1,2)
+            d.ellipse((x+3,147,x+20,164),0,2)
+            d.ellipse((x+8,152,x+15,159),3,1)
         text(76,'THE MIDNIGHT PICKUP')
-        text(184,'LEFT RIGHT   UP DOWN 10')
-        text(208,'A REPLAY    B BACK')
+        text(184,'LEFT/RIGHT 1    UP/DOWN 10')
+        text(208,'A RESTART    B BACK')
     else:
         text(24,'FULL PARADE' if index==12 else 'FIRST LIGHT',2)
+        # The last bell rings above the same roofs as the first street.
+        for x,h in enumerate((2,4,3,5,3,2,1,1,1,1,3,4,2,3,5,2)):
+            left=x*16
+            roof=120-8*h
+            d.rectangle((left,roof,left+15,119),1)
+            d.line((left,roof,left+15,roof),2)
+            for y in range(roof+3,119,8):
+                for u in (left+3,left+11):
+                    d.rectangle((u,y,u+2,y+2),3 if (u//8+y//8)%4==0 else 0)
+        for x in (16,176):
+            for i in range(4):
+                u=x+16*i
+                v=48+4*(i in (1,2))
+                d.polygon([(u,v),(u+15,v),(u+7,v+10)],2 if i%2 else 3)
+                d.line((u,v,u+15,v),1)
+        for x in ((40,88,168,208) if index==12 else (88,168)):
+            for dx,dy in ((0,7),(5,5),(7,0),(5,-5),(0,-7),(-5,-5),(-7,0),(-5,5)):
+                d.line((x+dx//2,72+dy//2,x+dx,72+dy),3 if dx*dy else 2)
         canvas.paste(bell(1),(104,56))
-        text(128,'THE BAND IS HOME')
-        text(176,'ALL FLOATS REPAIRED' if index==12 else 'FIND ALL EIGHT FLOATS')
-        text(208,'START  RETURN TO CITY')
-    tiles=[tile(glyph(chr(i))) for i in range(96)]
+        d.line((16,168,239,168),2)
+        # The four runners dance above the closing lines.
+        if index==12:
+            text(128,'ALL EIGHT FLOATS ROLL BY')
+            text(176,'THE COLLECTOR GRABS A BIN')
+            text(192,'AND PLAYS IT LIKE A DRUM')
+        else:
+            text(128,'THE BAND PLAYS AT DAWN')
+            text(176,'REPAIR ALL EIGHT FLOATS')
+            text(192,'THEN WIN THE LAST PICKUP')
+        text(216,'START  BACK TO THE MAP')
+    # The jukebox writes track names using ASCII tile indices.
+    tiles=[tile(glyph(chr(i))) for i in range(96)] if index==10 else []
     data=bytearray()
     for t in cut(canvas):
         v=tile(t)

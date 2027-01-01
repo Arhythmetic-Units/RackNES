@@ -18,12 +18,15 @@ BLOCKS = [
 ]
 # Side paths attach to the nearest main road.
 SPURS = ['1-4 6-Bonus','2-Spill','3-8','2-6','2-6','3-9','2-7','T1-H1 1-Cut']
-QUEST = ['THE DRUMS ARE GONE','BELLS LOST AT THE STALLS','HORNS OVERBOARD',
-         'BASS IN THE BIN','FLUTES ON THE WIND','KEYS FROZEN IN ICE',
-         'REEDS UNDER THE VINES','STOP THE COLLECTOR']
-CHASE = ['FOLLOW THE SOCK TRAIL','CHASE THE CART','DIVE FOR THE DOCK',
-         'CROSS THE CRUSHERS','RIDE THE LIFT','BEAT THE THAW',
-         'FIND THE GREENHOUSE','BREACH THE DEPOT']
+QUEST = ['THE COLLECTOR TOOK OUR DRUMS','A CART FULL OF STOLEN BELLS',
+         'OUR HORNS WENT OVERBOARD','BASS IN THE BIGGEST BIN',
+         'FLUTES IN THE MORNING MAIL','PIANO KEYS ON ICE',
+         'OUR REEDS ARE TAKING ROOT','THE COLLECTOR HAS OUR GONG']
+CHASE = ['FOLLOW THE BEAT TO THE PRESS','FOLLOW THE RINGING CART',
+         'TRACK THE BUBBLES TO THE SEA','LISTEN FOR THE LOW NOTES',
+         'RIDE THE LIFT TO THE ROOFS','GET THERE BEFORE THE THAW',
+         'FOLLOW THE VINES TO THE SHIP','CATCH THE LAST PICKUP']
+assert len(QUEST)==len(CHASE)==8 and all(len(line)<=28 for line in QUEST+CHASE)
 LANDMARKS = [(9,5),(9,7),(10,7),(2,7),(10,3),(10,4),(6,3),(10,5)]
 # Ink, ground, light. Four background palettes share midnight blue.
 DYES = [(0x19,0x2a),(0x14,0x25),(0x11,0x2c),(0x16,0x27),
@@ -199,7 +202,7 @@ def mural(w,title,streets,edges,f):
         lettering(im,8*((33-len(msg))//2),y,msg)
     center(16,str(w+1)+'  '+title)
     center(192,QUEST[w])
-    center(216,'A GO   START CREW   SEL CITY')
+    center(216,'A GO  START SWAP  SEL CITY')
     for y in (8,25,180,210,226):
         d.line((12,y,243,y),2)
     for x in (9,246):
