@@ -1,0 +1,331 @@
+# Trash Dash 3 Creative Direction
+
+Give four raccoons a whole city to raid before garbage day. Choose a
+route across the rooftops, chase down the flying garbage trucks and turn
+the sounds of each neighborhood into a victory parade.
+
+Status: PLANNED
+
+Created: December 31, 2026
+
+## Goal
+
+Make the leap from [Trash Dash](../demos/trash-dash/README.md) to a map
+the players can change. The first game has nine courses, three bosses and
+45 jukebox selections. For the sequel, let players see the boss ship from
+the start, decide how to board it and hear which route they took.
+
+Working subtitle **The Midnight Pickup**. A magpie called the Collector
+has mistaken everything shiny for garbage, including the lids, pans and
+horns of the neighborhood marching band. Each ship carries one missing
+part of the band. Bring it home and the musicians join the map procession.
+Dawn arrives when the last truck lands. There is no countdown.
+
+## Implementation Handoff
+
+1.  Read the [course ledger](011-trash-dash-3/courses.md) for eight maps,
+    56 numbered streets, 14 fortresses and every special encounter.
+2.  Use the [encounter key](011-trash-dash-3/encounters.md) for the ROM
+    census, behavior requirements and per-course counting rules.
+3.  Prove the [hardware plan](011-trash-dash-3/hardware.md) in a small
+    stress scene before producing all eight sets of art.
+4.  Deliver Washday Row first. Then prove swimming in 3-1, scale changes
+    in 4-6, the vertical Lift in 5, ice in 6-2, the maze in 7-9 and the
+    barrage in 8-T1. Reuse those systems across the remaining streets.
+
+Use a separate `demos/trash-dash-3/` tree with Python generators and ca65
+assembly. Keep immutable course IDs independent of menu order. Store room,
+exits, checkpoint, biome, music, scroll mode, terrain and keyed placements
+in each source manifest. Generate a route graph, per-bank size report and
+encounter audit alongside the ROM. Keep the build independent of the study.
+
+## Reference Playthroughs
+
+The supplied copies gave these results in the RackNES headless runner at
+48 kHz. Sizes come from the iNES headers and match the file lengths.
+Observations cover the opening 1,260 frames only.
+
+| Supplied ROM | Mapper | PRG / CHR (KiB) | What the opening teaches |
+| --- | --- | --- | --- |
+| Super Mario Bros. | 0 | 32 / 8 | An open stretch of ground gives the player room to learn the jump. |
+| The Lost Levels | 0 | 32 / 8 | A familiar starting silhouette leads straight to a raised obstacle and enemy. |
+| Super Mario Bros. 2 | 4 | 128 / 128 | The first decision is who to play. A vertical drop introduces the stage. |
+| Super Mario Bros. 3 | 4 | 256 / 128 | The map shows forks, obstacles and a destination together. The lower status strip survives entry into the course. |
+
+Borrow the rhythm of the third game's campaign. Give the player a moment
+to plan, a short burst of platforming and a visible consequence back on
+the map. Keep the first game's immediate run-up inside each new district.
+Save harder remixes for optional streets. Use the drop into a new space
+for a first glimpse of the city from above.
+
+## Choose A Raccoon
+
+[Nintendo's series history][history] places the four-hero team in the
+second game. [The third game][third] centers on Mario and Luigi. Combine
+the second game's roster choice with the third game's map and Trash Dash's
+simultaneous play. Support one or two controllers and four selectable
+raccoons. Keep the family resemblance in the mask and striped tail.
+
+Use [the original physics](../demos/trash-dash/physics.s) as the baseline.
+These are proposed starting values. Horizontal caps use 32nds of a pixel
+per tick and vertical impulses use sixteenths. Negative values launch up.
+
+| Raccoon | Readable silhouette | Run cap / jump | Advantage and cost |
+| --- | --- | --- | --- |
+| Gray | Short ears, square kerchief | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
+| Cinnamon | Long ears, trailing scarf | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
+| Petal | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
+| Rivet | Flat cap, tool belt | 104 / -86 | Brake by eight units and shove tins twice as fast. Lowest jump. |
+
+Select player count at the title. At the lineup each pad moves its own
+cursor and confirms with A. B cancels readiness. Default to Gray and
+Cinnamon. Allow duplicates with solid and striped scarves and separate
+player markers. Start launches once all active players are ready. Select
+at a safe map stop reopens the lineup without changing team progress.
+Keep powers on player slots. Record both choices in checkpoints and demos.
+
+Use one collision box, six-tick jump buffer, shared swim rules and one air
+dash for all. A fresh mushroom jump takes priority over a held glide.
+A newspaper replaces Petal's float. Dashing ends either until landing.
+Reset float time only on solid ground. Test every mandatory jump with
+Rivet's height and Petal's speed, without a power-up, then replay all
+four solos and ten unordered pairs. Swap leaders at doors and during
+revival. A character shortcut must reconnect before the next checkpoint.
+
+[history]: https://www.nintendo.com/my/super-mario-bros-40th/index.html
+[third]: https://www.nintendo.com/en-gb/Games/NES/Super-Mario-Bros-3-279558.html
+
+## Opening Sequence
+
+A garbage truck floats past the moon on six overfilled bags. A magnet
+pulls the cymbals out of a raccoon's paws. The raccoon claps empty paws
+on the downbeat. Cut to a silent pair of cymbal stands on the map.
+
+1.  Choose the team. Drop through a laundry chute onto a broad awning in
+    **Sock Hop**. A line of cookies teaches a running jump. A second arc
+    over a clothesline invites an air dash. Missing it lands on a porch.
+2.  Reach the exit. The laundry line stretches across the map to reveal
+    two paths. The truck's shadow passes over both docks. Its winch holds
+    the missing cymbals.
+3.  Choose **Tin Roof** to get above the winch or **Lint Trap** to come
+    up through the cargo bay. The first route rewards confident jumping.
+    The second gives wide landings between gusts. Both lead to Steam Press.
+4.  Jam the press to release the mooring. Board **The Hamper**.
+    Ride the clothesline past the cab or climb out of the hold. Both
+    routes meet at the same checkpoint. Knock the cymbals loose and
+    hear their first crash as they land on the map.
+
+## Map Rules
+
+Each district fits on one screen. Draw streets as stitched seams in a
+patchwork quilt. A button marks an open course, a sewn cross marks a
+clear and a loose thread leads to a secret. Keep the district emblem,
+lives and cookie count in the same lower strip during play.
+
+```text
+                   Tin Roof (high)
+                  /               \
+Home -- Sock Hop                    Steam Press -- The Hamper
+                  \               /
+                   Lint Trap (low)
+
+Either branch -- hidden den -- Button Box -- Sock Exchange -- Peg Leg
+```
+
+-   Controller one moves one stop per D-pad press. A enters or replays.
+    B previews hazards. Either player can lead in the street.
+-   The first dock branch cleared sets the boarding route. After both,
+    use Left or Right at the ship to choose. The ship circles until its
+    gates clear. Waiting never changes access. Show open locks on the map.
+-   Clear the den to unlock a float route. Repair all eight floats to see
+    the full band ending. No collectible gates the next district.
+-   A wipe spends one life and returns to the last flag. At zero lives,
+    continue from home with cleared roads, floats and docks intact. A new
+    game resets the map. Allow travel back to cleared districts.
+
+## Captains
+
+Seven stolen instruments ride aboard trucks. The Collector keeps the
+eighth in the final crane. Show every machine working safely once before
+the captain takes control. Require three successful counters. Give each
+hit one exposed window, lock out duplicate co-op hits and restore the
+machine on a miss. The last column specifies the second and third phases.
+
+| District and ship | Recovery | First counter | Escalation |
+| --- | --- | --- | --- |
+| Washday Row, The Hamper | Lid cymbals | Bait the gull into a clothespin. | Slide the line, then obscure the bird behind a sheet. |
+| Neon Market, Price Chopper | Till bells | Lure a ferret cart under the stamp. | Reverse the belt, then telegraph a false stamp with an empty outline. |
+| Bottle Beach, Glass Bottom | Bottle bass | Float a cork under a crab claw. | Drain one side, then alternate claws as water rises. |
+| Big Bin Borough, Wide Load | Tub drum | Stand on the seesaw opposite the possum and drop a tin. | Move the pivot, then catch a falling tin on the short arm. |
+| Paper Heights, Late Edition | Paper snare | Reverse a vent to blow the moth off its lamp. | Switch lamps, then blow through a moving page gap. |
+| Freezer Pier, Cold Storage | Kettle drums | Slide a tin into the seal's fan. | Tilt the deck, then brake the tin at a thawed patch. |
+| Garden Exchange, Hanging Gardens | Reed pipes | Lead the mantis shears into a vine loop. | Raise the loop, then water it before the next strike. |
+| Daybreak Dump, The Last Pickup | Brass lead | Switch polarity when the magpie lowers its magnet. | Shed armor onto the floor, then attract the plates back through the exposed coil. |
+
+### Boarding The Hamper
+
+Show the ship at three scales. A tiny bag cluster crosses the map. A
+full hull eclipses the rooftops during the approach. On deck, laundry
+slides past in the foreground while the same rooftops drift below.
+
+The high dock drops the team on a moving line above the first fan. The
+low dock starts beside the fan switch in the hold. Give both paths a
+stationary landing before scrolling starts. Stop at the flag before the
+cab. A retry here starts with the boss ready and the deck still.
+
+The gull sights a player with a dotted line, snaps its wings shut and
+dives. Stand beside an open pin and dash away as the wings close. The
+pin traps the beak long enough for one stomp. On the second pass the
+line moves. On the third, a sheet hides the gull but leaves the sight
+line visible. A miss resets the pin. One player can do every step.
+
+## Feel And Art Direction
+
+Keep variable jumps, B to run, a fresh B press to air dash, rainbow
+mushrooms, Trash Mode and shared cookies. Keep simultaneous co-op, free
+catch-up and partner revival. Never require two switches at once.
+
+Try one new move in the first district. Hold A on the way down with a
+newspaper to unfold a glider. Release to fall normally. Dashing folds
+the paper until landing. Put a free paper beside a vent in Button Box.
+The lower path always works without it. A fresh A press still triggers
+the mushroom jump. Hold through its apex to glide unless a dash has
+already folded the paper.
+
+-   Build the city from discarded objects. Stitch hems on roofs, use
+    pull tabs for door handles and give every truck a different load
+    silhouette. Repeat one landmark at map, street and deck scale.
+-   Start with indigo roofs, peach windows and cream laundry. Use dark
+    outlines and a bright top edge on solid ground. Give distant props
+    less contrast. Reserve sharp flashes for threats and pickups.
+-   Animate idle tails, sagging lines and bags that strain against their
+    knots. Spend background tiles on the hull. Keep both raccoons, safe
+    footing and attack warnings readable if decorative sprites disappear.
+-   Review at native 256 by 240 and through RackNES's NTSC filter. Check
+    both players against every backdrop with music muted and in grayscale.
+
+## Music And Rack Performance
+
+Write a new score around the sound of an improvised street band. Give
+each district a short musical call. The map leaves a gap for the stolen
+instrument. The ship engine interrupts the call. After victory the
+returning player hears the missing answer on the next bar.
+
+| Jukebox group | Selections |
+| --- | ---: |
+| Eight maps, each before and after rescue | 16 |
+| One arrangement per numbered street | 56 |
+| Eight boarding themes and eight captain themes | 16 |
+| Eight hidden den themes and eight fortress suites | 16 |
+| Title, prologue, Trash Mode, street clear, rescue, continue and two endings | 8 |
+| **Total** | **112** |
+
+| District | Before rescue | Returning part and visual response |
+| --- | --- | --- |
+| Washday Row | Clipped pulse chords leave an empty downbeat. | Noise crash snaps every sheet taut. |
+| Neon Market | A dry bass walks under muted signs. | Short pulse bells light the till windows in sequence. |
+| Bottle Beach | A high pulse echoes across the water. | Triangle answers from below as the bottles bob. |
+| Big Bin Borough | Sparse ticks mark giant footsteps. | Short DMC thumps make the cans flex. |
+| Paper Heights | Staccato pulses pass a phrase between rooftops. | A brushed noise roll unfolds the map corners. |
+| Freezer Pier | Long high notes leave gaps over the ice. | Pitch-bent triangle fills wake the harbor cranes. |
+| Garden Exchange | Two short calls trade places over a seed rattle. | A sustained pulse reply opens the flowers. |
+| Daybreak Dump | The convoy engine masks the missing pickup. | Two pulse voices reunite as the parade crosses the skyline. |
+
+Use playback events for map decoration alone. Trade voices between parts
+in the final parade to fit the five base channels. Compose original DMC
+hits and give urgent gameplay cues priority over musical accents.
+
+Give each fortress in a district its own variation on the suite. Score
+special stages with district arrangements. Reserve tracks 1 through 112
+in table order, then district and street order within each group. Scale
+Track as `10 * (track - 1) / 111` volts. Keep stable selection at both
+endpoints. Never repurpose the original game's 45-position selector.
+
+For Washday Row, use clipped pulse chords for clothespins, triangle for
+the swaying line and short noise bursts for flapping sheets. Let the high
+dock bring in the upper pulse first and the low dock start with bass.
+Join the same arrangement at the flag. Count both intros as one jukebox
+entry with a selectable entrance. Save the long noise crash for rescue.
+
+Keep gameplay cues audible over the band. Test a jump and pickup during
+a rescue transition. Music mute and Song Speed must leave hazard timing
+unchanged. Retain the title jukebox, clocked selection, replay, hold and
+beat outputs. Give the sequel a separate CV Genie map. Add District,
+Dock, Board Ship and Rescue so a patch can follow the journey. For
+example, use Board Ship to open a noise channel and Rescue to close it.
+
+## Production Boundaries
+
+Target NTSC MMC3 with 512 KiB PRG and 256 KiB CHR. Gate each visual effect
+on measured timing and readable play. Record the linked sizes, worst frame
+and fallback decision in this spec after the first district.
+
+Use original art, layouts, characters, text and compositions throughout.
+Keep reference files and captures out of the build and distribution.
+Follow the [cartridge terms](../LICENSING.md#original-cartridges).
+Preserve the existing cartridge, jukebox numbering, saved patches and
+Genie indices. No new mapper, expansion audio, battery save, Rack module
+or changes to the original game are planned. This spec adds no ROM.
+
+## First Playable Acceptance Criteria
+
+Build Washday Row end to end before expanding the campaign.
+
+- [ ] Record solo and simultaneous co-op runs from title to rescue.
+    Demonstrate both docks, a missed dive, all three hits and a flag retry.
+- [ ] Clear both branches in either order. Verify the dock choice, den
+    unlock, optional float, return visit and zero-life continue.
+- [ ] Finish without a newspaper or mushroom. Show that glide, double
+    jump and dash each work independently in the optional course.
+- [ ] In a muted run, identify the next street, both entrances and every
+    dive warning. Check the filtered deck with both players overlapping.
+- [ ] Hear both boarding intros converge at the flag and the cymbals
+    return on a bar boundary. Replay the cues from the jukebox. Verify
+    one Board Ship pulse per entry and one Rescue pulse per first clear.
+- [ ] Restore a snapshot at the fork and during a dive. Replay identical
+    inputs and compare map state, boss phase and music position. Reopen
+    an original Trash Dash patch and check its track assignments.
+
+## Campaign Acceptance
+
+- [ ] Traverse every route and special stage in the ledger. Check all
+    eight rescues, both endings, every continue point and return road.
+- [ ] Pass the per-key audit and record variant replays. Verify counts
+    against the ledger without requiring a reference ROM in CI.
+- [ ] Run the roster matrix, hardware stress scenes and snapshot restores.
+    Record timings and captures with build revision, emulator and hardware.
+- [ ] Audition all 112 tracks. Sweep CV selection and verify the original
+    cartridge still resolves to its own patches and event assignments.
+
+## Validation
+
+For this planning change, run from the repository root with Git. Review
+the spec and index together and follow their relative links.
+
+```shell
+git diff --check
+git diff -- specs/README.md
+cat specs/011-trash-dash-3-creative-direction.md specs/011-trash-dash-3/*.md
+```
+
+To repeat the opening study on macOS, use a prepared Rack tree two
+directories above this checkout and the [replay runner](../tests/README.md).
+From the repository root, set `ROM_DIR` to the directory containing the
+four supplied files. Captures include local paths. Keep them under
+ignored `build/`.
+
+```shell
+make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
+mkdir -p build/td3-study
+printf '900 16 0\n950 0 0\n990 1 0\n995 0 0\n' | \
+    cat tests/replay-input.txt - > build/td3-study/input.txt
+for suffix in '' -lost-levels -2 -3; do
+    DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+        "$ROM_DIR/super-mario-bros$suffix.nes" \
+        "build/td3-study/game$suffix" 48000 1260 build/td3-study/input.txt
+done
+```
+
+Compare frames 240, 660, 960 and 1260. This study does not exercise later
+ships or validate the proposed game. Add the sequel's own build and replay
+commands here when the first playable exists.

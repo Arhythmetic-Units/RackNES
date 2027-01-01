@@ -1,6 +1,6 @@
 # Implementation Specifications
 
-Two specs are in progress and two mapper designs are planned. Each spec
+Two specs are in progress and three specs are planned. Each spec
 holds its own acceptance criteria and evidence. Follow the [spec workflow][flow]
 when adding or archiving work.
 
@@ -20,6 +20,8 @@ Each mapper spec owns its implementation, tests, manual and report updates.
     memory routing and PPU integration.
 -   [009 - FME-7 and Sunsoft 5B](009-fme7-implementation.md) covers mapper 69
     banking and CPU-cycle IRQs. Expansion sound is deferred.
+-   [011 - Trash Dash 3](011-trash-dash-3-creative-direction.md) proposes a
+    branching campaign, a fleet of airborne garbage trucks and a reactive score.
 
 ## Archive
 
