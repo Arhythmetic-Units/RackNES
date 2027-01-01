@@ -21,6 +21,73 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Fourth Cartridge Pass
+
+January 1, 2027 UTC. The [play candidate][play] has headerless CRC
+`D2FDB2B2`. CV Genie retains the three earlier IDs. Compared the 14
+score banks and DPCM sample area byte for byte against the third build.
+Both matched. No emulation changes.
+
+### Design And Rendering
+
+-   [The SMB3 opening](https://www.mariowiki.com/World_1-1_(Super_Mario_Bros._3))
+    builds toward flight. [Game Maker's Toolkit](https://www.youtube.com/watch?v=dBmIkEvEBtA)
+    analyzes how platformers introduce and develop a mechanic. Sock Hop
+    now introduces jump height with short cookie arcs, four walkers and
+    a continuous floor. Tin Roof and Lint Trap teach staircases and
+    springs separately. The 23 displaced encounters moved to optional
+    routes. This supersedes the original per-course count target for
+    those streets while retaining the campaign totals.
+-   Reduced cookie density, kept recovery space near flags and staggered
+    the busiest waves across decks. In the heaviest streets the spring
+    clearance used to force multiple enemies onto the same ground row.
+-   The [NES technical FAQ](https://www.nesdev.org/NESTechFAQ.htm)
+    describes flicker under the eight-sprite limit. Following the
+    [NESdev discussion of cycling](https://forums.nesdev.org/viewtopic.php?t=25819),
+    rotate which street column gets priority without reordering contacts.
+    [The scheduler](../demos/trash-dash-3/scanlines.s) checks each row
+    before DMA. It reserves player poses first and yields HUD space when
+    a runner or projectile crosses the counters. Two runners, a three-tile
+    captain and a one-tile counter pad can share a row. Solo keeps the
+    larger captain. Temporary protection flashes colors.
+
+### Validation
+
+On macOS, ran the [build and two replays][replay], `make -j4`,
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` and `git diff --check`.
+The regression suite includes a PPU snapshot with both runners and a
+saturated row. The 1,140-frame replay earned three notes, a sixth life
+and a clear using only Right and A during play. Washday reached Neon
+Market with four clears at frame 4,020. State restoration passed with
+
+```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay-roundtrip \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/rcround 48000 1500 \
+    demos/trash-dash-3/washday.txt
+```
+
+A local headless RackNES harness selected individual courses via Start
+Course and sampled the PPU sprite table at completed frames during play.
+The full stress harness and captures are local build evidence. The two
+controller replays above and the focused regression are tracked.
+
+-   All 99 solo courses cleared without Beat Shield, including retries
+    with different runners. Reviewed the contact sheet for all 99.
+-   Tested courses 1, 29, 39, 42, 45, 46, 55, 56, 63, 80, 84, 86, 88,
+    90, 91 and 95 through 99 in co-op. Used synchronized inputs,
+    staggered jumps and a second runner reversing direction. With Beat
+    Shield all 60 runs cleared. The previous ROM exceeded eight sprites
+    on at least one visible row in 6,021 of 55,190 frames including
+    the HUD. The candidate did so in zero of 56,413 frames.
+-   Without Beat Shield, 32 of 40 co-op runs cleared. Another 12 of 18
+    runs cleared on courses 55, 56 and 91 using different runners and
+    timings. Every selected course had at least one unassisted clear.
+    No over-budget rows or scheduled player-body omissions appeared in
+    the combined 138,289 co-op frames. Sprite pressure still caused
+    occasional enemy and effect omissions. A clean scanline count alone
+    cannot prove that every object stays visible or every frame runs at
+    full speed. No interactive Rack session or physical NES test.
+
 ## Third Cartridge Pass
 
 January 1, 2027 UTC. The [third cartridge][play] has headerless CRC

@@ -355,6 +355,8 @@ bossDraw:
     jmp drawGuardian
 :
     jsr sprite
+    lda duo
+    bne drawGuardian
     ; Leave a broken trail behind the solid, damaging tip.
     lda hazardTile
     cmp #25
@@ -430,17 +432,27 @@ bodyColor:
     sec
     sbc #1
     sta sy
+    lda #4
+    sec
+    sbc duo
+    sta count
     ldx #4
 bossRow:
-    lda bossX
+    lda duo
+    asl
+    asl
+    clc
+    adc bossX
     sta sx
     ldy #0
     sty temp
 bossCell:
     lda bossSide
     beq :+
-    lda temp
-    eor #3
+    lda count
+    sec
+    sbc #1
+    sbc temp
     jmp cell
 :
     lda temp
@@ -454,11 +466,11 @@ cell:
     sta sx
     inc temp
     lda temp
-    cmp #4
+    cmp count
     bne bossCell
     lda pattern
     clc
-    adc #4
+    adc count
     sta pattern
     lda sy
     clc

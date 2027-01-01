@@ -35,6 +35,8 @@ def build():
             frames=[borough.cover(f) if i==8 else borough.mural(i,worlds[i],streets,edges,f)
                     for f in range(2)]
             table,(graphics,other)=borough.pack(frames,i)
+            if i<6:
+                assert max(table[:960])<192  # R5 co-op poses share these pages
             base=flips[i]*1024
             chrrom[base:base+4096]=other
         else:
@@ -64,6 +66,7 @@ def build():
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'moves':moves,'flips':bytes(flips),
         'atlasColors':b''.join(borough.palette(i) for i in range(9)),
+        'teamPages':studio.team_captains(chrrom),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
         'kick':percussion.kit(),'effects':effects,
         'starts':bytes(starts[:-1]+[87]),'ends':bytes(starts[1:-1]+[87,99]),

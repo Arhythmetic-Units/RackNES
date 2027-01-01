@@ -41,6 +41,10 @@ normal speed. Every 50 points earns a life up to nine.
 
 Finish Sock Hop to open the first junction. You land on Tin Roof.
 Walk left to the junction, then down to Lint Trap or left to Lost Socks.
+Sock Hop's three notes are reachable with walking and jumping alone.
+Follow the short cookie trails and tap A for a short hop between ledges.
+Tin Roof links staircases across the roofs. Lint Trap uses springs
+to reach the upper route.
 Locks mark stops you cannot enter yet. A crown marks each clear.
 Follow the changing clues under the street name to catch the rig
 carrying the band's instruments.
@@ -67,8 +71,13 @@ the den and repair the float. Return to the final ship after repairing
 all eight floats for the second ending.
 
 Stomp a boss as you descend. Stay clear of the warning mark. On the
-captain ships you can also land on the marked gold pad to counter.
+captain ships you can also land on the gold pad to counter.
 It moves after each hit. The captain takes three hits.
+
+In co-op, look for a narrower captain and a single gold pad. When
+runners cross the counters the HUD can briefly hide. On crowded rows
+the game gives runners priority. Tails, effects and occasionally parts
+of enemies can flicker. A palette flash signals temporary protection.
 
 While paused, press B to mute game music, A in solo play to retry,
 Select for the map or Down and Select for the title. Start continues
@@ -141,6 +150,15 @@ mkdir -p build/trash-dash-3
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4020 \
     demos/trash-dash-3/washday.txt
+```
+
+For a shorter replay, watch Gray take all three notes and finish Sock
+Hop without running, dashing or Beat Shield.
+
+```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/perfect 48000 1140 \
+    demos/trash-dash-3/sock-hop.txt
 ```
 
 The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)

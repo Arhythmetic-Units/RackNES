@@ -1096,7 +1096,7 @@ static void check_trash_dash_3() {
     // two already found. The shared pickup grants exactly one life.
     const int notes = 0x790, lives = 5, cam = 0x36;
     ram[notes] = 6;
-    ram[cam] = 6;
+    ram[cam] = 7;
     for (int offset : {0, 0x80}) {
         ram[0x2e + offset] = 112;
         ram[0x2f + offset] = 144;
@@ -1105,6 +1105,35 @@ static void check_trash_dash_3() {
     const int before = ram[lives];
     run(6400);
     assert(ram[notes] == 7 && ram[lives] == before + 1);
+    // Line up two runners, their tails, the first walker and the
+    // mushroom. Inspect the PPU's DMA result, since the CPU may already
+    // be composing a different frame in page two.
+    ram[cam] = 14;
+    for (int offset : {0, 0x80}) {
+        ram[0x2e + offset] = offset ? 24 : 56;
+        ram[0x2f + offset] = 192;
+        ram[0x31 + offset] = 0;
+        ram[0x39 + offset] = 0;
+    }
+    run(4800);
+    json_t* state = nes->emulator.dataToJson();
+    std::string sprites;
+    assert(NES::decode_memory(json_object_get(json_object_get(state, "ppu"),
+                                              "sprite_memory"), 256, sprites));
+    json_decref(state);
+    assert(sprites.size() == 256);
+    int lines[240] = {};
+    int bodies = 0;
+    for (int i = 0; i < 256; i += 4) {
+        const int top = static_cast<unsigned char>(sprites[i]) + 1;
+        const int tile = static_cast<unsigned char>(sprites[i + 1]);
+        if (top < 240 && ((tile >= 68 && tile < 92) ||
+                          (tile >= 96 && tile < 120))) ++bodies;
+        for (int y = top; y < top + 8 && y < 240; ++y) ++lines[y];
+    }
+    assert(bodies == 12);
+    assert(*std::max_element(lines + 180, lines + 220) == 8);
+    assert(*std::max_element(lines, lines + 240) <= 8);
     // Both players crossing the high target on the same frame must
     // award one five-cookie prize and publish just one clear.
     ram[0x71] = 1;
@@ -2298,7 +2327,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x61A6BFF6, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0xD2FDB2B2, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

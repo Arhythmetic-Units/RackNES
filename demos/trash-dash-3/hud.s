@@ -38,8 +38,12 @@ hud:
     cmp #7
     beq fightHUD
     set sx,14
+    lda course
+    cmp #9
+    beq :+
     lda #214
     jsr tall
+:
     lda lives
     jsr digit
     set sx,106

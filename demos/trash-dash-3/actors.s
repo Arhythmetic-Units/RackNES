@@ -3,12 +3,12 @@
 draw:
     set eraseCount,0
     lda #255
-    ldx #0
-:
-    sta $200,x
-    inx
-    bne :-
-    stx oam
+    ; Only Y needs clearing to hide a sprite. Leave the other bytes
+    ; untouched until sprite writes all four attributes.
+    .repeat 64, i
+        sta $200+4*i
+    .endrepeat
+    set oam,0
     lda mode
     bne gameDraw
     jmp titleSprites
@@ -17,11 +17,16 @@ gameDraw:
     beq :+
     jmp results
 :
+    jsr composeStreet
+    jmp budgetSprites
+composeStreet:
     lda py
     cmp #36
     bcc drawHero
     jsr hud
 drawHero:
+    lda oam
+    sta hudEnd
     jsr heroSprites
     lda duo
     beq sceneryPass
@@ -38,34 +43,74 @@ drawHero:
 :
     jsr switchHero
 sceneryPass:
+    lda oam
+    sta crowdStart
+    sta crowdSplit
+    lda anim
+    asl
+    asl
+    clc
+    adc anim
+    and #15
+    clc
+    adc #1
+    sta splitColumn
     lda section
     cmp #7
     bne objectsNear
     jsr bossDraw
+    lda oam
+    sta crowdEnd
     jmp drawTails
     ; The NES shows eight sprites per scanline. Reserve four for the
     ; two faces and four for the boss before spending slots on tails.
 drawTails:
+    ; Index the two poses directly instead of exchanging physics state
+    ; twice just to draw accessories.
+    ldx #0
+    ldy #0
+    jsr trim
     lda duo
-    beq arenaTail
-    jsr arenaTail
-    jsr switchHero
-    jsr arenaTail
-    jmp switchHero
-arenaTail:
-    lda immune
-    and #4
-    ora waiting
+    beq tailDone
+    ldx #partner
+    ldy #1
+trim:
+    lda waiting,x
     bne tailDone
-    ldx player
-    lda crew,x
-    ora facing
+    lda crew,y
+    ora facing,x
     sta ink
-    jmp tail
+    jsr indexedTail
+    lda shot,x
+    beq :+
+    set ink,3
+    lda shotX,x
+    sta sx
+    lda shotY,x
+    sta sy
+    lda #138
+    jsr sprite
+:
+    lda shield,x
+    and duo
+    beq tailDone
+    lda py,x
+    sec
+    sbc #19
+    sta sy
+    lda px,x
+    clc
+    adc #4
+    sta sx
+    set ink,2
+    lda #138
+    jmp sprite
 tailDone:
     rts
 objectsNear:
     jsr objects
+    lda oam
+    sta crowdEnd
     jsr findNote
     jsr chime
     jsr drawTails
@@ -83,21 +128,6 @@ heroSprites:
     beq :+
     rts
 :
-    set ink,3
-    lda shot
-    beq :+
-    lda shotX
-    sta sx
-    lda shotY
-    sta sy
-    lda #138
-    jsr sprite
-:
-    lda immune
-    and #4
-    beq :+
-    rts
-:
     jsr costume
     lda px
     sta sx
@@ -108,10 +138,6 @@ heroSprites:
     lda duo
     beq soloTint
     ; Keep gray and cinnamon recognizable even with both shields up.
-    lda shield
-    beq :+
-    jsr badge
-:
     ldx player
     lda crew,x
     jmp tint
@@ -126,6 +152,19 @@ soloTint:
     and #3
 :
 tint:
+    ; Flash the palette on a hit. Neither runner disappears during
+    ; spawn protection or while moving through a dense wave.
+    ldx immune
+    beq :+
+    pha
+    txa
+    and #7
+    tax
+    pla
+    cpx #2
+    bcs :+
+    eor #2
+:
     ora facing
     sta ink
     lda #96
@@ -186,25 +225,6 @@ hero:
     jsr sprite
 noBubble:
     rts
-badge:
-    lda py
-    sec
-    sbc #19
-    sta sy
-    lda px
-    clc
-    adc #4
-    sta sx
-    set ink,2
-    lda #138
-    jsr sprite
-    lda px
-    sta sx
-    lda py
-    sec
-    sbc #9
-    sta sy
-    rts
 
 objects:
     lda cam
@@ -215,15 +235,26 @@ objects:
     sta origin
     set count,16
 objectLoop:
+    lda count
+    cmp splitColumn
+    bne :+
+    lda oam
+    sta crowdSplit
+:
     lda origin
     cmp #241
     bcs skip
     ldx actor
     lda $380,x
     bne skip
-    txa
-    jsr address
-    ldy #15
+    ; Column metadata is byte 15 of each packed sixteen-byte column.
+    lda objectLow,x
+    sta ptr
+    lda objectPage,x
+    clc
+    adc map+1
+    sta ptr+1
+    ldy #0
     lda (ptr),y
     beq skip
     pha
@@ -632,18 +663,24 @@ quietTrail:
 distance: .byte 9,19,31
 
 tail:
-    lda px
-    ldx facing
+    ldx #0
+indexedTail:
+    lda px,x
+    ldy facing,x
     bne leftTail
     cmp #4
     bcc noTail
     sec
     sbc #4
-    jmp tailPos
+    jmp indexedPos
 leftTail:
     clc
     adc #12
+    bcs noTail
+    bcc indexedPos
 tailPos:
+    ldx #0
+indexedPos:
     sta sx
     lda anim
     lsr
@@ -651,7 +688,7 @@ tailPos:
     lsr
     and #3
     clc
-    adc py
+    adc py,x
     sec
     sbc #2
     sta sy
@@ -665,3 +702,5 @@ tailPos:
     jsr sprite
 noTail:
     rts
+
+.include "scanlines.s"

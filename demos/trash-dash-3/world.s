@@ -51,6 +51,8 @@ guardianBank:
     ldx realm
     lda styles,x
     sta bossKind
+    lda duo
+    bne teamPage
     txa
     clc
     adc #248
@@ -58,12 +60,23 @@ guardianBank:
     rts
 winged:
     set bossKind,1
+    ldx #9
+    lda duo
+    bne teamPage
     set $8001,34
     rts
 grounded:
     set bossKind,0
+    ldx #8
+    lda duo
+    bne teamPage
     set $8001,33
     rts
+teamPage:
+    lda teamPages,x
+    sta $8001
+    rts
+teamPages: .incbin "teamPages"
 sharedSprites:
     set $8000,2
     set $8001,4

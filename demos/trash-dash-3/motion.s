@@ -716,6 +716,15 @@ counterSprite:
     sta sx
     lda switchY
     sta sy
+    lda duo
+    beq :+
+    lda sx
+    clc
+    adc #4
+    sta sx
+    lda #31
+    jmp sprite
+:
     lda #31
     jsr sprite
     lda #31

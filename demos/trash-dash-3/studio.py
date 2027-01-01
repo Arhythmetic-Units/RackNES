@@ -281,3 +281,26 @@ def captains(chrrom):
                 d.polygon([(8,6),(6,0),(12,4),(15,0),(18,4),(24,0),(22,6)],3,1)
             pos=start+512+pose*256
             chrrom[pos:pos+256]=b''.join(tile(t) for t in cut(im))
+
+
+def team_captains(rom):
+    # Three columns leave room for both runners and the spring. Use the
+    # unused last 1 KiB of six map tilesets, then four spare CHR pages.
+    pages=(67,71,75,79,83,87,116,117,118,119)
+    for bank,page in zip((*range(248,256),33,34),pages):
+        src=bank*1024
+        dest=page*1024
+        assert not any(rom[dest:dest+1024])
+        rom[dest:dest+512]=rom[src:src+512]
+        for pose in (0,1):
+            im=Image.new('L',(32,32))
+            for i in range(16):
+                start=src+512+256*pose+16*i
+                for y in range(8):
+                    for x in range(8):
+                        v=sum(((rom[start+y+8*b]>>(7-x))&1)<<b for b in (0,1))
+                        im.putpixel((8*(i%4)+x,8*(i//4)+y),v)
+            small=im.resize((24,32),Image.Resampling.NEAREST)
+            start=dest+512+256*pose
+            rom[start:start+192]=b''.join(tile(t) for t in cut(small))
+    return bytes(pages)
