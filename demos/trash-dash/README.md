@@ -182,14 +182,19 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
 
 ## Secrets And Power-Ups
 
+Each course has two power-ups, at least a screen apart. Clover Run
+introduces the burger and feather. Quartz Mine has soda and a trash bag.
+When you change form or grab a bag, the counters briefly show what you
+picked up and how to use it. Hold Select to see your time instead.
+
 -   **Hidden den.** Before the first flag, look for an amber block marked
-    with a star and a bouncing arrow below it. Stand on it and hold Down. Reach the
+    with a star and a bouncing arrow below it. Stand on the board to see
+    **DEN / HOLD DOWN**. Hold Down to enter. Reach the
     den's exit for an extra life and a shortcut to the first flag. Pause
     to see your den count. Complete all nine for a crown on the win screen.
 -   **Cheeseburger.** Get a big round belly without changing your speed
     or hitbox. Tap Down in midair to belly-flop onto enemies or smash
-    cracked boards. In Clover Run, jump over the soda to keep the burger
-    and try a flop beside the first den.
+    cracked boards. Try a flop beside the first den in Clover Run.
 -   **Soda.** Tap B on the ground to fire a bouncing bubble at enemies.
     Wait for it to pop before firing again. B in the air still dashes.
 -   **Feather.** Tap A again in midair for a second jump. Hold A on the

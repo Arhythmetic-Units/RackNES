@@ -126,6 +126,7 @@ checkBoard:
     bne stay
     lda ground
     beq stay
+    inc onBoard
     lda input
     and #32
     beq stay

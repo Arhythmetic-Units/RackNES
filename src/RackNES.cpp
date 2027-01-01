@@ -51,14 +51,14 @@ static constexpr BundledROM launcherROM = {
 static constexpr BundledROM bundledROMs[] = {
     {"Orbit 16", "racknes://orbit-16", "demos/orbit-16/Orbit16.nes"},
     {"Pulse Bay", "racknes://pulse-bay", "demos/pulse-bay/PulseBay.nes"},
-    {"Trash Dash", "racknes://trash-dash-sprint", "demos/trash-dash/TrashDash.nes"},
+    {"Trash Dash", "racknes://trash-dash-hints", "demos/trash-dash/TrashDash.nes"},
     {"Breakbeat Bandit", "racknes://breakbeat-bandit-flow", "demos/breakbeat-bandit/BreakbeatBandit.nes"},
     {"Radio 1985", "racknes://radio-1985", "demos/radio-1985/Radio1985.nes"},
     {"Raster Dreams", "racknes://raster-dreams-score", "demos/raster-dreams/RasterDreams.nes"},
     {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
     {"Bit Crusher", "racknes://bit-crusher-flow", "demos/bit-crusher/BitCrusher.nes"},
     {"Noise Department", "racknes://noise-department", "demos/noise-department/NoiseDepartment.nes"},
-    {"Trash Dash 3", "racknes://trash-dash-3-hints", "demos/trash-dash-3/TrashDash3.nes"},
+    {"Trash Dash 3", "racknes://trash-dash-3-atlas", "demos/trash-dash-3/TrashDash3.nes"},
     launcherROM
 };
 
@@ -131,6 +131,8 @@ static const BundledROM* replacementROM(json_t* state) {
         {"racknes://trash-dash-cv", "Trash Dash"},
         {"racknes://trash-dash-cookie", "Trash Dash"},
         {"racknes://trash-dash-burger", "Trash Dash"},
+        {"racknes://trash-dash-sprint", "Trash Dash"},
+        {"racknes://trash-dash-3-hints", "Trash Dash 3"},
         {"racknes://trash-dash-3-midnight", "Trash Dash 3"},
         {"racknes://trash-dash-3-burger", "Trash Dash 3"},
         {"racknes://trash-dash-3-sprint", "Trash Dash 3"},

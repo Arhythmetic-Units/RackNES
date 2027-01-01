@@ -70,8 +70,8 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
-| Trash Dash | Bundled platformer and jukebox | `A2C45C4D`, `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
-| Trash Dash 3 | Bundled platformer and jukebox | `E804BAD9`, `15C6D254`, `26A36523`, `809CA90A`, `0646AC5A` |
+| Trash Dash | Bundled platformer and jukebox | `BE2AD410`, `A2C45C4D`, `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
+| Trash Dash 3 | Bundled platformer and jukebox | `2874CEFE`, `E804BAD9`, `15C6D254`, `26A36523`, `809CA90A`, `0646AC5A` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |
 | Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |

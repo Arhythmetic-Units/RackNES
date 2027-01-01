@@ -120,6 +120,11 @@ hazardTile: .res 1
 .assert * <= $80, lderror, "Player registers overlap shared memory"
 
 
+onBoard = $666
+tipTime = $667
+tipItem = $668
+hudPage = $669
+
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
 .segment "CODE"
 .macro set addr, value
@@ -201,6 +206,9 @@ main:
     set pending,0
 :
     jsr flushErasures
+    set $8000,4
+    lda hudPage
+    sta $8001
     lda cam
     and #16
     lsr
@@ -342,6 +350,11 @@ inGame:
     lda mode
     cmp #2
     beq paused
+    lda tipTime
+    beq :+
+    dec tipTime
+:
+    set onBoard,0
     jmp teamStep
 skipObjects:
     rts
@@ -410,6 +423,8 @@ start:
     lda checkpoint
     sta section
 loadRoom:
+    set onBoard,0
+    set tipTime,0
     set roomChanged,1
     jsr rememberForms
     nop  ; Keep subsequent instructions at their saved addresses.
@@ -640,6 +655,8 @@ column:
 .include "actors.s"
 .include "critters.s"
 .include "hud.s"
+promptPage = 7
+.include "tips.s"
 .include "race.s"
 .include "powers.s"
 .include "music.s"

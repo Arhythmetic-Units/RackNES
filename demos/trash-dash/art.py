@@ -243,11 +243,9 @@ def metatiles(theme):
                 d.line((x,2,x+2,4),3)
     # Golden den board and cracked planks for a belly flop.
     d = new()
-    d.rounded_rectangle((0,0,15,15),3,1)
-    d.rounded_rectangle((1,1,14,13),2,2)
-    d.line((3,1,12,1),3)
-    d.polygon([(7,2),(9,6),(13,7),(9,9),(7,13),(5,9),(2,7),(5,6)],1)
-    d.polygon([(7,3),(8,6),(11,7),(8,8),(7,11),(6,8),(4,7),(6,6)],3)
+    d.rounded_rectangle((0,0,15,15),3,1,2)
+    d.polygon([(7,1),(10,5),(14,6),(11,10),(12,14),(7,12),
+               (3,14),(4,9),(1,6),(6,5)],3)
     d = new()
     d.rounded_rectangle((0,0,15,15),2,1)
     d.rectangle((1,1,14,12),2)

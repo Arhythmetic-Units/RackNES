@@ -229,19 +229,15 @@ pickup:
 upgrade:
     inc evSoda-2,x
 equip:
-.ifdef TD3
     stx tipItem
     set tipTime,120
-.endif
     stx shield
     set extraJump,0
 doneForm:
     rts
 trash:
-.ifdef TD3
     set tipItem,6
     set tipTime,90
-.endif
     inc evTrash
     set rush,240
     set immune,0

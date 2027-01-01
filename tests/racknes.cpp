@@ -1130,17 +1130,17 @@ static void check_trash_dash_3() {
     tap(RackNES::PARAM_PLAYER1_UP);
     auto hint = readMap();
     assert(ram[3] == 0 && hint.find("LOCKED / BUTTON BOX") != std::string::npos);
-    assert(hint.find("FINISH A DEN IN 2 OR 3") != std::string::npos);
-    assert(hint.find("HOLD DOWN ON THE STAR BOARD") != std::string::npos);
+    assert(hint.find("Finish a den in 2 or 3") != std::string::npos);
+    assert(hint.find("Hold Down on a star board") != std::string::npos);
     tap(RackNES::PARAM_PLAYER1_B);
-    assert(readMap().find("D-PAD FOR HINTS") != std::string::npos);
+    assert(readMap().find("Win to unlock") != std::string::npos);
     tap(RackNES::PARAM_PLAYER1_RIGHT);
     assert(ram[0] == 0 && ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_LEFT);
     assert(ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_DOWN);
     assert(ram[3] == 0);
-    assert(readMap().find("CLEAR SOCK HOP") != std::string::npos);
+    assert(readMap().find("Beat Sock Hop") != std::string::npos);
     // Resolve the first fork using its actual clear flag.
     ram[0x700] = 1;
     tap(RackNES::PARAM_PLAYER1_RIGHT);
@@ -1148,7 +1148,7 @@ static void check_trash_dash_3() {
     run(16000);
     tap(RackNES::PARAM_PLAYER1_DOWN);
     assert(ram[3] == 1);  // The press is still sealed.
-    assert(readMap().find("CLEAR 2 OR 3") != std::string::npos);
+    assert(readMap().find("Beat 2 or 3") != std::string::npos);
     tap(RackNES::PARAM_PLAYER1_LEFT);
     run(16000);
     assert(ram[3] == 0);
@@ -1161,7 +1161,7 @@ static void check_trash_dash_3() {
     assert(ram[3] == 3 && static_cast<unsigned char>(readMap()[barrier]) != 188);
     tap(RackNES::PARAM_PLAYER1_DOWN);
     run(16000);
-    assert(ram[3] == 0 && static_cast<unsigned char>(readMap()[25 * 32 + 13]) == 180);
+    assert(ram[3] == 0 && static_cast<unsigned char>(readMap()[26 * 32 + 13]) == 180);
     ram[0x770] = 0;
     ram[0x700] = 0;
     tap(RackNES::PARAM_PLAYER1_A);
@@ -1649,41 +1649,13 @@ static void check_dash_pickups(bool sequel) {
         run(8000);
         assert(ram[0x71] == 6 && ram[0x636] == 1 && !ram[onBoard] && !ram[tipTime]);
     } else {
-        place(33, 160);
-        run(3200);
-        assert(ram[form] == 2 && ram[0x641] == 1);
-        place(8, 192);
-        run(3200);
-        hold(RackNES::PARAM_PLAYER1_B, 2400);
-        assert(ram[0x63d] == 1 && ram[0x54]);
-        const int bubble = ram[0x56];
-        run(4000);
-        assert(ram[0x54] && ram[0x56] < bubble);
-        // A side contact strips Soda first. Let the same walker hit
-        // again after the immunity window to test the second tier.
-        ram[0x54] = 0;
-        place(22, 192);
-        run(3200);
-        assert(ram[form] == 1 && ram[0x630] == 1);
-        ram[0x39] = 0;
-        run(3200);
-        assert(!ram[form] && ram[0x630] == 2);
-        place(71, 176);
-        run(3200);
-        assert(ram[form] == 3 && ram[0x642] == 1);
-        place(70, 96);
-        hold(RackNES::PARAM_PLAYER1_A, 3200);
-        assert(ram[0x5c] && ram[vy] >= 128 && ram[0x624] == 1);
-        ram[vy] = 90;
-        hold(RackNES::PARAM_PLAYER1_A, 3200);
-        assert(ram[vy] <= 27 && ram[0x624] == 1);
-        place(78, 128);
-        run(3200);
-        assert(ram[0x62f] == 1 && ram[0x657] && ram[form] == 3);
-        ram[0x5b] = 2;
-        run(3200);
-        assert(!ram[0x657] && ram[form] == 3);
-
+        assert(ram[tipItem] == 1 && ram[tipTime] && ram[hudPage] == 7);
+        place(39, 128);
+        run(6400);
+        // Sample after the original game clears and refills OAM.
+        for (int i = 0; i < 800 && ram[0x209] != 153; ++i) run(1);
+        assert(ram[onBoard] && ram[tipTime] && ram[0x201] == 143);
+        assert(ram[0x205] == 144 && ram[0x209] == 153 && !ram[0x636]);
         // Two belly flops in the same frame must queue both nametable
         // addresses. Clover Run columns 40 and 41 share row nine.
         ram[2] = 1;
@@ -1699,6 +1671,57 @@ static void check_dash_pickups(bool sequel) {
         assert(ram[0x63e] == 3 && ram[0x328] == 2 && ram[0x329] == 2);
         assert(ram[0x448] == 0x22 && ram[0x449] == 0x22);
         assert(ram[0x44a] == 0x50 && ram[0x44b] == 0x52);
+        ram[2] = 0;
+        place(71, 176);
+        run(3200);
+        assert(ram[form] == 3 && ram[0x642] == 1);
+        assert(!ram[onBoard] && ram[tipItem] == 3 && ram[tipTime]);
+        place(70, 96);
+        hold(RackNES::PARAM_PLAYER1_A, 3200);
+        assert(ram[0x5c] && ram[vy] >= 128 && ram[0x624] == 1);
+        ram[vy] = 90;
+        hold(RackNES::PARAM_PLAYER1_A, 3200);
+        assert(ram[vy] <= 27 && ram[0x624] == 1);
+
+        // Carry Feather into Quartz Mine. Trash is temporary.
+        ram[0] = 4;
+        ram[17] = 1;
+        run(16000);
+        assert(ram[0] == 1 && ram[3] == 1 && !ram[tipTime]);
+        place(104, 112);
+        run(3200);
+        assert(ram[0x62f] == 1 && ram[0x657] && ram[form] == 3);
+        assert(ram[tipItem] == 6 && ram[tipTime] && ram[hudPage] == 7);
+        ram[0x5b] = 2;
+        run(3200);
+        assert(!ram[0x657] && ram[form] == 3);
+
+        place(85, 192);
+        run(3200);
+        assert(ram[form] == 2 && ram[0x641] == 1);
+        assert(ram[tipItem] == 2 && ram[tipTime] && ram[hudPage] == 7);
+        place(8, 192);
+        run(3200);
+        hold(RackNES::PARAM_PLAYER1_B, 2400);
+        assert(ram[0x63d] == 1 && ram[0x54]);
+        const int bubble = ram[0x56];
+        run(4000);
+        assert(ram[0x54] && ram[0x56] < bubble);
+        // A side contact strips Soda first. Let the same walker hit
+        // again after the immunity window to test the second tier.
+        ram[0x54] = 0;
+        place(56, 176);
+        run(3200);
+        assert(ram[form] == 1 && ram[0x630] == 1);
+        ram[0x39] = 0;
+        run(3200);
+        assert(!ram[form] && ram[0x630] == 2);
+        place(35, 128);
+        run(6400);
+        assert(ram[onBoard] && ram[tipTime]);
+        hold(RackNES::PARAM_PLAYER1_DOWN, 4800);
+        run(8000);
+        assert(ram[0x71] == 6 && ram[0x636] == 1 && !ram[onBoard] && !ram[tipTime]);
     }
 }
 
@@ -2687,6 +2710,10 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-cv", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cookie", "Trash Dash");
     check_retired_rom("racknes://trash-dash-burger", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-sprint", "Trash Dash");
+    assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
+    check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
+    assert(gameForCRC(0xE804BAD9) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-burger", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-sprint", "Trash Dash 3");
@@ -2714,10 +2741,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-hints",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xE804BAD9, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-sprint",
-                        "demos/trash-dash/TrashDash.nes", 0xA2C45C4D, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-atlas",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x2874CEFE, 0x700);
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-hints",
+                        "demos/trash-dash/TrashDash.nes", 0xBE2AD410, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

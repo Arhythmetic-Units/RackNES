@@ -307,7 +307,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x7FB2C1E3:
         case 0x391BF40E:
         case 0xA17412B2:
-        case 0xA2C45C4D: return TRASH_DASH;
+        case 0xA2C45C4D:
+        case 0xBE2AD410: return TRASH_DASH;
         case 0xF833F9A1:
         case 0x8F69B866:
         case 0x61A6BFF6:
@@ -325,7 +326,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x809CA90A:
         case 0x26A36523:
         case 0x15C6D254:
-        case 0xE804BAD9: return TRASH_DASH_3;
+        case 0xE804BAD9:
+        case 0x2874CEFE: return TRASH_DASH_3;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;

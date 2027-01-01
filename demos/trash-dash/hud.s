@@ -37,6 +37,16 @@ hud:
     beq :+
     jmp raceHUD
 :
+    lda onBoard
+    beq :+
+    ldx #0
+    jmp showTip
+:
+    lda tipTime
+    beq :+
+    ldx tipItem
+    jmp showTip
+:
     lda rush
     bne rushHUD
     lda section

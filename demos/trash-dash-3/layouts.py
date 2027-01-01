@@ -110,6 +110,9 @@ def layout(stage, street, room=0):
     decor=Random(37+stage)
     for x in range(1,121,12 if stage<3 else 9):
         art(x,decor.choice((7,7,8,9)),22,4,4,1)
+    if ship:
+        for x in range(16):
+            put(x,0,9,0)
     art(4,1,10,4,3,0)
     for x in range(12,107,32):
         art(x,4,50,6,2,1)
@@ -137,7 +140,7 @@ def layout(stage, street, room=0):
                 put(x,10,6,1)
         elif decor.randrange(7)==0 and x not in springs and not opening and not field and (
                 ship or street.world not in (1,4,5,6)):
-            put(x,h-1,6 if x%2 else 9,1)
+            put(x,h-1,6 if ship or x%2 else 9,1)
     if room==2:
         art(4,4,50,6,2,3)
     elif room==1:

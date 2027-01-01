@@ -224,7 +224,16 @@ def scenery(w,ship,frame):
     for j in (6,9):
         d=ImageDraw.Draw(tiles[j])
         d.rectangle((0,0,15,15),0)
-        if w==1 and not ship:
+        if ship and j==9:
+            # The top of a runner at the jump limit is scanline 16.
+            # Leave the counter band clear between the hanging lamps.
+            d.rectangle((0,0,15,6),1)
+            d.line((0,7,15,7),2)
+            d.rectangle((5,4,10,8),2)
+            d.line((6,8,9,8),3)
+            d.line((0,15,15,15),1)
+            d.line((2+frame*6,15,7+frame*6,15),2)
+        elif w==1 and not ship:
             d.rectangle((0,12,15,15),2)
             d.line((0,12,5,11+frame,10,13,15,12),3)
             d.ellipse((5,7-frame*2,8,10-frame*2),3)
@@ -257,7 +266,7 @@ SKIES=bytes([
     15,2,34,48, 15,3,37,55, 15,2,33,49, 15,12,27,57,
     15,1,17,33, 15,2,34,55, 15,4,36,55, 15,6,38,56,
     15,6,22,39, 15,9,42,48, 15,12,44,33, 15,3,36,53,
-    15,1,17,48, 15,12,17,49, 15,2,18,33, 15,1,17,60,
+    15,1,17,48, 15,12,17,49, 15,2,38,55, 15,1,17,60,
 ])
 
 

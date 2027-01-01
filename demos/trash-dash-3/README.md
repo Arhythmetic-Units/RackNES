@@ -104,7 +104,12 @@ start both runners with burgers.
 
 ## Roads And Rescues
 
-Follow **solid roads**. The arrows beside **OPEN** show which directions
+The map shows your current stop above the open directions and star count.
+Press A to run the course, Start to change your crew or Select to cycle
+districts. Numbered forts and side roads have their own labels, such as
+**F1** and **F2**.
+
+Follow **solid roads**. The arrows beside **Open** show which directions
 you can take from your stop. A dotted road with an **X** is closed.
 Tap toward it to see the destination and how to open it. Try another
 direction immediately or press B to return to the usual caption.
@@ -153,6 +158,9 @@ den to open the district's flag route. Hold A as you descend to glide after a
 den rescue. Look for D and F beside the district name as you complete
 the den and raise the flag. Return to the final ship after raising
 all eight flags for the second ending.
+
+On truck decks, the lit rail above the counters marks the top of your
+jump. Release A early for a shorter hop between high platforms.
 
 Stomp a boss as you descend. Stay clear of the warning mark. On the
 captain ships you can also land on the gold pad to counter.

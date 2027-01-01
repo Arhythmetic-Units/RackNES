@@ -21,6 +21,29 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Map Captions And Classic Prompts
+
+January 1, 2027. Give all eight districts a mixed-case pixel alphabet,
+separate status and controller rows, and numbered markers for stops such
+as F1 and F2. A closed road names the destination and its requirement.
+Draw a lit rail at the jump limit on truck decks, including The Hamper.
+Raising the limit changed the timing of the sprint. Keep the jump arcs.
+
+Share the two-line prompts with the original game. Place two power-ups
+per course with at least one screen between them, down from 35 to 18
+overall. The original now teaches Burger and Feather in Clover Run and
+Soda and Trash in Quartz Mine.
+
+Built both cartridges with Python 3.11 and ca65. Headerless CRCs are
+`BE2AD410` for Trash Dash and `2874CEFE` for Trash Dash 3. Older bundled
+snapshots restart at the title. Checked all nine original entrances and
+four pickup prompts on each pad in the emulator. Both original replay
+routes finished with four lives. Verified 220 open and 196 blocked road
+directions across the eight maps. The solo and co-op sprint scripts
+finished in 6,684 and 44,818 video frames respectively. The Rack build
+(`make -j4`) and regressions (`make -C tests -j2`) passed. Checks were
+headless, with no physical console or manual Rack session.
+
 ## Den And Pickup Hints
 
 January 1, 2027. A pulsing star and the existing arrow mark the den.

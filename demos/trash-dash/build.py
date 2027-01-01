@@ -187,6 +187,8 @@ def course(level):
                 kind = 'cbwhmtfvkujlde'.index(cmd)+1
                 y = args[0] if args else floor[x]-{'w': 3, 'v': 5}.get(cmd, 1)
                 objects.append((x,kind,y))
+    pickups = sorted(x for x,kind,_ in objects if kind in (5,6,13,14))
+    assert len(pickups) == 2 and pickups[1]-pickups[0] >= 16, (level,pickups)
     theme = THEMES[level]
     for start, stop in [(0,144),(384,432),(448,464)]:
         for x in range(start,stop):
@@ -247,7 +249,7 @@ def course(level):
         assert cells[x][y] not in (1,2,5,8), (level,x,y)
         assert cells[x][15] == 0
         cells[x][15] = 16*kind+y
-    # A single amber leaf marks the loose board. Down drops through.
+    # The star board is permanent. Down opens the den.
     dx, dy = DENS[level]
     assert cells[dx][dy] == 5
     put(dx,dy,3,3)
@@ -286,8 +288,20 @@ def attract(filename):
     return result
 
 
+def prompt_page(chrrom,bank):
+    # A two-line prompt uses the same sixteen sprite slots as the HUD.
+    # Keep the street actors, soda and badges in both R4 banks.
+    prompt=chrrom[32*1024:33*1024]
+    for i in range(26):
+        pos=16*(12+i if i<18 else 16+i)
+        prompt[pos:pos+16]=tile(visuals.outlined(glyph(chr(65+i))))
+    assert not any(chrrom[bank*1024:(bank+1)*1024])
+    chrrom[bank*1024:(bank+1)*1024]=prompt
+
+
 def build():
     chrdata, title, player = graphics()
+    prompt_page(chrdata,7)
     font = [chrdata[i:i+16] for i in range(60*1024,64*1024,16)]
     album = list(soundtrack.album())
     assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45

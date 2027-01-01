@@ -642,7 +642,7 @@ storyDone:
     ldx stage
     lda #24
     jsr labelRow
-    point $2322
+    point $2342
     ldx stage
     lda clears,x
     beq :+
@@ -683,7 +683,7 @@ status:
 .endrepeat
     lda count
     bne showStars
-    point $2322
+    point $2342
     ldx #0
 :
     lda noExits,x
@@ -816,10 +816,10 @@ roadHint:
     point $2302
     ldx #28
     jsr hintRow
-    point $2322
+    point $2342
     ldx #28
     jsr hintRow
-    point $2362
+    point $2382
     ldx #0
 :
     lda backLabel,x
@@ -844,11 +844,11 @@ hintHigh:
 .repeat 99, road
     .byte >($a000+80*road)
 .endrepeat
-backLabel: .byte " B BACK   OR TRY ANOTHER WAY"
+backLabel: .byte " B Back   or try another way"
 totals: .byte "01121223"
 welcome:
-.byte " PRESS DOWN ON A STAR BOARD "
-.byte "     DEN SAFE  FLAG UP      "
+.byte " Hold Down on a star board  "
+.byte "     Den safe  Flag up      "
 boardingLines: .incbin "boarding"
 floatLines:
 .byte "     FLAG  / BUTTON BOX     "
@@ -892,9 +892,9 @@ switchArt:
 :
     rts
 notices:
-.byte "CLEAR OPEN ","NEW   OPEN "
-noExits: .byte " D-PAD FOR HINTS  "
-starLabel: .byte " STARS "
+.byte "Done  Open ","New   Open "
+noExits: .byte "Win to unlock     "
+starLabel: .byte " Stars "
 labelRow:
     sta count
     cpx #0

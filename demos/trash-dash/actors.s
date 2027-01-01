@@ -12,6 +12,8 @@ draw:
     bne gameDraw
     jmp titleSprites
 gameDraw:
+    set hudPage,32
+    lda mode
     cmp #1
     beq :+
     jmp results

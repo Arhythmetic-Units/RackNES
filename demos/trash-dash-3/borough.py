@@ -19,18 +19,18 @@ BLOCKS = [
 # Side paths attach to the nearest main road.
 SPURS = ['1-4 6-Bonus','2-Spill','3-8','2-6','2-6','3-9','2-7','T1-H1 1-Cut']
 # Crumbs writes one line on arrival, after the first clear and at the truck.
-QUEST = ['I STAYED IN MY BIN FOR WEEKS','WE BROKE INTO THE MARKET',
-         'THE TIDE BROUGHT US A BOOT','SOME NIGHTS I GO QUIET',
-         'WE RAIDED THE DEAD LETTERS','THE PIER FROZE OVER',
-         'WE DUG UP A WHOLE GARDEN','TONIGHT I KNOCKED ON HER BIN']
-CHASE = ['LINT HIT ME WITH A RED SOCK','POP TOP STOLE AN ORANGE',
-         'YELLOW RUBBER AND MY SIZE','LINT SITS WITH ME ANYWAY',
-         'A BLUE ENVELOPE FOR LINT','ZIP TIE FOUND A PURPLE SLED',
-         'VIOLETS IN A CRACKED SINK','WE TAILED THE LAST TRUCK']
-BOARD = ['STEAL IT BACK OFF THE TRUCK','WE PINCHED THE WHOLE CRATE',
-         'THE OTHER BOOT IS ON DECK','WE SPLIT A GREEN APPLE',
-         'I SLIPPED THE SOCK INSIDE','FOUR TAILS ON ONE SLED',
-         'WE STOLE THE SINK TOO','ONE LAST RAID BEFORE DAWN']
+QUEST = ['Weeks alone in my bin','We broke into the market',
+         'The tide brought us a boot','Some nights I go quiet',
+         'We raided the dead letters','The pier froze over',
+         'We dug up a whole garden','Tonight I knocked on her bin']
+CHASE = ['Lint got me with a red sock','Pop Top stole an orange',
+         'Yellow rubber and my size','Lint sits with me anyway',
+         'A blue envelope for Lint','Zip Tie found a purple sled',
+         'Violets in a cracked sink','We tailed the last truck']
+BOARD = ['Steal it back off the truck','We pinched the whole crate',
+         'The other boot is on deck','We split a green apple',
+         'I slipped the sock inside','Four tails on one sled',
+         'We stole the sink too','One last raid before dawn']
 assert all(len(page)==8 and all(len(line)<=28 for line in page)
            for page in (QUEST,CHASE,BOARD))
 LANDMARKS = [(9,5),(9,7),(10,7),(2,7),(10,3),(10,4),(6,3),(10,5)]
@@ -96,9 +96,31 @@ def palette(w):
     return sleeve.COLORS
 
 
+# A five-pixel x-height keeps ascenders, descenders and counters distinct
+# in the eight scanlines available for each line of map dialogue.
+SMALL = dict(zip('abcdefghijklmnopqrstuvwxyz', (
+    '2054545478','7f44444438','3844444420','384444447f','3854545418',
+    '087e090102','18a4a4a47c','7f04040478','00447d4000','4080847d00',
+    '7f10284400','00417f4000','7c04180478','7c04040478','3844444438',
+    'fc24242418','18242424fc','7c08040408','4854545424','043f444420',
+    '3c4040207c','1c2040201c','3c4030403c','4428102844','1ca0a0a07c',
+    '4464544c44')))
+
+
+def typeface(c):
+    if c not in SMALL:
+        return glyph(c)
+    im=Image.new('L',(8,8))
+    for x,bits in enumerate(bytes.fromhex(SMALL[c])):
+        for y in range(8):
+            if bits & (1<<y):
+                im.putpixel((1+x,y),3)
+    return im
+
+
 def lettering(im,x,y,message):
     for c in message:
-        im.paste(glyph(c),(x,y))
+        im.paste(typeface(c),(x,y))
         x+=8
 
 
@@ -200,20 +222,42 @@ def landmark(w,f):
     return im
 
 
+def marker(street):
+    return street.id if len(street.id)<=2 else street.id[0]
+
+
 def mural(w,title,streets,edges,f):
     im=Image.new('L',(256,240))
     d=ImageDraw.Draw(im)
     ink=[[0]*16 for _ in range(16)]
     def center(y,msg):
         lettering(im,8*((33-len(msg))//2),y,msg)
+    # Keep each live label inside its own PPU attribute band. The
+    # destination and the controller strip stay put when a gate opens.
+    ink[1]=[2]*16
+    ink[11]=[3]*16
+    ink[13]=[3]*16
+    ink[14]=[2]*16
     center(16,str(w+1)+'  '+title)
     center(192,QUEST[w])
-    center(216,'A GO  START SWAP  SEL CITY')
-    for y in (8,25,180,210,226):
-        d.line((12,y,243,y),2)
-    for x in (9,246):
-        d.line((x,9,x,24),2)
-        d.line((x,181,x,225),2)
+    for x,key,action in ((16,'A','Run'),(64,'Start','Crew'),(152,'Select','City')):
+        d.rounded_rectangle((x,224,x+8*len(key)-1,231),2,3)
+        for i,c in enumerate(key):
+            mask=typeface(c).point(lambda v:255 if v else 0)
+            if key=='A':
+                mask=Image.new('L',(8,8))
+                pen=ImageDraw.Draw(mask)
+                pen.line([(2,6),(2,2),(3,1),(4,1),(5,2),(5,6)],255)
+                pen.line((2,4,5,4),255)
+            im.paste(0,(x+8*i,224,x+8*i+8,232),mask)
+        lettering(im,x+8*(len(key)+1),224,action)
+    for y in (10,26,179,204,218):
+        d.line((16,y,239,y),1)
+    for x in (16,232):
+        for y in (10,26,179,204,218):
+            d.line((x,y,x+7,y),2)
+    for x,sign in ((16,1),(239,-1)):
+        d.polygon([(x,184),(x+6*sign,187),(x,191)],2+f)
     occupied=set()
     paths=[path for district,path in edges if district==w]
     for path in paths:
@@ -284,7 +328,7 @@ def mural(w,title,streets,edges,f):
             d.polygon([(x+2,y+4),(x+5,y+7),(x+8,y+2),(x+10,y+7),
                        (x+13,y+4),(x+11,y+11),(x+4,y+11)],3,0)
         else:
-            label=s.id if s.id.isdigit() else s.id[0]
+            label=marker(s)
             lettering(im,x+8-4*len(label),y+4,label)
     return im,ink
 
@@ -295,8 +339,8 @@ def pack(frames,index):
     pairs=[]
     lookup={}
     if index<8:
-        for j in range(96):
-            data=tile(glyph(chr(j)))
+        for j in range(123):
+            data=tile(typeface(chr(j))) if chr(j) not in "-:" else bytes(16)
             pairs.append((data,data))
             lookup[pairs[-1]]=j
     # Only live ASCII labels need fixed slots. Reuse blank control
@@ -320,7 +364,7 @@ def pack(frames,index):
     if index<8:
         # Co-op poses use the fourth page. Keep the map key and barriers
         # immediately below it at fixed indices in both animation banks.
-        assert len(pairs)<=180
+        assert len(pairs)<=180, (index,len(pairs))
         pairs.extend([(bytes(16),)*2]*(180-len(pairs)))
         pairs.extend((t,t) for t in road_icons())
     ink=frames[0][1]
@@ -398,24 +442,25 @@ def directions(streets):
         top='LOCKED / '+s.name
         line=detail=''
         if gates==(250,):
-            line='CLEAR ROADS 1 TO 6'
-            detail='IN WASHDAY ROW'
+            line='Beat all six roads'
+            detail='in Washday Row'
         elif gates==(251,):
-            line='RAISE ALL 8 DISTRICT FLAGS'
-            detail='CLEAR EACH FLAG ROAD'
+            line='Raise all 8 district flags'
+            detail='Beat each flag road'
         elif gates and gates[0]>=240:
             a,b=[t.id for t in streets if t.world==s.world and t.dock]
-            line=f'FINISH A DEN IN {a} OR {b}'
-            detail='HOLD DOWN ON THE STAR BOARD'
+            line=f'Finish a den in {a} or {b}'
+            detail='Hold Down on a star board'
         elif len(gates)==2:
             a,b=[streets[i] for i in gates]
-            line=f'CLEAR {a.id} OR {b.id}'
-            detail=f'{a.name} / {b.name}'
+            line=f'Beat {a.id} or {b.id}'
+            detail=f'{a.name.title()} / {b.name.title()}'
         elif gates:
-            line='CLEAR '+streets[gates[0]].name
-            detail='TO OPEN THIS ROAD'
+            target=streets[gates[0]]
+            line='Beat '+target.name.title()
+            detail='Look for '+marker(target)+' on the map'
         for text,width in ((top,24),(line,28),(detail,28)):
             assert len(text)<=width,text
-            assert set(text)<=set(FONT)|{' '},text
+            assert set(text)<=set(FONT)-set('-:')|set(SMALL)|{' '},text
             result.extend(text.center(width).encode())
     return result
