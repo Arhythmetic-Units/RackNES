@@ -1,6 +1,6 @@
 """Road atlas and two-frame street murals. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
-from tiles import glyph, tile
+from tiles import FONT, glyph, tile
 import sleeve
 
 
@@ -263,12 +263,12 @@ def mural(w,title,streets,edges,f):
                 for k in (2,10):
                     d.line((x+k,y+k+1,x+k+1,y+k+2,x+k+3,y+k),2)
     for path in paths:
-        for width,color in ((7,0),(5,2)):
+        for width,color in ((9,0),(7,2),(3,3)):
             d.line(path,color,width)
         for (x,y),(u,v) in zip(path,path[1:]):
             for xx in range(min(x,u),max(x,u)+1,8):
                 for yy in range(min(y,v),max(y,v)+1,8):
-                    d.rectangle((xx-1,yy-1,xx+1,yy+1),3)
+                    d.rectangle((xx-1,yy-1,xx+1,yy+1),0)
     for i,j in blocks:
         ink[j][i]=2
     im.paste(landmark(w,f),(a*16,b*16))
@@ -317,8 +317,105 @@ def pack(frames,index):
                     lookup[pair]=len(pairs)
                     pairs.append(pair)
             table.append(lookup[pair])
+    if index<8:
+        # Co-op poses use the fourth page. Keep the map key and barriers
+        # immediately below it at fixed indices in both animation banks.
+        assert len(pairs)<=180
+        pairs.extend([(bytes(16),)*2]*(180-len(pairs)))
+        pairs.extend((t,t) for t in road_icons())
     ink=frames[0][1]
     for y in range(0,16,2):
         for x in range(0,16,2):
             table.append(sum(ink[y+j][x+i]<<(i*2+j*4) for i in range(2) for j in range(2)))
     return table,[b''.join(p).ljust(4096,b'\0') for p in zip(*pairs)]
+
+
+def road_cells(w,streets,edges):
+    """Return the 16-pixel blocks between stops, including bends once."""
+    nodes={(s.x,s.y):i for i,s in enumerate(streets) if s.world==w}
+    occupied=set(nodes)
+    for district,path in edges:
+        if district!=w:
+            continue
+        cells=[]
+        for (x,y),(u,v) in zip(path,path[1:]):
+            for a in range(min(x,u),max(x,u)+1,16):
+                for b in range(min(y,v),max(y,v)+1,16):
+                    if (a,b) not in (path[0],path[-1]) and (a,b) not in cells:
+                        assert (a,b) not in occupied
+                        cells.append((a,b))
+                        occupied.add((a,b))
+        assert cells
+        yield nodes[path[0]],nodes[path[-1]],cells
+
+
+def road_icons():
+    arrow=Image.new('L',(8,8))
+    d=ImageDraw.Draw(arrow)
+    d.polygon([(0,4),(3,0),(4,0),(7,4)],3)
+    d.rectangle((3,4,4,7),3)
+    for angle in (0,180,90,270):
+        yield tile(arrow.rotate(angle))
+    plate=Image.new('L',(16,16),3)
+    d=ImageDraw.Draw(plate)
+    d.ellipse((6,6,9,9),0)
+    yield from quarters(plate)
+
+    # A light cross on black remains legible over water and at night.
+    # Four tiles share one address. The bottom pair is one PPU row lower.
+    plate=Image.new('L',(16,16),3)
+    d=ImageDraw.Draw(plate)
+    d.rounded_rectangle((2,2,13,13),3,0)
+    for left,right in ((5,10),(10,5)):
+        d.line((left,5,right,10),3,2)
+    yield from quarters(plate)
+
+
+def quarters(plate):
+    for y in (0,8):
+        for x in (0,8):
+            yield tile(plate.crop((x,y,x+8,y+8)))
+
+
+def blocked_roads(w,streets,edges):
+    data=bytearray()
+    for a,b,cells in road_cells(w,streets,edges):
+        # Put the barrier first, then fill the remaining stretch with dots.
+        cells.insert(0,cells.pop(len(cells)//2))
+        data.extend((a,b,2*len(cells)))
+        for x,y in cells:
+            addr=0x2000+(y//8-1)*32+x//8-1
+            data.extend(addr.to_bytes(2,'big'))
+    assert len(data)<256
+    return data+b'\xff'
+
+
+def directions(streets):
+    """Three caption rows per destination, using the actual campaign gates."""
+    result=bytearray()
+    for s in streets:
+        gates=s.requires
+        top='LOCKED / '+s.name
+        line=detail=''
+        if gates==(250,):
+            line='CLEAR ROADS 1 TO 6'
+            detail='IN WASHDAY ROW'
+        elif gates==(251,):
+            line='RAISE ALL 8 DISTRICT FLAGS'
+            detail='CLEAR EACH FLAG ROAD'
+        elif gates and gates[0]>=240:
+            a,b=[t.id for t in streets if t.world==s.world and t.dock]
+            line=f'FINISH A DEN IN {a} OR {b}'
+            detail='HOLD DOWN ON THE STAR BOARD'
+        elif len(gates)==2:
+            a,b=[streets[i] for i in gates]
+            line=f'CLEAR {a.id} OR {b.id}'
+            detail=f'{a.name} / {b.name}'
+        elif gates:
+            line='CLEAR '+streets[gates[0]].name
+            detail='TO OPEN THIS ROAD'
+        for text,width in ((top,24),(line,28),(detail,28)):
+            assert len(text)<=width,text
+            assert set(text)<=set(FONT)|{' '},text
+            result.extend(text.center(width).encode())
+    return result

@@ -34,6 +34,12 @@ def build():
     chrrom[7*1024:8*1024]=sleeve.thief()
     screens=bytearray()
     edges,moves=borough.atlas(streets)
+    roads=bytearray(16)
+    for w in range(8):
+        roads[2*w:2*w+2]=len(roads).to_bytes(2,'little')
+        roads.extend(borough.blocked_roads(w,streets,edges))
+    hints=borough.directions(streets)
+    assert len(hints)==99*80<=8192
     flips=[16,20,24,28,36,44,48,52,60]
     for i in range(13):
         if i<=8:
@@ -79,7 +85,7 @@ def build():
         'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'boarding':''.join(line.center(28) for line in borough.BOARD).encode(),
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
-        'moves':moves,'flips':bytes(flips),
+        'roads':roads,'hints':hints,'moves':moves,'flips':bytes(flips),
         'atlasColors':b''.join(borough.palette(i) for i in range(9))+lineup.COLORS+studio.SKIES,
         'teamPages':studio.team_captains(chrrom),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),

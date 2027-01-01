@@ -99,8 +99,19 @@ start both runners with burgers.
 
 ## Roads And Rescues
 
+Follow **solid roads**. The arrows beside **OPEN** show which directions
+you can take from your stop. A dotted road with an **X** is closed.
+Tap toward it to see the destination and how to open it. Try another
+direction immediately or press B to return to the usual caption.
+While a hint is visible, A also dismisses it and B leaves the dock alone.
+
 Finish Sock Hop to open the first junction. You land on Tin Roof.
 Walk left to the junction, then down to Lint Trap or left to Lost Socks.
+Either 2 or 3 opens Steam Press. To reach 4 (Button Box), finish a den
+in 2 or 3 by holding Down on the amber star board before the checkpoint
+and reaching the den exit. Return to 1 and press Up. You can skip 4
+on the way to the truck.
+
 Sock Hop's three stars are reachable with walking and jumping alone.
 Follow the short cookie trails and tap A for a short hop between ledges.
 Tin Roof links staircases across the roofs. Lint Trap uses springs

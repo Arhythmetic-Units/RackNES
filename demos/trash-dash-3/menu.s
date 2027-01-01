@@ -29,7 +29,10 @@ intro:
 mapX = $4b3
 mapY = $4b4
 verticalFirst = $4b5
+; Zero for the usual caption, otherwise the blocked street index plus one.
+routeLock = $4bf
 openMap:
+    set routeLock,0
     ldx stage
     lda nodeX,x
     sta mapX
@@ -231,6 +234,13 @@ mapInput:
 :
     ldy district
     ldx stage
+    lda routeLock
+    beq :+
+    lda press
+    and #3
+    beq :+
+    jmp openMap
+:
     lda press
     and #1
     beq :+
@@ -302,7 +312,14 @@ tryNode:
     beq mapStay
     tax
     jsr accessible
-    bcc mapStay
+    bcs takeRoad
+    inx
+    cpx routeLock
+    beq mapStay
+    stx routeLock
+    jmp paintScreen
+takeRoad:
+    set routeLock,0
     lda press
     and #48
     sta verticalFirst
@@ -494,9 +511,12 @@ screenBanks:
     ldx #4
     ldy #0
 :
+    ; Leave time for the road overlay before the next video frame.
+.repeat 16
     lda (ptr),y
     sta $2007
     iny
+.endrepeat
     bne :-
     inc ptr+1
     dex
@@ -549,6 +569,11 @@ highDock:
     lda #'H'
 writeDock:
     sta $2007
+:
+    jsr markRoads
+    lda routeLock
+    beq :+
+    jmp roadHint
 :
     ldx district
     lda restored,x
@@ -616,29 +641,63 @@ storyDone:
     ldx stage
     lda #24
     jsr labelRow
-    point $2324
+    point $2322
     ldx stage
-    ldy district
-    jsr accessible
-    bcc locked
     lda clears,x
-    bne beaten
+    beq :+
     ldx #0
     beq status
-locked:
-    ldx #24
-    bne status
-beaten:
-    ldx #48
+:
+    ldx #11
 status:
-    ldy #24
+    ldy #11
 :
     lda notices,x
     sta $2007
     inx
     dey
     bne :-
-    point $2338
+    ; The walker can cover a one-block road. Repeat every usable
+    ; direction here with the exact same lookup as moveNode.
+    set count,0
+    ldy district
+.repeat 4, direction
+    ldx stage
+    lda north+99*direction,x
+    cmp #255
+    beq :+
+    tax
+    jsr accessible
+    bcc :+
+    inc count
+    lda #180+direction
+    bne :++
+:
+    lda #' '
+:
+    sta $2007
+.if direction < 3
+    set $2007,' '
+.endif
+.endrepeat
+    lda count
+    bne showStars
+    point $2322
+    ldx #0
+:
+    lda noExits,x
+    sta $2007
+    inx
+    cpx #18
+    bne :-
+showStars:
+    ldx #0
+:
+    lda starLabel,x
+    sta $2007
+    inx
+    cpx #7
+    bne :-
     ldx stage
     lda notes,x
     tax
@@ -666,6 +725,125 @@ mapInk:
     asl
     tax
     jmp palette
+; Each district lists both endpoints and the PPU addresses of the
+; intervening blocks. Check both ends so forks also work in reverse.
+roads: .incbin "roads"
+markRoads:
+    lda district
+    asl
+    tax
+    lda roads,x
+    clc
+    adc #<roads
+    sta ptr
+    lda roads+1,x
+    adc #>roads
+    sta ptr+1
+    ldy #0
+nextEdge:
+    lda (ptr),y
+    cmp #255
+    bne :+
+    rts
+:
+    tax
+    iny
+    lda (ptr),y
+    sta temp
+    iny
+    lda (ptr),y
+    iny
+    sty count
+    clc
+    adc count
+    sta target
+    ldy district
+    jsr accessible
+    bcc closeRoad
+    ldx temp
+    jsr accessible
+    bcc closeRoad
+    ldy target
+    jmp nextEdge
+closeRoad:
+    ldy count
+    lda #188
+    sta temp
+:
+    ; Each plate starts on an even tile row, so +32 never carries.
+    lda (ptr),y
+    sta $2006
+    sta count
+    iny
+    lda (ptr),y
+    sta $2006
+    clc
+    adc #32
+    ldx temp
+    stx $2007
+    inx
+    stx $2007
+    ldx count
+    stx $2006
+    sta $2006
+    ldx temp
+    inx
+    inx
+    stx $2007
+    inx
+    stx $2007
+    set temp,184
+    iny
+    cpy target
+    bcc :-
+    jmp nextEdge
+
+; Bank 59 contains 80 bytes per stop. The cursor stays on the open
+; side of the barrier, so another direction still works immediately.
+roadHint:
+    set $8001,59
+    ldx routeLock
+    dex
+    lda hintLow,x
+    sta ptr
+    lda hintHigh,x
+    sta ptr+1
+    point $22e4
+    ldy #0
+    ldx #24
+    jsr hintRow
+    point $2302
+    ldx #28
+    jsr hintRow
+    point $2322
+    ldx #28
+    jsr hintRow
+    point $2362
+    ldx #0
+:
+    lda backLabel,x
+    sta $2007
+    inx
+    cpx #28
+    bne :-
+    set $8001,57
+    jmp painted
+hintRow:
+    lda (ptr),y
+    sta $2007
+    iny
+    dex
+    bne hintRow
+    rts
+hintLow:
+.repeat 99, road
+    .byte <($a000+80*road)
+.endrepeat
+hintHigh:
+.repeat 99, road
+    .byte >($a000+80*road)
+.endrepeat
+backLabel: .byte " B BACK   OR TRY ANOTHER WAY"
 totals: .byte "01121223"
 welcome:
 .byte " PRESS DOWN ON A STAR BOARD "
@@ -713,7 +891,9 @@ switchArt:
 :
     rts
 notices:
-.byte " OPEN ROAD   STARS      "," LOCKED      STARS      "," ROAD CLEAR  STARS      "
+.byte "CLEAR OPEN ","NEW   OPEN "
+noExits: .byte " D-PAD FOR HINTS  "
+starLabel: .byte " STARS "
 labelRow:
     sta count
     cpx #0

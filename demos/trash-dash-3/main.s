@@ -764,4 +764,4 @@ colorTable: .incbin "colors"
 .segment "TABLES"
 .incbin "screens"
 .segment "EXTRA"
-.byte 0
+.incbin "hints"

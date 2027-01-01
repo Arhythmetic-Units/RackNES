@@ -87,7 +87,9 @@ complete emulator or UI validation.
     course clear. Tin Roof checks magnetic cookie pickup, ceiling grip,
     wall slides and wall jumps.
 -   Trash Dash 3 checks cover 112 selections, track wrap, bank offsets,
-    independent character selection, a locked branch and co-op street entry.
+    independent character selection, co-op street entry and the Washday Row
+    map. The map checks read the rendered tiles for barriers, unlock hints
+    and the Up arrow after a den rescue.
 -   Trash Dash checks cover all 45 track voltages, clocked selection,
     replay, track wrap, hold and release, gameplay isolation and the
     width of cue, jump and dash triggers through both expanders.

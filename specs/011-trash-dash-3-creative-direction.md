@@ -21,6 +21,30 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Road Visibility
+
+January 1, 2027. The runner could hide the lock above Sock Hop.
+Use solid roads and repeat open directions below each map. Mark a
+closed stretch with dots and an X. Pressing toward it now shows
+the stop and the requirement while keeping the cursor in place.
+Read the same campaign gates for hints, movement and map drawing.
+Keep the original unlock rules and the H/L dock selection.
+
+Rebuilt with `python3.11 demos/trash-dash-3/build.py` (headerless CRC
+`15C6D254`). The previous bundled cartridge restarts at the title.
+Both `make -j4` and `make -C tests -j2` passed. The permanent Washday
+regression reads rendered captions and checks the barrier before and
+after a den rescue. Inspected the junction and Button Box hint in
+RackNES captures. A separate local emulator sweep set progress flags
+and sent D-pad input across all eight districts. It checked 220 open
+directions and 196 blocked approaches for barriers and hint captions.
+
+The [Washday replay](../demos/trash-dash-3/README.md#build-and-replay)
+reached Neon Market by frame 4,440 and the 1,500-frame save and restore
+passed. The [co-op sprint](../demos/trash-dash-3/README.md#speedrunning)
+still finished 55 courses in 44,999 frames with the same inputs.
+Checks were headless. No phone, physical console or Rack UI session.
+
 ## Speedrunning Pass
 
 January 1, 2027. Give both games a faster diagonal dive that spends

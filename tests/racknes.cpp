@@ -1116,12 +1116,31 @@ static void check_trash_dash_3() {
     assert(ram[0x490] == 0 && ram[0x491] == 2);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 0 && ram[3] == 0);
+    // Inspect the rendered map, including the short road hidden by the runner.
+    auto readMap = [&]() {
+        json_t* state = nes->emulator.dataToJson();
+        std::string tiles;
+        assert(NES::decode_memory(json_object_get(json_object_get(state, "picture_bus"),
+                                                  "ram"), 2048, tiles));
+        json_decref(state);
+        return tiles.substr(0, 960);
+    };
+    const int barrier = 8 * 32 + 6;  // First tile between Sock Hop and Button Box
+    assert(static_cast<unsigned char>(readMap()[barrier]) == 188);
+    tap(RackNES::PARAM_PLAYER1_UP);
+    auto hint = readMap();
+    assert(ram[3] == 0 && hint.find("LOCKED / BUTTON BOX") != std::string::npos);
+    assert(hint.find("FINISH A DEN IN 2 OR 3") != std::string::npos);
+    assert(hint.find("HOLD DOWN ON THE STAR BOARD") != std::string::npos);
+    tap(RackNES::PARAM_PLAYER1_B);
+    assert(readMap().find("D-PAD FOR HINTS") != std::string::npos);
     tap(RackNES::PARAM_PLAYER1_RIGHT);
     assert(ram[0] == 0 && ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_LEFT);
     assert(ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_DOWN);
     assert(ram[3] == 0);
+    assert(readMap().find("CLEAR SOCK HOP") != std::string::npos);
     // Resolve the first fork using its actual clear flag.
     ram[0x700] = 1;
     tap(RackNES::PARAM_PLAYER1_RIGHT);
@@ -1129,9 +1148,21 @@ static void check_trash_dash_3() {
     run(16000);
     tap(RackNES::PARAM_PLAYER1_DOWN);
     assert(ram[3] == 1);  // The press is still sealed.
+    assert(readMap().find("CLEAR 2 OR 3") != std::string::npos);
     tap(RackNES::PARAM_PLAYER1_LEFT);
     run(16000);
     assert(ram[3] == 0);
+    // Clearing the fork alone leaves the den route shut. A district
+    // rescue removes its barrier and adds the Up arrow to the caption.
+    assert(static_cast<unsigned char>(readMap()[barrier]) == 188);
+    ram[0x770] = 1;
+    tap(RackNES::PARAM_PLAYER1_UP);
+    run(16000);
+    assert(ram[3] == 3 && static_cast<unsigned char>(readMap()[barrier]) != 188);
+    tap(RackNES::PARAM_PLAYER1_DOWN);
+    run(16000);
+    assert(ram[3] == 0 && static_cast<unsigned char>(readMap()[25 * 32 + 13]) == 180);
+    ram[0x770] = 0;
     ram[0x700] = 0;
     tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[0] == 1 && ram[cue] == 16 && ram[0x65a] == 1);
@@ -2621,6 +2652,8 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-burger", "Trash Dash");
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-burger", "Trash Dash 3");
+    check_retired_rom("racknes://trash-dash-3-sprint", "Trash Dash 3");
+    assert(gameForCRC(0x26A36523) == TRASH_DASH_3);
     check_rom_identity();
     check_output_genie();
     check_bundled_state(bundledROMs[8], "Noise Department", "racknes://noise-department",
@@ -2642,8 +2675,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-sprint",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x26A36523, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-roads",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x15C6D254, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-sprint",
                         "demos/trash-dash/TrashDash.nes", 0xA2C45C4D, 0x05);  // Team lives
     {
