@@ -242,6 +242,8 @@ PLANS = {
         [16,31,41,53,81,90]+row(8,13,17,22,48,52,57,94,99,104)+
         [(29,7),(35,6),(40,5),(78,7),(84,6),(89,5),26,45,62,75,97],
         [(10,11),(27,11),(47,11),(71,11),(93,11)]),
+    # The low dock runs straight into the rotor line. Give it the rush
+    # before the first attack. The high dock can jump above that line.
     98: course(
         "Board the last lift, dodge the rotor gallery and climb above the final gun line.",
         [(17,4,12),(34,5,12),(51,6,12),(77,5,12),(92,5,12)],
@@ -249,7 +251,7 @@ PLANS = {
         [(12,5),(16,5),(44,5),(48,5),(87,5),(93,5)],
         [(18,8),25,36,58,(14,5),(23,8),(29,8),(35,7),(40,7),13,21,31,39,50,55,62,79,91,
          (46,5),(89,5),17,27,43,53,77,85,99]+row(7,74,81,95,100,104),
-        [(9,11),(30,11),(49,11),(72,11),(94,11)]),
+        [(9,12)]),
     99: course(
         "Follow the dawn chorus across broken rooftops and launch above the last flock.",
         [(22,5,12),(31,3,15),(43,5,12),(57,4,15),(75,4,12),(79,4,11),(83,4,10),

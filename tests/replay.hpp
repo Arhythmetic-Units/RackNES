@@ -13,13 +13,18 @@
 
 #include "../src/nes/emulator.hpp"
 
+enum class ReplayMode { Capture, Roundtrip, Sprint, Completion, SoloCompletion };
+
 /// Replay frame-indexed controller bytes and export paired raw/filtered frames.
 /// Arguments: ROM, output prefix, sample rate, frame count, input script.
 /// Script lines: completed-frame-count player1-byte player2-byte (decimal).
 /// The optional Trash Dash sprint takes just a ROM and script, prints the
 /// in-game splits and checks the ending without recording an entire campaign.
-static int replay_game(char** argv, bool roundtrip, bool sprint = false,
-                       bool completion = false) {
+static int replay_game(char** argv, ReplayMode mode) {
+    const bool roundtrip = mode == ReplayMode::Roundtrip;
+    const bool solo = mode == ReplayMode::SoloCompletion;
+    const bool completion = solo || mode == ReplayMode::Completion;
+    const bool sprint = completion || mode == ReplayMode::Sprint;
     const int rate = sprint ? 48000 : std::stoi(argv[4]);
     const int limit = completion ? 300000 : sprint ? 90000 : std::stoi(argv[5]);
     assert((rate == 44100 || rate == 48000) && limit > 0 && (sprint || limit <= 36000));
@@ -31,6 +36,7 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false,
     while (script >> input.frame >> input.p1 >> input.p2) {
         assert(input.frame >= 0 && input.p1 >= 0 && input.p1 <= 255 &&
                input.p2 >= 0 && input.p2 <= 255);
+        if (solo) assert(!input.p2);
         assert(inputs.empty() || input.frame > inputs.back().frame);
         inputs.push_back(input);
     }
@@ -50,7 +56,7 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false,
     int frame = 0;
     bool started = false;
     std::size_t next_input = 0;
-    unsigned phases = 0;
+    unsigned phases = 0, ending_pages = 0;
     bool den_exits[99] = {};
     int den_course = -1;
     uint64_t samples = 0;
@@ -75,6 +81,13 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false,
             ++frame;
             if (sprint) {
                 const auto* ram = emulator->get_memory_buffer();
+                // Check the lineup and every retry. Ordinary burgers and
+                // gliders are fair pickups even with Bin Shield disabled.
+                if (solo) {
+                    assert(!ram[2] && !ram[0x4a7]);
+                    if (ram[0x48d] == 12 && ram[0x66a] >= 6 && ram[0x66a] <= 9)
+                        ending_pages |= 1u << (ram[0x66a] - 6);
+                }
                 if (ram[0] == 1 && ram[3] == 97 && ram[0x71] == 7 &&
                     ram[0x4aa] >= 1 && ram[0x4aa] <= 3)
                     phases |= 1u << ram[0x4aa];
@@ -106,6 +119,7 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false,
                     if (ram[0x63a] && (crown || feast)) {
                         const int dens = std::count(den_exits, den_exits + 99, true);
                         assert(!ram[0x63b] && ram[0x636] >= dens);
+                        if (solo) assert(feast && ending_pages == 0xf);
                         if (crown) {
                             assert(dens == 32 && ram[0x78] == 32 && clears == 32);
                             assert(ram[3] == 31 && ram[0x637] == 9 &&
@@ -120,6 +134,8 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false,
                                 assert(ram[0x770 + i] && ram[0x778 + i] && ram[0x780 + i]);
                             }
                         }
+                        if (solo)
+                            std::puts("Solo, Bin Shield off: 99 streets, 297 stars, 8 flags");
                         std::printf("%s in %d frames, %d clears, %d dens, %d losses\n",
                                     crown ? "Crown" : "Feast", frame, clears, dens, ram[0x634]);
                         return 0;
