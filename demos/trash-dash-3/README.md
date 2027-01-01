@@ -59,7 +59,7 @@ a life up to nine.
 ### Speedrunning
 
 The counters show lives, cookies and your district and street. Look for
-the same street marker as on the map, even on side routes. At the pole,
+the street marker from the map. A crown marks the captain’s truck. At the pole,
 the cookie bonus appears below your finish time. In co-op the panel
 moves to leave both runners in view.
 
@@ -115,6 +115,9 @@ Press A to run the course, Start to change your crew or Select to cycle
 districts. Numbered forts and side roads have their own labels, such as
 **F1** and **F2**.
 
+Tap A while walking to start the street as soon as you arrive.
+Tap B during the walk to cancel the request.
+
 Follow **solid roads**. The arrows beside **Open** show which directions
 you can take from your stop. A dotted road with an **X** is closed.
 Tap toward it to see the destination and how to open it. Try another
@@ -165,7 +168,8 @@ Look for a pulsing star above a bouncing arrow. Stand on the star
 until **DEN / HOLD DOWN** appears, then hold Down to enter. Finish the
 den to open the district's flag route. Hold A as you descend to glide after a
 den rescue. Look for D and F beside the district name as you complete
-the den and raise the flag.
+the den and raise the flag. Flags from districts 1 through 7 open
+False Dawn east of Searchlights in Daybreak Dump.
 
 On truck decks, the lit rail above the counters marks the top of your
 jump. Release A early for a shorter hop between high platforms.

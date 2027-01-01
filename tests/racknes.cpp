@@ -1180,8 +1180,25 @@ static void check_trash_dash_3() {
     run(16000);
     assert(ram[3] == 0 && static_cast<unsigned char>(readMap()[26 * 32 + 13]) == 180);
     ram[0x770] = 0;
+    // Walk to Tin Roof, queue a run and cancel before the marker lands.
+    auto quickTap = [&](int button) {
+        nes->params[button].setValue(1.f);
+        run(1600);
+        nes->params[button].setValue(0.f);
+        run(1600);
+    };
+    quickTap(RackNES::PARAM_PLAYER1_RIGHT);
+    quickTap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[0x66b] && ram[3] == 1);
+    quickTap(RackNES::PARAM_PLAYER1_B);
+    run(16000);
+    assert(!ram[0x66b] && ram[0] == 0 && ram[3] == 1);
+    quickTap(RackNES::PARAM_PLAYER1_LEFT);
+    quickTap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[0x66b] && ram[3] == 0);
     ram[0x700] = 0;
-    tap(RackNES::PARAM_PLAYER1_A);
+    run(14400);
+    assert(!ram[0x66b]);
     assert(ram[0] == 1 && ram[cue] == 16 && ram[0x65a] == 1);
     tap(RackNES::PARAM_PLAYER2_A);
     assert(ram[0x625] == 1);
@@ -1324,6 +1341,18 @@ static void check_trash_dash_3() {
         tap(RackNES::PARAM_PLAYER1_START);
         assert(ram[screen] == 7 && ram[win] == ending + 1);
     }
+
+    // From Searchlights, False Dawn requires the first seven district
+    // flags. The eighth unlocks the feast and cannot substitute for one.
+    ram[3] = 87;
+    run(48000);
+    ram[flags + 6] = 0;
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    assert(ram[3] == 87 && readMap().find("Raise the first 7 flags") != std::string::npos);
+    ram[flags + 6] = 1;
+    ram[flags + 7] = 0;
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    assert(ram[3] == 98);
 
     // Seed the ship checkpoint at each phase, then retry via the pause
     // menu. The escape must not resurrect the owl or pay out early.
@@ -2984,6 +3013,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-scoreboard", "Trash Dash 3");
+    check_retired_rom("racknes://trash-dash-3-pickup", "Trash Dash 3");
+    assert(gameForCRC(0xE89C169D) == TRASH_DASH_3);
     assert(gameForCRC(0x3132E27A) == TRASH_DASH_3);
     assert(gameForCRC(0xE804BAD9) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-campaign", "Trash Dash");
@@ -3025,8 +3056,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-pickup",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xE89C169D, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-waypoints",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xCD72C84D, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-story",
                         "demos/trash-dash/TrashDash.nes", 0x932CA6D4, 0x05);  // Team lives
     {

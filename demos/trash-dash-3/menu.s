@@ -32,7 +32,9 @@ mapY = $4b4
 verticalFirst = $4b5
 ; Zero for the usual caption, otherwise the blocked street index plus one.
 routeLock = $4bf
+queuedRun = $66b
 openMap:
+    set queuedRun,0
     set routeLock,0
     ldx stage
     lda nodeX,x
@@ -225,14 +227,33 @@ menuDone:
 lineup:
     jmp chooseCrew
 
+; A tap during the walk belongs to this destination only. B cancels.
+walkingMap:
+    lda press
+    and #3
+    beq menuDone
+    cmp #1
+    beq :+
+    lda #0
+:
+    sta queuedRun
+    rts
 mapInput:
     ldx stage
     lda mapX
     cmp nodeX,x
-    bne menuDone
+    bne walkingMap
     lda mapY
     cmp nodeY,x
-    bne menuDone
+    bne walkingMap
+    lda queuedRun
+    beq :+
+    set queuedRun,0
+    lda press
+    bne :+
+    inc launch
+    rts
+:
     lda press
     and #8
     beq :+

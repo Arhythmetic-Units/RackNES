@@ -794,6 +794,8 @@ colorTable: .incbin "colors"
 .include "motion.s"
 .segment "TABLES"
 .incbin "screens"
+.segment "CODE"
+prefixes: .incbin "prefixes"
 .segment "EXTRA"
 .incbin "hints"
 .res 8192-99*80,0

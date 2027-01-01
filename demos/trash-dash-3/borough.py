@@ -407,8 +407,8 @@ def directions(streets):
             line='Beat all six roads'
             detail='in Washday Row'
         elif gates==(251,):
-            line='Raise all 8 district flags'
-            detail='Beat each flag road'
+            line='Raise the first 7 flags'
+            detail='One in districts 1 to 7'
         elif gates and gates[0]>=240:
             a,b=[t.id for t in streets if t.world==s.world and t.dock]
             line=f'Finish a den in {a} or {b}'

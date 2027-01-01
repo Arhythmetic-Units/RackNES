@@ -287,3 +287,25 @@ Retimed the inputs on courses 86, 91 and 95 and the last truck.
 The ending test seeded seven flags and then eight at the last clear.
 The full eight-flag route, an interactive Rack session and hardware play
 remain untested.
+
+### Map and Course Marker Playtest
+
+January 1, 2027. A replay walked left from Tin Roof at frame 732 and
+tapped A at 737. At frame 810 the old game was still on the Sock Hop
+map stop. The revised game had started Sock Hop. The map now accepts
+A during the walk and B cancels before arrival. The headless checks
+cover both paths and the False Dawn hint. The gate needs flags from
+districts 1 through 7. The feast still requires all eight.
+
+Reviewed captures of all 99 course markers. The district, separator
+and course still fit three sprite columns. Two-character codes now use
+the separator column for the prefix. Crown icons distinguish truck
+stages from side roads, including the two former 2-S markers. The build
+rejects duplicate markers within a district.
+
+Two builds matched at CRC `CD72C84D`. Rebuilding the original gave the
+same ROM as before. The plugin, sanitizer and audio checks above passed.
+The co-op loop cleared all 99 courses, 36 of them with retries. The
+previous bundled identity opens at the title.
+The uninterrupted sprint reached Win after 55 clears, 44,993 frames
+and 43,299 movement updates with no team life lost.

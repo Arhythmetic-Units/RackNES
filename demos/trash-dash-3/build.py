@@ -106,7 +106,10 @@ def build():
                 chrrom[pos:pos+4096]=studio.scenery(w,ship,frame)
     original.prompt_page(chrrom,95)
     scoreboard.cards(chrrom,sequel=True)
-    courses=scoreboard.markers(chrrom,[borough.marker(s) for s in streets])
+    # Match the crown on the map. In Neon Market, S is already Syrup Slick.
+    labels=['*' if s.goal==1 else borough.marker(s) for s in streets]
+    assert len(set(zip((s.world for s in streets),labels)))==len(streets)
+    prefixes,courses=scoreboard.markers(chrrom,labels)
     pause=pause_page(chrrom,110)
     labels=''.join(f'{i+1:03} {t.name.upper()}'.center(24) for i,t in enumerate(tunes))
     labels+=''.join(s.name.center(24) for s in streets)
@@ -143,7 +146,7 @@ def build():
         'tints':bytes(16*(s.world+8*s.ship) for s in streets),
         'colors':b''.join(studio.palette(w,ship) for ship in (0,1) for w in range(8)),
         'realms':bytes(s.world for s in streets),
-        'courses':courses,
+        'courses':courses,'prefixes':prefixes,
         'bosses':bytes(s.boss for s in streets),
         'docks':bytes(s.dock for s in streets),
         'goals':bytes(s.goal for s in streets),
