@@ -1511,6 +1511,30 @@ static void check_trash_dash_jumps() {
             else assert(ram[x] == clearX - side * clip && ram[y] == 160);
         }
     }
+
+    // P2 alone jumps into the eight-sprite HUD. Inspect shadow OAM
+    // for the first counter before, during and after the jump.
+    const int duo = 2, partner = 0x80;
+    auto firstTile = [&]() {
+        // A fixed sample count can end during the shadow OAM clear.
+        for (int i = 0; i < 800 && ram[0x200] == 255; ++i) run(1);
+        return ram[0x201];
+    };
+    ram[duo] = 1;
+    ram[camera] = 0;
+    ram[x] = 40;
+    ram[x + partner] = 80;
+    ram[y] = ram[y + partner] = 192;
+    ram[vy] = ram[vy + partner] = 0;
+    run(3200);
+    assert(firstTile() == 214 && ram[0x200] == 10);
+    ram[y + partner] = 25;
+    ram[ground + partner] = 0;
+    run(2400);
+    assert(firstTile() == 96 && ram[y + partner] < 36);
+    ram[y + partner] = 192;
+    run(3200);
+    assert(firstTile() == 214 && ram[0x200] == 10);
 }
 
 /// Swim through the real room loader and recover a partner in open water.
@@ -2929,6 +2953,7 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cues", "Trash Dash");
     check_retired_rom("racknes://trash-dash-penny", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-story", "Trash Dash");
     assert(gameForCRC(0xBE2AD410) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-menus", "Trash Dash 3");
     assert(gameForCRC(0xB47F9DA8) == TRASH_DASH_3);
@@ -2963,8 +2988,8 @@ int main(int argc, char** argv) {
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
                         "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-story",
-                        "demos/trash-dash/TrashDash.nes", 0x932CA6D4, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-scenery",
+                        "demos/trash-dash/TrashDash.nes", 0x62BB44C7, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

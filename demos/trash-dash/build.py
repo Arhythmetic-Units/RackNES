@@ -197,6 +197,29 @@ def course(level):
     assert len(pickups) == 2 and pickups[1]-pickups[0] >= 16, (level,pickups)
     biome = BIOMES[level]
     theme = THEMES[biome]
+    # Place only whole background pictures. Reserve the footprint of
+    # foreground tiles before choosing sites, including the flag above
+    # a dumpster and the return door in each den.
+    door = 64 + FINISH[level] - 1
+    occupied = {(64,11), (64,12)}
+    for x,y,w in bridges:
+        occupied.update((i,y) for i in range(x,x+w))
+    for x,height,width in roofs:
+        occupied.update((i,j) for i in range(x,x+width) for j in range(height))
+    for x,top in [(door,9 if level%4 == 3 else 5), (425,9)]:
+        occupied.update((i,j) for i in range(x,x+3) for j in range(top,13))
+
+    pictures = []
+
+    def scenery(x, y, w, h, start, color):
+        area = {(i,j) for i in range(x,x+w) for j in range(y,y+h)}
+        if occupied.intersection(area) or min(floor[x:x+w]) < y+h:
+            return False
+        stamp(x,y,w,h,start,color)
+        pictures.append((x,y,w,h,start))
+        occupied.update(area)
+        return True
+
     for start, stop in [(0,144),(384,432),(448,464)]:
         for x in range(start,stop):
             for y in range(2,12):
@@ -204,31 +227,31 @@ def course(level):
                     put(x,y,7,0)
         if biome in habitats.MINES:
             for x in range(start,stop-3,7):
-                stamp(x,0,4,3,10,0)
+                scenery(x,0,4,3,10,0)
         elif biome in habitats.KEEPS:
             for x in range(start+2,stop-3,13):
-                stamp(x,2,4,3,10,0)
+                scenery(x,2,4,3,10,0)
                 if x+10 <= stop:
-                    stamp(x+5,0,5,2,51,0)
+                    scenery(x+5,0,5,2,51,0)
         elif biome == habitats.REEF:
             for x in range(start,stop-5,6):
-                stamp(x,0,6,2,50,0)
+                scenery(x,0,6,2,50,0)
             for x in range(start+5,stop-3,17):
-                stamp(x,3+(x%3),4,3,10,0)
+                scenery(x,3+(x%3),4,3,10,0)
         elif theme in (0,2):
             for x in range(start+1,stop-13,38):
-                stamp(x+4,3,6,2,50,0)
-                stamp(x,3,4,3,10,0)
-                stamp(x+10,3,4,3,10,0)
+                scenery(x+4,3,6,2,50,0)
+                scenery(x,3,4,3,10,0)
+                scenery(x+10,3,4,3,10,0)
                 if x+26 < stop:
-                    stamp(x+22,2+rng.randrange(3),4,3,10,0)
+                    scenery(x+22,2+rng.randrange(3),4,3,10,0)
         else:
             for x in range(start+9,stop-3,64):
-                stamp(x,2,4,3,10,0)
+                scenery(x,2,4,3,10,0)
         x = start
         while x+4 <= stop:
-            if len(set(floor[x:x+4])) == 1 and 10 <= floor[x] <= 13:
-                stamp(x,floor[x]-4,4,4,22,1)
+            if (len(set(floor[x:x+4])) == 1 and 10 <= floor[x] <= 13
+                    and scenery(x,floor[x]-4,4,4,22,1)):
                 x += rng.choice((6,8,10))
             else:
                 x += 1
@@ -262,7 +285,6 @@ def course(level):
     put(dx,dy,3,3)
     put(64,11,62,3)
     put(64,12,63,3)
-    door = 64 + FINISH[level] - 1
     assert floor[door:door+3] == [13]*3
     if level%4 == 3:
         stamp(door,9,3,4,38,3)
@@ -278,6 +300,11 @@ def course(level):
             put(door,y,41,3)
         stamp(door,11,3,2,44,1)
     stamp(425,9,3,4,38,3)
+    # Catch new foreground features that cut through an existing picture.
+    for x,y,w,h,start in pictures:
+        for j in range(h):
+            for i in range(w):
+                assert cells[x+i][y+j] == start+j*w+i, (level,x,y,start)
     attrs = bytearray()
     for x in range(0,512,2):
         for y in range(0,16,2):

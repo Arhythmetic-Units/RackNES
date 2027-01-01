@@ -32,11 +32,22 @@ def ruins(d):
 
 
 def observatory(d):
-    d.ellipse((6,1,38,33),3)
-    d.ellipse((15,0,42,27),0)
+    # This panel repeats several times per screen. Leave the moon in
+    # the sky tiles and connect the watchtowers with arched galleries.
+    for x,y in ((10,54),(33,47)):
+        d.rectangle((x,y,x+22,63),1)
+        d.rounded_rectangle((x+5,y+4,x+17,73),6,0)
+        d.line((x,y,x+22,y),2)
+    d.point([(50,11),(57,17)],3)
+    stars = [(8,21),(17,17),(13,8)]
+    d.line(stars,2)
+    for x,y in stars:
+        d.line((x-1,y,x+1,y),3)
+        d.line((x,y-1,x,y+1),3)
     for x,y in ((1,53),(24,31),(46,45)):
         d.rectangle((x+3,y,x+14,63),1)
         d.polygon([(x,y),(x+9,y-17),(x+17,y)],2,1)
+        d.line((x+4,y-3,x+9,y-14),3)
         d.line((x+9,y-17,x+9,y-23),2)
         d.line((x+9,y-23,x+15,y-22),3,2)
         for row in range(y+4,61,9):

@@ -14,7 +14,13 @@ def paint(tiles, level):
         return ImageDraw.Draw(image)
 
     panels = []
-    if level in MINES:
+    if level in (0,3,6):
+        image = Image.new('L',(64,64))
+        for i in range(16):
+            image.paste(tiles[22+i], (16*(i%4),16*(i//4)))
+        panels.append((22,image))
+        understory(level, ImageDraw.Draw(image), canvas)
+    elif level in MINES:
         # Hanging facets and a fan of luminous quartz.
         d = canvas(10, 4, 3)
         for x, length in [(0,24), (9,14), (18,42), (32,19), (45,32), (55,12)]:
@@ -22,12 +28,25 @@ def paint(tiles, level):
             d.polygon([(x+8,0),(x+11,0),(x+4,length)],2)
             d.line((x+4,length-4,x+4,length),3)
         d = canvas(22, 4, 4)
-        for x,y,lean in [(9,27,-8),(40,17,12),(26,5,-2),(19,35,-9),(34,39,10)]:
-            tip = x+lean
-            d.polygon([(x,63),(tip,y+10),(tip+6,y),(tip+13,y+10),(x+13,63)],1)
-            d.polygon([(tip+6,y),(tip+13,y+10),(x+13,63),(x+6,63)],2)
-            d.line([(tip+1,y+10),(tip+6,y),(tip+11,y+9)],3,2)
-            d.line((tip+6,y+4,x+6,54),3)
+        if level == 7:
+            # Basalt vents and lava streams in Cinder Pit and Ash Falls.
+            for x,y in ((14,32),(47,21),(30,12)):
+                d.polygon([(x-26,63),(x-7,y),(x+7,y),(x+26,63)],1)
+                d.polygon([(x+4,y),(x+7,y),(x+26,63),(x+17,63)],2)
+                d.ellipse((x-7,y-2,x+7,y+2),2)
+                d.line((x-4,y,x+4,y),3)
+                stream = [(x-3,y+1),(x-7,y+10),(x-5,y+14),(x-12,y+25)]
+                d.line(stream,2,4)
+                d.line(stream,3)
+                for u,v in ((-5,-7),(1,-10),(4,-5)):
+                    d.rectangle((x+u,y+v,x+u+1,y+v+1),2)
+        else:
+            for x,y,lean in [(9,27,-8),(40,17,12),(26,5,-2),(19,35,-9),(34,39,10)]:
+                tip = x+lean
+                d.polygon([(x,63),(tip,y+10),(tip+6,y),(tip+13,y+10),(x+13,63)],1)
+                d.polygon([(tip+6,y),(tip+13,y+10),(x+13,63),(x+6,63)],2)
+                d.line([(tip+1,y+10),(tip+6,y),(tip+11,y+9)],3,2)
+                d.line((tip+6,y+4,x+6,54),3)
         # Low mine shaft with tapered supports and riveted lintel.
         d = canvas(38,3,4)
         d.rectangle((3,14,44,63),1)
@@ -42,6 +61,13 @@ def paint(tiles, level):
         d = canvas(6)
         for x in (0,6,10):
             d.polygon([(x,15),(x+2,6+x%4),(x+5,15)],2,1)
+        d = canvas(9)
+        for x,y in ((1,7),(6,5),(10,8)):
+            d.ellipse((x,y,x+4,y+4),2,1)
+        for x in (2,10):
+            d.ellipse((x,12,x+3,15),2,1)
+        d.polygon([(0,8),(15,8),(12,13),(3,13)],2,1)
+        d.line((1,9,14,9),3)
     elif level == REEF:
         # Schools of fish, air bubbles and giant swaying kelp.
         d = canvas(10,4,3)
@@ -67,7 +93,7 @@ def paint(tiles, level):
             d.point((x+2,y+1),3)
         d = canvas(22,4,4)
         for x,h in [(9,32),(26,5),(43,19),(53,38)]:
-            for y in range(63,h,-9):
+            for y in range(63,max(11,h),-9):
                 sign = 1 if (63-y)%18 else -1
                 d.polygon([(x,y),(x+8*sign,y-4),(x+9*sign,y-12),(x,y-7)],2,1)
                 d.line((x,y,x+6*sign,y-8),3)
@@ -76,6 +102,12 @@ def paint(tiles, level):
         for x,y in [(2,7),(8,3),(13,9)]:
             d.line([(7,15),(x,12),(x,y)],2,3)
             d.ellipse((x-1,y-1,x+1,y+1),3)
+        d = canvas(9)
+        d.pieslice((0,4,15,18),180,360,2,1)
+        d.polygon([(0,11),(15,11),(10,15),(5,15)],2,1)
+        for x in (3,7,11):
+            d.line((x,7,7,14),1)
+            d.point((x,6),3)
         d = canvas(50,6,2)
         for x in range(0,96,16):
             d.arc((x-8,-8,x+8,8),0,180,3,2)
@@ -132,6 +164,47 @@ def paint(tiles, level):
     else:
         return tiles
 
+    if level in MINES + KEEPS + (REEF,):
+        terrain(level, canvas)
+    for slot, image in panels:
+        for y in range(0,image.height,16):
+            for x in range(0,image.width,16):
+                tiles[slot] = image.crop((x,y,x+16,y+16))
+                slot += 1
+    return tiles
+
+
+def understory(level, d, canvas):
+    """Keep the center of each grove panel clear for the existing trunk."""
+    if level == 0:
+        for x in (0,44):
+            for y in (54,60):
+                d.rectangle((x,y,x+19,y+2),1)
+            for u in (x+2,x+12):
+                d.polygon([(u,63),(u,51),(u+3,48),(u+6,51),(u+6,63)],2,1)
+                d.line((u+1,52,u+1,61),3)
+                d.point([(u+3,55),(u+3,61)],1)
+        d = canvas(9)
+        d.line([(9,15),(7,13),(7,8)],1,2)
+        for x,y in ((1,5),(5,1),(9,5),(5,9)):
+            d.ellipse((x,y,x+5,y+5),2,1)
+            d.line((x+2,y+1,x+3,y+1),3)
+    elif level == 3:
+        for x,y in ((10,42),(52,36)):
+            d.rectangle((x-1,y+13,x+2,63),1)
+            for row in (y+10,y+5,y):
+                d.polygon([(x-9,row+9),(x,row),(x+9,row+9)],1)
+                d.line([(x-5,row+6),(x,row+1),(x+5,row+6)],2,2)
+                d.line((x-2,row+3,x,row+1),3)
+    else:
+        for x,y in ((9,55),(49,59),(57,54)):
+            d.rectangle((x-2,y,x+2,63),2,1)
+            d.pieslice((x-6,y-6,x+6,y+6),180,360,2,1)
+            d.rectangle((x-2,y-4,x,y-3),3)
+            d.point((x+3,y-2),3)
+
+
+def terrain(level, canvas):
     for slot in (1,2):
         d = canvas(slot, fill=1)
         if level in KEEPS:
@@ -173,12 +246,6 @@ def paint(tiles, level):
         for x in (-4,4,12):
             d.ellipse((x,3,x+8,10),2)
             d.line((x+2,4,x+6,4),3)
-    for slot, image in panels:
-        for y in range(0,image.height,16):
-            for x in range(0,image.width,16):
-                tiles[slot] = image.crop((x,y,x+16,y+16))
-                slot += 1
-    return tiles
 
 
 def swimmer(pose):

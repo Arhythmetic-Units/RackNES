@@ -384,14 +384,24 @@ sparks:
     sta burstY
     sta sy
     lda burstX
+.ifdef TD3
     sec
     sbc #10
     clc
     adc burst
+.else
+    ; Clip the left spark before its coordinate wraps across the screen.
+    clc
+    adc burst
+    sec
+    sbc #10
+    bcc rightSpark
+.endif
     sta sx
     set ink,3
     lda #138
     jsr sprite
+rightSpark:
     lda burstX
     clc
     adc #15

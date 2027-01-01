@@ -18,9 +18,26 @@ gameDraw:
     beq :+
     jmp results
 :
-    lda py
+    ; The HUD uses all eight sprites on its scanlines. Make room for
+    ; either active runner, including the badge above a powered-up one.
+    ldx #0
+checkRunner:
+    lda waiting,x
+    bne nextRunner
+    lda py,x
     cmp #36
     bcc drawHero
+    cmp #46
+    bcs nextRunner
+    lda shield,x
+    bne drawHero
+nextRunner:
+    cpx #partner
+    beq drawHUD
+    ldx #partner
+    lda duo
+    bne checkRunner
+drawHUD:
     jsr hud
 drawHero:
     jsr heroSprites
@@ -42,17 +59,22 @@ sceneryPass:
     jsr hintAndSparks
     lda section
     cmp #7
-    bne objectsNear
+    beq drawArena
+    jsr objects
+    jmp drawTails
+drawArena:
     jsr bossDraw
+drawTails:
     ; The NES shows eight sprites per scanline. Reserve four for the
-    ; two faces and four for the boss before spending slots on tails.
+    ; two faces and four for the boss, or six for two wide bodies
+    ; and two for a street enemy, before spending slots on tails.
     lda duo
     beq tailDone
-    jsr arenaTail
+    jsr coopTail
     jsr switchHero
-    jsr arenaTail
+    jsr coopTail
     jmp switchHero
-arenaTail:
+coopTail:
     lda immune
     and #4
     ora waiting
@@ -60,11 +82,14 @@ arenaTail:
     lda player
     ora facing
     sta ink
+    lda section
+    cmp #7
+    beq :+
+    jmp heroTail
+:
     jmp tail
 tailDone:
     rts
-objectsNear:
-    jmp objects
 
 heroSprites:
     lda waiting
@@ -158,8 +183,10 @@ hero:
     lda section
     cmp #7
     beq label
+    jmp bubbles
 :
     jsr heroTail
+bubbles:
     jsr inWater
     bcc noBubble
     lda anim
