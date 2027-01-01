@@ -310,7 +310,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x8F69B866:
         case 0x61A6BFF6:
         case 0xD2FDB2B2:
-        case 0x2CC94456: return TRASH_DASH_3;
+        case 0x2CC94456:
+        case 0x0F48F6E4: return TRASH_DASH_3;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;

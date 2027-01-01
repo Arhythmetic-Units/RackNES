@@ -142,8 +142,10 @@ python3 demos/trash-dash-3/build.py
 The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
-[studio.py](studio.py) for CHR artwork. [borough.py](borough.py)
-builds the title and district maps. [neighbors.py](neighbors.py) draws
+[studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
+Gray at the cookie decks and the Arhythmetic Units patch panel. The
+title follows the music clock. [borough.py](borough.py) builds the
+district maps. [neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles notes and rewards.
 [layouts.py](layouts.py) packs hand-authored terrain and checks that all
 99 playable layouts are distinct. The opening fork lives there. The

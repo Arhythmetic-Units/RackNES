@@ -1049,6 +1049,21 @@ static void check_trash_dash_3() {
     run(16000);
     const int screen = 0x48d, track = 0x656, cue = 0x487, page = 23;
     assert(ram[screen] == 8);
+    auto checkTitle = [&](bool duo) {
+        json_t* state = nes->emulator.dataToJson();
+        std::string sprites;
+        assert(NES::decode_memory(json_object_get(json_object_get(state, "ppu"),
+                                                  "sprite_memory"), 256, sprites));
+        json_decref(state);
+        // Each row of the mask fills the entire scanline budget.
+        for (int i = 0; i < 56; ++i) {
+            assert(static_cast<unsigned char>(sprites[4 * i]) == sprites[0] + 8 * (i / 8));
+            assert(static_cast<unsigned char>(sprites[4 * i + 3]) == 96 + 8 * (i % 8));
+        }
+        assert(sprites[56 * 4 + 1] == (duo ? 120 : 121));
+        assert(sprites[57 * 4 + 1] == (duo ? 121 : 120));
+    };
+    checkTitle(false);
     for (int i = 0; i < 112; ++i) {
         ram[0x600] = i + 1;
         run(5600);
@@ -1060,6 +1075,7 @@ static void check_trash_dash_3() {
     tap(RackNES::PARAM_PLAYER1_B);
     assert(ram[screen] == 8 && ram[track] == 0);
     tap(RackNES::PARAM_PLAYER1_SELECT);
+    checkTitle(true);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 9 && ram[2] == 1);
     tap(RackNES::PARAM_PLAYER2_DOWN);
@@ -2331,7 +2347,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x2CC94456, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x0F48F6E4, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

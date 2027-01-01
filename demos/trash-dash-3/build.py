@@ -18,6 +18,7 @@ from album import CLUB
 import studio
 import neighbors
 import borough
+import sleeve
 from layouts import levels, FIELDS, PLANS
 
 
@@ -27,12 +28,14 @@ def build():
     chrrom=bytearray(original.graphics()[0]).ljust(256*1024,b'\0')
     studio.captains(chrrom)
     neighbors.cast(chrrom)
+    assert not any(chrrom[7*1024:8*1024])
+    chrrom[7*1024:8*1024]=sleeve.dj()
     screens=bytearray()
     edges,moves=borough.atlas(streets)
     flips=[16,20,24,28,36,44,48,52,60]
     for i in range(13):
         if i<=8:
-            frames=[borough.cover(f) if i==8 else borough.mural(i,worlds[i],streets,edges,f)
+            frames=[sleeve.cover(f) if i==8 else borough.mural(i,worlds[i],streets,edges,f)
                     for f in range(2)]
             table,(graphics,other)=borough.pack(frames,i)
             if i<6:

@@ -442,6 +442,12 @@ paintScreen:
     set $2000,0
     set pending,0
     jsr sharedSprites
+    lda screen
+    cmp #8
+    bne :+
+    set $8000,3
+    set $8001,7
+:
     set $8000,0
     lda screen
     asl
@@ -624,8 +630,15 @@ flipArt:
     ldx screen
     cpx #9
     bcs :+
+    cpx #8
+    bne streetClock
+    lda beat
+    and #2
+    jmp artPhase
+streetClock:
     lda pulse
     and #16
+artPhase:
     beq originalArt
     lda flips,x
     jmp switchArt
@@ -673,7 +686,9 @@ writeLabel:
 titleSprites:
     lda screen
     cmp #8
-    bcc mapSprites
+    bcs :+
+    jmp mapSprites
+:
     cmp #9
     bne :+
     jmp crewSprites
@@ -688,21 +703,64 @@ titleSprites:
     set sx,172
     set ink,65
     jsr runIcon
-    lda screen
-    cmp #8
-    bne iconsDone
-playerMarker:
-    set sy,205
-    set ink,3
-    set sx,132
-    lda duo
-    beq :+
-    set sx,172
-:
-    lda #14
-    jmp sprite
-iconsDone:
     rts
+playerMarker:
+    ; Seven eight-sprite rows. Bob the entire mask, then blink just
+    ; one eye at the end of the phrase.
+    lda beat
+    and #2
+    clc
+    adc #110
+    sta sy
+    set pattern,64
+    set count,7
+maskRow:
+    set sx,96
+    ldx #0
+maskColumn:
+    lda maskInk,x
+    sta ink
+    lda maskOffset,x
+    clc
+    adc pattern
+    cpx #4
+    bcc :+
+    ldy beat
+    cpy #126
+    bcc :+
+    clc
+    adc #28
+:
+    jsr sprite
+    lda sx
+    clc
+    adc #8
+    sta sx
+    inx
+    cpx #8
+    bne maskColumn
+    lda pattern
+    clc
+    adc #4
+    sta pattern
+    lda sy
+    clc
+    adc #8
+    sta sy
+    dec count
+    bne maskRow
+    set sy,215
+    set sx,118
+    set ink,3
+    lda duo
+    eor #121
+    jsr sprite
+    set sx,158
+    lda duo
+    ora #120
+    jmp sprite
+maskInk: .byte 3,0,0,0,64,64,64,67
+maskOffset: .byte 0,1,2,3,3,2,1,0
 mapSprites:
     ldy district
     ldx starts,y

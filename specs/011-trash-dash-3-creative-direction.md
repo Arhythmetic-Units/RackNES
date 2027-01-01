@@ -21,6 +21,25 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Title Screen Pass
+
+January 1, 2027 UTC. The [cartridge][play] now has headerless CRC
+`0F48F6E4`. The [title artwork](../demos/trash-dash-3/sleeve.py)
+pairs the Arhythmetic Units patch points and waveforms with Gray
+scratching two cookies. The music clock drives the meters, paws and
+head bob. Gray winks at the end of the phrase. A title-only sprite
+bank holds both expressions and the player count lamps. The level,
+score, sample and district map data matched v5 byte for byte.
+
+Ran `python3.11 demos/trash-dash-3/build.py`, `make -j4` and
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` on macOS.
+The suite passed, including the mask rows and both player selections.
+Checked filtered title captures at frames 60, 300 and 892 with idle
+input. Each used at most eight sprites per scanline. The [replays][replay]
+reached Neon Market at frame 3,720 and passed the 1,500-frame restore
+check. The two-player Sock Hop run cleared at frame 667 without a retry.
+No interactive Rack session or physical NES test for this pass.
+
 ## Fifth Cartridge Pass
 
 January 1, 2027 UTC. The [fifth cartridge][play] has headerless CRC

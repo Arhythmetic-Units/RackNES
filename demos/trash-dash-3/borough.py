@@ -1,6 +1,7 @@
 """Road atlas and two-frame street murals. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from tiles import glyph, tile
+import sleeve
 
 
 # A-G west to east, 1-5 north to south. The slash paths form square
@@ -83,8 +84,7 @@ def palette(w):
     if w<8:
         a,b=DYES[w]
         return bytes([15,2,33,48, 15,a,b,55, 15,6,38,55, 15,1,33,60])
-    a,b=DYES[w%8]
-    return bytes([15,2,33,48, 15,a,b,57, 15,6,39,55, 15,12,28,60])
+    return sleeve.COLORS
 
 
 def lettering(im,x,y,message):
@@ -277,73 +277,6 @@ def mural(w,title,streets,edges,f):
         else:
             label=s.id if s.id.isdigit() else s.id[0]
             lettering(im,x+8-4*len(label),y+4,label)
-    return im,ink
-
-
-def cover(f):
-    im=Image.new('L',(256,240))
-    d=ImageDraw.Draw(im)
-    ink=[[0]*16 for _ in range(16)]
-    for j in range(16):
-        for i in range(16):
-            ink[j][i]=2 if j in (1,2,3,4,11) else 3 if j==13 else 0
-    for x in range(0,256,16):
-        h=96+16*((x//16*7)%4)
-        d.rectangle((x,h,x+14,175),1)
-        for y in range(h+4,168,8):
-            for k in (2,9):
-                d.rectangle((x+k,y,x+k+2,y+3),2 if (y//8+x//16+f)%4==0 else 0)
-    # Headphones and a striped mask, leaning over the turntables.
-    d.arc((84,77,171,161),180,360,3,4)
-    for side in (0,1):
-        def poly(points,c):
-            d.polygon([(255-x if side else x,y) for x,y in points],c)
-        poly([(92,119),(96,84),(123,108)],3)
-        poly([(97,114),(99,93),(115,108)],1)
-    d.ellipse((89,96,166,157),2,0,3)
-    for side in (0,1):
-        x=79 if not side else 161
-        d.rounded_rectangle((x,113,x+15,143),5,1,0,2)
-        d.rectangle((x+4,117,x+11,139),3,2,2)
-        x=94 if not side else 128
-        d.ellipse((x,113,x+33,140),0)
-        d.ellipse((x+10,119,x+21,133),3)
-        d.rectangle((x+15,122,x+20,131),0)
-        d.point((x+16,124),3)
-    d.ellipse((111,131,144,151),3)
-    d.ellipse((121,132,134,139),0)
-    d.rectangle((72,151,183,175),0)
-    for x in (78,142):
-        d.ellipse((x,154,x+35,166),1,3)
-        d.ellipse((x+11,157,x+23,162),2)
-        d.line((x+4,158+f*4,x+9,158+f*4),3)
-    for x in (118,124,130,136):
-        d.line((x,155,x,167),1)
-        y=158+((x//6+f)%2)*5
-        d.rectangle((x-1,y,x+1,y+2),3)
-    # Slanted lettering with a dark extrusion and highlights.
-    for word,x,y,scale in [('TRASH',32,16,3),('DASH',48,48,3),('3',172,16,6)]:
-        mask=Image.new('L',(8*len(word),8))
-        lettering(mask,0,0,word)
-        mask=mask.resize((mask.width*scale,8*scale),0)
-        face=Image.new('L',im.size)
-        for j in range(mask.height):
-            face.paste(mask.crop((0,j,mask.width,j+1)),(x+(mask.height-j)//8,y+j))
-        outline=face.filter(ImageFilter.MaxFilter(3))
-        im.paste(1,(2,2,258,242),outline.point(lambda a:255 if a else 0))
-        im.paste(0,(0,0,256,240),outline.point(lambda a:255 if a else 0))
-        for j in range(7*scale):
-            stripe=face.crop((0,y+j,256,y+j+1))
-            im.paste(3 if j<4*scale else 2,(0,y+j,256,y+j+1),stripe.point(lambda a:255 if a else 0))
-    for x in (16,48,192,224):
-        for y in (88,112):
-            if y==112 and x in (16,224):
-                continue
-            d.line((x-2,y,x+2,y),3)
-            d.line((x,y-2,x,y+2),3)
-    lettering(im,48,176,'THE MIDNIGHT PICKUP')
-    lettering(im,32,192,'START PLAY     B JUKEBOX')
-    lettering(im,64,216,'SELECT  1P   2P')
     return im,ink
 
 
