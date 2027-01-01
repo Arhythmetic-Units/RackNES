@@ -99,6 +99,12 @@ dropTip:
     jmp digit
 .endif
 fightHUD:
+.ifdef TD3
+    lda switchPhase
+    beq :+
+    jmp shipHUD
+:
+.endif
     set sx,108
     ldx #174
     jsr shortLabel

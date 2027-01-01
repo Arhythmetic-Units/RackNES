@@ -94,7 +94,10 @@ complete emulator or UI validation.
 -   Trash Dash 3 checks cover 112 selections, track wrap, bank offsets,
     independent character selection, co-op street entry and the Washday Row
     map. The map checks read the rendered tiles for barriers, unlock hints
-    and the Up arrow after a den rescue.
+    and the Up arrow after a den rescue. Story checks exercise idle and
+    held input, skipping and both flag outcomes at the final transition.
+    Pause retries restore each of the three Hootermatic phases. The
+    optional sprint checks that it played all three phases before Win.
 -   Trash Dash checks cover all 45 track voltages, clocked selection,
     replay, track wrap, hold and release, gameplay isolation and the
     width of cue, jump and dash triggers through both expanders.

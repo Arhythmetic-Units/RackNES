@@ -23,7 +23,43 @@ import borough
 import sleeve
 import lineup
 import band
+import midnight
 from layouts import levels, FIELDS, PLANS
+
+
+# Identical truck scenery shares one animation pair. The five displaced
+# pairs have room for nine illustrated pages and one spare 4 KiB page.
+SHIP_PAGES = (128,144,160,144,160,160,160,144)
+PICTURES = (176,180,192,196,208,212,224,228,240)
+
+
+def install_story(chrrom):
+    for w,base in enumerate(SHIP_PAGES):
+        src=(128+16*w)*1024
+        assert chrrom[src:src+8192]==chrrom[base*1024:base*1024+8192], w
+    captions = [
+        ('THE MIDNIGHT PICKUP', 'WEEKS ALONE IN MY BIN', 'THEN LINT THREW A WET SOCK'),
+        ('GARBAGE NIGHT', 'I CLIMBED OUT TO TAKE AIM', 'A CLAW TOOK OUR WHOLE BIN'),
+        ('HOOT AND CO / SANITATION', 'SPOTLESS STREETS BY DAWN', 'WHERE WOULD WE SLEEP'),
+        ('A LIFT FROM TWO FOXES', 'POP TOP SAW OUR BIN', 'ZIP TIE HAD A PLAN'),
+        ('THE LOST AND FOUND', 'PENNY GAVE US A LIST', 'GET EVERYONE HOME BY DAWN'),
+        ('HOOTERMATIC 3000', 'OUT CAME ONE SQUARE OWL', 'HE STILL ROLLED DOWNHILL'),
+        ('HOME BEFORE BREAKFAST', 'MY BIN STILL SMELLED LIKE', 'WET SOCKS / HOME AT LAST'),
+        ('THE GREAT GIVEBACK', 'EVERYTHING FOUND ITS WAY', 'HOME FOR THE FEAST'),
+        ('BACK AT THE LAUNDROMAT', 'THIS TIME I KNOCKED', 'AND THREW THE SOCK FIRST'),
+    ]
+    tables,patterns=midnight.cards()
+    assert len(captions)==len(PICTURES) and len(midnight.PALETTE)==16
+    assert len(tables)==len(PICTURES)*1024 and len(patterns)==len(PICTURES)*4096
+    result=bytearray(tables)
+    for i,(heading,first,second) in enumerate(captions):
+        pos=PICTURES[i]*1024
+        chrrom[pos:pos+4096]=patterns[i*4096:(i+1)*4096]
+        for y,text in ((2,heading),(20,first),(22,second),(26,'A NEXT   START SKIP')):
+            assert len(text)<=28 and all(c in ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/' for c in text)
+            offset=i*1024+32*y
+            result[offset:offset+32]=text.center(32).encode('ascii')
+    return result
 
 
 def build():
@@ -86,13 +122,14 @@ def build():
                 effects[512+i]=0xb0+max(1,(effects[512+i]&15)//2) if i%24<=4 else 0
     terrain,note_x,note_y=levels(streets)
     game={
+        'pictures':install_story(chrrom),'picturePages':bytes(PICTURES),
         'duets':band.install(chrrom),
         'fields':bytes(FIELDS.get(s.name,0) for s in streets),
         'pause':pause,'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'boarding':''.join(line.center(28) for line in borough.BOARD).encode(),
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'roads':roads,'hints':hints,'moves':moves,'flips':bytes(flips),
-        'atlasColors':b''.join(borough.palette(i) for i in range(9))+lineup.COLORS+studio.SKIES,
+        'atlasColors':b''.join(borough.palette(i) for i in range(9))+lineup.COLORS+studio.SKIES+midnight.PALETTE,
         'teamPages':studio.team_captains(chrrom),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
         'kick':percussion.kit(),'effects':effects,
@@ -102,7 +139,7 @@ def build():
         'next':bytes(next((j for j,t in enumerate(streets) if i in t.requires and
                           t.id not in ('Patrol','G1','G2')),255)
                      for i in range(99)),
-        'scenery':bytes(120+16*s.world+8*s.ship for s in streets),
+        'scenery':bytes(SHIP_PAGES[s.world] if s.ship else 120+16*s.world for s in streets),
         'tints':bytes(16*(s.world+8*s.ship) for s in streets),
         'colors':b''.join(studio.palette(w,ship) for ship in (0,1) for w in range(8)),
         'realms':bytes(s.world for s in streets),

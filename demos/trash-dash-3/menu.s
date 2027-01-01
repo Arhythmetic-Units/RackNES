@@ -18,6 +18,7 @@ flips: .incbin "flips"
 atlasColors: .incbin "atlasColors"
 
 intro:
+    set storyPage,0
     set jukebox,0
     set mode,0
     set player,0
@@ -113,6 +114,7 @@ parade:
 showEnd:
     set mode,0
     ; A frame boundary can fall inside parade. Publish only the settled ending.
+    set storyPage,6
     inc evWin
     jmp paintScreen
 
@@ -166,6 +168,10 @@ no:
 savedY = $4a1
 
 menuInput:
+    lda storyPage
+    beq :+
+    jmp readStory
+:
     lda screen
     cmp #8
     bcc mapInput
@@ -213,7 +219,7 @@ titleInput:
     sta shield
     sta shield+partner
     set lives,5
-    jmp crewMenu
+    jmp beginStory
 menuDone:
     rts
 lineup:
@@ -409,6 +415,7 @@ stayCrew:
     rts
 
 openAtTrack:
+    set storyPage,0
     set screen,10
     set jukebox,1
 updateName:
@@ -484,6 +491,10 @@ paintScreen:
     set $8001,23
 screenBanks:
     set $8000,0
+    ldx storyPage
+    beq :+
+    jmp pictureBanks
+:
     lda screen
     asl
     asl
@@ -502,6 +513,7 @@ screenBanks:
     adc #55
     sta $8001
     lda screen
+screenOffset:
     and #7
     asl
     asl
@@ -523,6 +535,11 @@ screenBanks:
     dex
     bne :-
     set $8001,57
+    lda storyPage
+    beq :+
+    ldx #14*16
+    jmp palette
+:
     lda screen
     cmp #8
     bcc mapLabels
@@ -861,6 +878,10 @@ floatLines:
 .byte "      FLAG  / FLY TIP       "
 chase: .incbin "chase"
 flipArt:
+    lda storyPage
+    beq :+
+    rts
+:
     ldx screen
     cpx #9
     bcs :+
@@ -920,6 +941,10 @@ writeLabel:
     rts
 
 titleSprites:
+    lda storyPage
+    beq :+
+    rts
+:
     lda screen
     cmp #8
     bcs :+
@@ -1329,4 +1354,5 @@ badgeTile:
     lda temp
     sta sx
     rts
+.include "midnight.s"
 .segment "CODE"

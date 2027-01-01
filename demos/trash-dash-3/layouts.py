@@ -77,10 +77,10 @@ def layout(stage, street, room=0):
                 put(x+i,y+j,start+i+j*width,color)
 
     def flagpole(x):
-        art(x,4,38,2,5,3)
-        for y in range(9,12):
-            put(x,y,46,3)
-        put(x,12,48,3)
+        art(x,4,38,3,2,3)
+        for y in range(6,11):
+            put(x,y,41,3)
+        art(x,11,44,3,2,3)
 
     def spawn(x,y,kind,key=0):
         assert 0<=x<128 and 4<=y<14, (stage+1,x,y,kind)
@@ -114,8 +114,20 @@ def layout(stage, street, room=0):
         for x in range(16):
             put(x,0,9,0)
     art(4,1,10,4,3,0)
-    for x in range(12,107,32):
-        art(x,4,50,6,2,1)
+    if ship and not room:
+        # The two outer stacks identify this district. Keep the signs
+        # above clear deck, away from the stars and the last rotor line.
+        cargo=(50,50,50,54,54,56,60,56)[street.world]
+        tint=1 if street.world in (3,4,6) else 3
+        for x in (4,23,68,102):
+            art(x+2,4,52,2,1,3)
+            art(x+2,5,58,2,1,3)
+            for side in (x,x+4):
+                for y in (4,5):
+                    art(side,y,cargo,2,1,tint)
+    elif room!=2:
+        for x in range(12,107,32):
+            art(x,4,50,6,2,1)
     for x in range(16,128):
         cells[x][:4]=cells[x%16][:4]
         colors[x][:4]=colors[x%16][:4]
@@ -142,7 +154,7 @@ def layout(stage, street, room=0):
                 ship or street.world not in (1,4,5,6)):
             put(x,h-1,6 if ship or x%2 else 9,1)
     if room==2:
-        art(4,4,50,6,2,3)
+        art(5,4,50,6,2,3)
     elif room==1:
         for x,y in ((8,11),(10,10),(12,11),(22,9),(24,9),(32,11),(34,10),(36,11)):
             spawn(x,y,1)
@@ -160,8 +172,8 @@ def layout(stage, street, room=0):
             for x in range(20,25):
                 put(x,9,3 if x==22 else 5,3)
         put(64,9,62,3)
-        put(64,10,46,3)
-        put(64,11,46,3)
+        put(64,10,41,3)
+        put(64,11,41,3)
         put(64,12,63,3)
         flagpole(110)
         if opening:
@@ -270,6 +282,13 @@ def levels(streets):
             assert profile not in courses, s.name
             courses.add(profile)
             spots.append(list(note_spots(terrain)))
+            if s.ship:
+                for x in range(128):
+                    cell=terrain[16*x+15]
+                    if cell:
+                        assert not 50<=terrain[16*x+cell%16]<=61, (s.name,x)
+                for x,y in spots[-1]:
+                    assert not 50<=terrain[16*x+y//16]<=61, (s.name,x)
         start=base+2560*slot
         data[start:start+2560]=terrain
         start=base+7680+128*slot

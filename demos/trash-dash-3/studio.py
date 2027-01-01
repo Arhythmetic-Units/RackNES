@@ -1,6 +1,7 @@
 """Night skyline, fleet and world quilts. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 import art
+import goals
 import visuals
 from menutype import typeface, lettering, action, rule, tracks, transport
 from tiles import glyph, tile
@@ -56,26 +57,95 @@ def pennants(frame,world):
     return im
 
 
-def finish_flag(frame):
-    # Last two rows are a repeatable shaft and a weighted base.
-    im=Image.new('L',(32,96))
+def finish_flag(world,claimed):
+    # Keep the pole aligned with the checkpoint and with the runner
+    # sliding to the bottom. Tile 41 repeats below the pennant.
+    im=goals.goal(world,claimed)
     d=ImageDraw.Draw(im)
-    d.rectangle((4,6,8,90),1)
-    d.line((6,5,6,88),3,2)
+    d.rectangle((0,0,15,32),0)
+    d.rectangle((4,6,8,34),1)
+    d.line((6,5,6,33),3,2)
     d.ellipse((1,0,11,10),2,1)
     d.rectangle((4,2,6,4),3)
-    d.polygon([(8,11),(20,11),(31,14+frame),(27,21),(31,29-frame),
-               (20,27),(8,28)],2,1)
-    d.line((9,12,20,12,29,15+frame),3)
-    # Paw print on a rippling swallowtail.
-    d.ellipse((14,19,21,24),1)
-    for x,y in ((12,17),(16,15),(20,16)):
-        d.ellipse((x,y,x+2,y+2),3)
-    for y in (32,48,64,80):
-        d.line((4,y,8,y),2)
-    d.rectangle((2,87,10,92),2,1)
-    d.rectangle((0,91,13,95),1)
-    d.line((1,92,12,92),3)
+    for y in (9,13):
+        d.line((9,y,16,y),1)
+    return im
+
+
+def cargo(world):
+    """Crumbs can see what Hoot took before he gets to the captain."""
+    im=Image.new('L',(32,16))
+    d=ImageDraw.Draw(im)
+    d.rounded_rectangle((0,0,31,15),3,1,2)
+    if world==0:
+        for x in (6,17):
+            d.polygon([(x+3,2),(x+9,2),(x+9,12),(x,12),(x,9),(x+3,8)],2)
+            d.line((x+4,4,x+8,4),3)
+            d.line((x+1,10,x+2,10),3)
+    elif world==1:
+        for x in (5,13,21):
+            d.ellipse((x,5,x+6,11),2)
+            d.point((x+1,7),3)
+            d.line((x+3,4,x+6,2),3)
+        d.rectangle((4,10,28,13),2,3)
+    elif world==2:
+        for x in (5,16):
+            d.polygon([(x,3),(x+6,3),(x+6,8),(x+10,9),(x+10,12),(x,12)],2)
+            d.line((x,3,x+6,3),3)
+            d.line((x,12,x+10,12),3)
+            d.line((x+1,5,x+1,8),3)
+    elif world==3:
+        # Two neighbors peering over the side of a crate.
+        for x in (4,17):
+            d.polygon([(x,2),(x+4,5),(x+7,5),(x+10,2),(x+10,11),(x,11)],2)
+            for u in (x+2,x+7):
+                d.rectangle((u,7,u+1,8),3)
+            d.point((x+5,9),1)
+        d.line((3,11,28,11),3,2)
+    elif world==4:
+        d.rectangle((6,3,25,12),3)
+        d.line((6,3,15,9,25,3),1)
+        d.rectangle((14,8,17,10),2)
+    elif world==5:
+        d.line((5,11,24,11,27,8,27,6),3,2)
+        d.rectangle((4,4,22,6),2)
+        for x in (8,18):
+            d.line((x,7,x,10),2,2)
+    elif world==6:
+        for x in (9,15,21):
+            d.line((x,8,x,5),2)
+            d.ellipse((x-2,2,x+2,6),3)
+            d.point((x,4),1)
+        d.polygon([(4,8),(27,8),(23,12),(8,12)],2)
+        d.line((3,8,28,8),3)
+        d.line((17,8,15,10,17,11),1)
+    else:
+        d.rectangle((6,5,25,11),2)
+        d.line((5,4,26,4),3,2)
+        for x in (9,20):
+            d.rectangle((x,12,x+2,13),3)
+            d.line((x+1,7,x+1,10),1)
+        d.ellipse((14,7,17,10),3)
+    return im
+
+
+def manifest(world):
+    # The four outer plates can be stamped independently along a road.
+    # Use all four in a single sign at the center of the shared arena.
+    loads=((0,0,0,0) if world==0 else (1,3,7,0) if world in (1,3,7)
+           else (2,4,5,6))
+    im=Image.new('L',(96,32))
+    for i,w in enumerate(loads):
+        im.paste(cargo(w),((i%2)*64,(i//2)*16))
+    d=ImageDraw.Draw(im)
+    d.rectangle((32,0,63,31),2,1)
+    d.polygon([(34,2),(48,7),(61,2),(59,15),(48,20),(36,15)],1)
+    for x in (38,49):
+        d.ellipse((x,7,x+8,14),3)
+        d.rectangle((x+3,9,x+5,13),1)
+    d.polygon([(45,15),(50,15),(48,18)],2)
+    d.rectangle((32,21,63,30),1)
+    lettering(im,32,22,'HOOT')
     return im
 
 
@@ -196,7 +266,7 @@ def scenery(w,ship,frame):
                 d.rectangle((x,y,x+12,y+4),2)
             d.ellipse((x+frame*3,0,x+8+frame*3,6),2)
     tiles[22:38]=cut(city,16)
-    tiles[50:62]=cut(pennants(frame,w),16)
+    tiles[50:62]=cut(manifest(w) if ship else pennants(frame,w),16)
     for j in (1,2,5):
         t=tiles[j]
         d=ImageDraw.Draw(t)
@@ -213,14 +283,14 @@ def scenery(w,ship,frame):
                 d.rectangle((0,0,15,3),3)
                 for x in range(0,16,8):
                     d.polygon([(x,4),(x+7,4),(x+4,8)],3 if w==5 else 2)
-    tiles[38:50]=cut(finish_flag(frame),16)
+    tiles[38:50]=cut(finish_flag(7 if ship else w,frame),16)
     post=Image.new('L',(16,32))
     d=ImageDraw.Draw(post)
     d.rectangle((4,3,8,31),1)
     d.line((6,4,6,30),3)
     d.ellipse((3,0,10,7),2,1)
     d.point((5,2),3)
-    d.rectangle((1,28,11,31),2,1)
+    post.paste(goals.checkpoint().crop((0,16,16,32)),(0,16))
     tiles[62:64]=cut(post,16)
     for j in (6,9):
         d=ImageDraw.Draw(tiles[j])
@@ -353,8 +423,9 @@ def screen(index):
 
 
 def captains(chrrom):
+    import hoot
     # The upper 32 tiles hold two four-by-four poses for each captain.
-    for w,kind in enumerate((1,0,2,0,1,2,0,1)):
+    for w in range(7):
         start=(248+w)*1024
         chrrom[start:start+512]=chrrom[40*1024:40*1024+512]
         for pose in (0,1):
@@ -363,7 +434,7 @@ def captains(chrrom):
             for x in (7,19):
                 d.rounded_rectangle((x,24,x+6,31),2,3,1)
             d.ellipse((5,7,29,29),2,1,2)
-            if w in (0,4,7):
+            if w in (0,4):
                 for x in (1,23):
                     d.polygon([(x,17),(x+6,11 if pose else 3),(x+8,23),(x+1,25)],3,1)
                 if w==4:
@@ -396,10 +467,10 @@ def captains(chrrom):
                 d.rectangle((x,10,x+1,12),3)
             if pose:
                 d.line((7,7,16,10,23,6),1,2)
-            if w==7:
-                d.polygon([(8,6),(6,0),(12,4),(15,0),(18,4),(24,0),(22,6)],3,1)
             pos=start+512+pose*256
             chrrom[pos:pos+256]=b''.join(tile(t) for t in cut(im))
+
+    hoot.install(chrrom)
 
 
 def team_captains(rom):

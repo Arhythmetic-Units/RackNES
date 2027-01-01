@@ -1091,8 +1091,21 @@ static void check_trash_dash_3() {
     assert(ram[screen] == 8 && ram[track] == 0);
     tap(RackNES::PARAM_PLAYER1_SELECT);
     checkTitle(true);
+    const int storyPage = 0x66a;
     tap(RackNES::PARAM_PLAYER1_START);
-    assert(ram[screen] == 9 && ram[2] == 1);
+    run(240000);
+    assert(ram[screen] == 8 && ram[storyPage] == 1);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
+    run(240000);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(0.f);
+    run(3200);
+    assert(ram[storyPage] == 2 && !ram[0x65b]);
+    for (int i = 3; i <= 5; ++i) {
+        tap(RackNES::PARAM_PLAYER1_A);
+        assert(ram[storyPage] == i);
+    }
+    tap(RackNES::PARAM_PLAYER1_A);
+    assert(!ram[storyPage] && ram[screen] == 9 && ram[2] == 1);
     // Both players can choose Crumbs. Their badges share eight sprite
     // slots per line, even with both checkmarks and Bin Shield on.
     tap(RackNES::PARAM_PLAYER2_UP);
@@ -1284,6 +1297,56 @@ static void check_trash_dash_3() {
     assert(ram[0x2f] == 192 && ram[0xaf] == 192);
     run(28000);
     assert(ram[0] == 0 && ram[3] == 1 && ram[0x639] == 1);
+
+    // Enter the real end-of-course transition twice. The second win
+    // revisits the cleared ship after the last missing flag is raised.
+    const int district = 0x48f, flags = 0x780, win = 0x63a, timer = 17;
+    ram[district] = 7;
+    ram[3] = 97;
+    std::fill(ram + flags, ram + flags + 7, 1);
+    for (int ending = 0; ending < 2; ++ending) {
+        ram[flags + 7] = ending;
+        ram[0] = 4;
+        ram[timer] = 1;
+        run(12000);
+        assert(!ram[0] && ram[win] == ending + 1 && ram[screen] == 11 + ending);
+        assert(ram[storyPage] == 6 && readMap().find("HOOTERMATIC 3000") != std::string::npos);
+        tap(RackNES::PARAM_PLAYER1_A);
+        assert(ram[storyPage] == 7 && readMap().find("HOME BEFORE BREAKFAST") != std::string::npos);
+        if (ending) {
+            tap(RackNES::PARAM_PLAYER1_A);
+            assert(ram[storyPage] == 8 && readMap().find("FEAST") != std::string::npos);
+            tap(RackNES::PARAM_PLAYER1_A);
+            assert(ram[storyPage] == 9 && readMap().find("SOCK FIRST") != std::string::npos);
+        }
+        tap(RackNES::PARAM_PLAYER1_A);
+        assert(!ram[storyPage] && ram[screen] == 11 + ending);
+        tap(RackNES::PARAM_PLAYER1_START);
+        assert(ram[screen] == 7 && ram[win] == ending + 1);
+    }
+
+    // Seed the ship checkpoint at each phase, then retry via the pause
+    // menu. The escape must not resurrect the owl or pay out early.
+    const int shipPhase = 0x4aa, goldPad = 0x4af, clears = ram[0x639];
+    ram[2] = 0;
+    ram[5] = 8;
+    for (int phase = 1; phase <= 3; ++phase) {
+        ram[3] = 97;
+        ram[9] = 7;
+        ram[shipPhase] = phase;
+        ram[0] = 3;
+        ram[timer] = 1;
+        run(16000);
+        assert(ram[0] == 1 && ram[0x71] == 7 && ram[shipPhase] == phase);
+        tap(RackNES::PARAM_PLAYER1_START);
+        assert(ram[0] == 2);
+        tap(RackNES::PARAM_PLAYER1_A);
+        run(6400);
+        assert(ram[0] == 1 && ram[0x71] == 7 && ram[shipPhase] == phase);
+        assert(ram[101] == (phase == 1 ? 3 : phase == 2 ? 2 : 0));
+        assert(ram[goldPad] == (phase == 1) && ram[0x38] == 1);
+        assert(ram[5] == 8 - phase && ram[0x639] == clears && ram[win] == 2);
+    }
 }
 
 /// Skip only the title wait. Drive the demo and interruption through Rack
@@ -1623,10 +1686,9 @@ static void check_dash_sprint(bool sequel) {
     run(24000);
     assert(!ram[0x48b]);
     tapStart();
-    if (!sequel) {
-        assert(ram[mode] == 7);
-        tapStart();
-    }
+    if (sequel) assert(ram[0x66a] == 1);
+    else assert(ram[mode] == 7);
+    tapStart();  // Skip the illustrated introduction in either game.
     if (sequel) {
         ram[0x60a] = 1;
         tapStart();
@@ -1771,7 +1833,7 @@ static void check_dash_pickups(bool sequel) {
         ram[vx] = ram[vy] = ram[ground] = 0;
     };
     run(24000);
-    hold(sequel ? RackNES::PARAM_PLAYER1_START : RackNES::PARAM_PLAYER1_A, 4000);
+    hold(RackNES::PARAM_PLAYER1_A, 4000);
     run(12000);
     if (sequel) {
         ram[0x60a] = 1;  // Sock Hop
@@ -2921,6 +2983,8 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-sprint", "Trash Dash");
     assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
+    check_retired_rom("racknes://trash-dash-3-scoreboard", "Trash Dash 3");
+    assert(gameForCRC(0x3132E27A) == TRASH_DASH_3);
     assert(gameForCRC(0xE804BAD9) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-campaign", "Trash Dash");
     assert(gameForCRC(0x3205B738) == TRASH_DASH);
@@ -2961,8 +3025,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-pickup",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xE89C169D, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-story",
                         "demos/trash-dash/TrashDash.nes", 0x932CA6D4, 0x05);  // Team lives
     {
