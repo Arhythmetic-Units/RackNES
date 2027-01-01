@@ -253,17 +253,7 @@ def screen(index):
             x+=8*size
     for y in (8,229):
         d.line((16,y,239,y),2)
-    if index==9:
-        text(24,'CHOOSE CREW',2)
-        for r in range(4):
-            d.line((20,82+32*r,232,82+32*r),1)
-        for n,name in enumerate(('GRAY','CINNAMON','PETAL','RIVET')):
-            text(65+n*32,name,1,72)
-            text(65+n*32,('BALANCE','JUMP','FLOAT','SPEED')[n],1,160)
-        text(180,'SELECT  BEAT SHIELD',1,32)
-        text(200,'PAD TO PICK   A READY')
-        text(216,'START GO      B BACK')
-    elif index==10:
+    if index==10:
         text(32,'JUKEBOX',3)
         for x in range(32,224,8):
             y=112-4*(1+(x//8*5)%5)

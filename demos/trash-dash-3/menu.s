@@ -447,7 +447,15 @@ paintScreen:
     bne :+
     set $8000,3
     set $8001,7
+    jmp screenBanks
 :
+    cmp #9
+    bne screenBanks
+    set $8000,3
+    set $8001,19
+    set $8000,2
+    set $8001,23
+screenBanks:
     set $8000,0
     lda screen
     asl
@@ -613,7 +621,7 @@ status:
 painted:
     ldx #0
     lda screen
-    cmp #9
+    cmp #10
     bcs :+
     asl
     asl
@@ -887,19 +895,68 @@ duck:
 flockDone:
     rts
 crewSprites:
+    set sx,96
+    set sy,212
+    set ink,3
+    lda duo
+    beq canStart
+    lda readyCrew
+    cmp readyCrew+1
+    beq canStart
+    lda readyCrew
+    beq waitForOne
+    set ink,2
+    lda #32
+    bne prompt
+waitForOne:
+    lda #16
+    bne prompt
+canStart:
+    lda readyCrew
+    beq prompt
+    lda #48
+prompt:
+    ldx #8
+    jsr drawBadge
+    ; Six columns follow the music clock.
+
+    ldx #5
+meterLoop:
+    lda meterX,x
+    sta sx
+    set sy,17
+    set ink,3
+    txa
+    clc
+    adc beat
+    and #3
+    asl
+    ora #112
+    sta pattern
+    jsr sprite
+    set sy,25
+    lda pattern
+    ora #1
+    jsr sprite
+    dex
+    bpl meterLoop
+    set sy,177
+    set sx,192
+    set ink,0
     lda rescueMode
     beq :+
-    set sy,180
-    set sx,194
     set ink,3
-    lda #29
-    jsr sprite
 :
+    lda rescueMode
+    asl
+    asl
+    asl
+    ora #96
+    jsr badge
     ldx duo
-:
+flagLoop:
     stx target
     lda crew,x
-    sta ink
     asl
     asl
     asl
@@ -908,19 +965,61 @@ crewSprites:
     clc
     adc #55
     sta sy
-    lda iconX,x
+    lda flagInk,x
+    sta ink
+    lda flagX,x
     sta sx
     lda readyCrew,x
-    beq :+
-    lda #29
-    jsr sprite
-:
-    jsr runIcon
+    bne fixedFlag
+    lda beat
+    and #2
+    beq fixedFlag
+    lda flagNear,x
+    sta sx
+fixedFlag:
+    lda readyCrew,x
+    asl
+    asl
+    asl
+    ora flagBase,x
+    jsr badge
     ldx target
     dex
-    bpl :--
+    bpl flagLoop
     rts
-iconX: .byte 22,45
+meterX: .byte 12,20,28,220,228,236
+flagInk: .byte 3,2
+flagX: .byte 8,216
+flagNear: .byte 10,214
+flagBase: .byte 64,80
+; Two badges can share a row without exceeding eight sprites.
+badge:
+    ldx #4
+drawBadge:
+    stx count
+    sta pattern
+    jsr badgeRow
+    lda sy
+    clc
+    adc #8
+    sta sy
+badgeRow:
+    lda sx
+    sta temp
+    ldx count
+badgeTile:
+    lda pattern
+    jsr sprite
+    inc pattern
+    lda sx
+    clc
+    adc #8
+    sta sx
+    dex
+    bne badgeTile
+    lda temp
+    sta sx
+    rts
 runIcon:
     lda pulse
     and #8

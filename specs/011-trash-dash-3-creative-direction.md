@@ -21,6 +21,24 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Crew Selection Pass
+
+January 1, 2027 UTC. The [cartridge][play] has headerless CRC
+`DD5A4D67`. The [lineup](../demos/trash-dash-3/lineup.py) shows all
+four portraits and specialties at once. Opposing flags let two players
+choose the same runner. When only one player has confirmed, the footer
+identifies the pad that still needs to press A. Two spare graphics pages
+hold the prompts, flags, Beat Shield switch and music-driven meters.
+
+Ran `python3.11 demos/trash-dash-3/build.py`, `make -j4` and
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` on macOS. All passed.
+Checked filtered solo and duet captures through map entry. Regression
+checks cover both players on Gray, the eight-sprite scanline limit and
+changing a confirmed choice. The [replays][replay] reached Neon Market,
+passed the restore check and cleared Sock Hop in two-player mode at
+frame 667. Level and score data matched the title build byte for byte.
+No interactive Rack or physical NES test for this pass.
+
 ## Title Screen Pass
 
 January 1, 2027 UTC. The [cartridge][play] now has headerless CRC

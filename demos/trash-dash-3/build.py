@@ -19,6 +19,7 @@ import studio
 import neighbors
 import borough
 import sleeve
+import lineup
 from layouts import levels, FIELDS, PLANS
 
 
@@ -42,10 +43,17 @@ def build():
                 assert max(table[:960])<192  # R5 co-op poses share these pages
             base=flips[i]*1024
             chrrom[base:base+4096]=other
+        elif i==9:
+            table,(graphics,)=borough.pack([lineup.panel()],i)
         else:
             table,graphics=studio.screen(i)
         screens.extend(table)
         chrrom[65536+i*4096:65536+(i+1)*4096]=graphics
+    # Two alternate district murals leave their fourth pages free.
+    assert not any(chrrom[19*1024:20*1024])
+    chrrom[19*1024:20*1024]=lineup.indicators()
+    assert not any(chrrom[23*1024:24*1024])
+    chrrom[23*1024:24*1024]=lineup.prompts()
     for w in range(8):
         for ship in (0,1):
             for frame in (0,1):
@@ -69,7 +77,7 @@ def build():
         'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'moves':moves,'flips':bytes(flips),
-        'atlasColors':b''.join(borough.palette(i) for i in range(9)),
+        'atlasColors':b''.join(borough.palette(i) for i in range(9))+lineup.COLORS,
         'teamPages':studio.team_captains(chrrom),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
         'kick':percussion.kit(),'effects':effects,

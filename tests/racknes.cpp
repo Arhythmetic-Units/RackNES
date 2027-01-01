@@ -1049,12 +1049,16 @@ static void check_trash_dash_3() {
     run(16000);
     const int screen = 0x48d, track = 0x656, cue = 0x487, page = 23;
     assert(ram[screen] == 8);
-    auto checkTitle = [&](bool duo) {
+    auto readSprites = [&]() {
         json_t* state = nes->emulator.dataToJson();
         std::string sprites;
         assert(NES::decode_memory(json_object_get(json_object_get(state, "ppu"),
                                                   "sprite_memory"), 256, sprites));
         json_decref(state);
+        return sprites;
+    };
+    auto checkTitle = [&](bool duo) {
+        const auto sprites = readSprites();
         // Each row of the mask fills the entire scanline budget.
         for (int i = 0; i < 56; ++i) {
             assert(static_cast<unsigned char>(sprites[4 * i]) == sprites[0] + 8 * (i / 8));
@@ -1078,7 +1082,30 @@ static void check_trash_dash_3() {
     checkTitle(true);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 9 && ram[2] == 1);
+    // Both players can choose Gray. Their badges share eight sprite
+    // slots per line, even with both checkmarks and Beat Shield on.
+    tap(RackNES::PARAM_PLAYER2_UP);
+    tap(RackNES::PARAM_PLAYER1_SELECT);
+    tap(RackNES::PARAM_PLAYER1_A);
+    tap(RackNES::PARAM_PLAYER1_START);
+    assert(ram[screen] == 9 && readSprites()[1] == 32);  // 2P TAP A
+    tap(RackNES::PARAM_PLAYER2_A);
+    const auto badges = readSprites();
+    assert(badges[1] == 48 && badges[28 * 4 + 1] == 104);
+    assert(badges[36 * 4 + 1] == 88 && badges[44 * 4 + 1] == 72);
+    for (int y = 0; y < 240; ++y) {
+        int visible = 0;
+        for (int i = 0; i < 256; i += 4) {
+            const int top = static_cast<unsigned char>(badges[i]) + 1;
+            if (top <= y && y < top + 8) ++visible;
+        }
+        assert(visible <= 8);
+    }
+    tap(RackNES::PARAM_PLAYER1_SELECT);
     tap(RackNES::PARAM_PLAYER2_DOWN);
+    assert(readSprites()[1] == 32);
+    tap(RackNES::PARAM_PLAYER2_DOWN);
+    tap(RackNES::PARAM_PLAYER2_A);
     assert(ram[0x490] == 0 && ram[0x491] == 2);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 0 && ram[3] == 0);
@@ -2347,7 +2374,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x0F48F6E4, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0xDD5A4D67, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

@@ -553,7 +553,7 @@ readColor:
     lda mode
     bne levelColor
     lda screen
-    cmp #9
+    cmp #10
     bcs :+
     lda atlasColors,x
     rts

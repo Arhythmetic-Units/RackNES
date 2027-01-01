@@ -22,14 +22,16 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 
 Choose Gray for balance, Cinnamon for high jumps, Petal to slow a fall
 by holding jump or Rivet for speed. Press Select in the crew lineup for
-**Beat Shield**. A crown appears beside the setting. Each bar restores
-a mushroom shield and a shield can bounce you out of a pit. Leave the
-setting off for the normal challenge.
+**Beat Shield**. The switch lights up when enabled.
+Each bar restores a mushroom shield that can bounce you out of a pit.
+Leave the setting off for the normal challenge.
 
 For two players, select **Keyboard > Two players** in RackNES and press
 Right Shift at the title to pick 2P. Use WASD and F/G for player one,
 arrows and K/L for player two. Choose independently. Either press Start
 to accept both choices or confirm with A on both pads and press Start.
+The gold flag tracks player one and the pink flag tracks player two.
+A checkmark means ready. Moving your flag clears your checkmark.
 
 Hold A for height. Hold B to run, release and tap again in the air to
 dash. With a mushroom, jump again in midair or tap B on the ground to
@@ -144,7 +146,8 @@ encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
 Gray at the cookie decks and the Arhythmetic Units patch panel. The
-title follows the music clock. [borough.py](borough.py) builds the
+title follows the music clock. [lineup.py](lineup.py) draws the crew
+portraits, flags and ready prompts. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles notes and rewards.
 [layouts.py](layouts.py) packs hand-authored terrain and checks that all
