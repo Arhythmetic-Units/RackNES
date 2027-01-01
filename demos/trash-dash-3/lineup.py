@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw
 from tiles import glyph, tile
 
-COLORS=bytes([15,12,44,48, 15,6,38,48, 15,3,36,48, 15,7,39,48])
+COLORS=bytes([2,12,44,48, 15,6,38,48, 15,3,36,48, 15,15,39,48])
 
 
 def label(im,x,y,s,color=3):
@@ -58,12 +58,45 @@ def face(n):
     return im
 
 
+def backdrop(d):
+    # The gap around the lineup looks down on Washday Row.
+    for x,y in ((11,11),(51,11),(203,11),(243,11),
+                (11,51),(27,83),(11,91),(139,43),(219,83),(235,99)):
+        d.line((x-2,y,x+2,y),3)
+        d.line((x,y-2,x,y+2),3)
+    d.point([(21,58),(36,43),(245,70),(223,57),(29,95),
+             (229,89),(93,43),(187,43),(75,11),(171,11)],2)
+    d.ellipse((224,40,243,59),3)
+    d.ellipse((220,37,238,54),0)
+    for x,y in ((0,120),(16,104),(224,120),(240,96)):
+        d.rectangle((x,y,x+15,175),1)
+        for v in range(y+5,172,8):
+            for u in (x+2,x+10):
+                d.rectangle((u,v,u+3,v+2),2 if (u//8+v//8)%4==0 else 0)
+    for x,y in ((16,104),(240,96)):
+        d.line((x+8,y-14,x+8,y),1,2)
+        d.rectangle((x+4,y-4,x+11,y-1),1)
+        d.rectangle((x+7,y-15,x+9,y-13),3)
+    for x in (64,144):
+        d.line((x+1,8,x+47,8),2)
+        d.line((x+9,10,x+39,10),1)
+    # Rack screws and rails frame the controller legends.
+    d.rectangle((0,175,255,239),1)
+    d.line((0,192,255,192),0,2)
+    for x in (4,244):
+        for y in (180,212):
+            d.ellipse((x,y,x+6,y+6),0,2)
+            d.line((x+2,y+4,x+4,y+2),2)
+    d.line((0,231,255,231),2)
+
+
 def panel():
     im=Image.new('L',(256,240))
     d=ImageDraw.Draw(im)
     ink=[[0]*16 for _ in range(16)]
     for y in (1,2):
         ink[y][8:]=[3]*8
+    backdrop(d)
     # Slanted type with a two-tone chrome edge.
     for x,s in ((37,'SELECT'),(125,'RACCOON')):
         for i,c in enumerate(s):
@@ -82,11 +115,13 @@ def panel():
         d.line((48,y+29,207,y+29),0)
         im.paste(face(n),(40,y))
         label(im,80,y+5,name)
-        label(im,80,y+17,skill,2)
+        label(im,80,y+16,skill,2)
         for i,h in enumerate((1,3,2,4,1)):
             x=148+4*i
             d.line((x,y+9-h,x,y+9+h),2,2)
-    ink[11]=[3]*16
+    for row in ink[3:11]:
+        row[:2]=row[14:]=[3,3]
+
     def key(x,y,s):
         d.rounded_rectangle((x-3,y-2,x+8*len(s)+2,y+9),2,3)
         label(im,x,y,s,0)

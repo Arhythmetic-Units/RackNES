@@ -1029,6 +1029,29 @@ instrument:
     jsr sprite
     dex
     bpl instrument
+    ; A shooting star crosses the strip between the meters and cards.
+    ; The side flags already fill all eight sprite slots on their rows.
+    lda pulse
+    cmp #88
+    bcs starGone
+    asl
+    sta temp
+    lda #210
+    sec
+    sbc temp
+    sta sx
+    lda pulse
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc #35
+    sta sy
+    set ink,3
+    lda #138
+    jmp sprite
+starGone:
     rts
 instrumentY: .byte 49,81,113,145
 meterX: .byte 12,20,28,220,228,236

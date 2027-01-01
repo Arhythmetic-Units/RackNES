@@ -23,6 +23,13 @@ Dawn arrives when the last truck lands. There is no countdown.
 
 ## The Midnight Crew
 
+January 1, 2027 UTC. The **SELECT RACCOON** backdrop in `2127A5CB`
+looks across Washday Row. A shooting star travels above the flags.
+Repeated the build and regression commands below successfully. Checked
+12 solo and co-op replay frames, including two flags on the same row.
+All stayed within eight sprites per scanline. The map at frame 300
+matched the previous build pixel for pixel.
+
 January 1, 2027 UTC. Renamed the lineup heading to **SELECT RACCOON**
 in cartridge `0DDE06AB`. Repeated the build and regression commands
 below successfully. In a two-player replay, only the heading changed
