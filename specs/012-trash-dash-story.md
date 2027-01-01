@@ -47,7 +47,7 @@ follow. The trail is a guide. Missing a cookie never locks a route.
 ### Playable Requirements
 
 -   Start plays three illustrated opening pages, then a chapter after each
-    of the first seven worlds. Advance automatically. A turns a page and
+    of the first seven worlds. Wait for a fresh press. A turns a page and
     Start skips to play. A at the title starts a quick run. CV starts and
     the live title demo go straight to gameplay. Preserve Select and B.
 -   Keep all 32 courses, 32 dens, both controllers and the 45-track score.
@@ -202,10 +202,22 @@ The optimized headless runner used `--sprint` at 48 kHz. Each run cleared
 | Solo | 27,648 | 24,465 |
 | Co-op | 26,946 | 23,763 |
 
-Also replayed 30,000 frames with Start and the solo inputs delayed for
+Before the reading controls changed, replayed 30,000 frames with Start and the solo inputs delayed for
 the illustrated pages. All three opening pages, seven chapter breaks,
 both lid gag frames and the regular rescue appeared in the captures.
 The first den replay finished with five lives and one den. Checked the
 crown variant by setting the den total to 32 before the ending. This
 was not a full 32-den run. Reviewed the rendered manual and emulator
 captures. No interactive Rack session or physical NES was used.
+
+### Reading Controls
+
+January 1, 2027. The opening advanced before a reader could finish. Removed
+the countdown on all illustrated pages, including the chapter breaks and
+last dive. A advances once per press and Start skips. The title's quick
+run, CV start, clear celebration and race clock keep their original timing.
+
+The new CRC is `932CA6D4`. Rebuilt twice with identical output. The plugin
+build, sanitizer and audio commands above passed. The campaign test waited
+five seconds on the first page, then held A for another five seconds on the
+second. All three quick runs matched the frame counts in the table.

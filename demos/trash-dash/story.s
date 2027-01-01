@@ -3,7 +3,6 @@
 ; picture bank only during the upload, leaving the score pages intact.
 storyRun = $66b
 scene = $66c
-pageTime = $66d
 
 chooseRun:
     set storyRun,0
@@ -36,10 +35,7 @@ storyInput:
     bne leavePage
     lda press
     and #1
-    bne turnPage
-    dec pageTime
-    bne keepPage
-turnPage:
+    beq keepPage
     lda scene
     cmp #2
     bcs leavePage
@@ -58,25 +54,19 @@ keepPage:
 ; Win has already fired. Hold the score until Start, even after a skip.
 lastDive:
     lda #12
-    bne divePage
+    bne showPage
 lastDiveInput:
     lda press
     and #8
     bne rescue
     lda press
     and #1
-    bne :+
-    dec pageTime
-    bne keepPage
-:
+    beq keepPage
     lda scene
     cmp #13
     beq rescue
     lda #13
-divePage:
-    jsr showPage
-    set pageTime,96
-    rts
+    bne showPage
 rescue:
     lda #10
     ldx denCount
@@ -85,7 +75,6 @@ rescue:
     lda #11
 showPage:
     sta scene
-    set pageTime,210
     waitframe
     set $2001,0
     set $2000,0

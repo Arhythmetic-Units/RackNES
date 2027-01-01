@@ -1383,10 +1383,15 @@ static void check_trash_dash_campaign() {
     };
     const int story = 0x66b, scene = 0x66c, throne = 10;
     const int x = 46, y = 47, vy = 49, ground = 52, shield = 56, bossX = 99, bossY = 100;
-    run(3200);
+    run(240000);  // Longer than the former 210-frame page timeout.
     assert(ram[mode] == 7 && ram[story] && ram[scene] == 0 && !ram[0x65b]);
-    tap(RackNES::PARAM_PLAYER1_A);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
+    run(240000);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(0.f);
+    run(3200);
     assert(ram[mode] == 7 && ram[scene] == 1);
+    tap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[mode] == 7 && ram[scene] == 2);
     tap(RackNES::PARAM_PLAYER1_START);
     for (int i = 0; i < 32; ++i) {
         assert(ram[mode] == 1 && ram[stage] == i && !ram[flag] && !ram[win]);
@@ -1447,8 +1452,12 @@ static void check_trash_dash_campaign() {
     assert(ram[mode] == 6 && ram[stage] == 31 && ram[win] == 1);
     assert(ram[scene] == 12);
     run(96000);
+    assert(ram[scene] == 12);
+    tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[scene] == 13);
     run(96000);
+    assert(ram[scene] == 13);
+    tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[scene] == 10);
     tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[mode] == 6 && ram[stage] == 31 && ram[win] == 1);
@@ -2919,6 +2928,7 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0xA89DACD2) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cues", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-penny", "Trash Dash");
     assert(gameForCRC(0xBE2AD410) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-menus", "Trash Dash 3");
     assert(gameForCRC(0xB47F9DA8) == TRASH_DASH_3);
@@ -2953,8 +2963,8 @@ int main(int argc, char** argv) {
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
                         "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-penny",
-                        "demos/trash-dash/TrashDash.nes", 0xCAD077BE, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-story",
+                        "demos/trash-dash/TrashDash.nes", 0x932CA6D4, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

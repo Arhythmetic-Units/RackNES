@@ -234,7 +234,7 @@ struct CVGenie : Module {
             const int detected = gameForCRC(crc);
             gameMap.legacyDash.store(detected == TRASH_DASH &&
                                      crc != DASH_CAMPAIGN_CRC && crc != DASH_CUES_CRC &&
-                                     crc != DASH_PENNY_CRC);
+                                     crc != DASH_PENNY_CRC && crc != DASH_STORY_CRC);
             if (boundROM || gameMap.gameId.load() < 0) selectGame(detected);
             boundROM = rom;
         }

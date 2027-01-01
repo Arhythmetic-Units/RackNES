@@ -10,8 +10,8 @@ Click the screen and press **Enter** to start. Use **A** and **D** to move,
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
 
-Choose **Start** for *The Missing Princess*. The pictures turn on their
-own. Tap **A** to turn a page or **Start** to skip to the action. For a
+Choose **Start** for *The Missing Princess*. Every picture waits for you.
+Tap **A** to turn a page or **Start** to skip to the action. For a
 quick run without the opening or chapter breaks, press **A** at the title
 (**O** on the solo keyboard). Both routes include the rescue.
 
