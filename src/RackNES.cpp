@@ -58,7 +58,7 @@ static constexpr BundledROM bundledROMs[] = {
     {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
     {"Bit Crusher", "racknes://bit-crusher-flow", "demos/bit-crusher/BitCrusher.nes"},
     {"Noise Department", "racknes://noise-department", "demos/noise-department/NoiseDepartment.nes"},
-    {"Trash Dash 3", "racknes://trash-dash-3-menus", "demos/trash-dash-3/TrashDash3.nes"},
+    {"Trash Dash 3", "racknes://trash-dash-3-scoreboard", "demos/trash-dash-3/TrashDash3.nes"},
     launcherROM
 };
 
@@ -135,6 +135,7 @@ static const BundledROM* replacementROM(json_t* state) {
         {"racknes://trash-dash-3-hints", "Trash Dash 3"},
         {"racknes://trash-dash-menus", "Trash Dash"},
         {"racknes://trash-dash-hints", "Trash Dash"},
+        {"racknes://trash-dash-3-menus", "Trash Dash 3"},
         {"racknes://trash-dash-3-atlas", "Trash Dash 3"},
         {"racknes://trash-dash-3-midnight", "Trash Dash 3"},
         {"racknes://trash-dash-3-burger", "Trash Dash 3"},

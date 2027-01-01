@@ -10,23 +10,6 @@ finishDen:
     set paper,1
     jmp start
 
-results:
-    lda mode
-    cmp #4
-    bne :+
-    jsr raceHUD
-    jmp streetPrize
-:
-    jsr overlay
-    lda mode
-    cmp #2
-    beq denValue
-    cmp #6
-    bne doneResults
-showDens:
-    set sy,158
-    ldx #densLabel-messages
-    jsr textRow
 denValue:
     set sy,158
     set sx,139

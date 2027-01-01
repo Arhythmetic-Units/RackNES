@@ -21,6 +21,24 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## In-Game Counters And Results
+
+January 1, 2027. Carry the menu lettering and button labels into both
+games. Back the counters with dark tiles and match the sequel's street
+markers to the map. Stack the clear check, clock and Select prompt.
+Move the sequel's results and prize between three positions so both
+runners remain visible. Game over shows the next available actions.
+
+Rebuilt both ROMs with the commands in their READMEs. Matched the
+bundled CRCs `3205B738` (32-course campaign) and `3132E27A` (sequel).
+Reviewed emulator captures of both HUDs, finishes and game over screens.
+The solo sprint cleared 32 courses in 21,521 video frames. Shifted one
+sequence of co-op inputs a frame earlier on course 91. The sequel's
+55-course sprint finished in 44,818 frames with 43,113 movement updates.
+Both `make -j4` and `make -C tests -j2` passed, including checks for the
+clock digits, game over sprites and all three co-op panel positions.
+No physical console or interactive Rack session was used.
+
 ## Title Screens And Menus
 
 January 1, 2027. Share the map alphabet, button labels and divider lines

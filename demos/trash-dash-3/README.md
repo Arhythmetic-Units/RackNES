@@ -57,6 +57,11 @@ a life up to nine.
 
 ### Speedrunning
 
+The counters show lives, cookies and your district and street. Look for
+the same street marker as on the map, even on side routes. At the pole,
+the cookie bonus appears below your finish time. In co-op the panel
+moves to leave both runners in view.
+
 Release B in the air, hold Down and tap B to dive. Tap A just before
 touchdown to chain another jump, even on a moving platform. Save your
 air dash for a level crossing if the landing is too far away. Hold
@@ -66,7 +71,7 @@ the first quarter second to skip the rest of the celebration.
 
 The [two-player sprint](sprint.txt) takes Zip Tie and Pop Top through
 55 courses in 44,818 video frames from boot without Bin Shield or a
-team retry. Try beating **00-08-42** on Sock Hop before tackling the city.
+team retry. Try beating **00:08:42** on Sock Hop before tackling the city.
 To check the run on macOS from the repository root with Rack two
 directories above it, run
 
@@ -173,8 +178,8 @@ of enemies can flicker. A palette flash signals temporary protection.
 
 Press Start to pause or resume. While paused, press B to toggle music,
 A in solo play to retry,
-Select for the map or Down and Select for the title. Start continues
-after game over. Use RackNES SAVE or save the patch to resume later.
+Select for the map or Down and Select for the title. After game over, press
+Start to return to the map. Use RackNES SAVE or save the patch to resume later.
 The cartridge has no battery save.
 
 ## Jukebox
@@ -219,7 +224,7 @@ also cover music transport, button triggers and event pulse lengths.
 
 ## Build And Replay
 
-Run from the repository root with Python 3.11, Pillow and cc65 tools
+Run from the repository root with Python 3.11, Pillow 11.3.0 and cc65 tools
 `ca65` and `ld65` on PATH. Keep the neighboring Trash Dash source tree.
 No commercial ROM or external music files are needed.
 

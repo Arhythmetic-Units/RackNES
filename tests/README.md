@@ -96,6 +96,8 @@ complete emulator or UI validation.
 -   Trash Dash checks cover all 45 track voltages, clocked selection,
     replay, track wrap, hold and release, gameplay isolation and the
     width of cue, jump and dash triggers through both expanders.
+    Both games check the finish clock and game over sprites. The sequel
+    also checks that the results stay clear of both runners on the pole.
 -   Noise Department checks cover trigger capture, burst disconnect, release,
     automatic repeat, FLOW, locking and CV overrides. The [replay check](../demos/noise-department/README.md#rebuild-and-check)
     exercises both audio voices across all nine effects.

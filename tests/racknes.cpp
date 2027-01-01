@@ -1609,12 +1609,16 @@ static void check_dash_sprint(bool sequel) {
     const int paused = ram[clock + 5];
     // Inspect the actual pause rows after DMA. Each action uses the full
     // scanline budget. Muting must change just the sound action.
-    auto pauseActions = [&]() {
+    auto displaySprites = [&]() {
         json_t* state = nes->emulator.dataToJson();
         std::string sprites;
         assert(NES::decode_memory(json_object_get(json_object_get(state, "ppu"),
                                                   "sprite_memory"), 256, sprites));
         json_decref(state);
+        return sprites;
+    };
+    auto pauseActions = [&]() {
+        const auto sprites = displaySprites();
         std::string actions;
         for (int row : {88, 100, 112, 124}) {
             int count = 0;
@@ -1638,11 +1642,43 @@ static void check_dash_sprint(bool sequel) {
     assert(playing.substr(8, 8) != muted.substr(8, 8));
     assert(playing.substr(16) == muted.substr(16));
     assert(ram[clock + 5] == paused);
+    // The game-over panel is seven complete rows, including the Start key.
+    ram[mode] = 5;
+    run(4000);
+    const auto over = displaySprites();
+    for (int i = 0; i < 56; ++i) {
+        assert(over[4 * i] == 78 + 8 * (i / 8));
+        assert(static_cast<unsigned char>(over[4 * i + 1]) == 128 + i);
+    }
     ram[mode] = 4;
     ram[timer] = 24;
     nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(1.f);
     run(4000);
     assert(ram[timer] == 24 && ram[clock + 5] == paused);
+    const auto result = displaySprites();
+    for (int i = 0; i < 8; ++i) {
+        const int tile = (i == 2 || i == 5) ? 188 : 192 + 2 * ram[clock + i - i / 3];
+        assert(static_cast<unsigned char>(result[4 * (16 + 2 * i) + 1]) == tile);
+    }
+    if (sequel) {
+        // One teammate clears high while the other stands halfway up.
+        // The panel must leave both sets of body sprites visible.
+        ram[2] = 1;
+        ram[y] = 45;
+        ram[y + 128] = 139;
+        run(4000);
+        assert(static_cast<unsigned char>(displaySprites()[0]) == 168);
+        // The co-op drawing pass can swap the player registers between samples.
+        ram[y] = 45;
+        ram[y + 128] = 192;
+        run(4000);
+        assert(displaySprites()[0] == 88);
+        ram[y + 128] = 192;
+        ram[y] = 192;
+        run(4000);
+        assert(displaySprites()[0] == 8);
+        ram[2] = 0;
+    }
     nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(0.f);
     tapStart();
     assert(ram[3] == 1 && ram[mode] == (sequel ? 0 : 1));
@@ -2823,6 +2859,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0xA89DACD2) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
     assert(gameForCRC(0xBE2AD410) == TRASH_DASH);
+    check_retired_rom("racknes://trash-dash-3-menus", "Trash Dash 3");
+    assert(gameForCRC(0xB47F9DA8) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-3-atlas", "Trash Dash 3");
     assert(gameForCRC(0x2874CEFE) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
@@ -2852,8 +2890,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-menus",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xB47F9DA8, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-campaign",
                         "demos/trash-dash/TrashDash.nes", 0x3205B738, 0x05);  // Team lives
     {

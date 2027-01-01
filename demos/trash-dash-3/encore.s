@@ -51,32 +51,69 @@ noFlag:
     rts
 flagHeight: .byte 174,149
 
-; Leave the actual runners on the street with a small cookie tally.
+; Slide first. A 56-line panel and a 24-line runner fit one third
+; of a frame. At least one of the three lanes is free, even in co-op.
+finishLane:
+    jsr slidePole
+    lda duo
+    beq :+
+    jsr switchHero
+    jsr slidePole
+    jsr switchHero
+    lda py+partner
+    cmp #73
+    bcc checkMiddle
+:
+    lda py
+    cmp #73
+    bcc checkMiddle
+    set sy,8
+    rts
+checkMiddle:
+    lda py
+    jsr inMiddle
+    bcc lowerLane
+    lda duo
+    beq :+
+    lda py+partner
+    jsr inMiddle
+    bcc lowerLane
+:
+    set sy,88
+    rts
+lowerLane:
+    set sy,168
+    rts
+inMiddle:
+    sec
+    sbc #73
+    cmp #80
+    rts
+
+; cardRows leaves sy immediately below the control strip.
 streetPrize:
-    set ink,3
-    set sy,35
+    set sx,128
+    lda prize
+    jsr digit
+    lda sy
+    clc
+    adc #4
+    sta sy
     set sx,117
     lda #136
     jsr sprite
-    set sx,128
-    set sy,31
-    lda prize
-    jsr digit
     ldy stage
     lda notes,y
     cmp #7
     bne :+
     set sx,143
-    set sy,35
     lda #34
     jsr sprite
 :
-    jsr slidePole
     jsr heroSprites
     lda duo
     beq :+
     jsr switchHero
-    jsr slidePole
     jsr heroSprites
     jsr switchHero
 :
