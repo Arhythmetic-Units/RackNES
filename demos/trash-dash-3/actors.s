@@ -66,6 +66,8 @@ tailDone:
     rts
 objectsNear:
     jsr objects
+    jsr findNote
+    jsr chime
     jsr drawTails
     jsr hintAndSparks
     lda duo
@@ -415,6 +417,27 @@ show:
     lda #136
     jmp sprite
 enemy:
+    cmp #$c0
+    bne :+
+    ; Heat vents use the spiked silhouette even while breaching.
+    lda #$40
+:
+    cmp #$20
+    bne otherEnemy
+    ldx realm
+    lda streetPose,x
+    sta pattern
+    lda anim
+    and #8
+    lsr
+    clc
+    adc pattern
+    sta pattern
+    set ink,3
+    ldx #2
+    jmp rows
+streetPose: .byte 36,44,52,44,36,52,36,60
+otherEnemy:
     cmp #$70
     bcc :+
     jmp drawCritter

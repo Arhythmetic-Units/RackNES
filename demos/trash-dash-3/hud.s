@@ -151,3 +151,4 @@ doneText:
 messages:
 .byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
 .byte "B SONG  ","B MUTE  ","A REDO  ","CO OP   ","DENS    "," TRASH  "," BOSS   "
+.byte " ENCORE "," BRAVO  ","PERFECT "

@@ -1092,6 +1092,30 @@ static void check_trash_dash_3() {
     for (int i = 0x200; i < 0x300; i += 4) {
         if (ram[i] < 240) assert(ram[i + 1] < 218 || ram[i + 1] > 221);
     }
+    // Place both players at Sock Hop's first note, with the other
+    // two already found. The shared pickup grants exactly one life.
+    const int notes = 0x790, lives = 5, cam = 0x36;
+    ram[notes] = 6;
+    ram[cam] = 6;
+    for (int offset : {0, 0x80}) {
+        ram[0x2e + offset] = 112;
+        ram[0x2f + offset] = 144;
+        ram[0x31 + offset] = 0;
+    }
+    const int before = ram[lives];
+    run(6400);
+    assert(ram[notes] == 7 && ram[lives] == before + 1);
+    // Both players crossing the high target on the same frame must
+    // award one five-cookie prize and publish just one clear.
+    ram[0x71] = 1;
+    ram[cam] = 39;
+    for (int offset : {0, 0x80}) {
+        ram[0x2e + offset] = 112;
+        ram[0x2f + offset] = 80;
+    }
+    ram[7] = 0;
+    run(6400);
+    assert(ram[0] == 4 && ram[7] == 5 && ram[0x639] == 1);
 }
 
 /// Skip only the title wait. Drive the demo and interruption through Rack
@@ -2274,7 +2298,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x8F69B866, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x61A6BFF6, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

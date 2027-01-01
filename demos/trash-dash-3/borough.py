@@ -80,6 +80,9 @@ def atlas(streets):
 
 
 def palette(w):
+    if w<8:
+        a,b=DYES[w]
+        return bytes([15,2,33,48, 15,a,b,55, 15,6,38,55, 15,1,33,60])
     a,b=DYES[w%8]
     return bytes([15,2,33,48, 15,a,b,57, 15,6,39,55, 15,12,28,60])
 
@@ -108,6 +111,86 @@ def plant(d,x,y,f,w):
         d.line((i,y+4,i,y+6-f),0)
 
 
+def landmark(w,f):
+    """A different skyline and working storefront in every neighborhood."""
+    im=Image.new('L',(64,32),3)
+    d=ImageDraw.Draw(im)
+    d.rectangle((0,24,63,31),1)
+    d.line((0,24,63,24),0)
+    for x in (1,45):
+        d.ellipse((x,17,x+17,27),2,0)
+        d.arc((x+3,19,x+14,25),185,270,3,2)
+    if w==0:
+        # Twin front loaders with tumbling socks.
+        d.rectangle((9,6,54,28),2,0,2)
+        for x in (12,33):
+            d.rectangle((x,10,x+18,26),3,0)
+            d.ellipse((x+3,12,x+15,24),1,0,2)
+            d.arc((x+5,14,x+13,22),35+180*f,160+180*f,3,2)
+            d.rectangle((x+15,11,x+16,12),2)
+        d.rounded_rectangle((6,2,57,9),3,1,0)
+        lettering(im,16,2,'WASH')
+        for x,y in ((0,9),(55,12),(60,4)):
+            d.ellipse((x,y-2*f,x+3,y+3-2*f),3,1)
+    elif w==1:
+        d.rectangle((9,9,54,28),1,0)
+        for i in range(8):
+            x=8+i*6
+            d.polygon([(x,11),(x+5,11),(x+5,14),(x+2,17),(x,14)],3 if i%2 else 2,0)
+            d.ellipse((x,19+i%2,x+5,24),2+(i+f)%2,0)
+        d.polygon([(6,11),(15,2),(48,2),(57,11)],2,0)
+        d.rectangle((6,24,57,28),2,0)
+    elif w==2:
+        d.polygon([(22,27),(26,9),(37,9),(41,27)],2,0,2)
+        d.rectangle((24,16,39,19),3,0)
+        d.rectangle((24,5,39,11),0)
+        d.rectangle((27,6,36,9),3 if f else 2)
+        d.polygon([(21,5),(31,0),(42,5)],1,0)
+        d.line((31,22,31,26),0,3)
+        for x in (4,45):
+            d.line((x,7+f*3,x+4,10+f*3,x+8,7+f*3),0)
+    elif w==3:
+        d.rounded_rectangle((12,8,51,29),6,2,0,2)
+        d.rectangle((8,4+f*3,55,10+f*3),1,0,2)
+        d.arc((23,0+f*3,40,8+f*3),180,360,0,2)
+        for x in (22,36):
+            d.ellipse((x,13,x+5,20),0)
+            d.point((x+1,15),3)
+        d.arc((28,18,35,23),0,180,0)
+    elif w==4:
+        d.polygon([(3,12+f*3),(60,1),(30,27+f),(23,18+f)],2,0,2)
+        d.line((23,18+f,60,1,17,15+f),0)
+        d.line((16,15+f,16,24,23,18+f),1,2)
+    elif w==5:
+        d.pieslice((10,5,52,46),180,360,3,0,2)
+        for y in (13,19,25):
+            d.line((15,y,46,y),1)
+        for x in range(19,46,8):
+            d.line((x,14,x,18),1)
+        d.rounded_rectangle((25,17,38,28),4,0,2,2)
+        for x,y in ((4,6),(54,10),(47,2)):
+            d.line((x-2,y+f,x+2,y+f),1)
+            d.line((x,y-2+f,x,y+2+f),1)
+    elif w==6:
+        d.pieslice((8,3,55,46),180,360,2,0,2)
+        d.arc((19,3,44,45),180,360,0)
+        d.line((31,3,31,22),0)
+        d.rectangle((7,22,56,28),1,0)
+        for x in (15,24,33,42):
+            d.ellipse((x,15+f,x+6,21+f),3,0)
+            d.point((x+3,18+f),1)
+    else:
+        for x in (10,41):
+            d.rectangle((x,5,x+12,28),1,0,2)
+            d.line((x+3,7,x+9,7),3)
+            for y in (11,18):
+                d.rectangle((x+4,y,x+8,y+2),2+f)
+        d.rectangle((20,12,43,29),2,0,2)
+        d.arc((25,17,38,33),180,360,0,3)
+        d.polygon([(26,10),(24,1),(30,6),(32,1),(35,6),(40,1),(38,10)],2,0)
+    return im
+
+
 def mural(w,title,streets,edges,f):
     im=Image.new('L',(256,240))
     d=ImageDraw.Draw(im)
@@ -117,76 +200,69 @@ def mural(w,title,streets,edges,f):
     center(16,str(w+1)+'  '+title)
     center(192,QUEST[w])
     center(216,'A GO   START CREW   SEL CITY')
-    for y in (32,168,208):
-        d.line((8,y,247,y),1)
-        d.line((16,y+2,239,y+2),2)
-    for j in range(2,11):
-        for i in range(16):
-            x,y=i*16,j*16
-            ink[j][i]=1
-            # Canals and piers frame the district.
-            if j in (2,10) or i in (0,15) or i==[9,6,7,10,5,9,8,11][w]:
-                ink[j][i]=3
-                d.rectangle((x,y,x+15,y+15),1)
-                for k in (3,11):
-                    u=x+2+(k//8^f)*5
-                    d.line((u,y+k,u+5,y+k),2)
-                    d.point((u+6,y+k-1),3)
-            else:
-                d.rectangle((x,y,x+15,y+15),1)
-                d.line((x+4,y+6,x+5,y+7,x+7,y+5),2)
-                d.point((x+11,y+12),2)
+    for y in (8,25,180,210,226):
+        d.line((12,y,243,y),2)
+    for x in (9,246):
+        d.line((x,9,x,24),2)
+        d.line((x,181,x,225),2)
     occupied=set()
-    for district,path in edges:
-        if district!=w:
-            continue
+    paths=[path for district,path in edges if district==w]
+    for path in paths:
         for (x,y),(u,v) in zip(path,path[1:]):
             for a in range(min(x,u),max(x,u)+1,16):
                 for b in range(min(y,v),max(y,v)+1,16):
                     occupied.add((a//16,b//16))
-        for width,color in ((9,0),(7,2),(3,3)):
+    a,b=LANDMARKS[w]
+    blocks={(i,j) for i in range(a,a+4) for j in range(b,b+2)}
+    assert not blocks&occupied
+    # Islands taper at the corners. Crossings use rope bridges.
+    for j in range(2,11):
+        river=(5,8,6,9,10,8,4,7)[w]+int(j<5)-int(j>7)
+        for i in range(16):
+            x,y=i*16,j*16
+            coast=i in (0,15) or j in (2,10) or (i in (1,14) and j in (3,9))
+            water=(coast or i==river or (w==2 and i==river-1))
+            if water:
+                ink[j][i]=3
+                d.rectangle((x,y,x+15,y+15),1)
+                for k in (3,11):
+                    u=x+1+((k//8)^f)*5
+                    d.line((u,y+k,u+3,y+k-1,u+6,y+k),2)
+                    d.point((u+3,y+k-1),3)
+                if (i,j) in occupied:
+                    d.rectangle((x,y,x+15,y+15),0)
+                    for k in range(1,15,4):
+                        d.rectangle((x+k,y+1,x+k+2,y+14),2)
+                continue
+            ink[j][i]=1
+            d.rectangle((x,y,x+15,y+15),3)
+            if (i,j) in occupied or (i,j) in blocks:
+                continue
+            n=(i+2*j+w)%9
+            if n in (0,1,2,6):
+                d.ellipse((x+1,y+10,x+14,y+14),2)
+                plant(d,x,y,f^(i%2),w)
+            elif n in (4,5):
+                ink[j][i]=2
+                d.rectangle((x+2,y+5,x+13,y+14),2,0)
+                d.polygon([(x,y+7),(x+7,y),(x+15,y+7)],1,0)
+                d.line((x+3,y+5,x+7,y+1),2)
+                d.rectangle((x+5,y+9,x+9,y+14),0)
+                d.point((x+8,y+11),3)
+                d.rectangle((x+10,y+9,x+11,y+10),3-f)
+            else:
+                for k in (2,10):
+                    d.line((x+k,y+k+1,x+k+1,y+k+2,x+k+3,y+k),2)
+    for path in paths:
+        for width,color in ((7,0),(5,2)):
             d.line(path,color,width)
         for (x,y),(u,v) in zip(path,path[1:]):
-            for a in range(min(x,u),max(x,u)+1,8):
-                for b in range(min(y,v),max(y,v)+1,8):
-                    d.rectangle((a-1,b-1,a+1,b+1),1)
-    for j in range(3,10):
-        for i in range(1,15):
-            if (i,j) in occupied or ink[j][i]==3:
-                continue
-            x,y=i*16,j*16
-            n=(3*i+5*j+w)%11
-            if n in (1,4,7):
-                plant(d,x,y,f^(i%2),w)
-            elif n in (2,3):
-                ink[j][i]=2
-                d.rectangle((x+2,y+5,x+13,y+14),0)
-                d.rectangle((x+3,y+6,x+12,y+13),2)
-                d.polygon([(x,y+6),(x+7,y),(x+15,y+6)],3,0)
-                d.rectangle((x+6,y+9,x+9,y+14),0)
-                d.point((x+8,y+11),3)
-    # A balloon tug hovers over the neighborhood. Its load bobs and
-    # the rotor alternates with the canal and orchard.
-    a,b=LANDMARKS[w]
-    for j in range(b,b+2):
-        for i in range(a,a+4):
-            assert (i,j) not in occupied,(w,i,j)
-            ink[j][i]=2
-    x,y=a*16,b*16
-    d.rectangle((x,y,x+63,y+31),0)
-    for k in range(4):
-        u=x+9+k*12
-        d.line((u,y+8,u+3,y+19),3)
-        d.ellipse((u-5,y+f,u+5,y+11+f),2,1)
-        d.line((u-3,y+4+f,u-1,y+2+f),3,2)
-    d.polygon([(x+6,y+16),(x+43,y+16),(x+43,y+28),(x+13,y+28)],2,3)
-    for k in range(3):
-        d.line((x+14+k*7,y+24,x+18+k*7,y+20),1,3)
-    d.polygon([(x+44,y+12),(x+52,y+12),(x+61,y+22),(x+61,y+28),(x+44,y+28)],3)
-    d.polygon([(x+46,y+14),(x+51,y+14),(x+56,y+20),(x+46,y+20)],1)
-    for k in (16,26,48):
-        d.ellipse((x+k,y+25,x+k+6,y+31),0,2)
-    d.line((x+2,y+15+10*f,x+7,y+25-10*f),3,2)
+            for xx in range(min(x,u),max(x,u)+1,8):
+                for yy in range(min(y,v),max(y,v)+1,8):
+                    d.rectangle((xx-1,yy-1,xx+1,yy+1),3)
+    for i,j in blocks:
+        ink[j][i]=2
+    im.paste(landmark(w,f),(a*16,b*16))
     for s in streets:
         if s.world!=w:
             continue
@@ -196,10 +272,8 @@ def mural(w,title,streets,edges,f):
         d.rounded_rectangle((x,y,x+15,y+15),4,1,3)
         d.line((x+3,y+13,x+12,y+13),2)
         if s.goal==1:
-            d.rectangle((x+2,y+5,x+9,y+10),2,3)
-            d.rectangle((x+10,y+7,x+13,y+10),3)
-            for k in (4,10):
-                d.rectangle((x+k,y+11,x+k+1,y+12),0)
+            d.polygon([(x+2,y+4),(x+5,y+7),(x+8,y+2),(x+10,y+7),
+                       (x+13,y+4),(x+11,y+11),(x+4,y+11)],3,0)
         else:
             label=s.id if s.id.isdigit() else s.id[0]
             lettering(im,x+8-4*len(label),y+4,label)
@@ -279,26 +353,27 @@ def pack(frames,index):
     pairs=[]
     lookup={}
     if index<8:
-        lock=Image.new('L',(16,16))
-        d=ImageDraw.Draw(lock)
-        d.rounded_rectangle((3,0,12,11),4,0,2,2)
-        d.rectangle((2,6,13,14),2,0)
-        d.rectangle((7,9,8,12),0)
         for j in range(96):
-            if j<4:
-                x,y=j%2*8,j//2*8
-                data=tile(lock.crop((x,y,x+8,y+8)))
-            else:
-                data=tile(glyph(chr(j)))
+            data=tile(glyph(chr(j)))
             pairs.append((data,data))
             lookup[pairs[-1]]=j
+    # Only live ASCII labels need fixed slots. Reuse blank control
+    # codes and punctuation for scenery, preserving the space tile.
+    free=[i for i in reversed(range(len(pairs))) if i!=32 and not any(pairs[i][0])]
+    if pairs:
+        lookup[(bytes(16),bytes(16))]=32
     table=bytearray()
     for y in range(0,240,8):
         for x in range(0,256,8):
             pair=tuple(tile(im.crop((x,y,x+8,y+8))) for im,_ in frames)
             if pair not in lookup:
-                lookup[pair]=len(pairs)
-                pairs.append(pair)
+                if free:
+                    slot=free.pop()
+                    lookup[pair]=slot
+                    pairs[slot]=pair
+                else:
+                    lookup[pair]=len(pairs)
+                    pairs.append(pair)
             table.append(lookup[pair])
     ink=frames[0][1]
     for y in range(0,16,2):

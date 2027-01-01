@@ -717,6 +717,7 @@ menuColors:
 .byte 15,$02,$22,$30, 15,$03,$25,$37, 15,$02,$21,$31, 15,$0c,$1b,$39
 .include "../trash-dash/mushroom.s"
 .include "assist.s"
+.include "encore.s"
 .include "../trash-dash/genie.s"
 .include "menu.s"
 .include "motion.s"

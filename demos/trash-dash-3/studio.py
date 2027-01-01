@@ -30,27 +30,56 @@ def cut(im,size=8):
             for x in range(0,im.width,size)]
 
 
-def truck(frame,world):
+def pennants(frame,world):
     im=Image.new('L',(96,32))
     d=ImageDraw.Draw(im)
-    for x in range(12,80,15):
-        d.line((x,10,x+4,18),2)
-        d.ellipse((x-6,frame,x+6,12+frame),2,1)
-        d.arc((x-4,2+frame,x+4,10+frame),180,265,3,2)
-    d.polygon([(6,13),(69,13),(69,26),(14,26)],2,1)
-    d.line((9,15,68,15),3)
-    d.line((14,23,68,23),1)
-    d.polygon([(70,10),(83,10),(90,20),(95,20),(95,26),(70,26)],3,1)
-    d.polygon([(73,12),(81,12),(86,18),(73,18)],1)
-    for x in (21,33,76):
-        d.ellipse((x,23,x+8,31),1)
-        d.ellipse((x+2,25,x+6,29),3,2)
-    for x in range(15,64,7):
-        d.line((x,21,x+4,17),1,2)
-    d.rectangle((42,14,51,23),1)
-    im.paste(glyph(str(world+1)),(43,15))
-    d.line((3,11,3,25),2)
-    d.line((0,13+frame*4,6,23-frame*4),3,2)
+    d.line((0,1,23,6,48,8,72,6,95,1),1,2)
+    for j in range(7):
+        x=6+13*j
+        y=8-2*abs(j-3)
+        u=x+(2 if (frame+j)%2 else -2)
+        if world==0:
+            # Mismatched striped socks, cuff to toe.
+            d.polygon([(x,y),(x+7,y),(u+7,y+13),(u-3,y+13),
+                       (u-3,y+10),(u,y+9)],2+j%2,1)
+            d.line((x+1,y+3,x+6,y+3),3-j%2,2)
+            d.line((x+2,y-2,x+2,y+1),3)
+        elif world in (1,3,7):
+            d.line((x+3,y,u+3,y+4),1)
+            d.rounded_rectangle((u,y+4,u+7,y+14),3,2,1)
+            d.line((u+2,y+6,u+2,y+11),3,2)
+            d.line((u+3,y+15,u+3,y+17),2)
+        else:
+            d.polygon([(x,y),(x+9,y),(u+3,y+12)],2+j%2,1)
+            d.line((x+2,y+2,x+6,y+2),3-j%2)
+    return im
+
+
+def bell(frame):
+    im=Image.new('L',(48,64))
+    d=ImageDraw.Draw(im)
+    # A music box on a sprung drum, with a swinging clapper.
+    for x in (1,40):
+        d.rectangle((x,11,x+6,51),1)
+        d.line((x+2,12,x+2,50),2,2)
+        d.ellipse((x-1,6,x+7,14),3,1)
+    d.polygon([(0,11),(24,0),(47,11),(47,16),(0,16)],2,1,2)
+    d.line((6,11,24,3,42,11),3,2)
+    d.rectangle((21,15,26,21),1)
+    d.ellipse((17+frame*6,36,24+frame*6,44),2,1)
+    d.ellipse((12,17,35,40),2,1,2)
+    d.polygon([(13,27),(34,27),(39,39),(8,39)],2)
+    d.line((13,26,8,39,39,39,34,26),1,2)
+    d.arc((15,20,31,36),180,265,3,2)
+    d.line((12,36,35,36),3,2)
+    for x in (20,26):
+        d.line((x,26,x,30),1,2)
+    d.rectangle((0,47,47,63),2,1,2)
+    for x in range(1,44,11):
+        d.line((x,51,x+5,60,x+10,51),1,2)
+    d.rectangle((2,48,45,50),3)
+    for x in range(4,46,8):
+        d.rectangle((x,12,x+2,13),3 if (x//8+frame)%2 else 1)
     return im
 
 
@@ -119,7 +148,7 @@ def scenery(w,ship,frame):
                 d.rectangle((x,y,x+12,y+4),2)
             d.ellipse((x+frame*3,0,x+8+frame*3,6),2)
     tiles[22:38]=cut(city,16)
-    tiles[50:62]=cut(truck(frame,w),16)
+    tiles[50:62]=cut(pennants(frame,w),16)
     for j in (1,2,5):
         t=tiles[j]
         d=ImageDraw.Draw(t)
@@ -139,18 +168,7 @@ def scenery(w,ship,frame):
                 d.rectangle((0,0,15,3),3)
                 for x in range(0,16,8):
                     d.polygon([(x,4),(x+7,4),(x+4,8)],3 if w==5 else 2)
-    # The exit is a lit lift with a chevron on its doors.
-    lift=Image.new('L',(48,64))
-    d=ImageDraw.Draw(lift)
-    d.rounded_rectangle((0,0,47,68),6,1)
-    d.rectangle((4,5,43,11),2)
-    d.rectangle((7,15,40,63),3)
-    d.rectangle((10,18,37,63),2)
-    d.line((23,18,23,63),1,2)
-    d.line([(17,27),(29,37),(17,47)],3,4)
-    for x in range(8,42,8):
-        d.rectangle((x,7,x+3,9),3 if frame else 1)
-    tiles[38:50]=cut(lift,16)
+    tiles[38:50]=cut(bell(frame),16)
     for j in (6,9):
         d=ImageDraw.Draw(tiles[j])
         d.rectangle((0,0,15,15),0)
@@ -196,7 +214,7 @@ def screen(index):
         text(208,'A REPLAY    B BACK')
     else:
         text(24,'FULL PARADE' if index==12 else 'FIRST LIGHT',2)
-        canvas.paste(truck(1,7),(80,72))
+        canvas.paste(bell(1),(104,56))
         text(128,'THE BAND IS HOME')
         text(176,'ALL FLOATS REPAIRED' if index==12 else 'FIND ALL EIGHT FLOATS')
         text(208,'START  RETURN TO CITY')
@@ -263,47 +281,3 @@ def captains(chrrom):
                 d.polygon([(8,6),(6,0),(12,4),(15,0),(18,4),(24,0),(22,6)],3,1)
             pos=start+512+pose*256
             chrrom[pos:pos+256]=b''.join(tile(t) for t in cut(im))
-
-
-def costumes(chrrom):
-    # Each district replaces the four compact critter slots. Keep HUD
-    # glyphs in the first half of every page.
-    for w in range(8):
-        start=1024*(8+w)
-        chrrom[start:start+1024]=chrrom[40*1024:41*1024]
-        for i in range(4):
-            for pose in (0,1):
-                im=Image.new('L',(16,16))
-                d=ImageDraw.Draw(im)
-                y=3+pose
-                d.rounded_rectangle((2,y,13,13),4,2,1)
-                for x in (3,9):
-                    d.rectangle((x+pose,13,x+3+pose,15),1)
-                if i==1:
-                    for x in (0,12):
-                        d.polygon([(x,2+pose*6),(x+4,6),(x+3,11),(x,9)],3,1)
-                if i==3:
-                    for x in (2,7,11):
-                        d.polygon([(x,7),(x+1,pose*4),(x+3,7)],3,1)
-                elif w==0:
-                    d.polygon([(3,8),(2,1),(6,4),(11,2),(12,7)],2,1)
-                    d.line((3,4,10,4),3)
-                elif w in (1,3,7):
-                    d.rectangle((2,2,13,5),2,1)
-                    d.line((3,3,11,3),3)
-                    if w==7:
-                        d.line((8,2,12,0),1,2)
-                elif w in (2,6):
-                    d.line((4,6,2,1),1,2)
-                    d.line((11,6,13,1),1,2)
-                elif w==4:
-                    d.polygon([(1,6),(6,0),(14,5)],3,1)
-                else:
-                    d.ellipse((3,0,12,7),3,1)
-                d.rectangle((3,6,12,10),1)
-                for x in (5,9):
-                    d.rectangle((x,7,x+1,9),3)
-                if i==2:
-                    d.rectangle((0,10,5,13),2,1)
-                pos=start+512+128*i+64*pose
-                chrrom[pos:pos+64]=b''.join(tile(t) for t in cut(im))

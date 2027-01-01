@@ -425,6 +425,7 @@ clear:
     lda mode
     cmp #4
     beq :+
+    jsr finishPrize
     inc evClear
 :
     set fx,145

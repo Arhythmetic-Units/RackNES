@@ -16,6 +16,7 @@ import percussion
 from album import album
 from album import CLUB
 import studio
+import neighbors
 import borough
 from layouts import levels
 
@@ -25,7 +26,7 @@ def build():
     tunes,tracks,styles=album(streets)
     chrrom=bytearray(original.graphics()[0]).ljust(256*1024,b'\0')
     studio.captains(chrrom)
-    studio.costumes(chrrom)
+    neighbors.cast(chrrom)
     screens=bytearray()
     edges,moves=borough.atlas(streets)
     flips=[16,20,24,28,36,44,48,52,60]
@@ -57,13 +58,12 @@ def build():
         for i in range(slot*24+1,slot*24+24):
             if effects[512+i]:
                 effects[512+i]=0xb0+max(1,(effects[512+i]&15)//2) if i%24<=4 else 0
+    terrain,note_x,note_y=levels(streets)
     game={
-        'levels':levels(streets)+tracks,
+        'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'moves':moves,'flips':bytes(flips),
         'atlasColors':b''.join(borough.palette(i) for i in range(9)),
-        'signs':bytes(v for s in streets for v in divmod(
-            0x2000+(s.y-8)*4+(s.x-8)//8,256)),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
         'kick':percussion.kit(),'effects':effects,
         'starts':bytes(starts[:-1]+[87]),'ends':bytes(starts[1:-1]+[87,99]),

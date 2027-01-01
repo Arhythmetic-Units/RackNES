@@ -45,8 +45,18 @@ Locks mark stops you cannot enter yet. A crown marks each clear.
 Follow the changing clues under the street name to catch the rig
 carrying the band's instruments.
 
-Cross the flag for a checkpoint. Run into the glowing arrow lift to
-finish a street. On a fork either branch can open the next stop. Win
+Cross the flag for a checkpoint. Jump through the bell at the end of
+a street. A low crossing pays one cookie, the star pays three and the
+crown pays five. A boss guards the finish on some routes. Beating one
+earns the full five cookies.
+
+Look for three gold music notes on each approach. Take the higher
+platforms and follow the cookie trails to find them. Both players
+share the notes. They survive retries and revisits in the same game.
+The third note adds a life up to the nine-life cap. Finish with all
+three for a **Perfect** banner and a note in place of the map crown.
+
+On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
 upper boarding platform. Start on the map returns to crew selection.
 
@@ -117,7 +127,9 @@ The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [borough.py](borough.py)
-builds the title and district maps. The linker map, symbols and track
+builds the title and district maps. [neighbors.py](neighbors.py) draws
+the enemy poses and [encore.s](encore.s) handles notes and rewards.
+The linker map, symbols and track
 list go to `build/trash-dash-3/`.
 
 On macOS with the prepared Rack tree two directories above the checkout,
@@ -127,7 +139,7 @@ replay [Washday Row](washday.txt) from the title to Neon Market.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash-3
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 3900 \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4020 \
     demos/trash-dash-3/washday.txt
 ```
 

@@ -52,7 +52,7 @@ def layout(stage, street, room=0):
     for x in range(1,121,7):
         art(x,decor.choice((7,7,8,9)),22,4,4,1)
     art(4,1,10,4,3,0)
-    for x in range(13,120,24):
+    for x in range(12,107,32):
         art(x,4,50,6,2,1)
     for x in range(16,128):
         cells[x][:4]=cells[x%16][:4]
@@ -65,6 +65,25 @@ def layout(stage, street, room=0):
         for x,h in ((30,12),(39,11),(73,12),(89,11),(96,12)):
             floor[x:x+4]=[h]*4
         springs={26,56,85}
+    # Each neighborhood teaches a different high route. The final
+    # measure leaves a runway for a jump at the bell.
+    motif=(int(street.id) if street.id.isdigit() else stage)%3
+    if not room and not street.water and not ship and len(street.keys)<20:
+        if street.world==0:
+            springs.update((26,56,85))
+        elif street.world==1:
+            for x in (31,79):
+                floor[x:x+6]=[12,11,11,11,11,12]
+        elif street.world==3:
+            for x in (28,77):
+                floor[x:x+9]=[12,12,11,11,10,10,11,12,12]
+        elif street.world==4:
+            springs.update((26,54,78,94))
+        elif street.world==5:
+            floor[84:93]=[12]*9
+        elif street.world==6:
+            springs.update((27,76))
+        springs={x for x in springs if floor[x]<15}
     for x,h in enumerate(floor):
         if h==15:
             continue
@@ -84,17 +103,34 @@ def layout(stage, street, room=0):
             spawn(x,12-(x//6)%3,1)
         art(41,9,38,3,4,3)
     else:
-        for x in range(9,103,10):
-            if x in (19,59,69):
-                continue
-            # Stagger the height of the upper route across each district.
-            phrase=((9,8,7,8),(8,9,8,7),(7,9,7,9),(9,9,7,7))[stage%4]
-            y=phrase[(x//10+street.world)%4]
-            for j in range(3+rng.randrange(3)):
-                if len(street.keys)>=20 and x!=99:
-                    continue
-                if not any(s-1<=x+j<=s+4 for s in springs):
-                    put(x+j,y,5,3)
+        if not street.water and not ship and len(street.keys)<20:
+            # (offset, row, length) in the two long sections. Rotate
+            # the answer between streets so the return is a new jump.
+            patterns=(
+                ((1,9,3),(6,7,5),(14,8,3),(19,6,4),(25,8,3)),
+                ((0,8,7),(9,9,3),(14,7,7),(24,9,4)),
+                ((0,9,4),(6,7,2),(11,6,3),(16,7,2),(21,9,5)),
+                ((0,7,6),(9,6,6),(18,7,6)),
+                ((1,6,3),(8,5,3),(15,7,3),(23,5,4)),
+                ((0,8,9),(13,7,5),(22,9,6)),
+                ((0,8,3),(5,6,5),(12,8,3),(17,6,5),(25,9,3)),
+                ((0,7,3),(6,9,4),(13,7,4),(19,9,4),(25,7,3)))
+            for x in range(9,13+motif):
+                put(x,9-motif,5,3)
+            for start,shift in ((27,0),(75,motif+1)):
+                for offset,y,width in patterns[(street.world+shift)%8]:
+                    for x in range(start+offset,start+offset+width):
+                        if any(k-1<=x<=k+4 for k in springs):
+                            continue
+                        put(x,min(y,floor[x]-4),5,3)
+        else:
+            for x in (9,29,39,49,79,89,99):
+                y=((9,8,7,8),(8,9,8,7),(7,9,7,9),(9,9,7,7))[stage%4][(x//10+street.world)%4]
+                for j in range(3+rng.randrange(3)):
+                    if len(street.keys)>=20 and x!=99:
+                        continue
+                    if not any(k-1<=x+j<=k+4 for k in springs):
+                        put(x+j,y,5,3)
         if stage==0:
             # A gentle ascent, a sheltered checkpoint and a last staircase.
             for x in range(8,105):
@@ -128,11 +164,15 @@ def layout(stage, street, room=0):
             put(x,9,3 if x==22 and street.dock else 5,3)
         art(66,11,62,1,2,3)
         art(109,9,38,3,4,3)
+        if not street.boss and not street.water:
+            for x in range(103,106):
+                put(x,9,5,3)
         spawn(5,12,5)
         spawn(68,12,5)
-        # In the last district the heaviest crossfires have a
+        # Incinerator and the last district's heaviest crossfires have a
         # ground-level trash bag. Commit to the lower lane to take it.
-        if street.world==7 and street.id in ('T1','F1','Barge','T2'):
+        if ((street.world==7 and street.id in ('T1','F1','Barge','T2'))
+                or (street.world==4 and street.id=='F2')):
             spawn(6,12,6)
             spawn(69,12,6)
         spawn(46,12 if floor[46]==13 else 5,6)
@@ -208,15 +248,37 @@ def layout(stage, street, room=0):
     return b''.join(cells)+attrs,keys
 
 
+def note_spots(terrain):
+    # Prefer a clear landing above an elevated route. Keep flight
+    # space above each pickup and stay out of the parallax split.
+    for start in (10,44,87):
+        choices=[]
+        for x in range(start,start+10):
+            col=terrain[x*16:x*16+16]
+            for y in range(5,11):
+                if any(t in (1,2,3,5,7,8) for t in col[y-1:y+1]):
+                    continue
+                if col[15] and abs(col[15]%16-y)<2:
+                    continue
+                cost=(0 if col[y+1]==5 else 10)+abs(y-8)+abs(x-start-4)
+                choices.append((cost,x,y))
+        _,x,y=min(choices)
+        yield x,y*16+3
+
+
 def levels(streets):
     data=bytearray(40*8192)
+    spots=[]
     for i,s in enumerate(streets+[streets[0],streets[-1]]):
         page,slot=divmod(i,3)
         base=page*8192
         terrain,keys=layout(i,s,max(0,i-98))
         assert len(terrain)==2560
+        if i<99:
+            spots.append(list(note_spots(terrain)))
         start=base+2560*slot
         data[start:start+2560]=terrain
         start=base+7680+128*slot
         data[start:start+128]=keys
-    return data
+    notes=[row[i] for i in range(3) for row in spots]
+    return data,bytes(x for x,y in notes),bytes(y for x,y in notes)

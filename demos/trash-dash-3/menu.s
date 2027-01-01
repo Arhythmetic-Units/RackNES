@@ -15,7 +15,6 @@ south = north+99
 west = south+99
 east = west+99
 flips: .incbin "flips"
-signs: .incbin "signs"
 atlasColors: .incbin "atlasColors"
 
 intro:
@@ -528,7 +527,6 @@ highDock:
 writeDock:
     sta $2007
 :
-    jsr sealRoads
     ldx district
     lda restored,x
     bne homecoming
@@ -598,6 +596,14 @@ status:
     inx
     dey
     bne :-
+    point $2338
+    ldx stage
+    lda notes,x
+    tax
+    lda totals,x
+    sta $2007
+    set $2007,'/'
+    set $2007,'3'
 painted:
     ldx #0
     lda screen
@@ -610,40 +616,10 @@ painted:
     tax
 :
     jmp palette
+totals: .byte "01121223"
 welcome: .byte "       THE BAND IS BACK         "
 .byte "      BOARD THE NIGHT RIG       "
 chase: .incbin "chase"
-sealRoads:
-    ldy district
-    ldx starts,y
-sealNext:
-    jsr accessible
-    bcs skipLock
-    txa
-    asl
-    tay
-    lda signs,y
-    sta $2006
-    lda signs+1,y
-    sta $2006
-    set $2007,0
-    set $2007,1
-    lda signs,y
-    sta $2006
-    lda signs+1,y
-    clc
-    adc #32
-    sta $2006
-    set $2007,2
-    set $2007,3
-skipLock:
-    inx
-    ldy district
-    txa
-    cmp ends,y
-    bcc sealNext
-    rts
-
 flipArt:
     ldx screen
     cpx #9
@@ -669,7 +645,7 @@ switchArt:
 :
     rts
 notices:
-.byte "       OPEN ROAD        ","      ROAD LOCKED       ","      STREET CLEAR      "
+.byte " OPEN ROAD   NOTES      "," LOCKED      NOTES      "," ROAD CLEAR  NOTES      "
 labelRow:
     sta count
     cpx #0
@@ -732,7 +708,22 @@ mapSprites:
     ldx starts,y
 :
     lda clears,x
-    beq noMark
+    bne showCrown
+    jsr accessible
+    bcs noMark
+    lda nodeX,x
+    clc
+    adc #11
+    sta sx
+    lda nodeY,x
+    clc
+    adc #26
+    sta sy
+    set ink,3
+    lda #33
+    jsr sprite
+    jmp noMark
+showCrown:
     lda nodeX,x
     sta sx
     lda nodeY,x
@@ -740,7 +731,14 @@ mapSprites:
     adc #21
     sta sy
     set ink,3
+    lda notes,x
+    cmp #7
+    beq showNote
     lda #29
+    bne showMark
+showNote:
+    lda #34
+showMark:
     jsr sprite
 noMark:
     inx
@@ -791,7 +789,45 @@ placeWalker:
     sta sy
     lda crew
     sta ink
-    jmp runIcon
+    jsr runIcon
+    ; Ducklings trail their parent in the harbor. At homecoming
+    ; the flock sings. Freezer Pier has an extra road on this row.
+    ldx district
+    cpx #5
+    beq flockDone
+    lda pulse
+    sta sx
+    ldx #2
+duck:
+    lda sx
+    and #16
+    lsr
+    lsr
+    lsr
+    clc
+    adc #162
+    sta sy
+    set ink,3
+    lda #32
+    jsr sprite
+    lda sx
+    sec
+    sbc #12
+    sta sx
+    dex
+    bpl duck
+    ldx district
+    lda restored,x
+    beq flockDone
+    lda pulse
+    clc
+    adc #10
+    sta sx
+    set sy,159
+    lda #34
+    jmp sprite
+flockDone:
+    rts
 crewSprites:
     lda rescueMode
     beq :+

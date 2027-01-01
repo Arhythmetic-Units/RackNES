@@ -11,6 +11,11 @@ finishDen:
     jmp start
 
 results:
+    lda mode
+    cmp #4
+    bne :+
+    jmp curtainCall
+:
     jsr overlay
     lda mode
     cmp #2

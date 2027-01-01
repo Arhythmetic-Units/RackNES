@@ -290,8 +290,8 @@
 
 ### Unreleased
 
--   Add Trash Dash 3 with animated district maps, a 112-track jukebox and
-    a separate CV Genie map.
+-   Add Trash Dash 3 with animated district maps, collectible notes, a
+    112-track jukebox and a separate CV Genie map.
 
 -   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
     reference panels that stay dark in both Rack themes.

@@ -21,6 +21,46 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Third Cartridge Pass
+
+January 1, 2027 UTC. The [third cartridge][play] has headerless CRC
+`61A6BFF6`. CV Genie retains the earlier IDs. All 112 arrangements and
+the DPCM drum samples match the second cartridge byte for byte.
+
+-   Replaced the truck with eight neighborhood landmarks. Animated plants,
+    ducks, laundry, footbridges and riverbanks give the routes local detail.
+    Enemy poses emphasize eyes, silhouette and visible hazards.
+-   Added three shared gold notes per course, with progress that survives
+    retries. Remixed high routes, springs and terraces. Added recovery bags
+    in Incinerator after repeated losses on the approach.
+-   Jump to ring the bell for one, three or five cookies. The crew dances
+    at the finish. Finding all three notes earns a life up to the cap.
+
+Checked on macOS with the Rack tree and cc65 tools available.
+
+```shell
+python3.11 demos/trash-dash-3/build.py
+make -j4
+make -C tests -j2 BUILD=.build/audio SANITIZERS=
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4020 \
+    demos/trash-dash-3/washday.txt
+git diff --check
+```
+
+Build and regression checks passed, including simultaneous note pickup,
+the high bell reward and a 1,500-frame state round trip. The Washday replay
+reached Neon Market with four clears. A local headless RackNES controller
+harness cleared all 99 courses individually using Start Course without
+Beat Shield, with retries and different runners. A separate continuous run
+with Beat Shield reached First Light at frame 57,422. Reviewed captures
+from all eight maps and all 99 courses.
+
+In a sample of 106,712 gameplay frames, 116 exceeded the eight sprites
+per scanline budget below the HUD even when discounting cosmetic effects.
+Occasional clipping remains possible. No physical console or interactive
+Rack session, exhaustive co-op run or full 297-note run was performed.
+
 ## Second Cartridge Pass
 
 January 1, 2027 UTC. The [revised game][play] has headerless CRC
