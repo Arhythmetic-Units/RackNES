@@ -15,8 +15,8 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | Change player count at the title | Select | Right Shift |
 | Select a raccoon | D-pad | WASD |
 | Accept the displayed crew | Start | Enter |
-| Choose a road | Left or Right | A or D |
-| Change unlocked district | Up or Down | W or S |
+| Walk to an adjacent open stop | D-pad | WASD |
+| Cycle unlocked districts | Select | Right Shift |
 | Enter a road or jump | A | O |
 | Run, fire or air dash | B | P |
 
@@ -38,6 +38,12 @@ attracts cookies and protects you from enemies for four seconds at
 normal speed. Every 50 points earns a life up to nine.
 
 ## Roads And Rescues
+
+Finish Sock Hop to open the first junction. You land on Tin Roof.
+Walk left to the junction, then down to Lint Trap or left to Lost Socks.
+Locks mark stops you cannot enter yet. A crown marks each clear.
+Follow the changing clues under the street name to catch the rig
+carrying the band's instruments.
 
 Cross the flag for a checkpoint. Run into the glowing arrow lift to
 finish a street. On a fork either branch can open the next stop. Win
@@ -78,7 +84,8 @@ NES sound driver in the jukebox and in the game.
 Try 17 for house, 23 for two-step, 28 for liquid drum and bass, 37 for
 dubstep, 62 for juke and 71 for jungle. Patch DMC separately for the
 kick and clap samples, TRI for sub bass and NOI for hats. The pulse
-channels carry the hook, chord stabs and game effects.
+channels double the bass with slight detuning, play short chord stabs
+and share time with game effects.
 
 ## CV Genie
 
@@ -109,7 +116,8 @@ python3 demos/trash-dash-3/build.py
 The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
-[studio.py](studio.py) for CHR artwork. The linker map, symbols and track
+[studio.py](studio.py) for CHR artwork. [borough.py](borough.py)
+builds the title and district maps. The linker map, symbols and track
 list go to `build/trash-dash-3/`.
 
 On macOS with the prepared Rack tree two directories above the checkout,
@@ -119,7 +127,7 @@ replay [Washday Row](washday.txt) from the title to Neon Market.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash-3
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4344 \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 3900 \
     demos/trash-dash-3/washday.txt
 ```
 

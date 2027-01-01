@@ -21,7 +21,41 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
-## Playable Cartridge Evidence
+## Second Cartridge Pass
+
+January 1, 2027 UTC. The [revised game][play] has headerless CRC
+`8F69B866`. CV Genie recognizes both builds. The ROM uses the same MMC3
+board and the RackNES emulation core is unchanged.
+
+-   Stationary cookies use background tiles. Collection and magnet pickup
+    queue tile removal for vertical blank. Compact shield poses and late
+    tails give enemies priority. Reworked the opening jumps, spring
+    clearance, checkpoint landings and lanes for dense waves.
+-   New animated DJ cover and eight street maps. Walk between open stops
+    with the D-pad. Select cycles unlocked districts. Clues change with
+    clears. The generator checks connectivity and direction conflicts.
+-   Revoiced 112 cues around a detuned bass pair, short stabs and stronger
+    percussion. Auditioned samples from the title and Sock Hop.
+-   A local headless RackNES controller harness selected all 99 Start
+    Course entries independently at 48 kHz. Each reached its clear event
+    without Beat Shield. Runs used different crew and jump timings and
+    included retries. Captured 1,787 frames and inspected a contact
+    sheet covering every entry. A separate pad-only Gray run with Beat
+    Shield reached First Light at frame 56,383.
+-   During 98,375 sampled gameplay frames, a diagnostic counted sprite
+    slots below the HUD on each scanline and inspected the most crowded
+    line per frame. Only sparkles exceeded eight slots on that line in
+    Sock Hop. Across the campaign 178 frames had overflow beyond tails,
+    crowns and particles on that line. This is a clipping risk indicator,
+    not a count of actual visible glitches. Physical NES, interactive
+    Rack, full co-op coverage and the alternate ending remain unchecked.
+-   On macOS, `make -j4` and `make -C tests -j2 BUILD=.build/audio SANITIZERS=`
+    passed. The [3,900-frame replay][replay] reached Neon Market with
+    four clears. Replacing `--replay` with `--replay-roundtrip` also
+    passed the snapshot checks. Rebuilding reproduced SHA-256
+    `122407dc24dd52e55947a0b5345c68c38bfa526a92ddfbecb4d3823179e8769d`.
+
+## First Cartridge Evidence
 
 December 31, 2026. The [standalone ROM and controls][play] target NTSC
 MMC3 with 512 KiB PRG and 256 KiB CHR. The headerless CRC is `F833F9A1`.

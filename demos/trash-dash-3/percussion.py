@@ -13,15 +13,15 @@ def hit(kick, clap, strength=1):
         smooth=.56*smooth+.44*rng.uniform(-1,1)
         value=0
         if kick:
-            phase=2*pi*(48*t+1.8*(1-exp(-64*t)))
-            value+=exp(-22*t)*(35*sin(phase)+7*sin(phase*2))
+            phase=2*pi*(49*t+2.2*(1-exp(-80*t)))
+            value+=exp(-18*t)*(41*sin(phase)+9*sin(phase*2))
             value+=18*exp(-290*t)*smooth
         if clap:
             value+=exp(-41*t)*18*sin(2*pi*192*t)
             for delay in (0,.009,.016):
                 if t>=delay:
-                    value+=smooth*27*exp(-32*(t-delay))
-        target=64+strength*value
+                    value+=smooth*38*exp(-34*(t-delay))
+        target=64+strength*value*min(1,(8*len(out)-i)/320)
         if level<target:
             out[i//8]|=1<<(i%8)
             level+=2

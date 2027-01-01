@@ -235,6 +235,7 @@ main:
     sta col
     set delayed,0
 :
+    jsr flushCookies
     ldx stage
     lda pulse
     lsr
@@ -280,6 +281,7 @@ main:
     ora skyScroll
     jmp scroll
 titleScroll:
+    jsr flipArt
     set $e000,0
     set $2000,8
     lda #0
@@ -480,8 +482,8 @@ loadRoom:
     jsr restoreForms
     nop
     set mode,1
-    set immune,30
-    set immune+partner,30
+    set immune,60
+    set immune+partner,60
     lda rescueMode
     beq :+
     set shield,1
@@ -549,10 +551,16 @@ palette:
 
 readColor:
     lda mode
-    bne :+
-    lda menuColors,x
+    bne levelColor
+    lda screen
+    cmp #9
+    bcs :+
+    lda atlasColors,x
     rts
 :
+    lda menuColors,x
+    rts
+levelColor:
     lda colorTable,x
     rts
 
@@ -581,6 +589,20 @@ prepare:
     ldx #0
 nextTile:
     lda (ptr),y
+    cmp #7
+    bne :+
+    stx temp
+    ldx col
+    lda $380,x
+    ora $500,x
+    ldx temp
+    cmp #0
+    beq cookieTile
+    lda #0
+    beq tileReady
+cookieTile:
+    lda #7
+:
     cmp #5
     bne :+
     cpy #9
@@ -680,6 +702,7 @@ column:
 .include "world.s"
 .include "boss.s"
 .include "physics.s"
+.include "cookies.s"
 .include "actors.s"
 .include "../trash-dash/critters.s"
 .include "hud.s"

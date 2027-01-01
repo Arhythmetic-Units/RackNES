@@ -1,6 +1,7 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Actor origins are stored with the terrain, independent of camera motion.
 draw:
+    set eraseCount,0
     lda #255
     ldx #0
 :
@@ -37,15 +38,16 @@ drawHero:
 :
     jsr switchHero
 sceneryPass:
-    jsr hintAndSparks
     lda section
     cmp #7
     bne objectsNear
     jsr bossDraw
+    jmp drawTails
     ; The NES shows eight sprites per scanline. Reserve four for the
     ; two faces and four for the boss before spending slots on tails.
+drawTails:
     lda duo
-    beq tailDone
+    beq arenaTail
     jsr arenaTail
     jsr switchHero
     jsr arenaTail
@@ -63,7 +65,16 @@ arenaTail:
 tailDone:
     rts
 objectsNear:
-    jmp objects
+    jsr objects
+    jsr drawTails
+    jsr hintAndSparks
+    lda duo
+    bne tailDone
+    lda rush
+    beq :+
+    jmp aura
+:
+    jmp trail
 
 heroSprites:
     lda waiting
@@ -141,14 +152,15 @@ airbornePose:
 hero:
     sta pattern
     ldx #3
-    jsr heroBody
-    lda duo
+    ; The compact shield pose leaves six slots for passing threats.
+    lda shield
     beq :+
-    lda section
-    cmp #7
-    beq label
+    lda pattern
+    sec
+    sbc #28
+    sta pattern
 :
-    jsr heroTail
+    jsr rows
     jsr inWater
     bcc noBubble
     lda anim
@@ -171,13 +183,6 @@ hero:
     lda #16
     jsr sprite
 noBubble:
-    lda rush
-    beq :+
-    jsr aura
-    jmp label
-:
-    jmp trail
-label:
     rts
 badge:
     lda py
@@ -255,6 +260,16 @@ object:
 :
     cmp #$10
     bne :+
+    ldx actor
+    lda $500,x
+    bne pullingAgain
+    jsr magnet
+    ldx actor
+    lda $500,x
+    beq :+
+    jsr eraseCookie
+    jmp :+
+pullingAgain:
     jsr magnet
 :
     lda kind
@@ -309,7 +324,9 @@ body:
     clc
     adc #13
     cmp #27
-    bcs show
+    bcc :+
+    jmp show
+:
     lda sy
     sec
     sbc py
@@ -356,6 +373,11 @@ grab:
     set fx,49
     rts
 :
+    ldx actor
+    lda $500,x
+    bne :+
+    jsr eraseCookie
+:
     inc evCookie
     rts
 hurt:
@@ -378,10 +400,20 @@ show:
     lda kind
     cmp #$10
     bne enemy
+    ldx actor
+    lda $500,x
+    beq gone
     set ink,3
-    set pattern,218
-    ldx #2
-    jmp rows
+    lda sx
+    clc
+    adc #4
+    sta sx
+    lda sy
+    clc
+    adc #4
+    sta sy
+    lda #136
+    jmp sprite
 enemy:
     cmp #$70
     bcc :+

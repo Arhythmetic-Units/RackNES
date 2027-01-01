@@ -10,6 +10,14 @@ req2: .incbin "req2"
 nodeX: .incbin "x"
 nodeY: .incbin "y"
 
+north: .incbin "moves"
+south = north+99
+west = south+99
+east = west+99
+flips: .incbin "flips"
+signs: .incbin "signs"
+atlasColors: .incbin "atlasColors"
+
 intro:
     set jukebox,0
     set mode,0
@@ -19,7 +27,15 @@ intro:
     set crew+1,1
     jmp paintScreen
 
+mapX = $4b3
+mapY = $4b4
+verticalFirst = $4b5
 openMap:
+    ldx stage
+    lda nodeX,x
+    sta mapX
+    lda nodeY,x
+    sta mapY
     set mode,0
     set player,0
     set jukebox,0
@@ -67,20 +83,7 @@ autoNext:
     sta stage
     jmp openMap
 :
-    ldy district
-    ldx starts,y
-findNext:
-    lda clears,x
-    bne nextNode
-    jsr accessible
-    bcc nextNode
-    stx stage
-    jmp openMap
-nextNode:
-    inx
-    txa
-    cmp ends,y
-    bcc findNext
+    ; Dead ends keep the cursor here so the player can backtrack.
     jmp openMap
 districtWon:
     inc evRescue
@@ -214,6 +217,13 @@ lineup:
     jmp chooseCrew
 
 mapInput:
+    ldx stage
+    lda mapX
+    cmp nodeX,x
+    bne menuDone
+    lda mapY
+    cmp nodeY,x
+    bne menuDone
     lda press
     and #8
     beq :+
@@ -256,19 +266,13 @@ mapInput:
     jmp paintScreen
 worldButtons:
     lda press
-    and #48
+    and #4
     beq moveNode
-    and #16
-    beq earlier
     cpy unlocked
-    bcs mapStay
+    bcc :+
+    ldy #255
+:
     iny
-    bne newWorld
-earlier:
-    cpy #0
-    beq mapStay
-    dey
-newWorld:
     sty district
     lda home,y
     sta stage
@@ -277,23 +281,32 @@ mapStay:
     rts
 moveNode:
     lda press
-    and #192
+    and #$f0
     beq mapStay
-    bmi forward
-    txa
-    cmp starts,y
-    bne :+
-    ldx ends,y
-:
-    dex
-    jmp commitNode
-forward:
-    inx
-    txa
-    cmp ends,y
-    bcc commitNode
-    ldx starts,y
-commitNode:
+    bmi goEast
+    cmp #64
+    bcs goWest
+    cmp #32
+    bcs goSouth
+    lda north,x
+    jmp tryNode
+goSouth:
+    lda south,x
+    jmp tryNode
+goWest:
+    lda west,x
+    jmp tryNode
+goEast:
+    lda east,x
+tryNode:
+    cmp #255
+    beq mapStay
+    tax
+    jsr accessible
+    bcc mapStay
+    lda press
+    and #48
+    sta verticalFirst
     stx stage
     jmp paintScreen
 
@@ -501,7 +514,7 @@ mapLabels:
     point $205d
     set $2007,'F'
 :
-    point $2316
+    point $205b
     lda district
     tax
     lda dock,x
@@ -515,13 +528,55 @@ highDock:
 writeDock:
     sta $2007
 :
-    point $22c4
+    jsr sealRoads
+    ldx district
+    lda restored,x
+    bne homecoming
+    ldy stage
+    lda goals,y
+    cmp #1
+    beq boarding
+    ldy home,x
+    lda clears,y
+    beq storyDone
+    txa
+    asl
+    asl
+    asl
+    asl
+    asl
+    tax
+    point $2300
+    ldy #32
+chaseLine:
+    lda chase,x
+    sta $2007
+    inx
+    dey
+    bne chaseLine
+    jmp storyDone
+boarding:
+    ldx #32
+    bne storyLine
+homecoming:
+    ldx #0
+storyLine:
+    point $2300
+    ldy #32
+homeLine:
+    lda welcome,x
+    sta $2007
+    inx
+    dey
+    bne homeLine
+storyDone:
+    point $22e4
     set ptr,<$aa80
     set ptr+1,>$aa80
     ldx stage
     lda #24
     jsr labelRow
-    point $22e4
+    point $2324
     ldx stage
     ldy district
     jsr accessible
@@ -545,7 +600,74 @@ status:
     bne :-
 painted:
     ldx #0
+    lda screen
+    cmp #9
+    bcs :+
+    asl
+    asl
+    asl
+    asl
+    tax
+:
     jmp palette
+welcome: .byte "       THE BAND IS BACK         "
+.byte "      BOARD THE NIGHT RIG       "
+chase: .incbin "chase"
+sealRoads:
+    ldy district
+    ldx starts,y
+sealNext:
+    jsr accessible
+    bcs skipLock
+    txa
+    asl
+    tay
+    lda signs,y
+    sta $2006
+    lda signs+1,y
+    sta $2006
+    set $2007,0
+    set $2007,1
+    lda signs,y
+    sta $2006
+    lda signs+1,y
+    clc
+    adc #32
+    sta $2006
+    set $2007,2
+    set $2007,3
+skipLock:
+    inx
+    ldy district
+    txa
+    cmp ends,y
+    bcc sealNext
+    rts
+
+flipArt:
+    ldx screen
+    cpx #9
+    bcs :+
+    lda pulse
+    and #16
+    beq originalArt
+    lda flips,x
+    jmp switchArt
+originalArt:
+    txa
+    asl
+    asl
+    ora #64
+switchArt:
+    ldx #0
+    stx $8000
+    sta $8001
+    inx
+    stx $8000
+    ora #2
+    sta $8001
+:
+    rts
 notices:
 .byte "       OPEN ROAD        ","      ROAD LOCKED       ","      STREET CLEAR      "
 labelRow:
@@ -580,6 +702,8 @@ titleSprites:
     bne :+
     jmp crewSprites
 :
+    cmp #8
+    beq playerMarker
     set sy,143
     set sx,68
     set ink,0
@@ -591,12 +715,13 @@ titleSprites:
     lda screen
     cmp #8
     bne iconsDone
-    set sy,194
+playerMarker:
+    set sy,205
     set ink,3
-    set sx,140
+    set sx,132
     lda duo
     beq :+
-    set sx,180
+    set sx,172
 :
     lda #14
     jmp sprite
@@ -612,7 +737,7 @@ mapSprites:
     sta sx
     lda nodeY,x
     clc
-    adc #29
+    adc #21
     sta sy
     set ink,3
     lda #29
@@ -624,11 +749,45 @@ noMark:
     cmp ends,y
     bcc :-
     ldx stage
-    lda nodeX,x
+    ; Walk the visible road at four pixels per frame.
+    lda verticalFirst
+    beq walkHorizontal
+    lda mapY
+    cmp nodeY,x
+    bne walkVertical
+walkHorizontal:
+    lda mapX
+    cmp nodeX,x
+    beq walkVertical
+    bcc walkEast
+    sbc #4
+    jmp walkedX
+walkEast:
+    adc #4
+walkedX:
+    sta mapX
+    jmp placeWalker
+walkVertical:
+    lda mapY
+    cmp nodeY,x
+    beq placeWalker
+    bcc walkSouth
+    sbc #4
+    jmp walkedY
+walkSouth:
+    adc #4
+walkedY:
+    sta mapY
+placeWalker:
+    lda mapX
     sta sx
-    lda nodeY,x
+    lda mapY
     sec
-    sbc #5
+    sbc #8
+    cmp #24
+    bcs :+
+    lda #31
+:
     sta sy
     lda crew
     sta ink

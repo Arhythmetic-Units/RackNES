@@ -67,12 +67,10 @@ def campaign():
             return streets[nodes[ident]]
         prev = ()
         gates = path.split()
-        for j,gate in enumerate(gates):
+        for gate in gates:
             opts = gate.split('/')
-            for n,key in enumerate(opts):
+            for key in opts:
                 s = node(key)
-                s.x = 20+8*round(26*j/(len(gates)-1))
-                s.y = 92 + (2*n-len(opts)+1)*16
                 s.requires = prev
             prev = tuple(nodes[k] for k in opts)
         node(gates[-1]).goal = 1
@@ -84,9 +82,8 @@ def campaign():
             s.requires = (240+w,) if not j else (nodes[options[j-1]],)
         node(options[0] if w==0 else options[-1]).goal = 2
         side = options+[k for k in nodes if k not in options and k not in path.replace('/',' ').split()]
-        for j,k in enumerate(side):
+        for k in side:
             s = node(k)
-            s.x,s.y = 20+j*40,148
             if k=='Bonus':
                 s.requires = (250,)
             if k=='Cut':
@@ -98,5 +95,5 @@ def campaign():
         for k,i in nodes.items():
             s = streets[i]
             s.song = (72 if s.ship else 96 if s.boss else 88)+w
-            assert s.x and s.y and len(s.name)<=20
+            assert len(s.name)<=20
     return streets, worlds

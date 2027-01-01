@@ -1,6 +1,5 @@
 """Night skyline, fleet and world quilts. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
-from random import Random
 import art
 import visuals
 from tiles import glyph, tile
@@ -57,6 +56,9 @@ def truck(frame,world):
 
 def scenery(w,ship,frame):
     tiles=art.metatiles(w%3)
+    tiles[7]=visuals.cookie()
+    if frame:
+        ImageDraw.Draw(tiles[7]).line((11,2,14,5),3,2)
     moon=Image.new('L',(64,48))
     d=ImageDraw.Draw(moon)
     d.ellipse((11,3,53,45),2,1)
@@ -164,7 +166,7 @@ def scenery(w,ship,frame):
     return b''.join(tile(t) for im in tiles for t in cut(im))
 
 
-def screen(title, index, streets):
+def screen(index):
     canvas=Image.new('L',(256,240))
     d=ImageDraw.Draw(canvas)
     def text(y,label,size=1,x=None):
@@ -174,45 +176,7 @@ def screen(title, index, streets):
             x+=8*size
     for y in (8,229):
         d.line((16,y,239,y),2)
-    if index<8:
-        text(16,str(index+1)+'  '+title)
-        for x in range(24,240,16):
-            d.line((x,32,x+6,32),1)
-        for x in range(16,238,24):
-            d.line((x,122,x+8,122),1)
-        text(192,'B   DOCK')
-        text(200,'A ENTER   START CREW')
-        text(216,'L R ROAD    U D DISTRICT')
-        rng=Random(index)
-        for i in range(12):
-            x,y=8*rng.randint(2,29)+4,8*rng.randint(4,19)+4
-            d.line((x-1,y,x+1,y),1)
-            d.line((x,y-1,x,y+1),1)
-        for s in streets:
-            if s.world!=index:
-                continue
-            for prev in s.requires:
-                if prev<99:
-                    parent=streets[prev]
-                    d.line((parent.x,parent.y,s.x,s.y),2,2)
-        for s in streets:
-            if s.world!=index:
-                continue
-            x,y=s.x,s.y
-            d.rounded_rectangle((x-9,y-9,x+9,y+9),5,1,3 if s.goal else 2)
-            label=s.id if len(s.id)<3 else s.id[0]
-            text(y-4,label,1,x-4*len(label))
-        d.line((18,166,237,166),1)
-    elif index==8:
-        text(16,'ARHYTHMETIC UNITS')
-        text(40,'TRASH DASH',3)
-        for x in (16,144):
-            canvas.paste(truck(0,0),(x,80))
-        text(78,'3',4)
-        text(120,'THE MIDNIGHT PICKUP')
-        text(176,'START  PLAY     B  JUKEBOX')
-        text(208,'SELECT  1P   2P')
-    elif index==9:
+    if index==9:
         text(24,'CHOOSE CREW',2)
         for r in range(4):
             d.line((20,82+32*r,232,82+32*r),1)
@@ -246,8 +210,6 @@ def screen(title, index, streets):
     for y in range(0,16,2):
         for x in range(0,16,2):
             def color(a,b):
-                if index<8:
-                    return (index+a//5+b//4)%3+1 if 2<=b<=9 else 0
                 return (b//2)%4
             data.append(sum(color(x+i,y+j)<<(2*i+4*j) for i in range(2) for j in range(2)))
     return data,b''.join(tiles).ljust(4096,b'\0')

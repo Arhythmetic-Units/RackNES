@@ -1067,13 +1067,31 @@ static void check_trash_dash_3() {
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 0 && ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_RIGHT);
-    tap(RackNES::PARAM_PLAYER1_A);
-    assert(ram[0] == 0 && ram[3] == 1);
+    assert(ram[0] == 0 && ram[3] == 0);
     tap(RackNES::PARAM_PLAYER1_LEFT);
+    assert(ram[3] == 0);
+    tap(RackNES::PARAM_PLAYER1_DOWN);
+    assert(ram[3] == 0);
+    // Resolve the first fork using its actual clear flag.
+    ram[0x700] = 1;
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    assert(ram[3] == 1);
+    run(16000);
+    tap(RackNES::PARAM_PLAYER1_DOWN);
+    assert(ram[3] == 1);  // The press is still sealed.
+    tap(RackNES::PARAM_PLAYER1_LEFT);
+    run(16000);
+    assert(ram[3] == 0);
+    ram[0x700] = 0;
     tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[0] == 1 && ram[cue] == 16 && ram[0x65a] == 1);
     tap(RackNES::PARAM_PLAYER2_A);
     assert(ram[0x625] == 1);
+    // Stationary cookie quadrants previously consumed the entire
+    // scanline budget at the start of Sock Hop.
+    for (int i = 0x200; i < 0x300; i += 4) {
+        if (ram[i] < 240) assert(ram[i + 1] < 218 || ram[i + 1] > 221);
+    }
 }
 
 /// Skip only the title wait. Drive the demo and interruption through Rack
@@ -2256,7 +2274,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xF833F9A1, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x8F69B866, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

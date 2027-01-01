@@ -16,6 +16,7 @@ import percussion
 from album import album
 from album import CLUB
 import studio
+import borough
 from layouts import levels
 
 
@@ -26,8 +27,17 @@ def build():
     studio.captains(chrrom)
     studio.costumes(chrrom)
     screens=bytearray()
+    edges,moves=borough.atlas(streets)
+    flips=[16,20,24,28,36,44,48,52,60]
     for i in range(13):
-        table,graphics=studio.screen((worlds+['']*5)[i],i,streets)
+        if i<=8:
+            frames=[borough.cover(f) if i==8 else borough.mural(i,worlds[i],streets,edges,f)
+                    for f in range(2)]
+            table,(graphics,other)=borough.pack(frames,i)
+            base=flips[i]*1024
+            chrrom[base:base+4096]=other
+        else:
+            table,graphics=studio.screen(i)
         screens.extend(table)
         chrrom[65536+i*4096:65536+(i+1)*4096]=graphics
     for w in range(8):
@@ -41,10 +51,21 @@ def build():
     assert len(labels)==6408
     starts=[next(i for i,s in enumerate(streets) if s.world==w and s.id==key)
             for w,key in enumerate(['1']*7+['T1'])]
+    # Keep repeated jumps, cookie pickups and dashes below the drums.
+    effects=bytearray(score.effects())
+    for slot in (0,1,8):
+        for i in range(slot*24+1,slot*24+24):
+            if effects[512+i]:
+                effects[512+i]=0xb0+max(1,(effects[512+i]&15)//2) if i%24<=4 else 0
     game={
         'levels':levels(streets)+tracks,
+        'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
+        'moves':moves,'flips':bytes(flips),
+        'atlasColors':b''.join(borough.palette(i) for i in range(9)),
+        'signs':bytes(v for s in streets for v in divmod(
+            0x2000+(s.y-8)*4+(s.x-8)//8,256)),
         'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
-        'kick':percussion.kit(),'effects':score.effects(),
+        'kick':percussion.kit(),'effects':effects,
         'starts':bytes(starts[:-1]+[87]),'ends':bytes(starts[1:-1]+[87,99]),
         'home':bytes(starts),
         'families':bytes(ord(FAMILIES.get(i,' ')) for i in range(256)),

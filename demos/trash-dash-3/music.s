@@ -303,9 +303,9 @@ highTwo:
     sta $4007
 :
     rts
-lead: .byte 3,4,4,3,3,2,2,2,2,2
-sustain: .byte 0,4,3,2,2,1,1,0
-comp: .byte 3,3,3,2,2,1,1,0,0,0
+lead: .byte 1,3,3,2,1,1,0,0,0,0
+sustain: .byte 0,2,2,1,1,1,0,0
+comp: .byte 1,2,2,2,1,1,1,0,0,0
 clap: .byte 4,3,2,2,1,1,0,0,0,0
-hat: .byte 3,2,1,0,0,0,0,0,0,0
+hat: .byte 2,1,1,0,0,0,0,0,0,0
 sounds: .incbin "effects"

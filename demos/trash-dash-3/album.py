@@ -121,38 +121,42 @@ def mix(tune, style, number):
         drop=bar==4
         fill=bar==7
         for step,symbol in enumerate(phrases[bar]):
-            # A clipped sample-like hook, displaced by an octave in the
-            # response. Leave entire bars to the sub and drums.
-            strike=symbol.isdigit() and (bar in (1,3,5,7) or step<6)
-            if strike:
-                pitch=note(int(symbol))-(12 if bar in (1,5) else 0)
-                age=0
-            elif symbol=='-' and rows and age<3:
-                age+=1
-            else:
-                pitch,age=60,7
-            if style=='dub' and bar in (2,3,6,7):
-                pitch=note(root)-12+(7 if step in (6,14) else 0)
-                age=step%(4 if bar%2 else 2)
-            a=timer(pitch)
-            # Rootless ninths, sevenths and thirds over a gated sub.
-            extension=(8,6,2,4)[(step+bar+number)%4]
-            b=timer(note(root+extension)-12)
-            stab=step in stabs and (not drop or step<8)
-            if style=='dub' and not drop:
-                b=timer(pitch)+2
-                stab=age<2
+            # The triangle carries the riff. A pair of quiet pulses
+            # doubles the sub at a slight detune or answers with a short
+            # minor ninth voicing. The break leaves room for the kit.
             last=max((g for g in gates if g<=step),default=-8)
             sub=note(root)-24
-            if sub>41:
+            while sub>38:
                 sub-=12
             if last>=10 and bar%2:
-                sub+=7 if number%2 else 12
+                sub+=(7,-2,3,5)[number%4]
+            glide=fill and step>=13
+            if glide:
+                sub+=(1,3,5)[step-13]
             c=timer(sub,32)
             low=step-last<(5 if style in ('jungle','liquid','dub') else 3)
             kick=step in kicks and not drop
             if kick and style in ('house','deep','garage'):
                 low=False
+            chop=step in stabs and (bar%2 or step==stabs[0])
+            if drop:
+                chop=step in (2,10)
+            if chop:
+                degree=int(symbol) if symbol.isdigit() else 1+(bar+number)%7
+                a=timer(sub+15+(degree%2)*7)
+                b=timer(sub+22+(degree%2)*4)
+                age=0
+                stab=True
+            else:
+                # Narrow reese layer. Let the kick through before opening
+                # the pulse pair. Shorter gates in the second half.
+                a=timer(sub+12)
+                b=a+3+(number%3)
+                wobble=(step%(4 if bar<4 else 2))==0
+                age=1 if low and not drop and not kick else 7
+                if style=='dub' and wobble and not drop:
+                    age=0
+                stab=age<7 and style in ('dub','jungle','liquid','breaks')
             noise=9 if step in snares else 3 if step in hats else 0
             if style in ('jungle','liquid','breaks') and step in (7,13):
                 noise=6
