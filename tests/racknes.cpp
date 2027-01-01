@@ -1082,7 +1082,7 @@ static void check_trash_dash_3() {
     checkTitle(true);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(ram[screen] == 9 && ram[2] == 1);
-    // Both players can choose Gray. Their badges share eight sprite
+    // Both players can choose Crumbs. Their badges share eight sprite
     // slots per line, even with both checkmarks and Beat Shield on.
     tap(RackNES::PARAM_PLAYER2_UP);
     tap(RackNES::PARAM_PLAYER1_SELECT);
@@ -1166,15 +1166,17 @@ static void check_trash_dash_3() {
     json_decref(state);
     assert(sprites.size() == 256);
     int lines[240] = {};
-    int bodies = 0;
+    // Crumbs and Lint share a page. Each slot ends in two optional
+    // tail tiles that must never count towards the six mandatory tiles.
+    int crumbs = 0, lint = 0;
     for (int i = 0; i < 256; i += 4) {
         const int top = static_cast<unsigned char>(sprites[i]) + 1;
         const int tile = static_cast<unsigned char>(sprites[i + 1]);
-        if (top < 240 && ((tile >= 68 && tile < 92) ||
-                          (tile >= 96 && tile < 120))) ++bodies;
+        if (top < 240 && tile >= 68 && tile < 90) ++crumbs;
+        if (top < 240 && tile >= 96 && tile < 118) ++lint;
         for (int y = top; y < top + 8 && y < 240; ++y) ++lines[y];
     }
-    assert(bodies == 12);
+    assert(crumbs == 6 && lint == 6);
     assert(*std::max_element(lines + 180, lines + 220) == 8);
     assert(*std::max_element(lines, lines + 240) <= 8);
     // Both players crossing the high target on the same frame must
@@ -2374,7 +2376,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xDD5A4D67, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x7C4F7EA5, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

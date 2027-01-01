@@ -773,36 +773,27 @@ pitDeath:
 
 .segment "AI"
 costume:
-    lda section
-    cmp #7
+    ; Accessories are part of the face now. Reserve the overhead slot
+    ; for the newspaper when it is actually slowing a fall.
+    lda paper
     beq bare
-    ldx player
-    lda crew,x
+    lda input
+    and #1
     beq bare
-    sta ink
+    lda vy
+    cmp #12
+    bne bare
+    set ink,0
     lda px
     clc
     adc #4
     sta sx
     lda py
     sec
-    sbc #14
+    sbc #16
     sta sy
-    lda paper
-    beq accessory
-    lda input
-    and #1
-    beq accessory
-    lda vy
-    cmp #12
-    bne accessory
     lda #31
-    jmp sprite
-accessory:
-    ldx ink
-    lda hats,x
     jmp sprite
 bare:
     rts
-hats: .byte 0,25,138,31
 .segment "CODE"

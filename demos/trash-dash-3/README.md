@@ -20,8 +20,16 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | Enter a road or jump | A | O |
 | Run, fire or air dash | B | P |
 
-Choose Gray for balance, Cinnamon for high jumps, Petal to slow a fall
-by holding jump or Rivet for speed. Press Select in the crew lineup for
+### The Midnight Crew
+
+| Runner | On stage | On the street |
+| --- | --- | --- |
+| Crumbs | The DJ scratches cookies between snacks. | Balanced jumps and braking. Look for the headphones and head nod. |
+| Pop Top | The drummer turns empty cans into a kit. | Jumps highest and takes longer to stop. Bounces under a backwards cap. |
+| Lint | The laundromat synth player collects lost socks. | Hold A while falling to float. Look for a daisy, big sleeves and a raised tail. |
+| Zip Tie | The producer patches discarded cables together. | Fastest sprint and lowest jump. Leans into the run behind racing shades. |
+
+Press Select in the crew lineup for
 **Beat Shield**. The switch lights up when enabled.
 Each bar restores a mushroom shield that can bounce you out of a pit.
 Leave the setting off for the normal challenge.
@@ -145,9 +153,10 @@ The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
-Gray at the cookie decks and the Arhythmetic Units patch panel. The
+Crumbs at the cookie decks and the Arhythmetic Units patch panel. The
 title follows the music clock. [lineup.py](lineup.py) draws the crew
-portraits, flags and ready prompts. [borough.py](borough.py) builds the
+portraits, flags and ready prompts. [band.py](band.py) packs the
+runner animation pages. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles notes and rewards.
 [layouts.py](layouts.py) packs hand-authored terrain and checks that all
@@ -168,7 +177,7 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash-3/washday.txt
 ```
 
-For a shorter replay, watch Gray take all three notes and finish Sock
+For a shorter replay, watch Crumbs take all three notes and finish Sock
 Hop without running, dashing or Beat Shield.
 
 ```shell

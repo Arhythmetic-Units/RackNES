@@ -20,6 +20,7 @@ import neighbors
 import borough
 import sleeve
 import lineup
+import band
 from layouts import levels, FIELDS, PLANS
 
 
@@ -73,6 +74,7 @@ def build():
                 effects[512+i]=0xb0+max(1,(effects[512+i]&15)//2) if i%24<=4 else 0
     terrain,note_x,note_y=levels(streets)
     game={
+        'duets':band.install(chrrom),
         'fields':bytes(FIELDS.get(s.name,0) for s in streets),
         'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),

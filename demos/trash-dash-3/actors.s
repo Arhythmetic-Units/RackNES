@@ -80,6 +80,10 @@ trim:
     lda crew,y
     ora facing,x
     sta ink
+    lda runnerBase,y
+    clc
+    adc #22
+    sta pattern
     jsr indexedTail
     lda shot,x
     beq :+
@@ -92,7 +96,6 @@ trim:
     jsr sprite
 :
     lda shield,x
-    and duo
     beq tailDone
     lda py,x
     sec
@@ -137,7 +140,7 @@ heroSprites:
     sta sy
     lda duo
     beq soloTint
-    ; Keep gray and cinnamon recognizable even with both shields up.
+    ; Keep both runners recognizable even with both shields up.
     ldx player
     lda crew,x
     jmp tint
@@ -167,40 +170,94 @@ tint:
 :
     ora facing
     sta ink
-    lda #96
-    ldx ground
-    bne :+
-    jsr inWater
-    bcc airbornePose
-    lda anim
-    and #8
-    beq airbornePose
-    lda #108
-    jmp hero
-airbornePose:
-    lda #114
-    jmp hero
-:
-    ldx vx
-    beq hero
-    lda anim
-    and #8
-    beq :+
-    lda #102
-    jmp hero
-:
-    lda #108
-hero:
+    ; Three faces and five pairs of feet share one six-sprite body.
+    ldx player
+    ldy crew,x
+    lda runnerBase,x
     sta pattern
-    ldx #3
-    ; The compact shield pose leaves six slots for passing threats.
-    lda shield
-    beq :+
+    lda ground
+    beq flying
+    lda vx
+    bne running
+    lda beat
+    and idleMask,y
+    beq resting
     lda pattern
-    sec
-    sbc #28
+    clc
+    adc #4
     sta pattern
+    ; Crumbs nods, Pop Top hops, Lint rises, Zip Tie crouches.
+    lda sy
+    clc
+    adc idleLift,y
+    sta sy
+    lda #14
+    bne pose
+resting:
+    lda #12
+    bne pose
+flying:
+    jsr inWater
+    bcc leapPose
+    lda anim
+    and #8
+    bne leapPose
+    lda #18
+    bne movingPose
+leapPose:
+    lda #20
+    bne movingPose
+running:
+    lda anim
+    and strideMask,y
+    beq extended
+    lda #18
+    bne movingPose
+extended:
+    cpy #3
+    bne :+
+    ; Lean into the fast stride without changing the collision box.
+    lda facing
+    bne leanLeft
+    inc sx
+    bne :+
+leanLeft:
+    lda sx
+    beq :+
+    dec sx
 :
+    lda #16
+movingPose:
+    ldx player
+    pha
+    lda runnerBase,x
+    clc
+    adc #8
+    sta pattern
+    pla
+pose:
+    clc
+    adc runnerBase,x
+    pha
+    ldx #2
+    jsr rows
+    pla
+    sta pattern
+    lda px
+    sta sx
+    ; Keep both feet planted during a head nod.
+    ldx player
+    ldy crew,x
+    cpy #1
+    beq feet
+    cpy #2
+    beq feet
+    lda py
+    clc
+    adc #7
+    sta sy
+feet:
+    ldx #1
     jsr rows
     jsr inWater
     bcc noBubble
@@ -225,6 +282,9 @@ hero:
     jsr sprite
 noBubble:
     rts
+idleLift: .byte 1,<-2,<-2,1
+idleMask: .byte 4,1,4,2
+strideMask: .byte 8,8,8,4
 
 objects:
     lda cam
@@ -682,23 +742,39 @@ tailPos:
     ldx #0
 indexedPos:
     sta sx
+    ; Lint fans her tail up behind her while gliding.
+    lda ink
+    and #3
+    cmp #2
+    bne wag
+    lda vy,x
+    cmp #12
+    bne wag
+    lda anim
+    and #2
+    sec
+    sbc #6
+    jmp tailHeight
+wag:
     lda anim
     lsr
     lsr
     lsr
     and #3
+tailHeight:
     clc
     adc py,x
     sec
     sbc #2
     sta sy
-    lda #12
+    lda pattern
     jsr sprite
     lda sy
     clc
     adc #8
     sta sy
-    lda #13
+    inc pattern
+    lda pattern
     jsr sprite
 noTail:
     rts

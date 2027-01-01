@@ -31,6 +31,8 @@ storeBase:
     stx $8000
     sta $8001
     jsr sharedSprites
+    jsr dressBand
+    ldy stage
     lda section
     cmp #7
     beq guardianBank
@@ -77,6 +79,42 @@ teamPage:
     sta $8001
     rts
 teamPages: .incbin "teamPages"
+; Select one page for both pads, even when they choose the same runner.
+; The lower character index takes the first slot. Duplicate Zip Ties use
+; the upper slot of the Crumbs / Zip Tie page.
+runnerBase = $4bc
+duets: .incbin "duets"
+dressBand:
+    lda crew
+    asl
+    asl
+    ora crew+1
+    tax
+    set $8000,3
+    lda duets,x
+    sta $8001
+    ldx #1
+:
+    txa
+    eor #1
+    tay
+    lda crew,x
+    cmp #3
+    beq upperSlot
+    cmp crew,y
+    beq lowerSlot
+    bcs upperSlot
+lowerSlot:
+    lda #68
+    bne storeSlot
+upperSlot:
+    lda #96
+storeSlot:
+    sta runnerBase,x
+    dex
+    bpl :-
+    set $8000,5
+    rts
 sharedSprites:
     set $8000,2
     set $8001,4

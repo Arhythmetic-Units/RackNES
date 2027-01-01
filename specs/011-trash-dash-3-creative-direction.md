@@ -21,6 +21,27 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## The Midnight Crew
+
+January 1, 2027 UTC. The [cartridge][play] has headerless CRC
+`7C4F7EA5`. The four existing slots now belong to Crumbs, Pop Top,
+Lint and Zip Tie. The lineup shows each musician’s instrument and
+specialty. Six [paired sprite pages](../demos/trash-dash-3/band.py)
+cover both player orders and duplicates. Faces and feet animate
+independently. Shields use an overhead sparkle in solo and co-op.
+Compared the score, DPCM samples, terrain and map tables with the
+previous crew build byte for byte. All matched.
+
+Ran `python3.11 demos/trash-dash-3/build.py`, `make -j4` and
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` on macOS. All passed.
+Used [controller replays][replay] in Sock Hop for four solo choices
+and 16 ordered pairs. Checked the selected slots and six body tiles
+per runner at frames 120, 180 and 240. Co-op captures stayed within
+eight sprites per line. The 3,720-frame replay reached Neon Market
+and the 1,500-frame restore check passed. The two-player runner cleared
+courses 1, 21, 39 and 99 without retries. No full campaign rerun,
+interactive Rack session or physical NES test for this artwork pass.
+
 ## Crew Selection Pass
 
 January 1, 2027 UTC. The [cartridge][play] has headerless CRC
@@ -314,23 +335,23 @@ per tick and vertical impulses use sixteenths. Negative values launch up.
 
 | Raccoon | Readable silhouette | Run cap / jump | Advantage and cost |
 | --- | --- | --- | --- |
-| Gray | Short ears, square kerchief | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
-| Cinnamon | Long ears, trailing scarf | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
-| Petal | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
-| Rivet | Flat cap, tool belt | 104 / -86 | Brake by eight units and shove tins twice as fast. Lowest jump. |
+| Crumbs | Headphones and cookie | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
+| Pop Top | Backwards cap and drumsticks | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
+| Lint | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
+| Zip Tie | Lightning stripe and racing shades | 104 / -86 | Brake by eight units. Lowest jump. |
 
 Select player count at the title. At the lineup each pad moves its own
-cursor and confirms with A. B cancels readiness. Default to Gray and
-Cinnamon. Allow duplicates with solid and striped scarves and separate
-player markers. Start launches once all active players are ready. Select
+cursor and confirms with A. B returns to the previous screen. Default to Crumbs and
+Pop Top. Allow duplicates with separate player flags. Press Start to
+accept untouched picks or confirm both pads with A first. Start
 at a safe map stop reopens the lineup without changing team progress.
 Keep powers on player slots. Record both choices in checkpoints and demos.
 
 Use one collision box, six-tick jump buffer, shared swim rules and one air
 dash for all. A fresh mushroom jump takes priority over a held glide.
-A newspaper replaces Petal's float. Dashing ends either until landing.
+A newspaper replaces Lint's float. Dashing ends either until landing.
 Reset float time only on solid ground. Test every mandatory jump with
-Rivet's height and Petal's speed, without a power-up, then replay all
+Zip Tie's height and Lint's speed, without a power-up, then replay all
 four solos and ten unordered pairs. Swap leaders at doors and during
 revival. A character shortcut must reconnect before the next checkpoint.
 

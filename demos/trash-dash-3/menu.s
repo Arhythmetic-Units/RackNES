@@ -444,6 +444,11 @@ paintScreen:
     jsr sharedSprites
     lda screen
     cmp #8
+    bcs :+
+    jsr dressBand
+    jmp screenBanks
+:
+    cmp #8
     bne :+
     set $8000,3
     set $8001,7
@@ -855,7 +860,22 @@ placeWalker:
     sta sy
     lda crew
     sta ink
-    jsr runIcon
+    lda runnerBase
+    clc
+    adc #8
+    sta pattern
+    ldx #2
+    jsr rows
+    lda pulse
+    and #8
+    lsr
+    lsr
+    clc
+    adc runnerBase
+    adc #16
+    sta pattern
+    ldx #1
+    jsr rows
     ; Ducklings trail their parent in the harbor. At homecoming
     ; the flock sings. Freezer Pier has an extra road on this row.
     ldx district
@@ -963,7 +983,7 @@ flagLoop:
     asl
     asl
     clc
-    adc #55
+    adc #59
     sta sy
     lda flagInk,x
     sta ink
@@ -986,7 +1006,31 @@ fixedFlag:
     ldx target
     dex
     bpl flagLoop
+    ; Keep the bouncing instruments above the two overlapping flags.
+    ldx #3
+instrument:
+    stx ink
+    txa
+    clc
+    adc beat
+    and #2
+    clc
+    adc instrumentY,x
+    sta sy
+    set sx,184
+    txa
+    asl
+    ora #120
+    sta pattern
+    jsr sprite
+    set sx,192
+    lda pattern
+    ora #1
+    jsr sprite
+    dex
+    bpl instrument
     rts
+instrumentY: .byte 49,81,113,145
 meterX: .byte 12,20,28,220,228,236
 flagInk: .byte 3,2
 flagX: .byte 8,216

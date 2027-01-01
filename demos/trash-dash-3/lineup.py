@@ -73,19 +73,19 @@ def panel():
                 strip=letter.crop((0,j,16,j+1)).point(lambda v:255 if v else 0)
                 im.paste(1,(u,21+j,u+16,22+j),strip)
                 im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+16,19+j),strip)
-    for n,(name,skill) in enumerate(zip(('GRAY','CINNAMON','PETAL','RIVET'),
-                                        ('BALANCE','JUMP','FLOAT','SPEED'))):
+    for n,(name,skill) in enumerate(zip(('CRUMBS','POP TOP','LINT','ZIP TIE'),
+                                        ('DJ / BALANCE','DRUMS / HI JUMP','SYNTH / FLOAT','BEATS / SPEED'))):
         y=48+n*32
         ink[y//16]=ink[y//16+1]=[n]*16
         d.rounded_rectangle((40,y,215,y+30),6,1)
         d.line((48,y,207,y),2)
         d.line((48,y+29,207,y+29),0)
         im.paste(face(n),(40,y))
-        label(im,80,y+12,name)
-        label(im,152,y+12,skill,2)
-        for x in (80,152):
-            d.line((x,y+23,x+15,y+23),2)
-            d.line((x+18,y+23,x+21,y+23),2)
+        label(im,80,y+5,name)
+        label(im,80,y+17,skill,2)
+        for i,h in enumerate((1,3,2,4,1)):
+            x=148+4*i
+            d.line((x,y+9-h,x,y+9+h),2,2)
     ink[11]=[3]*16
     def key(x,y,s):
         d.rounded_rectangle((x-3,y-2,x+8*len(s)+2,y+9),2,3)
@@ -156,5 +156,28 @@ def indicators():
         for y in range(16-h,16,4):
             ImageDraw.Draw(im).rectangle((1,y,6,y+2),3 if y==16-h else 2)
         append(im)
-    assert len(data)<=1024
+    # Each performer has a two-tile instrument beside their name.
+    for n in range(4):
+        im=Image.new('L',(16,8))
+        d=ImageDraw.Draw(im)
+        if n==0:
+            d.ellipse((1,0,14,7),1,3)
+            d.ellipse((5,1,10,6),2)
+            d.point((7,3),1)
+            d.line((11,4,15,0),3)
+        elif n==1:
+            d.rectangle((3,3,12,7),2,3)
+            d.line((0,0,5,3),3)
+            d.line((15,0,10,3),3)
+            d.line((5,6,10,6),1)
+        elif n==2:
+            d.rectangle((0,1,15,7),3)
+            for x in (3,6,10,13):
+                d.line((x,1,x,5),1,2)
+        else:
+            for x in (1,5,9,13):
+                d.line((x,0,x,7),1)
+                d.rectangle((x-1,x%3+1,x+1,x%3+3),3)
+        append(im)
+    assert len(data)==1024
     return data.ljust(1024,b'\0')
