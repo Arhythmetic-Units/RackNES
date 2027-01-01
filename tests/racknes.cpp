@@ -2241,8 +2241,12 @@ static void check_upstream_graphics_fixes() {
 
 #include "mmc1_host.hpp"
 #include "replay.hpp"
+#include "td3.hpp"
 
 int main(int argc, char** argv) {
+    if (argc == 7 && std::string(argv[1]) == "--td3-pair")
+        return td3_pair(argv[2], std::stoi(argv[3]), std::stoi(argv[4]),
+                        std::stoi(argv[5]), std::stoi(argv[6]));
     if (argc == 7 && std::string(argv[1]) == "--replay") return replay_game(argv, false);
     if (argc == 7 && std::string(argv[1]) == "--replay-roundtrip") return replay_game(argv, true);
     // Allow isolated audio characterization; the default Make target runs it too.
@@ -2327,7 +2331,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xD2FDB2B2, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x2CC94456, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

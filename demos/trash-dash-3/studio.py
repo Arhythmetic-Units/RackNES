@@ -83,6 +83,53 @@ def bell(frame):
     return im
 
 
+def deck(d,w,ship):
+    # A straight, bright top always marks a landing. Keep the details
+    # inside that edge so neighboring boards join cleanly.
+    d.rectangle((0,0,15,15),2,1)
+    d.rectangle((1,1,14,2),3)
+    if ship or w==7:
+        for x in range(-4,16,8):
+            d.polygon([(x,11),(x+4,5),(x+7,5),(x+3,11)],1)
+        d.line((1,13,14,13),1)
+    elif w==1:
+        for x in (1,8):
+            d.rounded_rectangle((x,3,x+6,11),3,3,1)
+        d.rectangle((1,3,14,6),3)
+        d.line((4,4,4,7),2,2)
+        d.line((11,4,11,7),2,2)
+        d.rectangle((1,12,14,14),1)
+    elif w==2:
+        d.line((1,8,14,8),1)
+        for y in (5,11):
+            d.line((5,y,9,y),3)
+            for x in (2,13):
+                d.point((x,y),1)
+    elif w==3:
+        d.rectangle((1,5,14,13),1)
+        for x in (3,7,11):
+            d.rectangle((x,6,x+1,11),2)
+            d.point((x,6),3)
+    elif w==4:
+        d.line([(1,13),(7,8),(14,13)],1)
+        d.polygon([(1,3),(14,3),(8,10)],3,1)
+        d.line((7,9,8,9),2)
+    elif w==5:
+        d.polygon([(1,3),(14,3),(9,7),(6,5),(3,9)],3)
+        d.line((7,12,13,6),3)
+        d.line((11,13,14,10),3)
+    elif w==6:
+        d.rectangle((1,4,14,14),1)
+        for x in (1,8):
+            d.polygon([(x,5),(x+6,5),(x+6,9),(x+2,13),(x,11)],2)
+            d.line((x+1,7,x+3,9),3)
+    else:
+        for x in (3,12):
+            d.ellipse((x-1,6,x+1,8),1)
+            d.point((x,6),3)
+        d.line((1,13,14,13),1)
+
+
 def scenery(w,ship,frame):
     tiles=art.metatiles(w%3)
     tiles[7]=visuals.cookie()
@@ -152,13 +199,10 @@ def scenery(w,ship,frame):
     for j in (1,2,5):
         t=tiles[j]
         d=ImageDraw.Draw(t)
-        if ship or j==5:
-            d.rectangle((0,0,15,15),2,1)
-            d.rectangle((1,1,14,2),3)
-            for x in (3,12):
-                d.ellipse((x-1,6,x+1,8),1)
-                d.point((x,6),3)
-            d.line((1,13,14,13),1)
+        if j==5:
+            deck(d,w,ship)
+        elif ship:
+            deck(d,0,False)
         elif w in (0,1,3,5,7):
             d.rectangle((0,0,15,15),1)
             for y in (0,8):
@@ -172,7 +216,22 @@ def scenery(w,ship,frame):
     for j in (6,9):
         d=ImageDraw.Draw(tiles[j])
         d.rectangle((0,0,15,15),0)
-        if w==0 and not ship:
+        if w==1 and not ship:
+            d.rectangle((0,12,15,15),2)
+            d.line((0,12,5,11+frame,10,13,15,12),3)
+            d.ellipse((5,7-frame*2,8,10-frame*2),3)
+        elif w in (4,5) and not ship:
+            # Airflow chevrons. Frame two advances toward the tip.
+            x=5+frame*3
+            for dx in (-4,1):
+                points=[(x+dx,4),(x+dx+4,8),(x+dx,12)]
+                if j==6:
+                    points=[(15-a,b) for a,b in points]
+                d.line(points,2 if dx<0 else 3,2)
+        elif w==6 and not ship:
+            for x,y in ((3,3),(8,10),(13,5)):
+                d.ellipse((x-1,y+frame*2,x+1,y+2+frame*2),3)
+        elif w==0 and not ship:
             d.line((0,2,15,2),2)
             d.polygon([(2,3),(12,3),(14,12+frame),(4,13)],3 if j==9 else 2)
             d.line((5,5,7,11),1)

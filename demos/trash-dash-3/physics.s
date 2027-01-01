@@ -145,7 +145,7 @@ slowRight:
 velocity:
     sta vx
 horizontal:
-    lda vx
+    jsr driftSpeed
     clc
     adc fracx
     pha
@@ -476,3 +476,58 @@ solidTile:
 air:
     clc
     rts
+
+; Apply the local flow to displacement only. Momentum, dash and the
+; partner's state survive a transition between lanes unchanged.
+.segment "AI"
+fields: .incbin "fields"
+driftSpeed:
+    lda section
+    cmp #2
+    bcs stillAir
+    ldx stage
+    lda fields,x
+    beq stillAir
+    cmp #1
+    beq sticky
+    lda ground
+    bne stillAir
+    lda fields,x
+    cmp #6
+    beq stillAir
+    cmp #4
+    beq crosswind
+    lda py
+    cmp #144
+    bcs stillAir
+    lda fields,x
+    cmp #3
+    beq against
+withWind:
+    lda vx
+    clc
+    adc #16
+    rts
+crosswind:
+    lda py
+    cmp #128
+    bcc withWind
+against:
+    lda vx
+    sec
+    sbc #16
+    rts
+sticky:
+    lda ground
+    beq stillAir
+    lda py
+    cmp #192
+    bne stillAir
+    lda vx
+    cmp #128
+    ror
+    rts
+stillAir:
+    lda vx
+    rts
+.segment "CODE"

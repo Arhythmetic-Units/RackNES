@@ -18,7 +18,7 @@ from album import CLUB
 import studio
 import neighbors
 import borough
-from layouts import levels
+from layouts import levels, FIELDS, PLANS
 
 
 def build():
@@ -62,6 +62,7 @@ def build():
                 effects[512+i]=0xb0+max(1,(effects[512+i]&15)//2) if i%24<=4 else 0
     terrain,note_x,note_y=levels(streets)
     game={
+        'fields':bytes(FIELDS.get(s.name,0) for s in streets),
         'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'moves':moves,'flips':bytes(flips),
@@ -111,6 +112,8 @@ def build():
         reports.mkdir(parents=True,exist_ok=True)
         for name in ('symbols','map'):
             (reports/name).write_bytes((tmp/name).read_bytes())
+        (reports/'courses.txt').write_text(''.join(
+            f"{i:02}  {s.name}  {PLANS[i]['idea']}\n" for i,s in enumerate(streets,1)))
         (reports/'tracks.txt').write_text('\n'.join(f'{i+1} {styles[i]} {t.name}' for i,t in enumerate(tunes)))
         print('99 stages, 112 tracks,',len(image),'bytes')
 

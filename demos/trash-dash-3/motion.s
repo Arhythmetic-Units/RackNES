@@ -4,6 +4,18 @@ speedCap: .byte 96,96,88,104
 impulse: .byte <-90,<-100,<-90,<-86
 braking: .byte 5,3,5,8
 parachute:
+    ; Pollination's drifting pollen carries any runner on the way down.
+    lda section
+    cmp #2
+    bcs :+
+    ldx stage
+    lda fields,x
+    cmp #6
+    bne :+
+    lda input
+    and #1
+    bne fanTail
+:
     lda input
     and #1
     beq normalFall

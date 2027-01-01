@@ -21,6 +21,38 @@ horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
 
+## Fifth Cartridge Pass
+
+January 1, 2027 UTC. The [fifth cartridge][play] has headerless CRC
+`2CC94456`. CV Genie still recognizes all four earlier builds. Compared
+the score banks, DPCM samples and map screen tables to v4 byte for byte.
+All matched. No changes to RackNES emulation.
+
+-   Retained the first three streets and authored the other 96 in Start
+    Course order. Each plan sets the ground, platforms, enemy positions,
+    cookie trails and optional springs and bags. A one-line hint describes
+    its central challenge. The compiler checks unique collision layouts
+    independently of decorations and enemies, keeps encounter counts,
+    checks spring clearance and places three notes per street.
+-   Introduced sticky pavement, upper-lane winds, opposing currents and a
+    pollen-assisted descent. District platforms include market awnings,
+    paper envelopes, ice, leaves and striped deck plates.
+-   Ran the [build and replay commands][replay] on macOS with Python 3.11.
+    `make -j4`, `make -C tests -j2 BUILD=.build/audio SANITIZERS=` and
+    `git diff --check` passed. The 3,720-frame replay reached Neon Market
+    with four clears. Sock Hop collected all three notes in the 1,140-frame
+    replay. The 1,500-frame `--replay-roundtrip` check passed.
+-   Ran the [two-player checks](../demos/trash-dash-3/README.md#two-player-course-checks)
+    in parallel with separate emulator instances. All 99 cleared without
+    Beat Shield, 83 on their first attempt. The others used 20 retries in
+    total. A local instrumented run matched all 99 clear frames. Sampled
+    83,618 gameplay frames with no over-budget PPU rows or player-body
+    culls. In 195 frames the scheduler omitted at least one tile outside
+    the usual effects and accessories. Occasional flicker remains possible.
+    Reviewed a capture sheet of all streets. These runs cover individual
+    clears, not every route, note or crew combination. No physical NES or
+    interactive Rack session.
+
 ## Fourth Cartridge Pass
 
 January 1, 2027 UTC. The [play candidate][play] has headerless CRC

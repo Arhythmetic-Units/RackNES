@@ -45,6 +45,13 @@ Sock Hop's three notes are reachable with walking and jumping alone.
 Follow the short cookie trails and tap A for a short hop between ledges.
 Tin Roof links staircases across the roofs. Lint Trap uses springs
 to reach the upper route.
+
+Watch the terrain for changes in movement. In Syrup Slick, jump off
+the sticky road to recover speed. Follow the arrows above the roofs
+in Paper Planes and Thin Air. Keep low in Headwind. Cross Draft
+pushes low jumps back and high jumps forward. In Pollination, hold
+jump to let the pollen carry any runner down slowly.
+
 Locks mark stops you cannot enter yet. A crown marks each clear.
 Follow the changing clues under the street name to catch the rig
 carrying the band's instruments.
@@ -138,8 +145,12 @@ encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [studio.py](studio.py) for CHR artwork. [borough.py](borough.py)
 builds the title and district maps. [neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles notes and rewards.
-The linker map, symbols and track
-list go to `build/trash-dash-3/`.
+[layouts.py](layouts.py) packs hand-authored terrain and checks that all
+99 playable layouts are distinct. The opening fork lives there. The
+remaining streets are in [coast.py](coast.py), [heights.py](heights.py)
+and [finale.py](finale.py), in Start Course order. Find a hint for every
+street in `build/trash-dash-3/courses.txt` alongside the linker map,
+symbols and track list.
 
 On macOS with the prepared Rack tree two directories above the checkout,
 replay [Washday Row](washday.txt) from the title to Neon Market.
@@ -148,7 +159,7 @@ replay [Washday Row](washday.txt) from the title to Neon Market.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash-3
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4020 \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 3720 \
     demos/trash-dash-3/washday.txt
 ```
 
@@ -159,6 +170,26 @@ Hop without running, dashing or Beat Shield.
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/perfect 48000 1140 \
     demos/trash-dash-3/sock-hop.txt
+```
+
+### Two-Player Course Checks
+
+The [two-player runner](../../tests/td3.hpp) uses Start Course at the
+lineup. Both pilots play through the normal controller ports with
+Beat Shield off. It checks the course number and clear event. Each
+invocation takes a ROM, course number, runner index, jump timing and
+second controller pattern. Pattern 0 mirrors the leader, 1 jumps
+independently and 2 periodically reverses.
+
+```shell
+for course in $(seq 1 99); do
+    case "$course" in
+        39|55|84|90|91|95|97|98) runner=2; rhythm=35 ;;
+        *) runner=0; rhythm=0 ;;
+    esac
+    DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --td3-pair \
+        demos/trash-dash-3/TrashDash3.nes "$course" "$runner" "$rhythm" 1 || exit 1
+done
 ```
 
 The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
