@@ -2376,7 +2376,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x7C4F7EA5, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x0DDE06AB, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

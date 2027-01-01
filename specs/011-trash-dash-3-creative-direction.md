@@ -23,6 +23,11 @@ Dawn arrives when the last truck lands. There is no countdown.
 
 ## The Midnight Crew
 
+January 1, 2027 UTC. Renamed the lineup heading to **SELECT RACCOON**
+in cartridge `0DDE06AB`. Repeated the build and regression commands
+below successfully. In a two-player replay, only the heading changed
+at frames 60, 120, 180 and 240. The map matched at frame 300.
+
 January 1, 2027 UTC. The [cartridge][play] has headerless CRC
 `7C4F7EA5`. The four existing slots now belong to Crumbs, Pop Top,
 Lint and Zip Tie. The lineup shows each musician’s instrument and

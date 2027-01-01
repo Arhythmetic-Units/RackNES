@@ -63,16 +63,16 @@ def panel():
     d=ImageDraw.Draw(im)
     ink=[[0]*16 for _ in range(16)]
     for y in (1,2):
-        ink[y][9:]=[3]*7
+        ink[y][8:]=[3]*8
     # Slanted type with a two-tone chrome edge.
-    for x,s in ((40,'CHOOSE'),(148,'CREW')):
+    for x,s in ((37,'SELECT'),(125,'RACCOON')):
         for i,c in enumerate(s):
-            letter=glyph(c).resize((16,16),0)
+            letter=glyph(c).resize((13,16),0)
             for j in range(16):
-                u=x+i*16+(15-j)//4
-                strip=letter.crop((0,j,16,j+1)).point(lambda v:255 if v else 0)
-                im.paste(1,(u,21+j,u+16,22+j),strip)
-                im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+16,19+j),strip)
+                u=x+i*13+(15-j)//4
+                strip=letter.crop((0,j,13,j+1)).point(lambda v:255 if v else 0)
+                im.paste(1,(u,21+j,u+13,22+j),strip)
+                im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+13,19+j),strip)
     for n,(name,skill) in enumerate(zip(('CRUMBS','POP TOP','LINT','ZIP TIE'),
                                         ('DJ / BALANCE','DRUMS / HI JUMP','SYNTH / FLOAT','BEATS / SPEED'))):
         y=48+n*32
