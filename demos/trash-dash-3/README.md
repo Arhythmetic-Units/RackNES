@@ -55,6 +55,27 @@ Hold A for height. Hold B to run, release and tap again in the air to
 dash. In water hold A to rise and Down to dive. Every 50 points earns
 a life up to nine.
 
+### Speedrunning
+
+Release B in the air, hold Down and tap B to dive. Tap A just before
+touchdown to chain another jump, even on a moving platform. Save your
+air dash for a level crossing if the landing is too far away. Hold
+Select on pad one to check the [course clock](../trash-dash/README.md#speedrunning)
+or keep a finish time on screen. Release Select and tap Start after
+the first quarter second to skip the rest of the celebration.
+
+The [two-player sprint](sprint.txt) takes Zip Tie and Pop Top through
+55 courses in 44,999 video frames from boot without Bin Shield or a
+team retry. Try beating **00-08-48** on Sock Hop before tackling the city.
+To check the run on macOS from the repository root with Rack two
+directories above it, run
+
+```shell
+make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
+    demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/sprint.txt
+```
+
 ### Power-Ups
 
 | Pickup | How To Use It |
@@ -230,8 +251,8 @@ independently and 2 periodically reverses.
 for course in $(seq 1 99); do
     partner=1
     case "$course" in
-        7|16|30|31|40|41|53|55|68|70|84|90|91|95|96|97) runner=1; rhythm=5 ;;
-        18|50) runner=2; rhythm=35 ;;
+        7|16|30|31|40|53|55|68|70|84|90|91|95|96|97|98) runner=1; rhythm=5 ;;
+        18|41|50) runner=2; rhythm=35 ;;
         69) runner=1; rhythm=28; partner=2 ;;
         81|87) runner=1; rhythm=17; partner=2 ;;
         83) runner=0; rhythm=27; partner=2 ;;

@@ -53,6 +53,11 @@ acceleration:
     lda dashDir
     sta dir
     lda #6
+    ldx dashed
+    cpx #2
+    bne :+
+    lda #7
+:
     sta steps
     jmp xStep
 walking:
@@ -223,6 +228,12 @@ vertical:
     lda dash
     beq gravity
     dec dash
+    lda dashed
+    cmp #2
+    bne :+
+    lda #64
+    jmp integrate
+:
     set vy,0
     set fracy,0
     jmp progress
@@ -368,6 +379,8 @@ testY:
 surface:
     lda dir
     bmi head
+    ; A dive ends on contact. A buffered jump can launch next tick.
+    set dash,0
     set extraJump,0
     set dashed,0
     lda vy

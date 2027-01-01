@@ -14,6 +14,10 @@ finishDen:
 results:
     jsr overlay
     lda mode
+    cmp #4
+    bne :+
+    jmp raceHUD
+:
     cmp #2
     beq showDens
     cmp #6

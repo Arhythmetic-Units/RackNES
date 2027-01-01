@@ -167,7 +167,11 @@ ride:
     sbc #15
     sta py
     set vy,0
+    ; Finish a dive on a moving pad just as on solid ground. Otherwise
+    ; the remaining dash ticks swallow the next buffered jump.
     set ground,5
+    set fracy,0
+    set dash,0
     set dashed,0
     set extraJump,0
 paintPad:
@@ -790,6 +794,7 @@ pitFall:
     set spring,1
     set py,204
     set vy,$93
+    set dash,0
     set dashed,0
     set fx,73
     inc evSpring

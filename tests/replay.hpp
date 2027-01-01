@@ -13,16 +13,18 @@
 
 #include "../src/nes/emulator.hpp"
 
-/// Replay frame-indexed controller bytes; export paired raw/filtered frames.
+/// Replay frame-indexed controller bytes and export paired raw/filtered frames.
 /// Arguments: ROM, output prefix, sample rate, frame count, input script.
 /// Script lines: completed-frame-count player1-byte player2-byte (decimal).
-static int replay_game(char** argv, bool roundtrip) {
-    const int rate = std::stoi(argv[4]);
-    const int limit = std::stoi(argv[5]);
-    assert((rate == 44100 || rate == 48000) && limit > 0 && limit <= 36000);
+/// The optional Trash Dash sprint takes just a ROM and script, prints the
+/// in-game splits and checks the ending without recording an entire campaign.
+static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
+    const int rate = sprint ? 48000 : std::stoi(argv[4]);
+    const int limit = sprint ? 90000 : std::stoi(argv[5]);
+    assert((rate == 44100 || rate == 48000) && limit > 0 && (sprint || limit <= 36000));
     struct Input { int frame, p1, p2; };
     std::vector<Input> inputs;
-    std::ifstream script(argv[6]);
+    std::ifstream script(argv[sprint ? 3 : 6]);
     assert(script.good());
     Input input;
     while (script >> input.frame >> input.p1 >> input.p2) {
@@ -38,8 +40,12 @@ static int replay_game(char** argv, bool roundtrip) {
     emulator->set_sample_rate(rate);
     emulator->set_clock_rate(768000);
     const std::string prefix = argv[3];
-    std::ofstream audio(prefix + ".s16le", std::ios::binary);
-    assert(audio.good());
+    std::ofstream audio;
+    if (!sprint) {
+        audio.open(prefix + ".s16le", std::ios::binary);
+        assert(audio.good());
+    }
+    int clears = 0, updates = 0;
     int frame = 0;
     bool started = false;
     std::size_t next_input = 0;
@@ -63,7 +69,28 @@ static int replay_game(char** argv, bool roundtrip) {
             }
             if (!started) continue;  // Reset begins on the pre-render line too.
             ++frame;
-            if (frame % 60 == 0 || frame == limit) {
+            if (sprint) {
+                const auto* ram = emulator->get_memory_buffer();
+                if (ram[0x639] != clears) {
+                    ++clears;
+                    assert(ram[0x639] == clears);
+                    const auto* clock = ram + 0x660;
+                    const int minutes = 10 * clock[0] + clock[1];
+                    const int seconds = 10 * clock[2] + clock[3];
+                    const int ticks = 10 * clock[4] + clock[5];
+                    assert(minutes < 100 && seconds < 60 && ticks < 60);
+                    updates += (minutes * 60 + seconds) * 60 + ticks;
+                    std::printf("Course %d  %02d-%02d-%02d  frame %d\n",
+                                ram[3] + 1, minutes, seconds, ticks, frame);
+                }
+                if (ram[0x63a]) {
+                    assert(!ram[0x634] && !ram[0x63b]);
+                    assert((ram[0] == 6 && clears == 9) ||
+                           (!ram[0] && ram[0x48d] == 11 && clears == 55 && !ram[0x4a7]));
+                    std::printf("Win in %d frames, %d updates, %d clears\n", frame, updates, clears);
+                    return 0;
+                }
+            } else if (frame % 60 == 0 || frame == limit) {
                 const auto* indices = emulator->get_palette_buffer();
                 for (int i = 0; i < 256 * 240; ++i) assert(indices[i] < 64);
                 bool matching_filter = false;
@@ -116,11 +143,15 @@ static int replay_game(char** argv, bool roundtrip) {
         for (int channel = 0; channel < 5; ++channel) {
             const uint16_t value = emulator->get_audio_sample(channel);
             const char bytes[] = {static_cast<char>(value), static_cast<char>(value >> 8)};
-            audio.write(bytes, 2);
+            if (!sprint) audio.write(bytes, 2);
         }
         ++samples;
     }
     json_decref(saved);
+    if (sprint) {
+        std::fprintf(stderr, "No ending after %d frames and %d clears\n", frame, clears);
+        return 1;
+    }
     assert(audio.good());
     std::printf("Replay: %d video frames, %llu host samples at %d Hz, five-channel s16le\n",
                 frame, static_cast<unsigned long long>(samples), rate);

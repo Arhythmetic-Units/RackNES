@@ -149,6 +149,37 @@ spends one life and restarts at the checkpoint.
 On RackNES, give A a sustained gate for long jumps and keep B high
 for the run-up. A brief trigger can miss a poll.
 
+## Speedrunning
+
+Try to beat **00-05-44** on Clover Run. Run up to a ledge, jump and
+release B. Hold Down and tap B in midair to dive forward. Tap A just
+before landing to jump straight back out. On the default solo keyboard,
+hold **S**, tap **P**, then tap **O**. The dive travels seven pixels
+forward and four down per update for up to eight updates. It spends your
+air dash. Save the level dash for long gaps. Down alone still triggers
+the burger belly flop. Swimming replaces both dashes.
+
+Hold Select on controller one during play to see the clock in place of
+the counters. Every clear shows your time. Hold Select to keep it there,
+or tap Start after the first quarter second to skip the rest of the
+fanfare. Release Select before pressing Start.
+
+Read the digits as minutes, seconds and ticks. Sixty team movement
+updates count as one second, even if you change the Rack clock. Pauses,
+loading and results cost no ticks. Retries keep the time already spent
+on the course. Starting a new course resets the clock.
+
+The [solo sprint](sprint.txt) reaches the ending in 6,684 video frames
+from boot in RackNES. That includes menus and transitions. The nine
+course times add up to 6,486 ticks. To check the run on macOS from the
+repository root with Rack two directories above it, run
+
+```shell
+make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
+    demos/trash-dash/TrashDash.nes demos/trash-dash/sprint.txt
+```
+
 ## Secrets And Power-Ups
 
 -   **Hidden den.** Before the first flag, look for an amber block marked

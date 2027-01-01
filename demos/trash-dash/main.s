@@ -9,7 +9,7 @@
 .segment "TILES"
 .incbin "tiles"
 .segment "VECTORS"
-.word reset,reset,reset
+.word latchFrame,reset,reset
 
 .segment "ZEROPAGE"
 partner = $80
@@ -154,6 +154,7 @@ reset:
     lda #0
 :
     sta 0,x
+    sta $400,x  ; Start with a closed jukebox even on a warm reset.
     sta $600,x
     inx
     bne :-
@@ -183,7 +184,13 @@ main:
     beq :+
     jsr prepare
 :
-    waitframe
+    ; Polling PPUSTATUS on the vblank edge can lose a whole update.
+    ; Wait on the NMI counter, then reset the PPU address latch once.
+    lda frameEdge
+:
+    cmp frameEdge
+    beq :-
+    bit $2002
     set $2003,0
     set $4014,2
     lda mode
@@ -200,7 +207,7 @@ main:
     lsr
     lsr
     lsr
-    ora #8
+    ora #$88
     sta $2000
     lda cam
     asl
@@ -215,7 +222,7 @@ titleScroll:
     jsr snackFrame
     lda poses,x
     sta $8001
-    set $2000,8
+    set $2000,$88
     lda #0
 scroll:
     sta $2005
@@ -224,7 +231,14 @@ scroll:
     inc pulse
     jmp main
 
-controls:
+frameEdge = $4be
+latchFrame:
+    inc frameEdge
+    rti
+
+; DMC sample fetches can steal a controller bit. As in Trash Dash 3,
+; accept a matching pair of reads, with a bounded retry count.
+pollPads:
     set $4016,1
     set $4016,0
     ldx #8
@@ -237,6 +251,32 @@ controls:
     ror pad+1
     dex
     bne :-
+    rts
+
+controls:
+    jsr pollPads
+    ldy #3
+verifyPads:
+    lda pad
+    sta sx
+    lda pad+1
+    sta sy
+    jsr pollPads
+    lda pad
+    cmp sx
+    bne retryPads
+    lda pad+1
+    cmp sy
+    beq padsReady
+retryPads:
+    dey
+    bne verifyPads
+    ; Bound the cost even if the controller never settles.
+    lda old
+    sta pad
+    lda old+1
+    sta pad+1
+padsReady:
     ldx #1
 :
     lda old,x
@@ -263,6 +303,7 @@ state:
     bne inGame
     jmp titleInput
 newGame:
+    jsr resetClock
     lda #0
     sta player
     ldx #7
@@ -335,11 +376,15 @@ transition:
     beq skipObjects
     jmp titleScreen
 timed:
+    cmp #4
+    bne deathWait
+    jsr clearWait
+    lda timer
+    beq advance
+    rts
+deathWait:
     dec timer
     bne skipObjects
-    lda mode
-    cmp #3
-    bne advance
     inc evLife
     dec lives
     lda lives
@@ -353,7 +398,10 @@ advance:
     sta checkpoint
     lda stage
     cmp #9
-    bcc start
+    bcs :+
+    jsr resetClock
+    jmp start
+:
     dec stage
     inc evWin
     set mode,6
@@ -461,6 +509,7 @@ palette:
     inx
     cpx #16
     bne :-
+    set $2000,$88
     rts
 
 ; One pointer per 16-pixel column, including the object byte.
@@ -591,6 +640,7 @@ column:
 .include "actors.s"
 .include "critters.s"
 .include "hud.s"
+.include "race.s"
 .include "powers.s"
 .include "music.s"
 scenery: .incbin "scenery"

@@ -21,6 +21,42 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Speedrunning Pass
+
+January 1, 2027. Give both games a faster diagonal dive that spends
+the air dash. A late jump can chain off the landing. The course clock
+counts one tick per team movement update, carries through retries and
+stops on clear. Players can inspect the split or skip the celebration.
+
+Randomized solo and co-op play exposed a signed overflow at high speed,
+a lost jump on moving pads and missed Start presses in the first game.
+After the fixes, 252 short FCEUmm trials across both games recorded
+7,602 dives with no observed reverse steps or lingering dashes. Seeds
+were 100 times the course number plus trial 1–6 in the original or
+1–2 in the sequel. Only 85 trials finished within 1,100 frames.
+All 80 single-frame Start taps on frames 11 through 90 registered.
+
+Rebuilt with `python3.11 demos/trash-dash/build.py` and
+`python3.11 demos/trash-dash-3/build.py`. Headerless CRCs are
+`A2C45C4D` and `26A36523`. Older bundled saves restart at the title.
+The Rack build (`make -j4`) and sanitizer suite (`make -C tests -j2`)
+passed. Checked the following in headless RackNES.
+
+-   The [solo sprint](../demos/trash-dash/README.md#speedrunning)
+    cleared nine courses in 6,684 video frames from boot versus 8,509
+    with `clear.txt` on the same ROM. Active ticks fell from 7,569 to
+    6,486. Skipping results also saved time.
+-   The [co-op sprint](../demos/trash-dash-3/README.md#speedrunning)
+    cleared 55 courses in 44,999 frames from boot with Zip Tie and
+    Pop Top. Neither sprint lost a team life.
+-   All 99 [individual course checks](../demos/trash-dash-3/README.md#two-player-course-checks)
+    cleared with Bin Shield off. Changed the runner and jump timing
+    for courses 41 and 98. These checks allow retries.
+-   Replayed the original solo, co-op and den scripts, Washday Row and
+    Sock Hop. The 1,500-frame Washday save and restore passed. Inspected
+    rendered splits and the Neon Market transition. No interactive
+    Rack session or physical console test.
+
 ## Street Power-Ups
 
 January 1, 2027 UTC. The [original game](../demos/trash-dash/README.md#secrets-and-power-ups)

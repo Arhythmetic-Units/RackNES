@@ -385,6 +385,7 @@ state:
     bne enterStreet
     rts
 enterStreet:
+    jsr resetClock
     set launch,0
     set checkpoint,0
     set paper,0
@@ -460,11 +461,15 @@ transition:
     set gems,0
     jmp city
 timed:
+    cmp #4
+    bne deathWait
+    jsr clearWait
+    lda timer
+    beq advance
+    rts
+deathWait:
     dec timer
     bne skipObjects
-    lda mode
-    cmp #3
-    bne advance
     inc evLife
     dec lives
     bne start
@@ -740,6 +745,7 @@ column:
 .include "actors.s"
 .include "../trash-dash/critters.s"
 .include "hud.s"
+.include "../trash-dash/race.s"
 .segment "AI"
 .include "../trash-dash/powers.s"
 .segment "CODE"

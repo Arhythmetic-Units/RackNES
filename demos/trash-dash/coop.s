@@ -36,6 +36,7 @@ switchHero:
     rts
 
 teamStep:
+    jsr tickClock
     inc anim
     lda rush
     beq :+

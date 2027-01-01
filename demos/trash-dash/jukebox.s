@@ -88,6 +88,7 @@ copyName:
     bne :-
     ; Restore the nametable address before visible rendering.
     point $2000
+    set $2000,$88
 replayTrack:
     ldx track
     set $8000,6

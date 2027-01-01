@@ -29,6 +29,8 @@ standalone ROM or select it from the launcher in a build of this branch.
 Both [Trash Dash](demos/trash-dash/README.md#secrets-and-power-ups) games
 now have cheeseburgers, soda, feathers and shared Trash Mode. Try the
 [red sock and magnet](demos/trash-dash-3/README.md#power-ups) in Trash Dash 3.
+Both games also have a [course timer and dive](demos/trash-dash/README.md#speedrunning).
+Hold Down and tap B in midair to race back to the ground.
 Patches saved with earlier bundled versions open the new games at the
 title screen. Keep the old plugin and an original patch copy to resume
 a previous run or SAVE slot.

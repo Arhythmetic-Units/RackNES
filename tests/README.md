@@ -258,6 +258,15 @@ snapshot with IRQs permitted verifies that APU reconstruction does not modify
 the restored CPU or stack. Legacy CHR snapshots retain partial serial writes
 while rebuilding derived windows from registers. These checks require no games.
 
+The default Trash Dash checks cover warm startup, full-speed movement,
+dive landings, buffered jumps, clock rollover, pause and clear controls.
+For a longer controller-only run, use `--sprint ROM script` with the
+[solo](../demos/trash-dash/README.md#speedrunning) or
+[co-op](../demos/trash-dash-3/README.md#speedrunning) inputs. At 48 kHz
+the runner prints course times and frames from boot without saving media.
+It expects the ending with nine or 55 clears, no team life lost and
+Bin Shield off in the sequel. It stops after 90,000 frames.
+
 For optional game evidence, build the same test executable and supply your own
 ROM and an existing output directory. The bundled Orbit 16 ROM works for replay.
 From `tests/`, with the Rack library in the platform's runtime search path:

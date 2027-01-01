@@ -19,10 +19,21 @@ loseForm:
 ; Air moves refresh on landing. A held run button never spends the dash.
 powers:
     jsr inWater
-    bcs noMove
+    bcc :+
+    rts
+:
     lda ground
     ora dash
     bne noMove
+    ; Down plus a new B press is a dive for every form. Down alone
+    ; still belongs to the burger, A alone to the feather.
+    lda input
+    and #32
+    beq :+
+    lda edge
+    and #2
+    bne tryDash
+:
     lda shield
     cmp #burgerForm
     bne tryJump
@@ -51,7 +62,12 @@ tryDash:
     beq noMove
     lda dashed
     bne noMove
-    set dashed,1
+    inc dashed
+    lda input
+    and #32
+    beq :+
+    inc dashed
+:
     set dash,8
     ldx player
     inc evDash,x

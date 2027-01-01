@@ -14,6 +14,7 @@ results:
     lda mode
     cmp #4
     bne :+
+    jsr raceHUD
     jmp streetPrize
 :
     jsr overlay

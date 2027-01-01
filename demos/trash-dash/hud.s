@@ -32,6 +32,11 @@ hud:
     ldx #0
     jmp textRow
 :
+    lda pad
+    and #4
+    beq :+
+    jmp raceHUD
+:
     lda rush
     bne rushHUD
     lda section

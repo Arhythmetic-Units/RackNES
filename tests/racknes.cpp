@@ -1435,6 +1435,85 @@ static void check_trash_dash_quill() {
     assert(!ram[tile] && ram[shield] && !ram[shield + partner]);
 }
 
+/// Exercise the shared course clock and dive at the start of a real course.
+/// Force a fractional carry at Zip Tie's full speed, where signed eight-bit
+/// addition used to send the runner backwards even on flat ground.
+static void check_dash_sprint(bool sequel) {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, sequel ? "../demos/trash-dash-3/TrashDash3.nes"
+                          : "../demos/trash-dash/TrashDash.nes");
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int mode = 0, timer = 17, x = 46, y = 47, vx = 48, frac = 50;
+    const int ground = 52, dash = 0x5e, clock = 0x660;
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    auto tapStart = [&]() {
+        nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+        run(2400);
+        nes->params[RackNES::PARAM_PLAYER1_START].setValue(0.f);
+        run(8000);
+    };
+    // Some consoles power up with the jukebox flag set.
+    ram[0x48b] = 255;
+    run(24000);
+    assert(!ram[0x48b]);
+    tapStart();
+    if (sequel) {
+        ram[0x60a] = 1;
+        tapStart();
+        ram[0x490] = 3;
+        ram[vx] = 104;
+        ram[frac] = 25;
+        nes->params[RackNES::PARAM_PLAYER1_RIGHT].setValue(1.f);
+        nes->params[RackNES::PARAM_PLAYER1_B].setValue(1.f);
+        run(2400);
+        assert(ram[x] >= 47 && ram[vx] == 104);
+        nes->params[RackNES::PARAM_PLAYER1_RIGHT].setValue(0.f);
+        nes->params[RackNES::PARAM_PLAYER1_B].setValue(0.f);
+        run(1600);
+    }
+    assert(ram[mode] == 1);
+    ram[x] = 32;
+    ram[y] = 176;
+    ram[vx] = ram[ground] = 0;
+    ram[0x38] = 1;  // Down+B must also work in burger form.
+    ram[clock + 2] = ram[clock + 4] = 5;
+    ram[clock + 3] = ram[clock + 5] = 9;
+    nes->params[RackNES::PARAM_PLAYER1_DOWN].setValue(1.f);
+    nes->params[RackNES::PARAM_PLAYER1_B].setValue(1.f);
+    run(1600);
+    assert(ram[dash] && ram[0x626] == 1);
+    assert(ram[x] >= 39 && ram[y] > 176 && ram[y] < 192);
+    assert(ram[clock + 1] == 1 && !ram[clock + 2] && !ram[clock + 3]);
+    nes->params[RackNES::PARAM_PLAYER1_DOWN].setValue(0.f);
+    nes->params[RackNES::PARAM_PLAYER1_B].setValue(0.f);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
+    run(5600);
+    assert(!ram[dash] && ram[0x624] == 1 && ram[y] < 192);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(0.f);
+    tapStart();
+    assert(ram[mode] == 2);
+    const int paused = ram[clock + 5];
+    run(3200);
+    assert(ram[clock + 5] == paused);
+    ram[mode] = 4;
+    ram[timer] = 24;
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(1.f);
+    run(4000);
+    assert(ram[timer] == 24 && ram[clock + 5] == paused);
+    nes->params[RackNES::PARAM_PLAYER1_SELECT].setValue(0.f);
+    tapStart();
+    assert(ram[3] == 1 && ram[mode] == (sequel ? 0 : 1));
+    if (!sequel) assert(!ram[clock + 1]);
+}
+
 /// Place the runner at packed course objects, then use the normal controller
 /// and collision paths. Both games share the player and CV register layout.
 static void check_dash_pickups(bool sequel) {
@@ -2471,6 +2550,7 @@ int main(int argc, char** argv) {
     if (argc == 7 && std::string(argv[1]) == "--td3-pair")
         return td3_pair(argv[2], std::stoi(argv[3]), std::stoi(argv[4]),
                         std::stoi(argv[5]), std::stoi(argv[6]));
+    if (argc == 4 && std::string(argv[1]) == "--sprint") return replay_game(argv, false, true);
     if (argc == 7 && std::string(argv[1]) == "--replay") return replay_game(argv, false);
     if (argc == 7 && std::string(argv[1]) == "--replay-roundtrip") return replay_game(argv, true);
     // Allow isolated audio characterization; the default Make target runs it too.
@@ -2514,6 +2594,8 @@ int main(int argc, char** argv) {
     check_bundled_menu();
     check_keyboard();
     check_launcher();
+    check_dash_sprint(false);
+    check_dash_sprint(true);
     check_dash_pickups(false);
     check_dash_pickups(true);
     check_trash_dash_forms();
@@ -2536,7 +2618,9 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-mask", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cv", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cookie", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-burger", "Trash Dash");
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
+    check_retired_rom("racknes://trash-dash-3-burger", "Trash Dash 3");
     check_rom_identity();
     check_output_genie();
     check_bundled_state(bundledROMs[8], "Noise Department", "racknes://noise-department",
@@ -2558,10 +2642,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-burger",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x809CA90A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-burger",
-                        "demos/trash-dash/TrashDash.nes", 0xA17412B2, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-sprint",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x26A36523, 0x700);
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-sprint",
+                        "demos/trash-dash/TrashDash.nes", 0xA2C45C4D, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {
