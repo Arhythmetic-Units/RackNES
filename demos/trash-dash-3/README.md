@@ -5,7 +5,7 @@ him out with a wet sock. Then a claw grabbed their whole house.
 
 King Hoot promises spotless streets by sunrise. His flying garbage trucks
 are hauling away everything the neighborhood owns. Princess Penny has
-the list. Pop Top and Zip Tie have a shopping cart. Go get it all back.
+the list. Cork and Bolt have a shopping cart. Go get it all back.
 
 Load [TrashDash3.nes](TrashDash3.nes) in an NTSC MMC3 emulator or drop
 it on RackNES. Click the screen. In solo play, press **Enter** for the
@@ -29,15 +29,15 @@ to accept the lineup and **O** to enter Sock Hop. **P** opens the jukebox.
 ### Select Runner
 
 Crumbs and Lint are raccoons. Look for Lint’s daisy above her mask.
-Pop Top and Zip Tie are foxes with white-tipped tails. Pop Top wears
-a bottle cap between his ears. Zip Tie has a lightning streak.
+Cork and Bolt are foxes with white-tipped tails. Cork wears
+a bottle cap between his ears. Bolt has a lightning streak.
 
 | Runner | Specialty | How they play |
 | --- | --- | --- |
 | Crumbs | Balanced | Steady handling and a predictable stop. |
-| Pop Top | High jump | Reaches the highest ledges. Leave extra room to brake. |
+| Cork | High jump | Reaches the highest ledges. Leave extra room to brake. |
 | Lint | Float | Hold A while falling to drift across a gap. |
-| Zip Tie | Fastest run | Sprints fastest and stops quickly. Jumps lowest. |
+| Bolt | Fastest run | Sprints fastest and stops quickly. Jumps lowest. |
 
 Press Select on the lineup screen for
 **Bin Shield**. The switch lights up when enabled.
@@ -70,7 +70,7 @@ Select on pad one to check the [course clock](../trash-dash/README.md#speedrunni
 or keep a finish time on screen. Release Select and tap Start after
 the first quarter second to skip the rest of the celebration.
 
-The [two-player sprint](sprint.txt) takes Zip Tie and Pop Top through
+The [two-player sprint](sprint.txt) takes Bolt and Cork through
 55 courses in 44,993 video frames from boot without Bin Shield or a
 team retry. Try beating **00:08:42** on Sock Hop before tackling the city.
 To check the run on macOS from the repository root with Rack two
@@ -82,7 +82,7 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
     demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/sprint.txt
 ```
 
-The [completion run](completion.txt) uses Pop Top and Bin Shield.
+The [completion run](completion.txt) uses Cork and Bin Shield.
 For all 297 stars, take the long way through each dock street first.
 Its hidden door skips the middle star. Come back
 after the clear, take the door and reach the den exit. Pause and press

@@ -88,8 +88,8 @@ Above the rooftops a fleet of flying garbage trucks crosses the moon.
 Every truck bears the same pair of eyes. Hoot & Co. Sanitation promises
 spotless streets by sunrise. Somebody forgot to ask who lives there.
 
-Pop Top and Zip Tie arrive on a runaway shopping cart. Pop Top, the
-high-jumping fox, recognizes Penny's stolen property. Zip Tie, the fast
+Cork and Bolt arrive on a runaway shopping cart. Cork, the
+high-jumping fox, recognizes Penny's stolen property. Bolt, the fast
 fox, wants the truck apart before it lands. Lint floats across the gaps
 to keep the crew together. Crumbs just wants to go home. Let Penny run
 the recovery operation. She has names for every item on those trucks.
@@ -103,7 +103,7 @@ first street brings back color. Give each captain's truck a visible load.
 | District | What comes home | Example map line |
 | --- | --- | --- |
 | Washday | The first load of laundry | Our house was in the air |
-| Market | Food for the alley | Pop Top stole an orange |
+| Market | Food for the alley | Cork stole an orange |
 | Beach | A pair of boots | The other boot is on deck |
 | Borough | Displaced neighbors | We split a green apple |
 | Heights | Undelivered letters | I slipped the sock inside |

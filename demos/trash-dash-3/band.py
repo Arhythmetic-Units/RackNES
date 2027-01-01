@@ -19,7 +19,7 @@ def fox(n,pose):
         '.12222222222221.',
     ]
     if n==3:
-        # Zip Tie's ears sweep back around a pale lightning blaze.
+        # Bolt's ears sweep back around a pale lightning blaze.
         ears=[
             '11............11',
             '121..........121',
@@ -31,7 +31,7 @@ def fox(n,pose):
             '.12222232222221.',
         ]
     else:
-        # A little crimped bottle cap between Pop Top's ears.
+        # A little crimped bottle cap between Cork's ears.
         ears[1:5]=[
             '.121..1111..121.',
             '.13211332211231.',
@@ -89,7 +89,7 @@ def jacket(n,pose):
         return art.raccoon(pose-1).crop((0,16,16,24))
     im=Image.new('L',(16,8))
     d=ImageDraw.Draw(im)
-    # Alternate planted and extended feet. Zip Tie kicks further back.
+    # Alternate planted and extended feet. Bolt kicks further back.
     legs=(((4,6),(9,6)),((4,6),(9,6)),((0 if n==3 else 1,4),(11,6)),
           ((5,6),(8,4)),((2,4),(10,5)))[pose]
     for x,y in legs:
@@ -106,7 +106,7 @@ def jacket(n,pose):
             d.ellipse((x,y,x+5,y+5),3,1)
             d.point((x+2,y+2),1)
             d.point((x+4,y+3),1)
-        elif n==1:  # Pop Top cups both paws under his chin.
+        elif n==1:  # Cork cups both paws under his chin.
             for x in (2,10):
                 d.rounded_rectangle((x,2-pose*2,x+3,5-pose*2),1,1)
                 d.line((x+1,3-pose*2,x+2,3-pose*2),3)
@@ -114,7 +114,7 @@ def jacket(n,pose):
             for x in (2-pose,10+pose):
                 d.rounded_rectangle((x,pose,x+3,5-pose),1,2,1)
                 d.line((x+1,4-pose,x+2,4-pose),3)
-        else:  # Zip Tie leans into the next sprint.
+        else:  # Bolt leans into the next sprint.
             d.line((1,3-pose,6,1),1,2)
             d.line((10,3,14,1+pose),1,2)
             d.line((6,0,9,0,7,3),3)

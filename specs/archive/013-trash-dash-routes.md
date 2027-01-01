@@ -84,7 +84,7 @@ ending pages. Separate captures confirmed the two original rescue scenes
 and both city skylines. All six routes ended without losing a team life.
 The original title demos kept the same controller inputs.
 
-Pop Top used Bin Shield on the sequel completion route. It saved ten
+Cork used Bin Shield on the sequel completion route. It saved ten
 falls in the solver run. Each dock street was cleared for stars first
 and revisited for the den. The runner returned to the map from the
 checkpoint. The last truck was beaten once, with every flag already up.

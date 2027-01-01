@@ -24,9 +24,9 @@ QUEST = ['Our house was in the air','Hoot took the alley supper',
          'The tide brought us a boot','Our neighbors had no beds',
          'We raided the dead letters','The pier froze over',
          'We dug up a whole garden','I knew that rattling lid']
-CHASE = ['My socks flew past the moon','Pop Top stole an orange',
+CHASE = ['My socks flew past the moon','Cork stole an orange',
          'Yellow rubber and my size','Lint saved a spot for me',
-         'A blue envelope for Lint','Zip Tie found a purple sled',
+         'A blue envelope for Lint','Bolt found a purple sled',
          'Violets in a cracked sink','Our bin was on that truck']
 BOARD = ['I spotted our wet laundry','Penny wants that whole crate',
          'The other boot is on deck','We split a green apple',

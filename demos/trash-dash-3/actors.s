@@ -207,7 +207,7 @@ normalSize:
     lda beat
     and idleMask,y
     beq resting
-    ; Crumbs nods, Pop Top hops, Lint rises, Zip Tie crouches.
+    ; Crumbs nods, Cork hops, Lint rises, Bolt crouches.
     lda sy
     clc
     adc idleLift,y

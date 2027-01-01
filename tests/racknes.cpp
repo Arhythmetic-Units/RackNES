@@ -1710,7 +1710,7 @@ static void check_trash_dash_quill() {
 }
 
 /// Exercise the shared course clock and dive at the start of a real course.
-/// Force a fractional carry at Zip Tie's full speed, where signed eight-bit
+/// Force a fractional carry at Bolt's full speed, where signed eight-bit
 /// addition used to send the runner backwards even on flat ground.
 static void check_dash_sprint(bool sequel) {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -3085,8 +3085,9 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
+    assert(gameForCRC(0x966DAA34) == TRASH_DASH_3);
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-dens",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x966DAA34, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x4B83DDF5, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-trails",
                         "demos/trash-dash/TrashDash.nes", 0x94F04AEB, 0x05);  // Team lives
     {

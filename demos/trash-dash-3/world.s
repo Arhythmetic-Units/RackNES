@@ -86,8 +86,8 @@ teamPage:
     rts
 teamPages: .incbin "teamPages"
 ; Select one page for both pads, even when they choose the same runner.
-; The lower character index takes the first slot. Duplicate Zip Ties use
-; the upper slot of the Crumbs / Zip Tie page.
+; The lower character index takes the first slot. Duplicate Bolts use
+; the upper slot of the Crumbs / Bolt page.
 runnerBase = $4bc
 duets: .incbin "duets"
 dressBand:

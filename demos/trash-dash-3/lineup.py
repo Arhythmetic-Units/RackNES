@@ -66,7 +66,7 @@ def panel():
                 strip=letter.crop((0,j,13,j+1)).point(lambda v:255 if v else 0)
                 im.paste(1,(u,21+j,u+13,22+j),strip)
                 im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+13,19+j),strip)
-    for n,(name,skill) in enumerate(zip(('CRUMBS','POP TOP','LINT','ZIP TIE'),
+    for n,(name,skill) in enumerate(zip(('CRUMBS','CORK','LINT','BOLT'),
                                         ('All-rounder','High jump','Hold A to float','Fastest run'))):
         y=48+n*32
         ink[y//16]=ink[y//16+1]=[n]*16

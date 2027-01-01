@@ -164,8 +164,8 @@ passed. Checked the following in headless RackNES.
     with `clear.txt` on the same ROM. Active ticks fell from 7,569 to
     6,486. Skipping results also saved time.
 -   The [co-op sprint](../demos/trash-dash-3/README.md#speedrunning)
-    cleared 55 courses in 44,999 frames from boot with Zip Tie and
-    Pop Top. Neither sprint lost a team life.
+    cleared 55 courses in 44,999 frames from boot with Bolt and
+    Cork. Neither sprint lost a team life.
 -   All 99 [individual course checks](../demos/trash-dash-3/README.md#two-player-course-checks)
     cleared with Bin Shield off. Changed the runner and jump timing
     for courses 41 and 98. These checks allow retries.
@@ -296,7 +296,7 @@ cleared all 99 courses with Beat Shield off. Each run used Start Course
 at selection, then controller inputs. Eleven courses needed different
 input patterns from the previous script. The README records the working
 patterns. A local FCEUmm build (`dac51b8`) independently cleared all 99.
-In a separate controller-only FCEUmm run, Crumbs and Pop Top reached
+In a separate controller-only FCEUmm run, Crumbs and Cork reached
 First Light through all eight districts and 55 clears, including retries
 and continues. Tested Full Parade by setting all eight float flags
 before the ending transition after beating The Last Pickup.
@@ -333,8 +333,8 @@ below successfully. In a two-player replay, only the heading changed
 at frames 60, 120, 180 and 240. The map matched at frame 300.
 
 January 1, 2027 UTC. The [cartridge][play] has headerless CRC
-`7C4F7EA5`. The four existing slots now belong to Crumbs, Pop Top,
-Lint and Zip Tie. The lineup shows each musician’s instrument and
+`7C4F7EA5`. The four existing slots now belong to Crumbs, Cork,
+Lint and Bolt. The lineup shows each musician’s instrument and
 specialty. Six [paired sprite pages](../demos/trash-dash-3/band.py)
 cover both player orders and duplicates. Faces and feet animate
 independently. Shields use an overhead sparkle in solo and co-op.
@@ -637,7 +637,7 @@ second game. [The third game][third] centers on Mario and Luigi. Combine
 the second game's roster choice with the third game's map and Trash Dash's
 simultaneous play. Support one or two controllers and four selectable
 runners. Crumbs and Lint share the original raccoon mask and ringed
-tail. Pop Top and Zip Tie have pointed ears, white cheeks and a solid
+tail. Cork and Bolt have pointed ears, white cheeks and a solid
 white tail tip. Keep those markings visible through the power-up poses.
 
 Use [the original physics](../demos/trash-dash/physics.s) as the baseline.
@@ -647,13 +647,13 @@ per tick and vertical impulses use sixteenths. Negative values launch up.
 | Runner | Readable silhouette | Run cap / jump | Advantage and cost |
 | --- | --- | --- | --- |
 | Crumbs | Rounded ears and white cheeks | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
-| Pop Top | Upright ears and bottle cap | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
+| Cork | Upright ears and bottle cap | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
 | Lint | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
-| Zip Tie | Swept ears and lightning streak | 104 / -86 | Brake by eight units. Lowest jump. |
+| Bolt | Swept ears and lightning streak | 104 / -86 | Brake by eight units. Lowest jump. |
 
 Select player count at the title. At the lineup each pad moves its own
 cursor and confirms with A. B returns to the previous screen. Default to Crumbs and
-Pop Top. Allow duplicates with separate player flags. Press Start to
+Cork. Allow duplicates with separate player flags. Press Start to
 accept untouched picks or confirm both pads with A first. Start
 at a safe map stop reopens the lineup without changing team progress.
 Keep powers on player slots. Record both choices in checkpoints and demos.
@@ -662,7 +662,7 @@ Use one collision box, six-tick jump buffer, shared swim rules and one air
 dash for all. A fresh mushroom jump takes priority over a held glide.
 A newspaper replaces Lint's float. Dashing ends either until landing.
 Reset float time only on solid ground. Test every mandatory jump with
-Zip Tie's height and Lint's speed, without a power-up, then replay all
+Bolt's height and Lint's speed, without a power-up, then replay all
 four solos and ten unordered pairs. Swap leaders at doors and during
 revival. A character shortcut must reconnect before the next checkpoint.
 
