@@ -87,13 +87,13 @@ hud:
     jmp digit
 fightHUD:
     set sx,88
-    ldx #104
+    ldx #bossLabel-messages
     jsr textRow
     set sx,157
     lda bossHP
     jmp digit
 rushHUD:
-    ldx #96
+    ldx #trashLabel-messages
     jsr textRow
     set sx,162
     lda rush
@@ -109,40 +109,16 @@ rushHUD:
     jmp digit
 
 overlay:
+    cmp #2
+    bne :+
+    jmp pauseMenu
+:
     asl
     asl
     asl
     tax
     set sy,85
     set ink,3
-    jsr textRow
-    lda mode
-    cmp #2
-    bne doneText
-    lda stage
-    asl
-    asl
-    asl
-    asl
-    clc
-    adc #112
-    tax
-    set sy,44
-    jsr textRow
-    set sy,62
-    jsr textRow
-    set sy,108
-    ldx #56
-    lda muted
-    beq :+
-    ldx #64
-:
-    jsr textRow
-    set sy,132
-    ldx #72
-    lda duo
-    beq textRow
-    ldx #80
 textRow:
     set sx,89
     set count,8
@@ -170,5 +146,7 @@ doneText:
     rts
 messages:
 .byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
-.byte "B SONG  ","B MUTE  ","A REDO  ","CO OP   ","DENS    "," TRASH  "," BOSS   "
-.incbin "names"
+densLabel: .byte "DENS    "
+trashLabel: .byte " TRASH  "
+bossLabel: .byte " BOSS   "
+.include "pause.s"

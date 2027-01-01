@@ -10,6 +10,7 @@ import habitats
 import visuals
 import marquee
 import score
+from menutype import pause_page
 import soundtrack
 from tiles import glyph, icon, tile
 from courses import BONUS, DENS, FINISH, STAGES
@@ -313,6 +314,7 @@ def build():
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
                     for name, _ in STAGES)
     assert len(names) == 144
+    pause = pause_page(chrdata,24,names)
     levels = b''.join(course(i) for i in range(9))
     assert len(levels)==9*16384
     with TemporaryDirectory() as folder:
@@ -322,7 +324,7 @@ def build():
                            ('stages',bytes(2*i for i,_,_,_ in album)),
                            ('slots',bytes(slot for _,slot,_,_ in album)),
                            ('pages',bytes(soundtrack.PAGES)),
-                           ('scenery',bytes(SCENERY)), ('names',names.encode()), ('tiles',chrdata), ('title',title),
+                           ('scenery',bytes(SCENERY)), ('pause',pause), ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:

@@ -21,6 +21,25 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Title Screens And Menus
+
+January 1, 2027. Share the map alphabet, button labels and divider lines
+across both titles, jukeboxes and the runner picker. Keep the moving
+mascots and mark Solo and Co-op in place. Use a spare 1 KiB sprite page
+in each game for the pause menu. Each action fits eight sprites on one
+scanline. Show Retry only for solo play. Select returns to the original
+title or the sequel's city map.
+
+Rebuilt with `python3.11 demos/trash-dash/build.py` and
+`python3.11 demos/trash-dash-3/build.py`. Repeat builds matched each
+other. The headerless CRCs are `A89DACD2` and `B47F9DA8`. Older bundled
+snapshots restart at the title. Reviewed emulator captures of the titles,
+jukeboxes, lineup and pause controls. Compared both animation frames of
+all eight maps against the previous build. The solo and co-op sprints
+finished in 6,684 and 44,818 frames. Both `make -j4` and
+`make -C tests -j2` passed, including the pause sprite and mute checks.
+No physical console or interactive Rack session was used.
+
 ## Map Captions And Classic Prompts
 
 January 1, 2027. Give all eight districts a mixed-case pixel alphabet,

@@ -107,13 +107,13 @@ hud:
     jmp digit
 fightHUD:
     set sx,88
-    ldx #104
+    ldx #bossLabel-messages
     jsr textRow
     set sx,157
     lda bossHP
     jmp digit
 rushHUD:
-    ldx #96
+    ldx #trashLabel-messages
     jsr textRow
     set sx,162
     lda rush
@@ -129,6 +129,10 @@ rushHUD:
     jmp digit
 
 overlay:
+    cmp #2
+    bne :+
+    jmp pauseMenu
+:
     asl
     asl
     asl
@@ -138,28 +142,9 @@ overlay:
     jsr textRow
     lda mode
     cmp #5
-    bne :+
-    set sy,112
-    ldx #136
-    jmp textRow
-:
-    cmp #2
     bne doneText
-    set sy,108
-    ldx #56
-    lda muted
-    beq :+
-    ldx #64
-:
-    jsr textRow
-    set sy,132
-    lda duo
-    bne :+
-    ldx #72
-    jsr textRow
-    set sy,183
-:
-    ldx #80
+    set sy,112
+    ldx #startLabel-messages
 textRow:
     set sx,89
     set count,8
@@ -187,9 +172,12 @@ doneText:
     rts
 messages:
 .byte "  DEMO  ","        "," PAUSE  ","  OUCH  "," CLEAR  ","GAMEOVER","YOU WIN "
-.byte "B MUTE  ","B UNMUTE","A RETRY ","SEL MAP ","DENS    "," TRASH  "," BOSS   "
-.byte " CLEAR  "," GOT IT ","PERFECT "," START  "
+densLabel: .byte "DENS    "
+trashLabel: .byte " TRASH  "
+bossLabel: .byte " BOSS   "
+startLabel: .byte " START  "
 
+.include "../trash-dash/pause.s"
 .segment "AI"
 promptPage = 95
 .include "../trash-dash/tips.s"

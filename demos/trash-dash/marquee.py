@@ -1,5 +1,6 @@
 """Original 8x8 tile artwork for the Trash Dash marquee. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw, ImageFilter
+from menutype import keycap, lettering, play, rule, tracks, transport
 
 
 def title_card(glyph, tile, player=False):
@@ -39,19 +40,31 @@ def title_card(glyph, tile, player=False):
 
     if player:
         text(72, 144, 'JUKEBOX', 2)
-        d.line((24,168,231,168),2)
-        d.line((24,191,231,191),2)
-        text(48, 200, 'LEFT  TRACKS  RIGHT')
-        text(56, 216, 'A REPLAY    B BACK')
+        for y in (168,191):
+            rule(canvas,y,24,231)
+        tracks(canvas,200)
+        transport(canvas,216)
     else:
-        text(40, 144, 'PRESS START', 2)
-        text(48, 176, '1P', 2)
-        text(176, 176, '2P', 2)
-        text(104, 180, 'SELECT')
-        text(88, 208, 'B  JUKEBOX')
-        for x in (32, 184):
-            for j in range(5):
-                d.rectangle((x+j*8,210,x+j*8+4,212), 2)
+        # Keep the moving raccoons on the selected side of the switch.
+        play(canvas,144)
+        rule(canvas,161)
+        lettering(canvas,48,176,'Solo')
+        keycap(canvas,104,176,'Select')
+        lettering(canvas,176,176,'Co-op')
+        # The menu looks over Clover Run at dusk.
+        for x,h in ((0,32),(24,24),(56,16),(88,8),(112,16),(144,8),
+                    (168,16),(208,24),(232,32)):
+            y=240-h
+            d.rounded_rectangle((x-8,y,x+31,248),12,1,2)
+            d.line((x+5,y+4,x+12,y+4),3)
+            d.line((x+2,y+6,x+4,y+6),3)
+        for x in range(0,256,16):
+            d.rectangle((x,232,x+15,239),1)
+            d.line((x,232,x+15,232),2)
+            d.line((x+3,234,x+7,234),3)
+        for x,y in ((24,200),(72,208),(144,200),(208,208),(232,192)):
+            d.line((x-2,y,x+2,y),2)
+            d.line((x,y-2,x,y+2),3)
     tiles, table = [], bytearray()
     for y in range(0,240,8):
         for x in range(0,256,8):
@@ -67,6 +80,8 @@ def title_card(glyph, tile, player=False):
             return 1 if x < 9 else 3
         if y == 9:
             return 1
+        if y in (10,11):
+            return 0 if player else 2
         return 0 if y < 12 else 2
     for y in range(0,16,2):
         for x in range(0,16,2):

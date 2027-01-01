@@ -2,6 +2,7 @@
 from PIL import Image, ImageDraw
 import art
 import visuals
+from menutype import typeface, lettering, action, rule, tracks, transport
 from tiles import glyph, tile
 
 # Sky, architecture, floor and pickups share a backdrop.
@@ -276,7 +277,7 @@ def screen(index):
     def text(y,label,size=1,x=None):
         x=(256-len(label)*8*size)//2 if x is None else x
         for c in label:
-            canvas.paste(glyph(c).resize((8*size,8*size),0),(x,y))
+            canvas.paste(typeface(c).resize((8*size,8*size),0),(x,y))
             x+=8*size
     for y in (8,229):
         d.line((16,y,239,y),2)
@@ -293,9 +294,11 @@ def screen(index):
             d.rounded_rectangle((x,144,x+23,167),4,1,2)
             d.ellipse((x+3,147,x+20,164),0,2)
             d.ellipse((x+8,152,x+15,159),3,1)
-        text(76,'THE MIDNIGHT PICKUP')
-        text(184,'LEFT/RIGHT 1    UP/DOWN 10')
-        text(208,'A RESTART    B BACK')
+        lettering(canvas,48,72,'The Midnight Pickup')
+        rule(canvas,119)
+        rule(canvas,139)
+        tracks(canvas,184,skip=True)
+        transport(canvas,208)
     else:
         text(24,'AFTER RAIN' if index==12 else 'FIRST LIGHT',2)
         # Apartment windows reflected in a broken strip of canal water.
@@ -323,14 +326,14 @@ def screen(index):
                 d.line((108,y,147,y),0,2)
         d.line((16,168,239,168),2)
         if index==12:
-            text(128,'ON THE NIGHTS I STAY IN')
-            text(176,'LINT STILL THROWS THAT SOCK')
-            text(192,'I THROW IT BACK')
+            text(128,'On the nights I stay in')
+            text(176,'Lint still throws that sock')
+            text(192,'I throw it back')
         else:
-            text(128,'WE WATCHED THE SUN COME UP')
-            text(176,'RAISE ALL EIGHT FLAGS')
-            text(192,'THEN RAID THE LAST TRUCK')
-        text(216,'START  BACK TO THE MAP')
+            text(128,'We watched the sun come up')
+            text(176,'Raise all eight flags')
+            text(192,'Then raid the last truck')
+        action(canvas,64,216,'Start','City map')
     # The jukebox writes track names using ASCII tile indices.
     tiles=[tile(glyph(chr(i))) for i in range(96)] if index==10 else []
     data=bytearray()

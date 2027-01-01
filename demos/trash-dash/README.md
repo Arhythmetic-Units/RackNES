@@ -109,7 +109,7 @@ demo plays real inputs, so it can drive a patch on its own.
 ## Play Together
 
 In RackNES choose **Keyboard > Two players**, click the screen, then press
-**Right Shift** until two little raccoons appear beside START. Press
+**Right Shift** until two little raccoons flank **Co-op**. Press
 **Enter**. In a standalone emulator, use two NES controllers and press
 Select on controller one before Start.
 
@@ -141,7 +141,8 @@ spends one life and restarts at the checkpoint.
     the air dash, belly flop and double jump. There is no oxygen timer. Settle on
     the star board and hold Down to enter a dry den. A partner can
     rejoin in open water.
--   While paused, press B on controller one to toggle music.
+-   Press Start to pause or resume. The pause menu shows your course,
+    den count and available controls. Press B to mute or unmute music.
     Sound effects stay on. In solo play, press A to retry with the lives
     and cookies you had at the checkpoint. Select on controller one
     returns to the title. Press Start after the game ends.

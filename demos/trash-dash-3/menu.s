@@ -1007,7 +1007,7 @@ drawThief:
     cpx #56
     bne thiefRow
     set sy,215
-    set sx,118
+    set sx,94
     set ink,3
     lda duo
     eor #121

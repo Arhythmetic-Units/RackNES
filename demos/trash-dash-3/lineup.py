@@ -1,6 +1,7 @@
 """Crew selection art. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 import band
+from menutype import typeface, action
 from tiles import glyph, tile
 
 COLORS=bytes([2,12,44,48, 15,6,38,48, 15,3,36,48, 15,15,39,48])
@@ -8,7 +9,7 @@ COLORS=bytes([2,12,44,48, 15,6,38,48, 15,3,36,48, 15,15,39,48])
 
 def label(im,x,y,s,color=3):
     for c in s:
-        im.paste(color,(x,y,x+8,y+8),glyph(c).point(lambda v:255 if v else 0))
+        im.paste(color,(x,y,x+8,y+8),typeface(c).point(lambda v:255 if v else 0))
         x+=8
 
 
@@ -66,7 +67,7 @@ def panel():
                 im.paste(1,(u,21+j,u+13,22+j),strip)
                 im.paste(3 if j<7 or j==9 else 2,(u,18+j,u+13,19+j),strip)
     for n,(name,skill) in enumerate(zip(('CRUMBS','POP TOP','LINT','ZIP TIE'),
-                                        ('BALANCED','HIGH JUMP','HOLD A TO FLOAT','FASTEST RUN'))):
+                                        ('All-rounder','High jump','Hold A to float','Fastest run'))):
         y=48+n*32
         ink[y//16]=ink[y//16+1]=[n]*16
         d.rounded_rectangle((40,y,215,y+30),6,1)
@@ -78,17 +79,10 @@ def panel():
     for row in ink[3:11]:
         row[:2]=row[14:]=[3,3]
 
-    def key(x,y,s):
-        d.rounded_rectangle((x-3,y-2,x+8*len(s)+2,y+9),2,3)
-        label(im,x,y,s,0)
-    key(32,182,'SELECT')
-    label(im,96,182,'BIN SHIELD')
-    key(24,200,'PAD')
-    label(im,56,200,'PICK')
-    key(104,200,'A')
-    label(im,120,200,'READY')
-    key(176,200,'B')
-    label(im,192,200,'BACK')
+    action(im,32,182,'Select','Bin Shield')
+    action(im,24,200,'Pad','Pick')
+    action(im,104,200,'A','Ready')
+    action(im,176,200,'B','Back')
     for x in (24,176):
         d.line((x,220,x+55,220),2)
         d.line((x,222,x+55,222),1)
@@ -104,11 +98,11 @@ def prompts():
         d=ImageDraw.Draw(im)
         if msg in ('START','GO'):
             d.rounded_rectangle((0,2,41,13),2,3)
-            label(im,1,4,'START',0)
-            label(im,48,4,'GO',2 if msg=='GO' else 3)
+            label(im,1,4,'Start',0)
+            label(im,48,4,'Go',2 if msg=='GO' else 3)
         else:
             label(im,0,4,msg,2)
-            label(im,24,4,'TAP')
+            label(im,24,4,'Tap')
             d.rounded_rectangle((53,2,63,13),2,3)
             label(im,55,4,'A',0)
         for y in (0,8):
@@ -140,7 +134,7 @@ def indicators():
         im=Image.new('L',(32,16))
         d=ImageDraw.Draw(im)
         d.rounded_rectangle((0,1,31,13),4,2 if active else 1,2)
-        label(im,8 if active else 4,4,'ON' if active else 'OFF',1 if active else 3)
+        label(im,8 if active else 4,4,'On' if active else 'Off',1 if active else 3)
         append(im)
     for h in (4,8,12,16):
         im=Image.new('L',(8,16))

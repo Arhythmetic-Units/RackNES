@@ -12,6 +12,7 @@ spec = importlib.util.spec_from_file_location("classic", ROOT.parent/"trash-dash
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)
 import score
+from menutype import pause_page
 import percussion
 from album import album
 from album import CLUB
@@ -67,6 +68,7 @@ def build():
                 pos=1024*(120+w*16+ship*8+frame*4)
                 chrrom[pos:pos+4096]=studio.scenery(w,ship,frame)
     original.prompt_page(chrrom,95)
+    pause=pause_page(chrrom,110)
     labels=''.join(f'{i+1:03} {t.name.upper()}'.center(24) for i,t in enumerate(tunes))
     labels+=''.join(s.name.center(24) for s in streets)
     labels+=''.join(style.upper().center(12) for style in styles)
@@ -83,7 +85,7 @@ def build():
     game={
         'duets':band.install(chrrom),
         'fields':bytes(FIELDS.get(s.name,0) for s in streets),
-        'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
+        'pause':pause,'levels':terrain+tracks,'noteX':note_x,'noteY':note_y,
         'boarding':''.join(line.center(28) for line in borough.BOARD).encode(),
         'chase':''.join(line.center(32) for line in borough.CHASE).encode(),
         'roads':roads,'hints':hints,'moves':moves,'flips':bytes(flips),

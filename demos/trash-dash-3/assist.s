@@ -20,13 +20,15 @@ results:
     jsr overlay
     lda mode
     cmp #2
-    beq showDens
+    beq denValue
     cmp #6
     bne doneResults
 showDens:
     set sy,158
-    ldx #88
+    ldx #densLabel-messages
     jsr textRow
+denValue:
+    set sy,158
     set sx,139
     lda denCount
     jsr digit

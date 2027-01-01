@@ -1,7 +1,8 @@
 """Midnight Pickup sleeve. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 import art
-from tiles import glyph, tile, icon
+from menutype import play, keycap, lettering, rule
+from tiles import tile, icon
 
 # Chrome, tangerine, brass and the blue-black of a rack panel.
 COLORS=bytes([15,12,44,48, 15,6,38,55, 15,7,39,56, 15,1,17,33])
@@ -87,11 +88,7 @@ def cover(f):
             elif j==12:
                 row[i]=2
 
-    def text(x,y,s):
-        for i,c in enumerate(s):
-            im.paste(glyph(c),(x+i*8,y))
-
-    text(64,16,'ARHYTHMETIC UNITS')
+    lettering(im,64,16,'Arhythmetic Units')
     for x in (36,208):
         d.ellipse((x,15,x+8,20),2)
         for u in (0,4,8):
@@ -113,7 +110,7 @@ def cover(f):
     d.line([(181,77),(213,77)],3,2)
     for j in range(3):
         d.rectangle((12+j*4,68+8*j,39,71+8*j),2)
-    text(48,104,'THE MIDNIGHT PICKUP')
+    lettering(im,48,104,'The Midnight Pickup')
     # Crumbs peers over a dumpster as the apartments light up.
     for i,h in enumerate((4,6,5,3,4,2,1,1,1,1,2,4,3,6,4,5)):
         x=i*16
@@ -151,14 +148,10 @@ def cover(f):
             d.rectangle((x,y,x+14,y+5),2)
             d.line((x+1,y+1,x+6,y+1),1)
     d.line((16,186,239,186),2)
-    def key(x,s):
-        width=len(s)*8
-        d.rounded_rectangle((x-4,193,x+width+3,205),3,3)
-        for j,c in enumerate(s):
-            im.paste(0,(x+8*j,196,x+8*j+8,204),glyph(c).point(lambda v:255 if v else 0))
-    key(32,'START')
-    text(80,196,'PLAY')
-    key(144,'B')
-    text(160,196,'JUKEBOX')
-    text(64,216,'SELECT  1P   2P')
+    play(im,192)
+    rule(im,207)
+    d.line((32+f*24,207,47+f*24,207),3)
+    keycap(im,32,216,'Select')
+    lettering(im,104,216,'Solo')
+    lettering(im,168,216,'Co-op')
     return im,ink

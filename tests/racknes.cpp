@@ -1071,6 +1071,8 @@ static void check_trash_dash_3() {
             assert(static_cast<unsigned char>(sprites[4 * i]) == sprites[0] + 8 * (i / 8));
             assert(static_cast<unsigned char>(sprites[4 * i + 3]) == 96 + 8 * (i % 8));
         }
+        assert(sprites[56 * 4 + 3] == 94);
+        assert(static_cast<unsigned char>(sprites[57 * 4 + 3]) == 158);
         assert(sprites[56 * 4 + 1] == (duo ? 120 : 121));
         assert(sprites[57 * 4 + 1] == (duo ? 121 : 120));
     };
@@ -1532,7 +1534,36 @@ static void check_dash_sprint(bool sequel) {
     tapStart();
     assert(ram[mode] == 2);
     const int paused = ram[clock + 5];
+    // Inspect the actual pause rows after DMA. Each action uses the full
+    // scanline budget. Muting must change just the sound action.
+    auto pauseActions = [&]() {
+        json_t* state = nes->emulator.dataToJson();
+        std::string sprites;
+        assert(NES::decode_memory(json_object_get(json_object_get(state, "ppu"),
+                                                  "sprite_memory"), 256, sprites));
+        json_decref(state);
+        std::string actions;
+        for (int row : {88, 100, 112, 124}) {
+            int count = 0;
+            for (int i = 0; i < 256; i += 4) {
+                if (sprites[i] != row) continue;
+                assert(static_cast<unsigned char>(sprites[i + 3]) == 96 + count * 8);
+                actions += sprites[i + 1];
+                ++count;
+            }
+            assert(count == 8);
+        }
+        return actions;
+    };
+    const auto playing = pauseActions();
+    nes->params[RackNES::PARAM_PLAYER1_B].setValue(1.f);
     run(3200);
+    nes->params[RackNES::PARAM_PLAYER1_B].setValue(0.f);
+    run(3200);
+    const auto muted = pauseActions();
+    assert(playing.substr(0, 8) == muted.substr(0, 8));
+    assert(playing.substr(8, 8) != muted.substr(8, 8));
+    assert(playing.substr(16) == muted.substr(16));
     assert(ram[clock + 5] == paused);
     ram[mode] = 4;
     ram[timer] = 24;
@@ -2714,6 +2745,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
     assert(gameForCRC(0xE804BAD9) == TRASH_DASH_3);
+    check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
+    assert(gameForCRC(0xBE2AD410) == TRASH_DASH);
+    check_retired_rom("racknes://trash-dash-3-atlas", "Trash Dash 3");
+    assert(gameForCRC(0x2874CEFE) == TRASH_DASH_3);
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-burger", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-sprint", "Trash Dash 3");
@@ -2741,10 +2776,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-atlas",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x2874CEFE, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-hints",
-                        "demos/trash-dash/TrashDash.nes", 0xBE2AD410, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-menus",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xB47F9DA8, 0x700);
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-menus",
+                        "demos/trash-dash/TrashDash.nes", 0xA89DACD2, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

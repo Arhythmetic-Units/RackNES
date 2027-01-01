@@ -82,7 +82,9 @@ complete emulator or UI validation.
     reverse sequencing, disconnects, generated patterns, one offbeat change
     per bar, locking and restoration of both bundled ROM versions.
 -   Both Trash Dash games test collecting a burger and smashing cracked
-    boards. Both check pickup prompts and the grounded den hint. The
+    boards. Both check pickup prompts and the grounded den hint. The pause
+    check inspects all four action rows in sprite memory before and after
+    muting, including the eight-sprite limit per scanline. The
     original also checks bouncing shots, damage tiers, double
     jumps, slow fall, Trash Mode expiry and all 16 pairs of forms across a
     course clear. Tin Roof checks magnetic cookie pickup, ceiling grip,

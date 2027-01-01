@@ -45,7 +45,7 @@ protected runner can spend one hit to bounce out of a pit.
 Leave the setting off for the normal challenge.
 
 For two players, select **Keyboard > Two players** in RackNES and press
-Right Shift at the title to pick 2P. Use WASD and F/G for player one,
+Right Shift at the title to mark **Co-op**. Use WASD and F/G for player one,
 arrows and K/L for player two. Choose independently. Either press Start
 to accept both choices or confirm with A on both pads and press Start.
 The gold flag tracks player one and the pink flag tracks player two.
@@ -171,7 +171,8 @@ runners cross the counters the HUD can briefly hide. On crowded rows
 the game gives runners priority. Tails, effects and occasionally parts
 of enemies can flicker. A palette flash signals temporary protection.
 
-While paused, press B to mute game music, A in solo play to retry,
+Press Start to pause or resume. While paused, press B to toggle music,
+A in solo play to retry,
 Select for the map or Down and Select for the title. Start continues
 after game over. Use RackNES SAVE or save the patch to resume later.
 The cartridge has no battery save.

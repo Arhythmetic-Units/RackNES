@@ -1,7 +1,8 @@
 """Road atlas and two-frame street murals. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
-from tiles import FONT, glyph, tile
+from tiles import FONT, tile
 import sleeve
+from menutype import SMALL, typeface, lettering, action, rule
 
 
 # A-G west to east, 1-5 north to south. The slash paths form square
@@ -94,34 +95,6 @@ def palette(w):
         a,b=DYES[w]
         return bytes([15,2,33,48, 15,a,b,55, 15,6,38,55, 15,1,33,60])
     return sleeve.COLORS
-
-
-# A five-pixel x-height keeps ascenders, descenders and counters distinct
-# in the eight scanlines available for each line of map dialogue.
-SMALL = dict(zip('abcdefghijklmnopqrstuvwxyz', (
-    '2054545478','7f44444438','3844444420','384444447f','3854545418',
-    '087e090102','18a4a4a47c','7f04040478','00447d4000','4080847d00',
-    '7f10284400','00417f4000','7c04180478','7c04040478','3844444438',
-    'fc24242418','18242424fc','7c08040408','4854545424','043f444420',
-    '3c4040207c','1c2040201c','3c4030403c','4428102844','1ca0a0a07c',
-    '4464544c44')))
-
-
-def typeface(c):
-    if c not in SMALL:
-        return glyph(c)
-    im=Image.new('L',(8,8))
-    for x,bits in enumerate(bytes.fromhex(SMALL[c])):
-        for y in range(8):
-            if bits & (1<<y):
-                im.putpixel((1+x,y),3)
-    return im
-
-
-def lettering(im,x,y,message):
-    for c in message:
-        im.paste(typeface(c),(x,y))
-        x+=8
 
 
 def plant(d,x,y,f,w):
@@ -240,22 +213,10 @@ def mural(w,title,streets,edges,f):
     ink[14]=[2]*16
     center(16,str(w+1)+'  '+title)
     center(192,QUEST[w])
-    for x,key,action in ((16,'A','Run'),(64,'Start','Crew'),(152,'Select','City')):
-        d.rounded_rectangle((x,224,x+8*len(key)-1,231),2,3)
-        for i,c in enumerate(key):
-            mask=typeface(c).point(lambda v:255 if v else 0)
-            if key=='A':
-                mask=Image.new('L',(8,8))
-                pen=ImageDraw.Draw(mask)
-                pen.line([(2,6),(2,2),(3,1),(4,1),(5,2),(5,6)],255)
-                pen.line((2,4,5,4),255)
-            im.paste(0,(x+8*i,224,x+8*i+8,232),mask)
-        lettering(im,x+8*(len(key)+1),224,action)
+    for x,key,action_name in ((16,'A','Run'),(64,'Start','Crew'),(152,'Select','City')):
+        action(im,x,224,key,action_name)
     for y in (10,26,179,204,218):
-        d.line((16,y,239,y),1)
-    for x in (16,232):
-        for y in (10,26,179,204,218):
-            d.line((x,y,x+7,y),2)
+        rule(im,y)
     for x,sign in ((16,1),(239,-1)):
         d.polygon([(x,184),(x+6*sign,187),(x,191)],2+f)
     occupied=set()
