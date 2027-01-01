@@ -1,5 +1,6 @@
 """Crew selection art. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
+import art
 from tiles import glyph, tile
 
 COLORS=bytes([2,12,44,48, 15,6,38,48, 15,3,36,48, 15,15,39,48])
@@ -12,6 +13,8 @@ def label(im,x,y,s,color=3):
 
 
 def face(n):
+    if n==0:
+        return art.raccoon(0).crop((0,0,16,16)).resize((32,32),0)
     im=Image.new('L',(32,32))
     d=ImageDraw.Draw(im)
     # Ears, cheek tufts and mask.
@@ -37,12 +40,7 @@ def face(n):
     d.ellipse((12,20,20,26),3)
     d.polygon([(13,20),(19,20),(16,23)],0)
     d.line([(14,24),(16,25),(18,24)],0)
-    if n==0:  # Headphones
-        d.arc((2,1,29,29),180,360,3,2)
-        for x in (0,27):
-            d.rounded_rectangle((x,13,x+4,22),2,3,0)
-            d.rectangle((x+2,15,x+2,20),2)
-    elif n==1:  # Backwards cap
+    if n==1:  # Backwards cap
         d.pieslice((6,1,26,18),180,360,2,0)
         d.rectangle((2,9,25,11),0)
         d.line((1,9,24,9),3)

@@ -430,7 +430,7 @@ clear:
 :
     set fx,145
     set mode,4
-    set timer,95
+    set timer,64
     rts
 followX: .byte 113,145
 

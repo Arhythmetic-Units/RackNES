@@ -50,7 +50,8 @@ Hold A for height. Hold B to run, release and tap again in the air to
 dash. With a mushroom, jump again in midair or tap B on the ground to
 fire a star. In water hold A to rise and Down to dive. A trash bag
 attracts cookies and protects you from enemies for four seconds at
-normal speed. Every 50 points earns a life up to nine.
+normal speed. Watch your raccoon grow a round belly with either power.
+Your hitbox stays the same. Every 50 points earns a life up to nine.
 
 ## Roads And Rescues
 
@@ -71,16 +72,16 @@ Locks mark stops you cannot enter yet. A crown marks each clear.
 Check the line below the street name when you reach each truck.
 It changes again when you return to a district after beating its captain.
 
-Cross the flag for a checkpoint. Jump through the bell at the end of
-a street. A low crossing pays one cookie, the star pays three and the
-crown pays five. A boss guards the finish on some routes. Beating one
-earns the full five cookies.
+Pass the short checkpoint pole to raise its pennant from gray to red.
+Jump high at the tall paw-print flag to earn five cookies. A middle
+crossing pays three and a low one pays one. Beating a boss pays five.
+The first runner across sets the team reward.
 
-Look for three gold stars on each approach. Take the higher
-platforms and follow the cookie trails to find them. Both players
+Look above ledges and at the far ends of jumps for cookies. Sock Hop
+has seven. Each street also hides three gold stars. Both players
 share the stars. They survive retries and revisits in the same game.
 The third star adds a life up to the nine-life cap. Finish with all
-three for a **Perfect** banner and a star in place of the map crown.
+three to put a star beside the payout and replace the map crown.
 
 On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
@@ -158,8 +159,8 @@ The generator checks the encounter census and uniqueness of the 112
 encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
-Crumbs peeking over the dumpster beneath the apartment windows. The
-title follows the music clock. [lineup.py](lineup.py) draws the raccoon
+Crumbs on the rooftops with the red sock. His mask comes from
+[the original game](../trash-dash/art.py). [lineup.py](lineup.py) draws the raccoon
 portraits, flags and ready prompts. [band.py](band.py) packs the
 runner animation pages. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws
@@ -204,9 +205,9 @@ independently and 2 periodically reverses.
 for course in $(seq 1 99); do
     partner=1
     case "$course" in
-        7|16|31) runner=0; rhythm=13; partner=0 ;;
-        39|69|90|91|96|98) runner=2; rhythm=35 ;;
-        40|68|97) runner=1; rhythm=5 ;;
+        7|39|90|96) runner=2; rhythm=35 ;;
+        16|31|55|83|98) runner=0; rhythm=13; partner=0 ;;
+        40|95|97) runner=1; rhythm=5 ;;
         *) runner=0; rhythm=0 ;;
     esac
     DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --td3-pair \

@@ -55,31 +55,26 @@ def pennants(frame,world):
     return im
 
 
-def bell(frame):
-    im=Image.new('L',(48,64))
+def finish_flag(frame):
+    # Last two rows are a repeatable shaft and a weighted base.
+    im=Image.new('L',(32,96))
     d=ImageDraw.Draw(im)
-    # A music box on a sprung drum, with a swinging clapper.
-    for x in (1,40):
-        d.rectangle((x,11,x+6,51),1)
-        d.line((x+2,12,x+2,50),2,2)
-        d.ellipse((x-1,6,x+7,14),3,1)
-    d.polygon([(0,11),(24,0),(47,11),(47,16),(0,16)],2,1,2)
-    d.line((6,11,24,3,42,11),3,2)
-    d.rectangle((21,15,26,21),1)
-    d.ellipse((17+frame*6,36,24+frame*6,44),2,1)
-    d.ellipse((12,17,35,40),2,1,2)
-    d.polygon([(13,27),(34,27),(39,39),(8,39)],2)
-    d.line((13,26,8,39,39,39,34,26),1,2)
-    d.arc((15,20,31,36),180,265,3,2)
-    d.line((12,36,35,36),3,2)
-    for x in (20,26):
-        d.line((x,26,x,30),1,2)
-    d.rectangle((0,47,47,63),2,1,2)
-    for x in range(1,44,11):
-        d.line((x,51,x+5,60,x+10,51),1,2)
-    d.rectangle((2,48,45,50),3)
-    for x in range(4,46,8):
-        d.rectangle((x,12,x+2,13),3 if (x//8+frame)%2 else 1)
+    d.rectangle((4,6,8,90),1)
+    d.line((6,5,6,88),3,2)
+    d.ellipse((1,0,11,10),2,1)
+    d.rectangle((4,2,6,4),3)
+    d.polygon([(8,11),(20,11),(31,14+frame),(27,21),(31,29-frame),
+               (20,27),(8,28)],2,1)
+    d.line((9,12,20,12,29,15+frame),3)
+    # Paw print on a rippling swallowtail.
+    d.ellipse((14,19,21,24),1)
+    for x,y in ((12,17),(16,15),(20,16)):
+        d.ellipse((x,y,x+2,y+2),3)
+    for y in (32,48,64,80):
+        d.line((4,y,8,y),2)
+    d.rectangle((2,87,10,92),2,1)
+    d.rectangle((0,91,13,95),1)
+    d.line((1,92,12,92),3)
     return im
 
 
@@ -212,7 +207,15 @@ def scenery(w,ship,frame):
                 d.rectangle((0,0,15,3),3)
                 for x in range(0,16,8):
                     d.polygon([(x,4),(x+7,4),(x+4,8)],3 if w==5 else 2)
-    tiles[38:50]=cut(bell(frame),16)
+    tiles[38:50]=cut(finish_flag(frame),16)
+    post=Image.new('L',(16,32))
+    d=ImageDraw.Draw(post)
+    d.rectangle((4,3,8,31),1)
+    d.line((6,4,6,30),3)
+    d.ellipse((3,0,10,7),2,1)
+    d.point((5,2),3)
+    d.rectangle((1,28,11,31),2,1)
+    tiles[62:64]=cut(post,16)
     for j in (6,9):
         d=ImageDraw.Draw(tiles[j])
         d.rectangle((0,0,15,15),0)

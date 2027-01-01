@@ -14,7 +14,7 @@ results:
     lda mode
     cmp #4
     bne :+
-    jmp curtainCall
+    jmp streetPrize
 :
     jsr overlay
     lda mode

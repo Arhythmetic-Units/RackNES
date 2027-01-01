@@ -1,53 +1,51 @@
 """Midnight Pickup sleeve. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
+import art
 from tiles import glyph, tile, icon
 
 # Chrome, tangerine, brass and the blue-black of a rack panel.
 COLORS=bytes([15,12,44,48, 15,6,38,55, 15,7,39,56, 15,1,17,33])
 
 
-def dj():
-    # Two 32x56 half-faces share one CHR page. The right ear and eye
-    # are mirrored in OAM and can change expression independently.
+def thief():
+    # A ringtail taking off across the roofs with Lint's stolen sock.
+    # Four tiles change as the hind paws tuck under him.
+    im=Image.new('L',(64,56))
+    d=ImageDraw.Draw(im)
+    d.polygon([(26,34),(16,28),(14,18),(7,12),(1,14),(0,28),(4,38),
+               (13,45),(26,46)],1)
+    for points in ([(2,20),(10,16),(14,21),(1,26)],
+                   [(2,32),(15,26),(18,30),(5,38)],
+                   [(12,43),(20,31),(24,34),(19,45)]):
+        d.polygon(points,2)
+        d.line(points[:2],3)
+    d.ellipse((16,27,46,49),2,1,2)
+    d.ellipse((25,34,43,47),3,1)
+    d.ellipse((17,36,29,48),2,1)
+    d.ellipse((30,35,41,42),1)
+    d.line((33,37,38,37),2,2)
+    # Enlarge the original runner's white cheeks and rounded ears.
+    face=art.raccoon(1).crop((0,2,16,16)).resize((48,35),0)
+    im.paste(face,(13,1),face.point(lambda v:255 if v else 0))
+    d.line([(38,30),(41,32),(46,32),(49,30)],1,2)
+    # Only the two columns below the muzzle use the red sprite palette.
+    d.polygon([(48,32),(57,32),(57,40),(63,42),(63,47),(51,47)],1)
+    d.polygon([(49,33),(56,33),(56,41),(62,43),(62,46),(52,46)],2)
+    d.line((49,34,56,34),3,2)
+    d.rectangle((60,43,62,46),3)
     data=bytearray()
-    for wink in (False,True):
-        im=Image.new('L',(32,56))
-        d=ImageDraw.Draw(im)
-        d.polygon([(6,25),(8,4),(12,3),(24,13),(32,11),(32,53),
-                   (22,52),(14,48),(8,45),(11,44),(4,39),(7,37)],1)
-        d.polygon([(8,25),(10,5),(22,15),(30,13),(32,13),(32,52),
-                   (19,49),(10,44),(14,43),(7,39)],2)
-        d.polygon([(11,19),(12,9),(19,16)],1)
-        d.polygon([(13,18),(13,13),(17,16)],3)
-        d.line([(10,6),(18,13)],3,2)
-        d.polygon([(18,18),(27,13),(31,13),(26,15),(27,17)],3)
-        d.polygon([(8,30),(14,24),(22,23),(28,28),(31,31),(31,38),
-                   (24,42),(15,41),(8,37)],1)
-        d.polygon([(9,29),(17,21),(23,21),(26,25),(20,23),(16,24)],3)
-        if wink:
-            d.line([(16,34),(21,31),(24,34)],3,2)
-        else:
-            d.ellipse((16,26,25,37),3)
-            d.ellipse((18,28,24,36),1)
-            d.rectangle((19,28,21,30),3)
-            d.rectangle((22,33,23,34),2)
-        d.polygon([(9,39),(21,42),(28,37),(32,37),(32,51),(24,51),(16,47)],3)
-        d.ellipse((22,37,41,49),3)
-        d.ellipse((27,36,36,41),1)
-        d.line((29,37,31,37),2)
-        d.polygon([(25,42),(28,44),(32,43),(32,49),(29,48)],1)
-        d.line((29,47,31,46),2)
-        d.point((21,43),1)
-        d.point((24,41),1)
-        # Tufts of fur interrupt the silhouette beside each cheek.
-        d.polygon([(10,31),(1,28),(6,36),(0,36),(11,45),(12,40)],1)
-        d.polygon([(9,34),(4,31),(9,39),(4,38),(12,43)],2)
-        for y in range(0,56,8):
-            for x in range(0,32,8):
+    for step in (0,1):
+        d.rectangle((16,48,47,55),0)
+        for x in ((17,38),(24,32))[step]:
+            d.rounded_rectangle((x,48,x+9,54),2,1)
+            d.line((x+4,52,x+8,52),3)
+        for y in range(48 if step else 0,56,8):
+            for x in range(16,48,8) if step else range(0,64,8):
                 data.extend(tile(im.crop((x,y,x+8,y+8))))
-    # Indicator lamps occupy the same sprite page as the mask.
-    data.extend(icon('00000000 00222200 02000020 02000020 02000020 02000020 00222200 00000000'))
-    data.extend(icon('00222200 02332220 23332222 23222222 22222222 22222222 02222220 00222200'))
+    lamps=icon('00000000 00222200 02000020 02000020 02000020 02000020 00222200 00000000')
+    lamps+=icon('00222200 02332220 23332222 23222222 22222222 22222222 02222220 00222200')
+    data[56*16:56*16]=lamps
+    assert len(data)==62*16
     return data.ljust(1024,b'\0')
 
 
@@ -93,19 +91,11 @@ def cover(f):
         for i,c in enumerate(s):
             im.paste(glyph(c),(x+i*8,y))
 
-    # Arhythmetic Units patch points and diagonal cable.
-    text(72,12,'ARHYTHMETIC UNITS')
-    d.rectangle((48,8,63,23),outline=2)
-    for x in (51,56,60):
-        for y in (11,16,20):
-            if x!=56 or y!=16:
-                d.rectangle((x,y,x+1,y+1),3)
-    d.line((52,12,60,20),3,2)
-    for x in (16,216):
-        for j in range(3):
-            h=(3,7,5)[(j+f)%3]
-            d.line((x+j*8,19,x+j*8+2,19,x+j*8+2,19-h,x+j*8+5,19-h,
-                    x+j*8+5,19,x+j*8+7,19),2)
+    text(64,16,'ARHYTHMETIC UNITS')
+    for x in (36,208):
+        d.ellipse((x,15,x+8,20),2)
+        for u in (0,4,8):
+            d.rectangle((x+u-1,10+int(u!=4),x+u,12+int(u!=4)),3)
     for i,c in enumerate('TRASH'):
         stamp(im,c,12+32*i,32,4)
     for i,c in enumerate('DASH'):
@@ -123,7 +113,7 @@ def cover(f):
     d.line([(181,77),(213,77)],3,2)
     for j in range(3):
         d.rectangle((12+j*4,68+8*j,39,71+8*j),2)
-    text(48,100,'THE MIDNIGHT PICKUP')
+    text(48,104,'THE MIDNIGHT PICKUP')
     # Crumbs peers over a dumpster as the apartments light up.
     for i,h in enumerate((4,6,5,3,4,2,1,1,1,1,2,4,3,6,4,5)):
         x=i*16
@@ -139,30 +129,27 @@ def cover(f):
         y=113+x%7
         d.line((x-2,y,x+2,y),2+f)
         d.line((x,y-2,x,y+2),2+f)
-    d.rectangle((0,168,255,183),1)
-    d.rounded_rectangle((42,165,213,184),3,1,2)
-    d.rounded_rectangle((38,163,217,171),3,2,3)
-    for x in range(48,204,16):
-        d.rectangle((x,174,x+7,182),0)
-        d.line((x+8,174,x+8,182),2)
-    for x in (16,220):
-        d.ellipse((x,164,x+19,183),2,3)
-        for u,v in ((4,8),(12,4),(11,13)):
-            d.rectangle((x+u,164+v,x+u+2,166+v),0)
-    for mirror in (False,True):
-        def paw(points,c):
-            d.polygon([(255-x if mirror else x,y) for x,y in points],c)
-        paw([(126,153),(111,149),(96,153),(84,163),(84,170),(105,166),(128,166)],0)
-        paw([(123,155),(110,152),(98,156),(87,165),(103,164),(108,160),(111,166),(127,166)],1)
-        paw([(116,156),(110,154),(99,158),(95,162),(104,160)],2)
-        x=80+4*f
-        if mirror:
-            x=240-x
-        y=158 if mirror==bool(f) else 161
-        d.rounded_rectangle((x-2,y-2,x+17,y+10),6,0)
-        d.rounded_rectangle((x,y,x+15,y+8),4,3)
-        for u in (5,10):
-            d.line((x+u,y+5,x+u,y+8),1)
+    # A string of laundry hangs between two rooftop water towers.
+    for x in (16,208):
+        d.rectangle((x,135,x+30,162),1,2)
+        d.polygon([(x-2,135),(x+15,125),(x+32,135)],2,3)
+        for u in range(x+4,x+30,6):
+            d.line((u,137,u,161),2)
+        for y in (140,155):
+            d.line((x,y,x+30,y),3)
+    for a,b,c in ((48,72,96),(160,184,208)):
+        d.line((a,135,b,142,c,135),3)
+        for x in (a+8,a+24):
+            y=140
+            d.rectangle((x,y,x+10,y+13+f),2)
+            d.line((x,y,x+10,y),3)
+            d.line((x+3,y+4,x+3,y+11),1)
+    d.rectangle((0,166,255,185),1)
+    d.line((0,166,255,166),3,2)
+    for y in (170,178):
+        for x in range(-8 if y==178 else 0,256,16):
+            d.rectangle((x,y,x+14,y+5),2)
+            d.line((x+1,y+1,x+6,y+1),1)
     d.line((16,186,239,186),2)
     def key(x,s):
         width=len(s)*8

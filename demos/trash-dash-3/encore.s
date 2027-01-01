@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
-; Jump for the top of the chime. Rank is latched once for both players.
+; Jump for the top of the flagpole. Rank is latched once for both players.
 prize = $4b6
 finishPrize:
     ldx #5
@@ -21,130 +21,98 @@ earned:
     bne :-
     rts
 
-; Put the two bonus targets on the same column as the stage bell.
-chime:
+; The pole is painted at world column 64. Its pennant goes from
+; gray at the base to red at the finial when either runner passes.
+checkpointFlag:
     lda section
-    cmp #1
-    bne quietChime
-    ldy stage
-    lda guardians,y
-    bne quietChime
-    lda #46
+    bne noFlag
+    lda #64
     sec
     sbc cam
     cmp #16
-    bcs quietChime
+    bcs noFlag
     asl
     asl
     asl
     asl
     sec
     sbc fine
-    bcc quietChime
+    bcc noFlag
+    clc
+    adc #8
     sta sx
-    set ink,3
-    set sy,95
-    lda #29
-    jsr sprite
-    lda #14
-    jsr nextSprite
-    lda sx
-    sec
-    sbc #4
-    sta sx
-    set sy,143
-    lda #14
+    ldx checkpoint
+    stx ink
+    lda flagHeight,x
+    sta sy
+    lda #35
     jmp sprite
-quietChime:
+noFlag:
     rts
+flagHeight: .byte 174,149
 
-; The runners jump through a shower of stars. The number
-; of cookies shown under the banner matches the awarded score.
-curtainCall:
-    set sy,52
+; Leave the actual runners on the street with a small cookie tally.
+streetPrize:
     set ink,3
+    set sy,35
+    set sx,117
+    lda #136
+    jsr sprite
+    set sx,128
+    set sy,31
+    lda prize
+    jsr digit
     ldy stage
     lda notes,y
     cmp #7
-    bne rankBanner
-    ldx #128
     bne :+
-rankBanner:
-    ldx #112
-    lda prize
-    cmp #5
-    bne :+
-    ldx #120
-:
-    jsr textRow
-    lda prize
-    asl
-    asl
-    asl
-    sta temp
-    lda #132
-    sec
-    sbc temp
-    sta sx
-    set sy,79
-    ldx prize
-:
-    lda #136
-    jsr sprite
-    lda sx
-    clc
-    adc #16
-    sta sx
-    dex
-    bne :-
-    set target,3
-dancers:
-    lda target
-    asl
-    asl
-    asl
-    adc timer
-    and #31
-    tax
-    lda #181
-    sec
-    sbc leap,x
-    sta sy
-    ldx target
-    lda footlights,x
-    sta sx
-    stx ink
-    jsr bow
-    dec target
-    bpl dancers
-    ldx #11
-:
-    txa
-    and #3
-    sta ink
-    lda confetti,x
-    sta sx
-    lda timer
-    asl
-    clc
-    adc confetti,x
-    eor #255
-    ; The banner and the dancers can each fill an entire scanline.
-    cmp #125
-    bcs skipNote
-    cmp #45
-    bcc dropNote
-    cmp #68
-    bcc skipNote
-dropNote:
-    sta sy
+    set sx,143
+    set sy,35
     lda #34
     jsr sprite
-skipNote:
-    dex
-    bpl :-
+:
+    jsr slidePole
+    jsr heroSprites
+    lda duo
+    beq :+
+    jsr switchHero
+    jsr slidePole
+    jsr heroSprites
+    jsr switchHero
+:
+    jmp drawTails
+
+; Only the player touching the pole slides. The partner may still
+; be on a high platform and the captains have no pole in their rooms.
+slidePole:
+    lda section
+    cmp #1
+    bne offPole
+    lda px
+    clc
+    adc fine
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc cam
+    cmp #46
+    bcc offPole
+    lda py
+    clc
+    adc #4
+    cmp #192
+    bcc sliding
+    set ground,4
+    set vx,0
+    lda #192
+sliding:
+    sta py
+offPole:
     rts
-; R3 page 91 is shared by the course clear, jukebox and endings.
+
+; R3 page 91 is shared by the jukebox and endings.
 bow:
     lda danceStart,x
     sta pattern
@@ -163,7 +131,6 @@ bow:
     jmp rows
 danceStart: .byte 64,76,88,100
 footlights: .byte 49,91,145,187
-confetti: .byte 21,54,87,113,150,179,222,39,77,128,192,232
 
 ; Stars are shared by both players and survive retries.
 ; Keep them outside of the per-room actor windows.

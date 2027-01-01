@@ -1059,7 +1059,7 @@ static void check_trash_dash_3() {
     };
     auto checkTitle = [&](bool duo) {
         const auto sprites = readSprites();
-        // Each row of the mask fills the entire scanline budget.
+        // Each row of the rooftop thief fills the entire scanline budget.
         for (int i = 0; i < 56; ++i) {
             assert(static_cast<unsigned char>(sprites[4 * i]) == sprites[0] + 8 * (i / 8));
             assert(static_cast<unsigned char>(sprites[4 * i + 3]) == 96 + 8 * (i % 8));
@@ -1135,7 +1135,7 @@ static void check_trash_dash_3() {
     for (int i = 0x200; i < 0x300; i += 4) {
         if (ram[i] < 240) assert(ram[i + 1] < 218 || ram[i + 1] > 221);
     }
-    // Place both players at Sock Hop's first note, with the other
+    // Place both players at Sock Hop's first star, with the other
     // two already found. The shared pickup grants exactly one life.
     const int notes = 0x790, lives = 5, cam = 0x36;
     ram[notes] = 6;
@@ -1179,6 +1179,31 @@ static void check_trash_dash_3() {
     assert(crumbs == 6 && lint == 6);
     assert(*std::max_element(lines + 180, lines + 220) == 8);
     assert(*std::max_element(lines, lines + 240) <= 8);
+    // The mid-course pennant moves up and turns red as P2 crosses.
+    auto checkPennant = [&](int y, int palette) {
+        const auto oam = readSprites();
+        int found = 0;
+        for (int i = 0; i < 256; i += 4) {
+            if (static_cast<unsigned char>(oam[i]) >= 239 || oam[i + 1] != 35) continue;
+            assert(static_cast<unsigned char>(oam[i]) == y && oam[i + 2] == palette);
+            ++found;
+        }
+        assert(found == 1);
+    };
+    ram[cam] = 55;
+    ram[0x37] = 0;
+    for (int offset : {0, 0x80}) {
+        ram[0x2e + offset] = offset ? 112 : 80;
+        ram[0x30 + offset] = 0;
+        ram[0x38 + offset] = 1;
+    }
+    run(4800);
+    assert(ram[9] == 0);
+    checkPennant(174, 0);
+    ram[0x2e + 0x80] = 144;
+    run(4800);
+    assert(ram[9] == 1);
+    checkPennant(149, 1);
     // Both players crossing the high target on the same frame must
     // award one five-cookie prize and publish just one clear.
     ram[0x71] = 1;
@@ -1190,24 +1215,33 @@ static void check_trash_dash_3() {
     ram[7] = 0;
     run(6400);
     assert(ram[0] == 4 && ram[7] == 5 && ram[0x639] == 1);
-    // A clear uses four complete six-tile dancers. The old runner
-    // offsets showed fragments from the two-player page instead.
-    auto checkDancers = [&]() {
+    // Both powered runners slide down the pole with their own
+    // six-tile bodies. A single tally and star replace the dance.
+    auto checkSlide = [&]() {
         const auto oam = readSprites();
-        int dancers[4] = {};
+        int bodies[2] = {};
+        int cookies = 0, stars = 0;
         for (int i = 0; i < 256; i += 4) {
             if (static_cast<unsigned char>(oam[i]) >= 239) continue;
             const int tile = static_cast<unsigned char>(oam[i + 1]);
-            if (tile < 64 || tile >= 112) continue;
-            const int runner = (tile - 64) / 12;
-            assert((oam[i + 2] & 3) == runner);
-            dancers[runner] |= 1 << ((tile - 64) % 6);
+            if (tile == 136) ++cookies;
+            if (tile == 34) ++stars;
+            for (int player = 0; player < 2; ++player) {
+                const int part = tile - (player ? 96 : 68);
+                if (part >= 0 && part < 4) bodies[player] |= 1 << (part % 2);
+                if (part >= 6 && part < 10) bodies[player] |= 1 << (part - 4);
+            }
         }
-        for (int mask : dancers) assert(mask == 0x3f);
+        assert(cookies == 1 && stars == 1);
+        assert(bodies[0] == 63 && bodies[1] == 63);
     };
-    checkDancers();
-    run(6400);
-    checkDancers();
+    checkSlide();
+    assert(ram[0x2f] > 80 && ram[0x2f] < 192);
+    run(24000);
+    checkSlide();
+    assert(ram[0x2f] == 192 && ram[0xaf] == 192);
+    run(28000);
+    assert(ram[0] == 0 && ram[3] == 1 && ram[0x639] == 1);
 }
 
 /// Skip only the title wait. Drive the demo and interruption through Rack
@@ -2394,7 +2428,7 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xD23C0FC9, 0x700);
+                        "demos/trash-dash-3/TrashDash3.nes", 0x0646AC5A, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

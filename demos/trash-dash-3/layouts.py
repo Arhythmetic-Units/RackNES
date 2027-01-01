@@ -10,30 +10,24 @@ from finale import PLANS as FINALE
 # (left, width, top). Actor slots follow the non-boss manifest order.
 OPENING={
     1: dict(
-        idea="Follow the short cookie arcs, then tap jump between the two high steps.",
+        idea="Follow the first cookie arc, then tap jump between the two high steps.",
         ground=[(33,5,12),(51,6,12),(77,4,12),(81,5,11),(86,4,12)],
         ledges=[(11,5,10),(43,4,10),(49,6,8),(88,6,8)],
         springs=[],foes=[21,39,58,83],
-        cookies=[(5,12),(7,12),(9,11),(11,9),(15,9),(19,11),(22,10),(24,11),
-                 (33,11),(35,11),(43,9),(45,9),(50,7),(54,7),(63,12),
-                 (77,11),(81,9),(85,9),(88,7),(93,7)]),
+        cookies=[(7,12),(9,11),(11,9),(50,7),(54,7),(88,7),(93,7)]),
     2: dict(
         idea="Climb the tin steps and leap from the roof to the hanging boards.",
         ground=[(12,6,12),(29,4,12),(33,5,11),(38,4,10),(52,7,11),
                 (72,4,12),(76,6,11),(86,5,10),(94,6,11)],
         ledges=[(12,5,9),(43,6,7),(51,4,8),(81,4,7),(89,6,6)],
         springs=[],foes=[18,31,40,53,74,87,98],
-        cookies=[(9,11),(12,8),(16,8),(22,8),(29,11),(34,10),(38,9),
-                 (43,6),(48,6),(56,10),(72,11),(76,10),(81,6),(84,6),
-                 (89,5),(94,5),(99,10)]),
+        cookies=[(29,11),(34,10),(38,9),(48,6),(81,6),(84,6)]),
     3: dict(
         idea="Ride the springs up and steer toward the next landing.",
         ground=[(34,6,12),(57,3,12),(82,5,11),(97,4,12)],
         ledges=[(16,4,7),(43,6,6),(51,4,8),(79,5,6),(89,5,8),(99,4,6)],
         springs=[12,38,75,94],foes=[18,30,41,54,61,79,88,101],
-        cookies=[(9,12),(14,9),(16,6),(19,6),(22,8),(35,11),(40,9),
-                 (43,5),(48,5),(52,7),(58,11),(73,12),(77,9),(80,5),
-                 (83,5),(89,7),(93,7),(96,9),(99,5)])
+        cookies=[(14,9),(16,6),(48,5),(77,9),(80,5)])
 }
 PLANS=OPENING | COAST | HEIGHTS | FINALE
 
@@ -55,6 +49,12 @@ def layout(stage, street, room=0):
         for j in range(height):
             for i in range(width):
                 put(x+i,y+j,start+i+j*width,color)
+
+    def flagpole(x):
+        art(x,4,38,2,5,3)
+        for y in range(9,12):
+            put(x,y,46,3)
+        put(x,12,48,3)
 
     def spawn(x,y,kind,key=0):
         assert 0<=x<128 and 4<=y<14, (stage+1,x,y,kind)
@@ -115,9 +115,9 @@ def layout(stage, street, room=0):
     if room==2:
         art(4,4,50,6,2,3)
     elif room==1:
-        for x in range(6,39,2):
-            spawn(x,12-(x//6)%3,1)
-        art(41,9,38,3,4,3)
+        for x,y in ((8,11),(10,10),(12,11),(22,9),(24,9),(32,11),(34,10),(36,11)):
+            spawn(x,y,1)
+        flagpole(42)
     else:
         for x,n,y in plan['ledges']:
             assert 0<x<x+n<=109 and 4<=y<=12, (stage+1,x,n,y)
@@ -130,8 +130,11 @@ def layout(stage, street, room=0):
         if street.dock:
             for x in range(20,25):
                 put(x,9,3 if x==22 else 5,3)
-        art(66,11,62,1,2,3)
-        art(109,9,38,3,4,3)
+        put(64,9,62,3)
+        put(64,10,46,3)
+        put(64,11,46,3)
+        put(64,12,63,3)
+        flagpole(110)
         if opening:
             for x in range(103,106):
                 put(x,9,5,3)
@@ -168,9 +171,6 @@ def layout(stage, street, room=0):
             spawn(x,y,kind,key)
         for x,y in plan['cookies']:
             spawn(x,y,1)
-        if opening:
-            for x,y in ((103,8),(105,8),(107,7)):
-                spawn(x,y,1)
         assert sorted(k for k in keys if k)==sorted(roster)
         for x in springs:
             assert not any(t in (1,2,3,5) for t in cells[x][:floor[x]]), (stage+1,x)

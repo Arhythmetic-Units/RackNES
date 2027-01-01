@@ -232,13 +232,6 @@ main:
     bne :+
     jmp titleScroll
 :
-    ; The clear animation replaces only the runners' 1 KiB bank.
-    ; Both paintScreen and banks reinstall the next screen's sprites.
-    cmp #4
-    bne :+
-    set $8000,3
-    set $8001,91
-:
     lda pending
     beq :+
     jsr column

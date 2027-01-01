@@ -776,50 +776,55 @@ finaleLineup:
     bpl :-
     rts
 playerMarker:
-    ; Seven eight-sprite rows. Bob the entire mask, then blink just
-    ; one eye at the end of the phrase.
-    lda beat
-    and #2
-    clc
-    adc #110
-    sta sy
-    set pattern,64
-    set count,7
-maskRow:
-    set sx,96
+    ; Seven rows of eight sprites. Red only below the muzzle.
+    set sy,110
     ldx #0
-maskColumn:
-    lda maskInk,x
-    sta ink
-    lda maskOffset,x
+thiefRow:
+    set sx,96
+thiefColumn:
+    set ink,0
+    cpx #38
+    bcc grayFur
+    txa
+    and #7
+    cmp #6
+    bcc grayFur
+    inc ink
+grayFur:
+    txa
     clc
-    adc pattern
-    cpx #4
-    bcc :+
-    ldy beat
-    cpy #126
-    bcc :+
+    adc #64
+    cpx #50
+    bcc drawThief
+    cpx #54
+    bcs drawThief
+    lda pulse
+    and #8
+    beq planted
+    txa
     clc
-    adc #28
-:
+    adc #72
+    bne drawThief
+planted:
+    txa
+    clc
+    adc #64
+drawThief:
     jsr sprite
     lda sx
     clc
     adc #8
     sta sx
     inx
-    cpx #8
-    bne maskColumn
-    lda pattern
-    clc
-    adc #4
-    sta pattern
+    txa
+    and #7
+    bne thiefColumn
     lda sy
     clc
     adc #8
     sta sy
-    dec count
-    bne maskRow
+    cpx #56
+    bne thiefRow
     set sy,215
     set sx,118
     set ink,3
@@ -830,8 +835,6 @@ maskColumn:
     lda duo
     ora #120
     jmp sprite
-maskInk: .byte 0,0,0,0,64,64,64,64
-maskOffset: .byte 0,1,2,3,3,2,1,0
 mapSprites:
     ldy district
     ldx starts,y

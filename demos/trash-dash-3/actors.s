@@ -115,7 +115,7 @@ objectsNear:
     lda oam
     sta crowdEnd
     jsr findNote
-    jsr chime
+    jsr checkpointFlag
     jsr drawTails
     jsr hintAndSparks
     lda duo
@@ -170,11 +170,25 @@ tint:
 :
     ora facing
     sta ink
-    ; Three faces and five pairs of feet share one six-sprite body.
+    ; Share the ears between all poses. The two lower rows change
+    ; together on a mushroom or during the shared trash rush.
     ldx player
     ldy crew,x
     lda runnerBase,x
+    clc
+    adc #8
     sta pattern
+    lda shield
+    ora rush
+    beq normalSize
+    lda anim
+    and strideMask,y
+    beq :+
+    lda #2
+:
+    ldy #6
+    bne splitPose
+normalSize:
     lda ground
     beq flying
     lda vx
@@ -182,17 +196,14 @@ tint:
     lda beat
     and idleMask,y
     beq resting
-    lda pattern
-    clc
-    adc #4
-    sta pattern
     ; Crumbs nods, Pop Top hops, Lint rises, Zip Tie crouches.
     lda sy
     clc
     adc idleLift,y
     sta sy
     lda #14
-    bne pose
+    ldy #4
+    bne splitPose
 resting:
     lda #12
     bne pose
@@ -229,18 +240,28 @@ leanLeft:
     lda #16
 movingPose:
     ldx player
-    pha
-    lda runnerBase,x
-    clc
-    adc #8
-    sta pattern
-    pla
 pose:
     clc
     adc runnerBase,x
     pha
     ldx #2
     jsr rows
+    jmp drawJacket
+splitPose:
+    clc
+    adc runnerBase,x
+    pha
+    tya
+    clc
+    adc runnerBase,x
+    pha
+    ldx #1
+    jsr rows
+    pla
+    sta pattern
+    ldx #1
+    jsr rows
+drawJacket:
     pla
     sta pattern
     lda px

@@ -31,7 +31,7 @@ def build():
     studio.captains(chrrom)
     neighbors.cast(chrrom)
     assert not any(chrrom[7*1024:8*1024])
-    chrrom[7*1024:8*1024]=sleeve.dj()
+    chrrom[7*1024:8*1024]=sleeve.thief()
     screens=bytearray()
     edges,moves=borough.atlas(streets)
     flips=[16,20,24,28,36,44,48,52,60]

@@ -21,9 +21,35 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Rooftop Chase
+
+January 1, 2027 UTC. Headerless CRC `0646AC5A`. The title, lineup and
+street sprites use the [original raccoon](../demos/trash-dash/art.py).
+Each player gets a round belly with a mushroom or during Trash Mode.
+Both sizes use six body sprites and the same collision probes.
+
+The streets now hold 527 cookies, down from 1,655. Sock Hop has seven.
+Stars and enemy placements are unchanged. A short pennant rises and
+turns red on the first crossing. Both states sit above the crowded
+ground row. A high jump at the tall flag still pays five. The winning
+runner slides down the pole during a 64-frame payout. Keep the partner
+on their own platform and leave the four-raccoon lineup for the endings.
+
+On macOS, `python3.11 demos/trash-dash-3/build.py`, `make -j4` and
+`make -C tests -j2 BUILD=.build/audio SANITIZERS=` passed. The new
+two-player test initially caught the low pennant being culled beside a
+walker and mushroom. Verified both positions after raising it, both
+powered bodies on the pole, the shared payout and the map return.
+The [controller replays][replay] passed, including a 1,500-frame save
+and restore. Reviewed captures of the title, lineup, checkpoint and
+finish. All 99 individual co-op clears passed with retries in RackNES
+and FCEUmm. A continuous two-player FCEUmm run reached First Light
+after 55 clears at frame 63,400. No physical NES or interactive Rack
+session was tested.
+
 ## After Rain
 
-January 1, 2027 UTC. The [playable build][play] has headerless CRC
+January 1, 2027 UTC. The preceding build had headerless CRC
 `D23C0FC9`. Crumbs narrates for every playable raccoon. Each district
 gets three lines, on arrival, after the first clear and at the truck.
 That first clear lifts the blue tint from the streets. Stars replace
@@ -428,7 +454,7 @@ per tick and vertical impulses use sixteenths. Negative values launch up.
 
 | Raccoon | Readable silhouette | Run cap / jump | Advantage and cost |
 | --- | --- | --- | --- |
-| Crumbs | Headphones and cookie | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
+| Crumbs | Rounded ears and white cheeks | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
 | Pop Top | Backwards cap and drumsticks | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
 | Lint | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
 | Zip Tie | Lightning stripe and racing shades | 104 / -86 | Brake by eight units. Lowest jump. |
@@ -453,8 +479,9 @@ revival. A character shortcut must reconnect before the next checkpoint.
 
 ## Opening Sequence
 
-Crumbs peers over the rim of a dumpster. Windows blink on in the
-apartments behind him. Start opens Select Raccoon.
+Crumbs steals the red sock and runs along a roof between two laundry
+lines. Windows blink in the apartments behind him. Start opens Select
+Raccoon.
 
 1.  Enter **Sock Hop** from Washday Row. Follow the cookie arcs.
 2.  Clear the street to bring up the lights and find out what Lint did.
