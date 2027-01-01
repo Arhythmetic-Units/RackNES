@@ -22,6 +22,10 @@ for the architecture and implementation details. [BibTeX citation](docs/whitepap
 
 ## In Development
 
+[Trash Dash](demos/trash-dash/README.md#eight-worlds) now has eight worlds,
+32 courses and eight bosses. At Game Over, press A on controller one
+to retry the current world or Start to return to the title.
+
 [Trash Dash 3](demos/trash-dash-3/README.md) adds eight districts, four
 playable runners and a 112-track NES dance music jukebox. Load the
 standalone ROM or select it from the launcher in a build of this branch.

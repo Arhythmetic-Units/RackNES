@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The air pocket behind the reef door uses ordinary land controls.
 inWater:
-    lda stage
+    lda biome
     cmp #4
     bne dry
     lda section
@@ -76,7 +76,7 @@ walking:
     lda ground
     beq horizontal
     ; Frost Hall slides on release. Countersteering stays responsive.
-    lda stage
+    lda biome
     cmp #5
     bne brake
     lda section

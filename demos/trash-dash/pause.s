@@ -6,14 +6,7 @@ pauseMenu:
     set hudPage,110
 .else
     set hudPage,24
-    lda stage
-    asl
-    asl
-    asl
-    asl
-    clc
-    adc #56
-    tax
+    ldx #56
     set sy,39
     jsr pauseRow
     set sy,49
@@ -40,7 +33,11 @@ pauseMenu:
 :
     ldx #32
     jsr pauseRow
+.ifdef TD3
     set sy,162
+.else
+    set sy,144
+.endif
     ldx #48
 pauseRow:
     set sx,96
@@ -58,5 +55,9 @@ pauseRow:
     dec count
     bne :--
     rts
+.ifdef TD3
 pauseTiles:
 .incbin "pause"
+.else
+pauseTiles = $89c8
+.endif

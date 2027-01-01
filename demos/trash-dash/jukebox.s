@@ -5,9 +5,16 @@ track = $48c
 trackBanks: .incbin "stages"
 trackSlots: .incbin "slots"
 trackCount = *-trackSlots
+.segment "MENU"
 trackNames: .incbin "labels"
 .assert *-trackNames = 24*trackCount, error, "Bad jukebox label table"
 playerScreen: .incbin "player"
+
+.segment "CODE"
+menuBank:
+    set $8000,7
+    set $8001,61
+    rts
 
 openPlayer:
     set track,0
@@ -20,6 +27,7 @@ openAtTrack:
     set $8001,60
     set $8000,1
     set $8001,62
+    jsr menuBank
     point $2000
     ldx #0
 .repeat 4,n
@@ -63,6 +71,7 @@ updateName:
     waitframe
     set $2000,0
 playTrack:
+    jsr menuBank
     point $22c4
     set ptr,<trackNames
     set ptr+1,>trackNames
@@ -95,8 +104,8 @@ replayTrack:
     lda trackBanks,x
     sta $8001
     set $8000,7
-    lda trackBanks,x
-    ora #1
+    lda biome
+    ora #32
     sta $8001
     jsr songSetup
     ldx track

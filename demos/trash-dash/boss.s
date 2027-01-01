@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The guardian crosses the arena, then recovers on the opposite ledge.
-; Stomp the beetle in motion, catch the owl low, wait out the boar's spikes.
+; Latch the attack at each turn so a stomp cannot change a jump in flight.
 bossInit:
     lda section
     cmp #7
@@ -17,9 +17,13 @@ bossInit:
     set hazardTile,0
 noBoss:
     rts
-health: .byte 3,3,4
-speeds: .byte 2,3,4
-durations: .byte 80,54,40
+.segment "SAMPLE"
+; Beetle, owl, frog, crab, bat, dragon, porcupine, boar.
+health:    .byte 3,3,3,3,3,4,4,4
+speeds:    .byte 2,3,2,2,4,4,4,4
+durations: .byte 80,54,80,80,40,40,40,40
+paints:    .byte 1,3,2,1,0,3,0,1
+.segment "CODE"
 
 bossStep:
     lda mode
@@ -92,16 +96,21 @@ height:
     bne airborne
     lda bossPhase
     cmp #2
-    bne contact
+    bne checkBeetle
     lda bossTick
     sec
     sbc #80
     cmp #40
-    bcs contact
-    jmp shortHop
+    bcc shortHop
+checkBeetle:
+    jmp contact
 airborne:
-    cpx #2
+    cpx #7
     beq jumpArc
+    cpx #1
+    beq :+
+    jmp middleWorlds
+:
     jsr feather
     ; The owl climbs in place, then swoops to the floor.
     lda bossTick
@@ -191,8 +200,8 @@ contact:
     cmp #42
     bcs safe
     lda bossKind
-    cmp #2
-    bne open
+    cmp #6
+    bcc open
     lda bossTick
     cmp #34
     bcc open
@@ -462,4 +471,169 @@ cell:
     bne bossRow
     rts
 dustOffset: .byte 248,8
-paints: .byte 1,3,1
+
+; The fixed bank has room after the drum sample.
+.segment "SAMPLE"
+middleWorlds:
+    cpx #3
+    beq pearlCrab
+    cpx #4
+    beq moonBat
+    cpx #5
+    bne :+
+    jmp brassDragon
+:
+    cpx #6
+    bne honeyFrog
+    ; The porcupine rolls under a rain of quills. On its last roll
+    ; it also hops over the middle of the arena.
+    jsr feather
+    lda bossPhase
+    cmp #1
+    bne checkHit
+    jmp jumpArcNoWave
+
+; A low skip followed by a long leap. Reverse them after one hit,
+; then step up the tempo to four skips on the final crossing.
+honeyFrog:
+    lda bossTick
+    sec
+    sbc #60
+    cmp #80
+    bcs checkHit
+    ldx bossPhase
+    cpx #1
+    bne :+
+    asl
+:
+    cmp #40
+    bcc firstLeap
+    sbc #40
+    cmp #40
+    bcs :-
+    cpx #3
+    beq highLeap
+    jmp shortHop
+firstLeap:
+    cpx #2
+    beq highLeap
+    jmp shortHop
+highLeap:
+    jmp singleHop
+checkHit:
+    jmp contact
+
+; The pearl outruns the crab. Change its arc on each crossing.
+pearlCrab:
+    lda bossTick
+    sec
+    sbc #60
+    cmp #40
+    bcs checkHit
+    tay
+    jsr forwardShot
+    set hazardTile,16
+    lda arc,y
+    ldx bossPhase
+    cpx #3
+    beq lowPearl
+    cpx #2
+    beq pearlHeight
+    lsr
+    clc
+    adc #88
+pearlHeight:
+    clc
+    adc #19
+    sta hazardY
+    jmp contact
+lowPearl:
+    set hazardY,195
+    jmp contact
+
+; Climb straight up and skim the floor only at mid-crossing.
+moonBat:
+    jsr feather
+    lda bossTick
+    cmp #24
+    bcc climb
+    cmp #60
+    bcc overhead
+    sbc #60
+    cmp #40
+    bcs descend
+    tay
+    lda #4
+    sec
+    sbc arc,y           ; 260 - arc, from 84 to 176 and back
+    sta bossY
+    jmp contact
+descend:
+    sbc #40
+    cmp #24
+    bcs checkHit
+    eor #$ff
+    adc #24             ; 23 - elapsed, carry clear
+climb:
+    asl
+    asl
+    sta temp
+    lda #176
+    sec
+    sbc temp
+    sta bossY
+    jmp contact
+overhead:
+    set bossY,84
+    jmp contact
+
+; The dragon spits before takeoff. Run under a high flame or
+; vault the low one. The second half of the fight uses lower jumps.
+brassDragon:
+    lda bossTick
+    sec
+    sbc #44
+    cmp #47
+    bcs jumpArcNoWave
+    jsr forwardShot
+    set hazardTile,26
+    lda bossPhase
+    and #1
+    beq :+
+    set hazardY,151
+    jmp jumpArcNoWave
+:
+    set hazardY,191
+jumpArcNoWave:
+    lda bossTick
+    sec
+    sbc #60
+    cmp #40
+    bcs :+
+    ldx bossPhase
+    cpx #3
+    bcs highFlight
+    jmp shortHop
+highFlight:
+    jmp singleHop
+:
+    jmp contact
+
+; A is elapsed ticks. Fire from the near side of the body.
+forwardShot:
+    asl
+    asl
+    sta temp
+    lda #188
+    sec
+    sbc temp
+    ldx bossSide
+    beq :+
+    sta temp
+    lda #248
+    sec
+    sbc temp
+:
+    sta hazardX
+    rts
+.segment "CODE"

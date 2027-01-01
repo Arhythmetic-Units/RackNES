@@ -265,12 +265,17 @@ while rebuilding derived windows from registers. These checks require no games.
 
 The default Trash Dash checks cover warm startup, full-speed movement,
 dive landings, buffered jumps, clock rollover, pause and clear controls.
+The campaign check moves the camera to all 32 exits. It checks the
+world and course numbers, every fourth course's boss arena, world
+retries after a game over and the victory screen after two seconds
+without input.
 For a longer controller-only run, use `--sprint ROM script` with the
 [solo](../demos/trash-dash/README.md#speedrunning) or
 [co-op](../demos/trash-dash-3/README.md#speedrunning) inputs. At 48 kHz
 the runner prints course times and frames from boot without saving media.
-It expects the ending with nine or 55 clears, no team life lost and
-Bin Shield off in the sequel. It stops after 90,000 frames.
+It expects 32 clears and eight boss arenas in Trash Dash, or 55 clears
+with Bin Shield off in the sequel. Both runs must finish without losing
+a team life. The runner stops after 90,000 frames.
 
 For optional game evidence, build the same test executable and supply your own
 ROM and an existing output directory. The bundled Orbit 16 ROM works for replay.

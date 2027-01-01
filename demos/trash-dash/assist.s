@@ -1,8 +1,34 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
-; Small allowances for jumps and visual feedback. Keep helpers after the
-; original code so the addresses in existing co-op saves remain valid.
+; Start always goes to the title. Only a team wipe offers a world retry.
+; Roll back dens to the last world boundary so a repeated den counts once.
+endingInput:
+    lda press
+    and #8
+    beq :+
+    jmp titleScreen
+:
+    lda mode
+    cmp #5
+    bne noContinue
+    lda press
+    and #1
+    beq noContinue
+    lda stage
+    and #$fc
+    sta stage
+    lda worldDens
+    sta denCount
+    set checkpoint,0
+    set gems,0
+    set lives,4
+    jsr resetClock
+    jmp start
+noContinue:
+    rts
+
 beginRun:
     set denCount,0
+    set worldDens,0
     set lives,4
     rts
 
@@ -11,38 +37,37 @@ finishDen:
     inc denCount
     jmp start
 
-results:
-    jsr overlay
-    lda mode
-    cmp #4
-    bne :+
-    jmp raceHUD
-:
-    cmp #2
-    beq denValue
-    cmp #6
-    bne doneResults
-showDens:
-    set sy,158
-    ldx #densLabel-messages
-    jsr textRow
 denValue:
     set sy,158
-    set sx,139
+    set sx,108
     lda denCount
+    ldx #0
+:
+    cmp #10
+    bcc :+
+    sbc #10
+    inx
+    bne :-
+:
+    pha
+    txa
+    jsr digit
+    pla
     jsr digit
     set sy,162
     lda #15
     jsr sprite
-    set sx,159
+    set sx,132
     set sy,158
-    lda #9
+    lda #3
+    jsr digit
+    lda #2
     jsr digit
     lda denCount
-    cmp #9
+    cmp #32
     bne doneResults
     set sx,124
-    set sy,145
+    set sy,180
     lda #29
     jmp sprite
 doneResults:

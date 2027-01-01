@@ -15,10 +15,10 @@ playback. Press Start or A on controller one for a fresh game, or press
 Select to switch player count and return to the title. Other button
 presses on either controller return to the title.
 
-Take a raccoon through three worlds of three courses each. Follow the
+Take a raccoon through eight worlds of four courses each. Follow the
 cookies to the glowing exit. The opener spans just under six screens.
 Later courses span seven to eight screens. Each has a checkpoint flag,
-a hidden den and no time limit. The third course in each
+a hidden den and no time limit. The fourth course in each
 world ends in a boss arena with its own checkpoint.
 
 ## Jukebox
@@ -28,8 +28,9 @@ keyboard). Use **Left** and **Right** to change tracks, **A** to replay
 and **B** to return. The jukebox uses the same NES sound driver as the
 game. It plays even if you muted the music during play.
 
-Clover Run, Moon Pines and Spore Leap keep their original themes.
-Elsewhere the arrangement changes on a bar line after the checkpoint.
+The 32 courses share nine sets of music. Meadows, pine woods and
+mushroom groves keep the same theme through the flag. In the other
+habitats the arrangement changes on a bar line after the checkpoint.
 Each boss gets a second theme on its last hit point.
 
 | Location | Opening theme | After the flag |
@@ -41,7 +42,7 @@ Each boss gets a second theme on its last hit point.
 | Cinder Pit | 34 Smelter Shift | 35 Copper Wire |
 | Ember Keep | 38 Black Iron | 39 Furnace Crown |
 
-The 45 selections also include nine secret dens, three Trash Mode
+The 45 selections also include nine den themes, three Trash Mode
 themes, nine short course clears, the title and both endings.
 
 ## CV Genie
@@ -69,8 +70,9 @@ tempo. **Mute Game Music** leaves sound effects and the jukebox audible.
 
 ### Play From A Patch
 
-Set **Start Course** from 0 to 10 V for courses 1 through 9 before
-triggering **Start / Pause**. **P1 Jump**, **P2 Jump**, **P1 Action**
+Set **Start Course** from 0 to 10 V for courses 1 through 32 before
+triggering **Start / Pause**. Course 5 starts world 2. Course 32 starts
+Ember Keep at 8-4. **P1 Jump**, **P2 Jump**, **P1 Action**
 and **P2 Action** tap A and B. Use RackNES controller gates for holds.
 Gates turn on at 2 V. Triggers fire at 2 V and rearm at 0.1 V or less.
 Repeated commands on one input before the next game update can merge.
@@ -94,17 +96,22 @@ demo plays real inputs, so it can drive a patch on its own.
 -   Playing and Trash Mode are gates. Course, Lives, Cookies, Dens and
     Boss HP report progress as 0–10 V.
 
-## Three Worlds
+## Eight Worlds
 
--   **World 1.** Learn the jumps in Clover Run. Follow the crystals
-    through low tunnels in Quartz Mine or climb the upper boards for
-    cookies. Cross Honey Keep to face the beetle.
--   **World 2.** Ride the springs in Moon Pines, swim between the kelp
-    and jellyfish of Bubble Reef, then challenge the owl in Frost Hall.
-    The icy floor carries you forward after you let go. Press back to brake.
--   **World 3.** Chain spring jumps in Spore Leap. Watch for rising
-    embers in the pits of Cinder Pit and Ember Keep. Jump past them
-    instead of trying to bounce on them. The boar guards the last gate.
+| World | First course | Second | Third | Fourth | Guardian |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Clover Run | Quartz Mine | Kite Hill | Honey Keep | Beetle |
+| 2 | Moon Pines | Bubble Reef | Star Trail | Frost Hall | Snow owl |
+| 3 | Cap Grove | Briar Path | Root Cellar | Hive Tower | Honey frog |
+| 4 | Tide Pool | Salt Mines | Eel Bay | Pearl Hall | Pearl crab |
+| 5 | Dusk Ridge | Cloud Caps | Bat Parade | Moon Keep | Moon bat |
+| 6 | Ore Shaft | Coal Run | Gem Chasm | Brass Keep | Brass dragon |
+| 7 | Ice Steps | Cold Tide | Sky Garden | Snow Spire | Frost porcupine |
+| 8 | Spore Leap | Cinder Pit | Ash Falls | Ember Keep | Boar |
+
+In 4-1, swim straight up through the narrow shaft to find the den.
+On ice, press back to brake. In the last world, chain spring jumps and
+watch the rising embers. Jump past them instead of trying to bounce on them.
 
 ## Play Together
 
@@ -136,7 +143,7 @@ spends one life and restarts at the checkpoint.
     prickly hedgehogs.
 -   Tap B in midair to dash once before landing. If you are holding B
     to run, release it and press again.
--   **Bubble Reef.** Hold A to swim up, release to sink or hold Down
+-   **Swimming.** Hold A to swim up, release to sink or hold Down
     to dive faster. Hold B to swim forward faster. Swimming replaces
     the air dash, belly flop and double jump. There is no oxygen timer. Settle on
     the star board and hold Down to enter a dry den. A partner can
@@ -145,14 +152,18 @@ spends one life and restarts at the checkpoint.
     den count and available controls. Press B to mute or unmute music.
     Sound effects stay on. In solo play, press A to retry with the lives
     and cookies you had at the checkpoint. Select on controller one
-    returns to the title. Press Start after the game ends.
+    returns to the title.
+-   At **GAME OVER**, press A on controller one to retry the world with
+    four lives and no cookies. Dens from earlier worlds still count.
+    Start returns to the title. After the boar in 8-4, **YOU WIN** stays
+    on screen with your den total until you press Start.
 
 On RackNES, give A a sustained gate for long jumps and keep B high
 for the run-up. A brief trigger can miss a poll.
 
 ## Speedrunning
 
-Try to beat **00-05-44** on Clover Run. Run up to a ledge, jump and
+Try to beat **00:05:44** on Clover Run. Run up to a ledge, jump and
 release B. Hold Down and tap B in midair to dive forward. Tap A just
 before landing to jump straight back out. On the default solo keyboard,
 hold **S**, tap **P**, then tap **O**. The dive travels seven pixels
@@ -160,20 +171,21 @@ forward and four down per update for up to eight updates. It spends your
 air dash. Save the level dash for long gaps. Down alone still triggers
 the burger belly flop. Swimming replaces both dashes.
 
-Hold Select on controller one during play to see the clock in place of
-the counters. Every clear shows your time. Hold Select to keep it there,
+Read team lives, cookies and the course number from left to right.
+Hold Select on controller one to replace them with the race clock.
+Every clear shows your time. Hold Select to keep it there,
 or tap Start after the first quarter second to skip the rest of the
 fanfare. Release Select before pressing Start.
 
 Read the digits as minutes, seconds and ticks. Sixty team movement
 updates count as one second, even if you change the Rack clock. Pauses,
-loading and results cost no ticks. Retries keep the time already spent
-on the course. Starting a new course resets the clock.
+loading and results cost no ticks. Checkpoint retries keep the time
+already spent on the course. Starting a new course resets the clock.
 
-The [solo sprint](sprint.txt) reaches the ending in 6,684 video frames
-from boot in RackNES. That includes menus and transitions. The nine
-course times add up to 6,486 ticks. To check the run on macOS from the
-repository root with Rack two directories above it, run
+The [solo sprint](sprint.txt) clears all 32 courses and eight bosses in
+21,521 video frames from boot in RackNES, including menus and transitions.
+The course times total 20,876 movement ticks. To check the run on macOS
+from the repository root with Rack two directories above it, run
 
 ```shell
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
@@ -192,7 +204,7 @@ picked up and how to use it. Hold Select to see your time instead.
     with a star and a bouncing arrow below it. Stand on the board to see
     **DEN / HOLD DOWN**. Hold Down to enter. Reach the
     den's exit for an extra life and a shortcut to the first flag. Pause
-    to see your den count. Complete all nine for a crown on the win screen.
+    to see your den count. Complete all 32 for a crown on the win screen.
 -   **Cheeseburger.** Get a big round belly without changing your speed
     or hitbox. Tap Down in midair to belly-flop onto enemies or smash
     cracked boards. Try a flop beside the first den in Clover Run.
@@ -227,14 +239,24 @@ and leaves their forms intact.
 
 ## Bosses
 
-Watch for the exclamation mark before an attack. The number beside BOSS
-shows hits remaining. Each boss changes its next attack after a hit.
+An exclamation mark warns you before an attack. The number beside BOSS
+shows hits remaining. Watch for changes as the boss loses health.
 
 -   **Beetle.** Jump the charge, then watch for a hop at center stage.
     On its last charge it brakes in the middle before lunging again.
 -   **Snow owl.** Stomp at the bottom of the dive. Later it hovers longer
     and marks a raccoon's position with a second exclamation mark. Step
     away from that spot before the feather drops.
+-   **Honey frog.** It skips, then leaps high. The order reverses after
+    one hit. Watch for four short skips on the last pass.
+-   **Pearl crab.** Jump the rolling pearl. The next two shots fly in
+    a high arc and then a low one.
+-   **Moon bat.** Bait the quill away from the far wall. Stomp during
+    the dip at center or catch the landing.
+-   **Brass dragon.** Jump the low flame and run under the high one.
+    The jumps shorten at half health.
+-   **Frost porcupine.** Move away from the quill marker and wait for
+    it to uncurl. The last roll includes a hop.
 -   **Boar.** Wait for the spikes to go down after the final landing.
     Jump over the ground wave. Later it hops twice and eventually sends
     a wave from both landings.
@@ -243,6 +265,8 @@ shows hits remaining. Each boss changes its next attack after a hit.
 
 Run from the repository root with Python 3.10 or newer, Pillow and the
 cc65 tools `ca65` and `ld65` on PATH. No reference ROMs are required.
+To match the bundled ROM byte for byte, use Python 3.12 and Pillow 13.0.0.
+Pillow 11.3.0 produces different pixels in two graphics banks.
 
 ```shell
 python3 demos/trash-dash/build.py
@@ -250,13 +274,14 @@ python3 demos/trash-dash/build.py
 
 The [generator](build.py) combines [courses](courses.py), [instruments](score.py),
 [arrangements](soundtrack.py), [jukebox](jukebox.s),
-[art](art.py), [scenery](habitats.py), [title artwork](marquee.py),
+[art](art.py), [scenery](habitats.py), [landmarks](landmarks.py),
+[guardians](guardians.py), [title artwork](marquee.py),
 [additional graphics](visuals.py) and [tile and font helpers](tiles.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
-NTSC MMC3 with 256 KiB of program ROM and 64 KiB of graphics ROM.
+NTSC MMC3 with 512 KiB of program ROM and 128 KiB of graphics ROM.
 
 The [solo replay](clear.txt) and [co-op replay](coop.txt) both reach
-YOU WIN in world 3. The generator also packs the opening run from each
+YOU WIN in world 8. The generator also packs the opening run from each
 replay into the [title demo](title.s). The
 [den replay](den.txt) visits the first secret and returns with five lives.
 All use the replay format described in the repository's `tests/README.md`.
@@ -267,10 +292,10 @@ with a prepared Rack tree two directories above the plugin.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 8580 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 27120 \
     demos/trash-dash/clear.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 8580 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 27120 \
     demos/trash-dash/coop.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/TrashDash.nes build/trash-dash/den 48000 540 \

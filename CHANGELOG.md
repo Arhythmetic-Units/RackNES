@@ -290,6 +290,10 @@
 
 ### Unreleased
 
+-   Expand Trash Dash from nine courses to 32 across eight worlds. Add
+    five guardians, a hidden den in every course and a world retry on
+    Game Over. Older bundled saves open at the new title screen.
+
 -   Add Trash Dash 3 with 99 hand-authored streets, animated district maps,
     collectible notes, co-op sprite prioritization, a 112-track jukebox
     and a separate CV Genie map.

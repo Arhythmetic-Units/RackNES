@@ -67,18 +67,12 @@ def boss(kind, pose):
     return im
 
 
-def game_banks(sprites, glyph, tile):
+def game_banks(sprites, tile):
+    from scoreboard import install
     def tiles(image):
         return [tile(image.crop((x,y,x+8,y+8))) for y in range(0,image.height,8)
                 for x in range(0,image.width,8)]
-    for i,c in enumerate('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'):
-        im=Image.new('L',(8,16))
-        im.paste(glyph(c).resize((8,14),Image.Resampling.NEAREST),(0,1))
-        sprites[140+i*2:142+i*2]=tiles(outlined(im))
-    for i,n in enumerate((137,136)):
-        data=sprites[n]
-        sprites[214+2*i:216+2*i]=[b'\0'*4+data[:4]+b'\0'*4+data[8:12],
-                                    data[4:8]+b'\0'*4+data[12:]+b'\0'*4]
+    install(sprites)
     sprites[218:222]=tiles(cookie())
     banks = bytearray(b''.join(sprites[128:192]))
     for kind in range(3):

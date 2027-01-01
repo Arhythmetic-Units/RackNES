@@ -1,6 +1,6 @@
 ; Trash Dash. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
-.byte "NES",$1a,16,8,$41
+.byte "NES",$1a,32,16,$41
 .res 9,0
 .segment "LEVELS"
 .incbin "levels"
@@ -124,6 +124,7 @@ onBoard = $666
 tipTime = $667
 tipItem = $668
 hudPage = $669
+worldDens = $66a
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
 .segment "CODE"
@@ -323,7 +324,7 @@ newGame:
     bne :+
     lda cvCourse
     beq :+
-    cmp #10
+    cmp #33
     bcs :+
     sec
     sbc #1
@@ -384,10 +385,7 @@ noRetry:
 transition:
     cmp #5
     bcc timed
-    lda press
-    and #8
-    beq skipObjects
-    jmp titleScreen
+    jmp endingInput
 timed:
     cmp #4
     bne deathWait
@@ -410,8 +408,13 @@ advance:
     lda #0
     sta checkpoint
     lda stage
-    cmp #9
+    cmp #32
     bcs :+
+    and #3
+    bne nextCourse
+    lda denCount
+    sta worldDens
+nextCourse:
     jsr resetClock
     jmp start
 :
@@ -471,8 +474,7 @@ loadRoom:
     inc col
     dec count
     bne :-
-    ldy stage
-    ldx tints,y
+    ldx #0
     jmp palette
 
 titleScreen:
@@ -502,7 +504,7 @@ titleScreen:
     inx
     bne :-
 .endrepeat
-    ldx #96
+    ldx #16
 palette:
     set $2000,0
     point $3f00
@@ -660,28 +662,11 @@ promptPage = 7
 .include "race.s"
 .include "powers.s"
 .include "music.s"
-scenery: .incbin "scenery"
-tints: .byte 0,112,128,32,144,160,48,176,192
 spriteColors:
 .byte 15,$0f,$10,$30, 15,$0f,$16,$30, 15,$0f,$2a,$30, 15,$0f,$27,$30
-colors:
-.byte $21,$25,$37,$30, $21,$0b,$1a,$39, $21,$07,$19,$39, $21,$06,$27,$38
-.byte $31,$25,$38,$30, $31,$06,$16,$37, $31,$07,$17,$28, $31,$06,$27,$38
-.byte $01,$11,$31,$30, $01,$0c,$1c,$30, $01,$02,$11,$31, $01,$06,$27,$38
-.byte $22,$25,$37,$30, $22,$04,$25,$34, $22,$03,$14,$34, $22,$06,$27,$38
-.byte $13,$03,$25,$36, $13,$02,$12,$32, $13,$02,$11,$31, $13,$06,$27,$38
-.byte $0f,$14,$24,$34, $0f,$04,$15,$35, $0f,$06,$16,$36, $0f,$06,$27,$38
-.byte $0f,$02,$21,$30, $0f,$07,$27,$38, $0f,$01,$21,$3c, $0f,$05,$15,$36
-; Quartz, honeycomb, lagoon, frost, magma and the final keep.
-.byte $0f,$02,$12,$32, $0f,$03,$23,$34, $0f,$02,$12,$31, $0f,$06,$27,$38
-.byte $07,$06,$17,$38, $07,$06,$17,$28, $07,$0f,$17,$38, $07,$06,$27,$38
-.byte $01,$11,$21,$31, $01,$0c,$1a,$2a, $01,$02,$1c,$38, $01,$06,$27,$38
-.byte $02,$01,$12,$31, $02,$01,$11,$31, $02,$0f,$11,$30, $02,$06,$27,$38
-.byte $0f,$06,$16,$28, $0f,$05,$15,$26, $0f,$04,$14,$35, $0f,$06,$27,$38
-.byte $0f,$06,$16,$28, $0f,$04,$14,$26, $0f,$01,$12,$31, $0f,$06,$27,$38
+colors = $8a40
 title: .incbin "title"
 
-; Keep existing code and data addresses stable for saved co-op games.
 .include "mushroom.s"
 .include "assist.s"
 

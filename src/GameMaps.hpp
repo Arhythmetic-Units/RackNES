@@ -189,6 +189,8 @@ enum GameIds {
 static constexpr int RADIO_PATCH_ID = 103;
 static constexpr int CHAOS_PATCH_ID = 105;
 
+static constexpr uint32_t DASH_CAMPAIGN_CRC = 0x3205B738;
+
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
 inline int gameForCRC(uint32_t crc) {
     switch (crc) {
@@ -309,7 +311,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0xA17412B2:
         case 0xA2C45C4D:
         case 0xBE2AD410:
-        case 0xA89DACD2: return TRASH_DASH;
+        case 0xA89DACD2:
+        case DASH_CAMPAIGN_CRC: return TRASH_DASH;
         case 0xF833F9A1:
         case 0x8F69B866:
         case 0x61A6BFF6:
@@ -1345,7 +1348,7 @@ static const GameParameter DASH_INPUTS[] = {
     {0x607, 0, 1, "Exit Jukebox", Mapping::Trigger},
     {0x608, 0, 1, "Mute Game Music", Mapping::Gate},
     {0x609, 0, 1, "Start / Pause", Mapping::Trigger},
-    {0x60A, 1, 9, "Start Course", Mapping::Stepped},
+    {0x60A, 1, 32, "Start Course", Mapping::Stepped},
     {0x60B, 0, 1, "P1 Jump", Mapping::Trigger},
     {0x60C, 0, 1, "P2 Jump", Mapping::Trigger},
     {0x60D, 0, 1, "P1 Action", Mapping::Trigger},
@@ -1391,10 +1394,10 @@ static const GameParameter DASH_OUTPUTS[] = {
     {0x63F, 0, 255, "Boss Attack", Mapping::Trigger},
     {0x640, 0, 255, "Snare", Mapping::Trigger},
     {0x65B, 0, 1, "Playing", true},
-    {0x65A, 1, 9, "Course"},
+    {0x65A, 1, 32, "Course"},
     {0x005, 0, 9, "Lives"},
     {0x007, 0, 49, "Cookies"},
-    {0x078, 0, 9, "Dens"},
+    {0x078, 0, 32, "Dens"},
     {0x659, 0, 4, "Boss HP"},
     {0x657, 0, 1, "Trash Mode", true},
     {0x650, 0, 240, "P1 X"},
@@ -1406,6 +1409,11 @@ static const GameParameter DASH_OUTPUTS[] = {
     {0x641, 0, 255, "Soda", Mapping::Trigger},
     {0x642, 0, 255, "Feather", Mapping::Trigger}
 };
+
+/// Older external ROMs still use the original nine-step voltage scale.
+static const GameParameter dashLegacyStart{0x60A, 1, 9, "Start Course", Mapping::Stepped};
+static const GameParameter dashLegacyCourse{0x65A, 1, 9, "Course"};
+static const GameParameter dashLegacyDens{0x078, 0, 9, "Dens"};
 
 /// Midnight Pickup uses its own course and track ranges and map events.
 static const GameParameter DASH3_INPUTS[] = {
@@ -1644,6 +1652,7 @@ struct GameMap {
 
     /// The engine publishes the selected game for the UI to display.
     std::atomic<int> gameId{-1};
+    std::atomic<bool> legacyDash{false};
 
     /// @brief Return whether a game ID names a built-in map.
     static bool isValidGame(int id) { return id >= 0 && id < NUM_GAMES; }
@@ -1653,7 +1662,13 @@ struct GameMap {
         const int id = gameId.load();
         if (!isValidGame(id) || elementId < 0 ||
             static_cast<unsigned>(elementId) >= definition(id).count) return nullptr;
-        return &definition(id).parameters[elementId];
+        const auto* parameter = &definition(id).parameters[elementId];
+        if (id == TRASH_DASH && legacyDash.load()) {
+            if (parameter->address == dashLegacyStart.address) return &dashLegacyStart;
+            if (parameter->address == dashLegacyCourse.address) return &dashLegacyCourse;
+            if (parameter->address == dashLegacyDens.address) return &dashLegacyDens;
+        }
+        return parameter;
     }
 
     /// @brief Return zero (the empty-message sentinel) for invalid selections.

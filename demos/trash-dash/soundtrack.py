@@ -188,14 +188,15 @@ def render(tune):
     return bytes(v for column in zip(*rows) for v in column)
 
 
-# Each course already owns a 16 KiB map bank. The six long cues follow
-# its attributes. Three more fit between the run-out and the secret den.
-PAGES = (0xa8,0xac,0xb0,0xb4,0xb8,0xbc,0x8c,0x90,0x94)
+# Eight cues share a biome bank. The title or victory cue lives in the map.
+PAGES = (0xa8,0xac,0xb0,0xb4,0xb8,0xbc,0xa0,0xa4,0x94)
 
 
 def playlist(level):
     world, course = divmod(level, 3)
-    tag = Tune(f'Clear {world+1}-{course+1}', 6, (60,62,60,57,60,62,62,57,60)[level],
+    # Keep the nine jukebox slots tied to their original courses.
+    location = ("1-1","1-2","1-4","2-1","2-2","2-4","8-1","8-2","8-4")[level]
+    tag = Tune(f'Clear {location}', 6, (60,62,60,57,60,62,62,57,60)[level],
                ('major','dorian','major','minor','lydian','minor','major','dorian','major')[level],
                'tag', '11111111', TAGS[level])
     return (COURSES[level], RETURNS[level], DENS[level],

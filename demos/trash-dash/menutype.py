@@ -86,6 +86,20 @@ def play(im,y):
     action(im,144,y,'B','Jukebox')
 
 
+def control_strip(key,label):
+    """Dark backing keeps a row readable against any course palette."""
+    strip=Image.new('L',(64,8),1)
+    pen=ImageDraw.Draw(strip)
+    width=6*len(key)+3
+    pen.rounded_rectangle((0,0,width,7),2,2)
+    for word,x,ink in ((key,2,1),(label,62-len(label)*6,3)):
+        for c in word:
+            mask=typeface(c).crop((1,0,7,8)).point(lambda v:255 if v else 0)
+            strip.paste(ink,(x,0,x+6,8),mask)
+            x+=6
+    return strip
+
+
 def pause_page(rom,bank,names=''):
     """Fit five controller strips and the pause lettering in one R4 page."""
     alphabet=sorted(set('PAUSEDENS'+names)-{' '})
@@ -97,23 +111,15 @@ def pause_page(rom,bank,names=''):
     for key,label in [('Start','Play'),('B','Mute'),('B','Unmute'),
                       ('A','Retry'),('Sel','Title' if names else 'Map')]:
         # Six-pixel advances keep even the longest row within eight sprites.
-        strip=Image.new('L',(64,8),1)
-        pen=ImageDraw.Draw(strip)
-        width=6*len(key)+3
-        pen.rounded_rectangle((0,0,width,7),2,2)
-        for word,x,ink in ((key,2,1),(label,62-len(label)*6,3)):
-            for c in word:
-                mask=typeface(c).crop((1,0,7,8)).point(lambda v:255 if v else 0)
-                strip.paste(ink,(x,0,x+6,8),mask)
-                x+=6
+        strip=control_strip(key,label)
         for x in range(0,64,8):
             rows.append(128+len(tiles))
             tiles.append(tile(strip.crop((x,0,x+8,8))))
     # The pause screen also needs six heading letters, four den letters,
-    # four control rows, two tall digits, a slash and an optional crown.
+    # four control rows, four tall digits, a slash and an optional crown.
     for i in range(0,len(names),16):
-        assert len(names[i:i+16].replace(' ',''))+6+4+32+6 <= 63
+        assert len(names[i:i+16].replace(' ',''))+6+4+32+10 <= 63
     assert len(tiles)<=64
     assert not any(rom[bank*1024:(bank+1)*1024])
     rom[bank*1024:(bank+1)*1024]=b''.join(tiles).ljust(1024,b'\0')
-    return rows+encode(' PAUSED '+'DENS    '+names)
+    return rows+encode(' PAUSED '+('  DENS  ' if names else 'DENS    ')+names)

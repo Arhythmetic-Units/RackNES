@@ -38,8 +38,7 @@ radix: .byte 10,10,6,10,6,10
 ; Reuse the eight tall HUD positions. The last pair counts updates
 ; within the second, so a one-frame improvement is visible.
 raceHUD:
-    set sy,10
-    set sx,89
+    set sx,96
     set ink,3
     ldx #0
 :
@@ -51,7 +50,7 @@ raceHUD:
     inx
     cpx #6
     beq clockDone
-    lda #212
+    lda #188
     jsr tall
     jmp :-
 

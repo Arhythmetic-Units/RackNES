@@ -1,23 +1,26 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
-; MMC3: $8000..$9fff stores columns, $a000..$a7ff attributes,
-; Score pages use $8c00..$97ff and $a800..$bfff. Engine and DMC remain in the fixed banks.
+; R6 holds the current map, pause text, palette, attributes and ending.
+; R7 holds one of nine shared soundtracks. The engine stays in fixed PRG.
+biome = $8a20
 banks:
     ldy stage
     set $8000,6
     tya
-    asl
     sta $8001
-    pha
     set $8000,7
-    pla
-    ora #1
+    lda biome
+    ora #32
     sta $8001
-    lda realms,y
+    tya
+    lsr
+    lsr
     sta realm
-    lda courses,y
+    tya
+    and #3
     sta course
+    ldy biome
     set $8000,0
-    lda scenery,y
+    lda $8a21  ; Scenery page, including district landmarks.
     sta $8001
     clc
     adc #2
@@ -41,16 +44,14 @@ guardianBank:
     set $8000,3
     set $8001,6
     set $8000,5
-    lda realm
-    clc
-    adc #33
+    ldy realm
+    lda guardianArt,y
 selectBank:
     sta $8001
     rts
 
 animals: .byte 40,40,40,40,58,40,40,59,59
-realms: .byte 0,0,0,1,1,1,2,2,2
-courses: .byte 0,1,2,0,1,2,0,1,2
+guardianArt: .byte 33,34,64,65,66,67,68,35
 entrance: .incbin "entrance"
 finish: .incbin "finish"
 denHeight: .incbin "height"
@@ -80,7 +81,8 @@ rollWindow:
     bne :-
 mapWindow:
     lda section
-    ora #$a0
+    clc
+    adc #$8c
     sta attrs+1
     lda section
     asl
@@ -153,7 +155,7 @@ exitGate:
     cmp finish,y
     bcc stay
     lda course
-    cmp #2
+    cmp #3
     beq arena
     jmp clear
 arena:

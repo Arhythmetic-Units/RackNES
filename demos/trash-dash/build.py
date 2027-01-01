@@ -7,13 +7,16 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw
 import art
 import habitats
+import landmarks
+import guardians
 import visuals
+import scoreboard
 import marquee
 import score
 from menutype import pause_page
 import soundtrack
 from tiles import glyph, icon, tile
-from courses import BONUS, DENS, FINISH, STAGES
+from courses import BIOMES, BONUS, DENS, FINISH, STAGES
 
 HERE = Path(__file__).resolve().parent
 
@@ -86,7 +89,7 @@ def graphics():
     sprites[68:76] = [tile(im.crop((x,y,x+8,y+8))) for im in (art.soda(),art.feather())
                       for y in (0,8) for x in (0,8)]
     banks[4096:6144] = b''.join(sprites[:128])
-    banks.extend(visuals.game_banks(sprites,glyph,tile))
+    banks.extend(visuals.game_banks(sprites,tile))
     banks.extend(title_tiles)
     # Bank 40 replaces boss graphics only during side-scrolling play.
     assert len(banks) == 40 * 1024
@@ -128,7 +131,7 @@ def graphics():
         assert len(data) == 4096 and bank % 2 == 0
         banks[bank*1024:(bank+4)*1024] = data
     # Reef jellies replace bats. Embers use the vacant frog poses in
-    # the two volcanic courses. Retain the HUD at the start of each bank.
+    # volcanic courses. Retain the HUD at the start of each bank.
     for bank, slot, draw in [(58,232,habitats.swimmer), (59,224,habitats.ember)]:
         offset = bank*1024
         banks[offset:offset+1024] = banks[40*1024:41*1024]
@@ -190,21 +193,22 @@ def course(level):
                 objects.append((x,kind,y))
     pickups = sorted(x for x,kind,_ in objects if kind in (5,6,13,14))
     assert len(pickups) == 2 and pickups[1]-pickups[0] >= 16, (level,pickups)
-    theme = THEMES[level]
+    biome = BIOMES[level]
+    theme = THEMES[biome]
     for start, stop in [(0,144),(384,432),(448,464)]:
         for x in range(start,stop):
             for y in range(2,12):
                 if rng.randrange(11)==0:
                     put(x,y,7,0)
-        if level in habitats.MINES:
+        if biome in habitats.MINES:
             for x in range(start,stop-3,7):
                 stamp(x,0,4,3,10,0)
-        elif level in habitats.KEEPS:
+        elif biome in habitats.KEEPS:
             for x in range(start+2,stop-3,13):
                 stamp(x,2,4,3,10,0)
                 if x+10 <= stop:
                     stamp(x+5,0,5,2,51,0)
-        elif level == habitats.REEF:
+        elif biome == habitats.REEF:
             for x in range(start,stop-5,6):
                 stamp(x,0,6,2,50,0)
             for x in range(start+5,stop-3,17):
@@ -228,7 +232,7 @@ def course(level):
                 x += 1
     for x,y in enumerate(floor):
         if y == 15:
-            if level in habitats.MINES + habitats.KEEPS:
+            if biome in habitats.MINES + habitats.KEEPS:
                 put(x,14,50,0)
             continue
         if cells[x][y-1] in (0,7) and rng.randrange(3):
@@ -265,11 +269,53 @@ def course(level):
         for y in range(0,16,2):
             attrs.append(sum(colors[x+i][y+j] << (2*i+4*j)
                              for i in range(2) for j in range(2)))
-    # Discard the unreachable columns after decoration so that the random
-    # sequence and palettes in dens and arenas match the previous cartridge.
+    # The run-out ends before column 144. Reuse the gap before the den
+    # for pause rows, course metadata, music settings, attributes and cue 8.
     cells[144:384] = [bytes(16)] * 240
-    data = bytearray(b''.join(cells)+attrs+bytes(6144))
-    return soundtrack.install(level, data)
+    data = bytearray(b''.join(cells))
+    data[0xc00:0x1400] = attrs
+    data[0xa20] = biome
+    data[0xa40:0xa50] = palette(level)
+    data[0xa50:0xa60] = bytes.fromhex(PALETTES[-1])
+    return data
+
+
+# Nine habitats followed by the title screen.
+PALETTES = (
+    "21253730210b1a392107193921062738",
+    "0f0212320f0323340f0212310f062738",
+    "0706173807061728070f173807062738",
+    "01113130010c1c300102113101062738",
+    "01112131010c1a2a01021c3801062738",
+    "0201123102011131020f113002062738",
+    "22253730220425342203143422062738",
+    "0f0616280f0515260f0414350f062738",
+    "0f0616280f0414260f0112310f062738",
+    "0f0221300f0727380f01213c0f051536",
+)
+
+
+def palette(level):
+    # Preserve high contrast at the platform edge and the amber den board.
+    # Sky, distant detail, landmark and terrain each use a three-ink ramp.
+    variants = {
+        2:  "311121300c1a39071828",  6: "0f122330031332021231",
+        8:  "291a39300b1939071929",  9: "211139300c1a39071939",
+        10: "0f081928091a39071938", 11: "08091838091939071828",
+        12: "111c2c300c2130081838", 13: "0f0121310c1c30021231",
+        14: "0c011c31011231021c38", 15: "010c2130021c30021131",
+        16: "13142337021235031434", 17: "23133530041337031434",
+        18: "03021430011237011334", 19: "0f021337031235021234",
+        20: "0f071837061728071837", 21: "06071738001627051636",
+        22: "0f031434071837031337", 23: "07061838051738061637",
+        24: "21113130011230011230", 25: "011131300c2130021231",
+        26: "22113130011230021230", 27: "02012130011130011130",
+        30: "06071637051628041535",
+    }
+    if level not in variants:
+        return bytes.fromhex(PALETTES[BIOMES[level]])
+    sky, *inks = bytes.fromhex(variants[level] + "062738")
+    return bytes(v for i in range(0,12,3) for v in (sky,*inks[i:i+3]))
 
 
 SCENERY = [0,12,20,8,28,46,16,50,54]
@@ -303,6 +349,10 @@ def prompt_page(chrrom,bank):
 def build():
     chrdata, title, player = graphics()
     prompt_page(chrdata,7)
+    scoreboard.cards(chrdata)
+    chrdata.extend(guardians.banks(chrdata,tile))
+    chrdata = chrdata.ljust(128*1024, b'\0')
+    scenery = landmarks.install(chrdata, BIOMES, SCENERY)
     font = [chrdata[i:i+16] for i in range(60*1024,64*1024,16)]
     album = list(soundtrack.album())
     assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45
@@ -313,18 +363,34 @@ def build():
         labels.extend(font.index(tile(glyph(c))) for c in label)
     names = ''.join(''.join(word.center(8) for word in name.upper().split())
                     for name, _ in STAGES)
-    assert len(names) == 144
+    assert len(names) == 32*16 and len(STAGES) == len(BIOMES) == 32
     pause = pause_page(chrdata,24,names)
-    levels = b''.join(course(i) for i in range(9))
-    assert len(levels)==9*16384
+    # MMC3 R6 selects one 8 KiB map per course. R7 selects its shared
+    # score in banks 32..40. Generate in CPU address order before splitting.
+    scores = [soundtrack.install(i, bytearray(16384)) for i in range(9)]
+    levels = bytearray()
+    for i, biome in enumerate(BIOMES):
+        # Only keep themes supply both guardian cues.
+        if i % 4 == 3:
+            assert all(scores[biome][0xb03:0xb05]), STAGES[i][0]
+        data = course(i)
+        data[0xa21] = scenery[i]
+        data[0x9c8:0xa00] = pause[:56]
+        data[0xa00:0xa10] = pause[56+i*16:72+i*16]
+        data[0xb00:0xb20] = scores[biome][0xb00:0xb20]
+        data[0x1400:0x1800] = scores[biome][0x1400:0x1800]
+        levels.extend(data)
+    for score_bank in scores:
+        levels.extend(score_bank[8192:])
+    assert len(levels) == 41*8192
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
                            ('player',bytes(player)), ('labels',labels),
-                           ('stages',bytes(2*i for i,_,_,_ in album)),
+                           ('stages',bytes(BIOMES.index(i) for i,_,_,_ in album)),
                            ('slots',bytes(slot for _,slot,_,_ in album)),
                            ('pages',bytes(soundtrack.PAGES)),
-                           ('scenery',bytes(SCENERY)), ('pause',pause), ('tiles',chrdata), ('title',title),
+                           ('tiles',chrdata), ('title',title),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:

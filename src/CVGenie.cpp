@@ -230,8 +230,10 @@ struct CVGenie : Module {
         const uint64_t rom = fresh ? reply->romIdentity : 0;
         if (rom && rom != boundROM) {
             // Preserve an explicit preselection or legacy patch on first attachment.
-            if (boundROM || gameMap.gameId.load() < 0)
-                selectGame(gameForCRC(static_cast<uint32_t>(rom - 1)));
+            const auto crc = static_cast<uint32_t>(rom - 1);
+            const int detected = gameForCRC(crc);
+            gameMap.legacyDash.store(detected == TRASH_DASH && crc != DASH_CAMPAIGN_CRC);
+            if (boundROM || gameMap.gameId.load() < 0) selectGame(detected);
             boundROM = rom;
         }
         processSelections();
