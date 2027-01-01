@@ -21,6 +21,18 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Title Cookie Chase
+
+January 1, 2027. Both titles use the same 128-frame cookie chase in
+[snack.s](../demos/trash-dash/snack.s). Cork, Lint and Bolt cheer below
+Crumbs on the sequel's title screen. Earlier bundled snapshots open at
+the title because the menu code and sprite banks moved.
+
+Rebuilt both games with their README commands. The original ROM stayed
+byte-identical. Reviewed the chase, bite, hop and floating heart in
+headless RackNES. The Solo and Co-op checks in `make -C tests` cover
+the whole loop and the eight-sprite scanline limit.
+
 ## In-Game Counters And Results
 
 January 1, 2027. Carry the menu lettering and button labels into both

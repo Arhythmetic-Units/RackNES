@@ -1,53 +1,19 @@
 """Midnight Pickup sleeve. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
-import art
 from menutype import action, keycap, lettering, rule
-from tiles import tile, icon
+from tiles import icon
 
-# Chrome, tangerine, brass and the blue-black of a rack panel.
-COLORS=bytes([15,12,44,48, 15,6,38,55, 15,7,39,56, 15,1,17,33])
+# Chrome, tangerine, brass and violet rooftops.
+COLORS=bytes([15,12,44,48, 15,6,38,55, 15,7,39,56, 15,3,20,36])
 
 
-def thief():
-    # A ringtail taking off across the roofs with Lint's stolen sock.
-    # Four tiles change as the hind paws tuck under him.
-    im=Image.new('L',(64,56))
-    d=ImageDraw.Draw(im)
-    d.polygon([(26,34),(16,28),(14,18),(7,12),(1,14),(0,28),(4,38),
-               (13,45),(26,46)],1)
-    for points in ([(2,20),(10,16),(14,21),(1,26)],
-                   [(2,32),(15,26),(18,30),(5,38)],
-                   [(12,43),(20,31),(24,34),(19,45)]):
-        d.polygon(points,2)
-        d.line(points[:2],3)
-    d.ellipse((16,27,46,49),2,1,2)
-    d.ellipse((25,34,43,47),3,1)
-    d.ellipse((17,36,29,48),2,1)
-    d.ellipse((30,35,41,42),1)
-    d.line((33,37,38,37),2,2)
-    # Enlarge the original runner's white cheeks and rounded ears.
-    face=art.raccoon(1).crop((0,2,16,16)).resize((48,35),0)
-    im.paste(face,(13,1),face.point(lambda v:255 if v else 0))
-    d.line([(38,30),(41,32),(46,32),(49,30)],1,2)
-    # Only the two columns below the muzzle use the red sprite palette.
-    d.polygon([(48,32),(57,32),(57,40),(63,42),(63,47),(51,47)],1)
-    d.polygon([(49,33),(56,33),(56,41),(62,43),(62,46),(52,46)],2)
-    d.line((49,34,56,34),3,2)
-    d.rectangle((60,43,62,46),3)
-    data=bytearray()
-    for step in (0,1):
-        d.rectangle((16,48,47,55),0)
-        for x in ((17,38),(24,32))[step]:
-            d.rounded_rectangle((x,48,x+9,54),2,1)
-            d.line((x+4,52,x+8,52),3)
-        for y in range(48 if step else 0,56,8):
-            for x in range(16,48,8) if step else range(0,64,8):
-                data.extend(tile(im.crop((x,y,x+8,y+8))))
+def title_sprites(mascot):
+    # Keep the Solo and Co-op lamps at sprite indices 56 and 57.
     lamps=icon('00000000 00222200 02000020 02000020 02000020 02000020 00222200 00000000')
     lamps+=icon('00222200 02332220 23332222 23222222 22222222 22222222 02222220 00222200')
-    data[56*16:56*16]=lamps
-    assert len(data)==62*16
-    return data.ljust(1024,b'\0')
+    assert len(mascot)==1024 and not any(mascot[52*16:])
+    mascot[56*16:58*16]=lamps
+    return mascot
 
 
 # Chisel-cut letters, each on the same 32-pixel pitch for CHR reuse.
@@ -84,7 +50,7 @@ def cover(f):
             if 2<=j<6:
                 row[i]=2 if i>=11 else int(j>=4)
             elif 7<=j<=11:
-                row[i]=3 if i in (0,1,2,13,14,15) else 2 if j==11 and i in (3,4,5,10,11,12) else 0
+                row[i]=2 if j==11 else 3 if i<4 or i>=12 else 0
             elif j==12:
                 row[i]=2
 
@@ -110,44 +76,26 @@ def cover(f):
     d.line([(181,77),(213,77)],3,2)
     for j in range(3):
         d.rectangle((12+j*4,68+8*j,39,71+8*j),2)
-    lettering(im,48,104,'The Midnight Pickup')
-    # Crumbs peers over a dumpster as the apartments light up.
-    for i,h in enumerate((4,6,5,3,4,2,1,1,1,1,2,4,3,6,4,5)):
-        x=i*16
+    lettering(im,48,96,'The Midnight Pickup')
+    # Leave open sky behind Crumbs and his floating heart.
+    for x,h in ((0,4),(16,5),(32,3),(48,2),(64,1),
+                (176,1),(192,2),(208,4),(224,3),(240,5)):
         y=168-h*8
         d.rectangle((x,y,x+15,167),1)
         d.line((x,y,x+15,y),2)
         for v in range(y+3,168,8):
             for u in (x+3,x+10):
-                d.rectangle((u,v,u+2,v+3),3 if (u//8+v//8+f)%4==0 else 0)
-    d.ellipse((58,112,79,133),3)
-    d.ellipse((64,109,82,128),0)
-    for x in (12,46,86,174,197,234):
-        y=113+x%7
-        d.line((x-2,y,x+2,y),2+f)
-        d.line((x,y-2,x,y+2),2+f)
-    # A string of laundry hangs between two rooftop water towers.
-    for x in (16,208):
-        d.rectangle((x,135,x+30,162),1,2)
-        d.polygon([(x-2,135),(x+15,125),(x+32,135)],2,3)
-        for u in range(x+4,x+30,6):
-            d.line((u,137,u,161),2)
-        for y in (140,155):
-            d.line((x,y,x+30,y),3)
-    for a,b,c in ((48,72,96),(160,184,208)):
-        d.line((a,135,b,142,c,135),3)
-        for x in (a+8,a+24):
-            y=140
-            d.rectangle((x,y,x+10,y+13+f),2)
-            d.line((x,y,x+10,y),3)
-            d.line((x+3,y+4,x+3,y+11),1)
-    d.rectangle((0,166,255,185),1)
-    d.line((0,166,255,166),3,2)
-    for y in (170,178):
-        for x in range(-8 if y==178 else 0,256,16):
-            d.rectangle((x,y,x+14,y+5),2)
-            d.line((x+1,y+1,x+6,y+1),1)
-    d.line((16,186,239,186),2)
+                if (u//8+v//8+f)%4==0:
+                    d.rectangle((u,v,u+2,v+3),3)
+    d.ellipse((64,119,85,140),3)
+    d.ellipse((71,116,88,135),0)
+    for x,y in ((12,120),(48,128),(88,115),(181,140),(202,122),(228,115)):
+        size=2+(f^(x//8%2))
+        d.line((x-size,y,x+size,y),2+f)
+        d.line((x,y-size,x,y+size),2+f)
+    d.rectangle((0,166,255,181),1)
+    for y,color in ((166,3),(169,2),(176,2),(179,3)):
+        d.line((0,y,255,y),color,2)
     action(im,16,192,'Start','Story')
     action(im,112,192,'A','Run')
     action(im,168,192,'B','Jukebox')

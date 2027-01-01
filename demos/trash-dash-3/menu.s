@@ -497,7 +497,7 @@ paintScreen:
     cmp #8
     bne :+
     set $8000,3
-    set $8001,7
+    set $8001,91 ; The finale quartet cheers below the title.
     jmp screenBanks
 :
     cmp #9
@@ -908,6 +908,11 @@ flipArt:
     bcs :+
     cpx #8
     bne streetClock
+    set $8000,2
+    jsr snackFrame
+    lda poses,x
+    sta $8001
+    ldx screen
     lda beat
     and #2
     jmp artPhase
@@ -1003,65 +1008,54 @@ finaleLineup:
     bpl :-
     rts
 playerMarker:
-    ; Seven rows of eight sprites. Red only below the muzzle.
-    set sy,110
-    ldx #0
-thiefRow:
-    set sx,96
-thiefColumn:
-    set ink,0
-    cpx #38
-    bcc grayFur
-    txa
-    and #7
-    cmp #6
-    bcc grayFur
-    inc ink
-grayFur:
-    txa
-    clc
-    adc #64
-    cpx #50
-    bcc drawThief
-    cpx #54
-    bcs drawThief
-    lda pulse
-    and #8
-    beq planted
-    txa
-    clc
-    adc #72
-    bne drawThief
-planted:
-    txa
-    clc
-    adc #64
-drawThief:
-    jsr sprite
-    lda sx
-    clc
-    adc #8
+    jsr snackDance
+    ; Three friends bob in sequence along the stripe, below the tail.
+    set target,2
+cheer:
+    ldx target
+    lda cheerX,x
     sta sx
-    inx
-    txa
-    and #7
-    bne thiefColumn
-    lda sy
+    lda cheerTiles,x
+    sta pattern
+    lda cheerInk,x
+    sta ink
+    lda pulse
     clc
-    adc #8
+    adc cheerPhase,x
+    and #31
+    lsr
+    lsr
+    tax
+    lda cheerY,x
     sta sy
-    cpx #56
-    bne thiefRow
+    ldx #2
+    jsr rows
+    dec target
+    bpl cheer
     set sy,215
     set sx,94
     set ink,3
     lda duo
-    eor #121
+    eor #57
     jsr sprite
     set sx,158
     lda duo
-    ora #120
+    ora #56
     jmp sprite
+cheerX: .byte 64,120,176
+cheerTiles: .byte 76,88,100
+cheerInk: .byte 1,2,67
+cheerPhase: .byte 16,8,0
+cheerY: .byte 170,170,168,166,165,166,168,170
+
+snackOffset = 102
+furPalette = 0
+smile = 7
+stepA = 63
+stepB = 99
+snackLeap = 115
+.include "../trash-dash/snack.s"
+
 mapSprites:
     ldy district
     ldx starts,y

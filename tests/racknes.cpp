@@ -1067,16 +1067,45 @@ static void check_trash_dash_3() {
         return sprites;
     };
     auto checkTitle = [&](bool duo) {
-        const auto sprites = readSprites();
-        // Each row of the rooftop thief fills the entire scanline budget.
-        for (int i = 0; i < 56; ++i) {
-            assert(static_cast<unsigned char>(sprites[4 * i]) == sprites[0] + 8 * (i / 8));
-            assert(static_cast<unsigned char>(sprites[4 * i + 3]) == 96 + 8 * (i % 8));
+        bool cookie = false, bite = false, heart = false, landed = false;
+        // Sample slightly more than the 128-frame chase at 48 kHz.
+        for (int frame = 0; frame < 132; ++frame) {
+            run(800);
+            const auto sprites = readSprites();
+            const auto* oam = reinterpret_cast<const unsigned char*>(sprites.data());
+            const int first = oam[1];
+            assert(first == 218 || first == 136 || first == 48 || first == 2);
+            const int body = first == 2 ? 0 : first == 136 ? 4 : 16;
+            cookie |= first == 218 && oam[3] >= 200;
+            bite |= first == 136 && oam[body] == 106;
+            heart |= first == 48 && oam[0] < 115;
+            landed |= first == 2 && oam[body] == 117;
+
+            // Six tiles across the face, seven across the striped tail.
+            int offset = body;
+            for (int row = 0; row < 6; ++row) {
+                for (int col = row < 3 ? 2 : 1; col < 8; ++col) {
+                    assert(oam[offset] == oam[body] + 8 * row);
+                    assert(oam[offset + 1] == row * 8 + col);
+                    assert(oam[offset + 3] == oam[body + 3] + 8 * (col - 2));
+                    offset += 4;
+                }
+            }
+            // Three cheering heads followed by the two player lamps.
+            assert(oam[offset + 1] == 101 && oam[offset + 17] == 88 && oam[offset + 33] == 76);
+            offset += 48;
+            assert(oam[offset + 3] == 94 && oam[offset + 7] == 158);
+            assert(oam[offset + 1] == (duo ? 56 : 57));
+            assert(oam[offset + 5] == (duo ? 57 : 56));
+            int visible[240] = {};
+            for (int i = 0; i < 256; i += 4) {
+                for (int y = oam[i] + 1; y <= oam[i] + 8 && y < 240; ++y) {
+                    ++visible[y];
+                    assert(visible[y] <= 8);
+                }
+            }
         }
-        assert(sprites[56 * 4 + 3] == 94);
-        assert(static_cast<unsigned char>(sprites[57 * 4 + 3]) == 158);
-        assert(sprites[56 * 4 + 1] == (duo ? 120 : 121));
-        assert(sprites[57 * 4 + 1] == (duo ? 121 : 120));
+        assert(cookie && bite && heart && landed);
     };
     checkTitle(false);
     for (int i = 0; i < 112; ++i) {
@@ -3037,6 +3066,7 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-burger", "Trash Dash");
     check_retired_rom("racknes://trash-dash-sprint", "Trash Dash");
     assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
+    check_retired_rom("racknes://trash-dash-3-dens", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-scoreboard", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-waypoints", "Trash Dash 3");
@@ -3086,8 +3116,9 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     assert(gameForCRC(0x966DAA34) == TRASH_DASH_3);
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-dens",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x4B83DDF5, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-cookie",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xE9365A3A, 0x700);
+    assert(gameForCRC(0x4B83DDF5) == TRASH_DASH_3);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-trails",
                         "demos/trash-dash/TrashDash.nes", 0x94F04AEB, 0x05);  // Team lives
     {

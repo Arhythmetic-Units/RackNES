@@ -67,10 +67,10 @@ def build():
     tunes,tracks,styles=album(streets)
     # Bank zero uses the shared tiles without the original game’s forest overlay.
     chrrom=bytearray(original.graphics(base_bank_zero=True)[0]).ljust(256*1024,b'\0')
+    # Save the four original mascot pages before the atlas overwrites them.
+    poses=chrrom[41*1024:45*1024]
     studio.captains(chrrom)
     neighbors.cast(chrrom)
-    assert not any(chrrom[7*1024:8*1024])
-    chrrom[7*1024:8*1024]=sleeve.thief()
     screens=bytearray()
     edges,moves=borough.atlas(streets)
     roads=bytearray(16)
@@ -163,6 +163,11 @@ def build():
         'req2':bytes((s.requires+(255,255))[1] for s in streets),
         'entrance':bytes(22 if s.dock else 255 for s in streets),
     }
+    # Spare pages in the sprite, title and pause banks (see menu.s).
+    for i,page in enumerate((7,63,99,115)):
+        pos=page*1024
+        assert not any(chrrom[pos:pos+1024]), page
+        chrrom[pos:pos+1024]=sleeve.title_sprites(poses[i*1024:(i+1)*1024])
     assert len(game['levels'])==54*8192
     with TemporaryDirectory() as folder:
         tmp=Path(folder)
