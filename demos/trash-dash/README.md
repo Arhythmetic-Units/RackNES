@@ -197,12 +197,15 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
 
 Each course has two power-ups, at least a screen apart. Clover Run
 introduces the burger and feather. Quartz Mine has soda and a trash bag.
-When you change form or grab a bag, the counters briefly show what you
-picked up and how to use it. Hold Select to see your time instead.
+When you change form, the counters show the pickup and the buttons to
+press for up to four seconds at normal speed. Pausing, checking the clock
+with Select or standing on a den board saves the remaining hint time.
+Losing the form also clears its hint. A heart with **−1** means the team
+lost a life.
 
 -   **Hidden den.** Before the first flag, look for an amber block marked
     with a star and a bouncing arrow below it. Stand on the board to see
-    **DEN / HOLD DOWN**. Hold Down to enter. Reach the
+    a star and a Down arrow. Hold Down to enter. Reach the
     den's exit for an extra life and a shortcut to the first flag. Pause
     to see your den count. Complete all 32 for a crown on the win screen.
 -   **Cheeseburger.** Get a big round belly without changing your speed
@@ -212,9 +215,9 @@ picked up and how to use it. Hold Select to see your time instead.
     Wait for it to pop before firing again. B in the air still dashes.
 -   **Feather.** Tap A again in midair for a second jump. Hold A on the
     way down to slow your fall.
--   **Trash bag.** A crown, orbiting stars and a TRASH countdown mark
-    four seconds of Trash Mode at normal speed. Run through enemies and
-    pull nearby cookies toward you. Pits still knock you out.
+-   **Trash bag.** A bag, a star and a countdown show how many seconds
+    of Trash Mode remain. You get four seconds at normal speed. Run through
+    enemies and pull nearby cookies toward you. Pits still knock you out.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 

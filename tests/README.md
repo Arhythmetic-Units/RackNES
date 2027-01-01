@@ -85,10 +85,12 @@ complete emulator or UI validation.
     boards. Both check pickup prompts and the grounded den hint. The pause
     check inspects all four action rows in sprite memory before and after
     muting, including the eight-sprite limit per scanline. The
-    original also checks bouncing shots, damage tiers, double
-    jumps, slow fall, Trash Mode expiry and all 16 pairs of forms across a
-    course clear. Tin Roof checks magnetic cookie pickup, ceiling grip,
-    wall slides, wall jumps and den entry with Down.
+    original checks that the clock and den board preserve pickup hint time
+    and the Trash Mode countdown appears immediately. It also checks
+    bouncing shots, damage tiers, double jumps, slow fall, Trash Mode
+    expiry and all 16 pairs of forms across a course clear. Tin Roof checks
+    magnetic cookie pickup, ceiling grip, wall slides, wall jumps and
+    den entry with Down.
 -   Trash Dash 3 checks cover 112 selections, track wrap, bank offsets,
     independent character selection, co-op street entry and the Washday Row
     map. The map checks read the rendered tiles for barriers, unlock hints

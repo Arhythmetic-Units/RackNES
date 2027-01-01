@@ -348,11 +348,11 @@ def prompt_page(chrrom,bank):
 
 def build():
     chrdata, title, player = graphics()
-    prompt_page(chrdata,7)
     scoreboard.cards(chrdata)
     chrdata.extend(guardians.banks(chrdata,tile))
     chrdata = chrdata.ljust(128*1024, b'\0')
     scenery = landmarks.install(chrdata, BIOMES, SCENERY)
+    scoreboard.classic_prompts(chrdata)
     font = [chrdata[i:i+16] for i in range(60*1024,64*1024,16)]
     album = list(soundtrack.album())
     assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45

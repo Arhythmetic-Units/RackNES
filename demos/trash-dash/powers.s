@@ -230,14 +230,23 @@ upgrade:
     inc evSoda-2,x
 equip:
     stx tipItem
+.ifdef TD3
     set tipTime,120
+.else
+    set tipTime,240
+.endif
     stx shield
     set extraJump,0
 doneForm:
     rts
 trash:
     set tipItem,6
+.ifdef TD3
     set tipTime,90
+.else
+    ; The illustrated countdown follows rush directly.
+    set tipTime,0
+.endif
     inc evTrash
     set rush,240
     set immune,0

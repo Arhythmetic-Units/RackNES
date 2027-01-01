@@ -150,3 +150,77 @@ def cards(rom,sequel=False):
             im=Image.new('L',(32,8),1)
             caption(im,0,0,'DENS')
             store(data,184,im)
+
+
+def classic_prompts(rom):
+    """Pair the pickup silhouette with a control and a single action."""
+    import art
+
+    def star(d,x,y):
+        d.polygon([(x+dx,y+dy) for dx,dy in
+                   [(6,0),(8,4),(13,5),(9,8),(10,13),(6,10),
+                    (2,13),(3,8),(0,5),(5,4)]],2)
+
+    def panel(icon,key,word):
+        im=Image.new('L',(56 if icon=='trash' else 64,16),1)
+        d=ImageDraw.Draw(im)
+        if icon=='den':
+            star(d,2,1)
+        else:
+            im.paste(getattr(art,icon)().point(lambda v:v or 1))
+        x=18
+        for c in key:
+            if c=='*':
+                star(d,x,1)
+                x+=3
+            else:
+                d.rounded_rectangle((x,2,x+10,13),3,2)
+                if c=='v':
+                    d.rectangle((x+4,4,x+6,8),1)
+                    d.polygon([(x+1,7),(x+9,7),(x+5,11)],1)
+                else:
+                    stamp(im,x+2,4,c,1)
+            x+=12
+        if icon=='burger':
+            # Show the impact on the floor after the jump and Down press.
+            d.line((44,14,61,14),3)
+            d.polygon([(45,6),(50,10),(52,4),(55,10),(60,6),(57,12),(48,12)],2)
+        if icon=='soda':
+            d.line((34,7,44,7),2,2)
+            d.line((40,4,44,7,40,10),2,2)
+            d.ellipse((48,2,59,13),outline=3)
+            d.line((51,5,53,4),3,2)
+        if icon=='feather':
+            # Two ascending chevrons echo the two A presses.
+            for dx,dy in ((44,9),(53,4)):
+                d.line((dx,dy+3,dx+4,dy,dx+8,dy+3),3,2)
+        for c in word:
+            mask=typeface(c).crop((1,0,7,8)).point(lambda v:255 if v else 0)
+            im.paste(3,(x+2,4,x+8,12),mask)
+            x+=6
+        assert x+2<=im.width
+        return im
+
+    def store(data,first,im):
+        pos=16*(first-128)
+        raw=b''.join(tile(im.crop((x,y,x+8,y+8)))
+                     for x in range(0,im.width,8) for y in (0,8))
+        data[pos:pos+len(raw)]=raw
+
+    # A team wipe costs one life. Use the same heart as the lives counter.
+    loss=Image.new('L',(32,16))
+    for x,label in enumerate((' ',' ','-','1')):
+        loss.paste(chip(label),(8*x,0))
+    heart=chip('heart').crop((0,3,8,13)).resize((14,12),0)
+    loss.paste(heart,(1,2))
+    store(memoryview(rom)[32*1024:33*1024],150,loss)
+
+    # Each bank retains the animated actors and badges. Leave 158-161
+    # untouched. The final column of Trash Mode is the live seconds digit.
+    for bank,left,right in [(7,panel('den','v','Hold'),panel('trash','*','Run')),
+                            (126,panel('burger','Av',''),panel('soda','B','')),
+                            (127,panel('feather','AA',''),None)]:
+        data=page(rom,bank,True)
+        for first,im in ((140,left),(162,right)):
+            if im is not None:
+                store(data,first,im)

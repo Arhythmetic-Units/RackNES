@@ -24,6 +24,7 @@ hud:
     ldx #0
     jmp showTip
 :
+.ifdef TD3
     lda tipTime
     beq :+
     ldx tipItem
@@ -31,6 +32,26 @@ hud:
 :
     lda rush
     bne rushHUD
+.else
+    lda rush
+    bne rushHUD
+    ; Only spend a tick when the control strip is actually drawn.
+    lda tipTime
+    beq :+
+    ldx tipItem
+    cpx shield
+    beq showForm
+    lda duo
+    beq dropTip
+    cpx shield+partner
+    bne dropTip
+showForm:
+    dec tipTime
+    jmp showTip
+dropTip:
+    set tipTime,0
+:
+.endif
     lda section
     cmp #7
     beq fightHUD
@@ -84,9 +105,16 @@ fightHUD:
     lda bossHP
     jmp digit
 rushHUD:
+.ifdef TD3
     set sx,104
     ldx #162
     set count,5
+.else
+    set hudPage,7
+    set sx,96
+    ldx #162
+    set count,7
+.endif
     jsr labelLoop
     lda rush
     ldx #1

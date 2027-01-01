@@ -574,9 +574,11 @@ void check_rom_selection() {
     assert(f.genie.gameMap.getParameter(0)->maximum == 45);
     assert(f.genie.gameMap.getMaxValue(10) == 9);
     f.genie.selectElement(0, 10);
-    reply->romIdentity = uint64_t(DASH_CAMPAIGN_CRC) + 1;
-    f.process();
-    assert(f.genie.memLoc[0] == 10 && f.genie.gameMap.getMaxValue(10) == 32);
+    for (auto campaign : {DASH_CAMPAIGN_CRC, DASH_CUES_CRC}) {
+        reply->romIdentity = uint64_t(campaign) + 1;
+        f.process();
+        assert(f.genie.memLoc[0] == 10 && f.genie.gameMap.getMaxValue(10) == 32);
+    }
     reply->romIdentity = 0xFC8F9D21ULL + 1;
     f.process();
     assert(f.genie.gameMap.gameId == TRASH_DASH);

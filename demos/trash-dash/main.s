@@ -351,10 +351,6 @@ inGame:
     lda mode
     cmp #2
     beq paused
-    lda tipTime
-    beq :+
-    dec tipTime
-:
     set onBoard,0
     jmp teamStep
 skipObjects:
@@ -657,8 +653,18 @@ column:
 .include "actors.s"
 .include "critters.s"
 .include "hud.s"
-promptPage = 7
-.include "tips.s"
+; R4 holds two illustrated control strips per page. Reuse the HUD's
+; eight tall columns so the street still has 48 sprite slots.
+showTip:
+    lda tipPages,x
+    sta hudPage
+    set sx,96
+    lda tipTiles,x
+    tax
+    set count,8
+    jmp labelLoop
+tipPages: .byte 7,126,126,127
+tipTiles: .byte 140,140,162,140
 .include "race.s"
 .include "powers.s"
 .include "music.s"

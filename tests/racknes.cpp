@@ -1789,13 +1789,20 @@ static void check_dash_pickups(bool sequel) {
         run(8000);
         assert(ram[0x71] == 6 && ram[0x636] == 1 && !ram[onBoard] && !ram[tipTime]);
     } else {
-        assert(ram[tipItem] == 1 && ram[tipTime] && ram[hudPage] == 7);
+        assert(ram[tipItem] == 1 && ram[tipTime] >= 225 && ram[hudPage] == 126);
+        // Holding the clock or standing on a den board saves the remaining hint.
+        const int remaining = ram[tipTime];
+        hold(RackNES::PARAM_PLAYER1_SELECT, 16000);
+        assert(ram[tipTime] >= remaining - 1 && ram[hudPage] == 32);
         place(39, 128);
         run(6400);
-        // Sample after the original game clears and refills OAM.
-        for (int i = 0; i < 800 && ram[0x209] != 153; ++i) run(1);
-        assert(ram[onBoard] && ram[tipTime] && ram[0x201] == 143);
-        assert(ram[0x205] == 144 && ram[0x209] == 153 && !ram[0x636]);
+        assert(ram[onBoard] && ram[tipTime] >= remaining - 2 && ram[hudPage] == 7);
+        const int hidden = ram[tipTime];
+        run(6400);
+        assert(ram[tipTime] == hidden && !ram[0x636]);
+        // Wait for the final lower tile after the original game clears OAM.
+        for (int i = 0; i < 800 && ram[0x23d] != 155; ++i) run(1);
+        for (int i = 0; i < 16; ++i) assert(ram[0x201 + i * 4] == 140 + i);
         // Two belly flops in the same frame must queue both nametable
         // addresses. Clover Run columns 40 and 41 share row nine.
         ram[2] = 1;
@@ -1815,7 +1822,7 @@ static void check_dash_pickups(bool sequel) {
         place(71, 176);
         run(3200);
         assert(ram[form] == 3 && ram[0x642] == 1);
-        assert(!ram[onBoard] && ram[tipItem] == 3 && ram[tipTime]);
+        assert(!ram[onBoard] && ram[tipItem] == 3 && ram[tipTime] && ram[hudPage] == 127);
         place(70, 96);
         hold(RackNES::PARAM_PLAYER1_A, 3200);
         assert(ram[0x5c] && ram[vy] >= 128 && ram[0x624] == 1);
@@ -1831,15 +1838,18 @@ static void check_dash_pickups(bool sequel) {
         place(104, 112);
         run(3200);
         assert(ram[0x62f] == 1 && ram[0x657] && ram[form] == 3);
-        assert(ram[tipItem] == 6 && ram[tipTime] && ram[hudPage] == 7);
+        assert(ram[tipItem] == 6 && !ram[tipTime] && ram[hudPage] == 7);
+        // The seconds digit appears immediately beside the bag and star.
+        for (int i = 0; i < 800 && ram[0x23d] != 201; ++i) run(1);
+        assert(ram[0x239] == 200 && ram[0x23d] == 201);
         ram[0x5b] = 2;
         run(3200);
-        assert(!ram[0x657] && ram[form] == 3);
+        assert(!ram[0x657] && ram[form] == 3 && ram[hudPage] == 32);
 
         place(85, 192);
         run(3200);
         assert(ram[form] == 2 && ram[0x641] == 1);
-        assert(ram[tipItem] == 2 && ram[tipTime] && ram[hudPage] == 7);
+        assert(ram[tipItem] == 2 && ram[tipTime] && ram[hudPage] == 126);
         place(8, 192);
         run(3200);
         hold(RackNES::PARAM_PLAYER1_B, 2400);
@@ -1858,7 +1868,8 @@ static void check_dash_pickups(bool sequel) {
         assert(!ram[form] && ram[0x630] == 2);
         place(35, 128);
         run(6400);
-        assert(ram[onBoard] && ram[tipTime]);
+        // The den cue still works after damage cancels the soda controls.
+        assert(ram[onBoard] && !ram[tipTime] && ram[hudPage] == 7);
         hold(RackNES::PARAM_PLAYER1_DOWN, 4800);
         run(8000);
         assert(ram[0x71] == 6 && ram[0x636] == 1 && !ram[onBoard] && !ram[tipTime]);
@@ -2855,6 +2866,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0xA2C45C4D) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-hints", "Trash Dash 3");
     assert(gameForCRC(0xE804BAD9) == TRASH_DASH_3);
+    check_retired_rom("racknes://trash-dash-campaign", "Trash Dash");
+    assert(gameForCRC(0x3205B738) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-menus", "Trash Dash");
     assert(gameForCRC(0xA89DACD2) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
@@ -2892,8 +2905,8 @@ int main(int argc, char** argv) {
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
                         "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-campaign",
-                        "demos/trash-dash/TrashDash.nes", 0x3205B738, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cues",
+                        "demos/trash-dash/TrashDash.nes", 0x69150F9F, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {
