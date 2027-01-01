@@ -290,5 +290,7 @@
 
 ### Unreleased
 
+-   Add Trash Dash 3, its 112-track jukebox and a separate CV Genie map.
+
 -   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
     reference panels that stay dark in both Rack themes.

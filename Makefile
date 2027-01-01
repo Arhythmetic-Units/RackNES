@@ -20,6 +20,7 @@ DISTRIBUTABLES += demos/radio-1985/Radio1985.nes
 DISTRIBUTABLES += demos/raster-dreams/RasterDreams.nes
 DISTRIBUTABLES += demos/orbit-16/Orbit16.nes demos/pulse-bay/PulseBay.nes
 DISTRIBUTABLES += demos/trash-dash/TrashDash.nes
+DISTRIBUTABLES += demos/trash-dash-3/TrashDash3.nes
 
 RACK_DIR ?= ../..
 include $(RACK_DIR)/plugin.mk

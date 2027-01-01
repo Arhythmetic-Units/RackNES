@@ -20,6 +20,12 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
+## In Development
+
+[Trash Dash 3](demos/trash-dash-3/README.md) adds eight districts, four
+playable raccoons and a 112-track NES dance music jukebox. Load the
+standalone ROM or select it from the launcher in a build of this branch.
+
 ## New In 2.4.1
 
 RackNES now ships only the current version of each of its nine cartridges.
@@ -84,8 +90,8 @@ CV Genie connects Rack voltages and NES memory in both directions. The
 original input expander was developed by [Lejandra Matos-Rodríguez][anlexmatos]
 of **System Delexandra**. Both expanders support Orbit 16, Pulse Bay,
 Breakbeat Bandit, Radio 1985, Raster Dreams, Chaos Cartridge, Bit Crusher,
-Noise Department, [Trash Dash](demos/trash-dash/README.md#cv-genie)
-and 100 other games, including
+Noise Department, [Trash Dash](demos/trash-dash/README.md#cv-genie),
+[Trash Dash 3](demos/trash-dash-3/README.md#cv-genie) and 100 other games, including
 **Super Mario Bros.**, **The Legend of Zelda**, **Mega Man**, **Castlevania**,
 **Contra**, **Metroid**, **Ninja Gaiden**, and **Tetris**. See the CV Genie
 manual for the full list and [mapping sources](docs/game-maps.md) for exact

@@ -4,7 +4,7 @@ Give four raccoons a whole city to raid before garbage day. Choose a
 route across the rooftops, chase down the flying garbage trucks and turn
 the sounds of each neighborhood into a victory parade.
 
-Status: PLANNED
+Status: IN PROGRESS
 
 Created: December 31, 2026
 
@@ -20,6 +20,38 @@ has mistaken everything shiny for garbage, including the lids, pans and
 horns of the neighborhood marching band. Each ship carries one missing
 part of the band. Bring it home and the musicians join the map procession.
 Dawn arrives when the last truck lands. There is no countdown.
+
+## Playable Cartridge Evidence
+
+December 31, 2026. The [standalone ROM and controls][play] target NTSC
+MMC3 with 512 KiB PRG and 256 KiB CHR. The headerless CRC is `F833F9A1`.
+Use [the build and replay commands][replay] for the current implementation.
+The design below records the original targets.
+
+-   The [manifest](../demos/trash-dash-3/streets.txt) covers 99 entries
+    across eight districts. A local headless controller harness selected
+    each entry via Start Course and observed its course-clear counter.
+    A separate run using only pad inputs reached First Light at frame
+    57,134. Both used Gray with the optional Beat Shield enabled.
+-   On macOS, `make -j4`, `make -C tests -j2 BUILD=.build/audio SANITIZERS=`
+    and `make -C manual` passed. Checked the changed manual pages. The
+    48 kHz Washday replay reached Neon Market and a 1,500-frame replay
+    with `--replay-roundtrip` passed. Two builds produced the same SHA-256.
+-   The score uses house, two-step, liquid drum and bass, dubstep, breaks,
+    deep house, juke and jungle. The build checks 112 distinct sequences.
+    Rack tests step through all 112 selections and verify the cue and
+    page offset. The optional Beat Shield ties protection to bar timing.
+-   The game uses generated terrain, grouped enemy routines, a shared
+    den layout, three boss movement patterns and moving counter pads.
+    Some variants share behavior. The shipped levels do not reproduce
+    every proposed machine, bespoke puzzle or enemy state transition.
+    The sky uses a single MMC3 IRQ split. Additional raster experiments,
+    hardware timing traces, physical NTSC testing, the full co-op matrix
+    and the all-floats ending remain unverified. No interactive Rack
+    session was run.
+
+[play]: ../demos/trash-dash-3/README.md
+[replay]: ../demos/trash-dash-3/README.md#build-and-replay
 
 ## Implementation Handoff
 

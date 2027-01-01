@@ -1024,6 +1024,58 @@ static void check_bundled_state(const BundledROM& rom, const char* name, const c
     plugin_instance = nullptr;
 }
 
+/// The sequel maps eight tracks per PRG bank. Check each transition and
+/// the return from the final bank to the first street using real inputs.
+static void check_trash_dash_3() {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, "../demos/trash-dash-3/TrashDash3.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    auto tap = [&](int button) {
+        nes->params[button].setValue(1.f);
+        run(4800);
+        nes->params[button].setValue(0.f);
+        run(3200);
+    };
+    auto* ram = nes->emulator.get_memory_buffer();
+    run(16000);
+    const int screen = 0x48d, track = 0x656, cue = 0x487, page = 23;
+    assert(ram[screen] == 8);
+    for (int i = 0; i < 112; ++i) {
+        ram[0x600] = i + 1;
+        run(5600);
+        assert(ram[track] == i + 1 && ram[cue] == i);
+        assert(ram[page] == 0xa0 + 4 * (i % 8));
+    }
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    assert(ram[track] == 1);
+    tap(RackNES::PARAM_PLAYER1_B);
+    assert(ram[screen] == 8 && ram[track] == 0);
+    tap(RackNES::PARAM_PLAYER1_SELECT);
+    tap(RackNES::PARAM_PLAYER1_START);
+    assert(ram[screen] == 9 && ram[2] == 1);
+    tap(RackNES::PARAM_PLAYER2_DOWN);
+    assert(ram[0x490] == 0 && ram[0x491] == 2);
+    tap(RackNES::PARAM_PLAYER1_START);
+    assert(ram[screen] == 0 && ram[3] == 0);
+    tap(RackNES::PARAM_PLAYER1_RIGHT);
+    tap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[0] == 0 && ram[3] == 1);
+    tap(RackNES::PARAM_PLAYER1_LEFT);
+    tap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[0] == 1 && ram[cue] == 16 && ram[0x65a] == 1);
+    tap(RackNES::PARAM_PLAYER2_A);
+    assert(ram[0x625] == 1);
+}
+
 /// Skip only the title wait. Drive the demo and interruption through Rack
 /// to verify that simulated button edges cannot leak into a new co-op run.
 static void check_trash_dash_title() {
@@ -2165,6 +2217,7 @@ int main(int argc, char** argv) {
     check_launcher();
     check_trash_dash_forms();
     check_trash_dash_quill();
+    check_trash_dash_3();
     check_trash_dash_title();
     check_trash_dash_jumps();
     check_trash_dash_swimming();
@@ -2202,6 +2255,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xF833F9A1, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
                         "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
     {

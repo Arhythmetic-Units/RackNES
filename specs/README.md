@@ -1,6 +1,6 @@
 # Implementation Specifications
 
-Two specs are in progress and three specs are planned. Each spec
+Three specs are in progress and two mapper designs are planned. Each spec
 holds its own acceptance criteria and evidence. Follow the [spec workflow][flow]
 when adding or archiving work.
 
@@ -10,6 +10,7 @@ when adding or archiving work.
 | --- | --- | --- |
 | [001 - nes-py integration](001-nes-py-integration.md) | [#1][i1], [#31][i31] | Finish NES 2.0 parsing, verify Pulsar and PR8, and complete mapper, state, audio and Rack checks. |
 | [005 - MMC1 and NTSC regressions](005-mmc1-ntsc-regressions.md) | [#26][i26], [#45][i45] | Metroid and Bubble Bobble replays passed. Check gameplay audio, routing and clock extremes in Rack, then record each issue's outcome. |
+| [011 - Trash Dash 3](011-trash-dash-3-creative-direction.md) | | Playable campaign and score. Check remaining encounter, co-op and hardware targets. |
 
 ## Planned
 
@@ -20,8 +21,6 @@ Each mapper spec owns its implementation, tests, manual and report updates.
     memory routing and PPU integration.
 -   [009 - FME-7 and Sunsoft 5B](009-fme7-implementation.md) covers mapper 69
     banking and CPU-cycle IRQs. Expansion sound is deferred.
--   [011 - Trash Dash 3](011-trash-dash-3-creative-direction.md) proposes a
-    branching campaign, a fleet of airborne garbage trucks and a reactive score.
 
 ## Archive
 

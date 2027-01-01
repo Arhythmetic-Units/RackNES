@@ -1,0 +1,127 @@
+# Trash Dash 3
+
+The Midnight Pickup has stolen the neighborhood band. Take a raccoon
+across eight districts, board the fleet and bring the instruments home.
+
+Load [TrashDash3.nes](TrashDash3.nes) in an NTSC MMC3 emulator or drop
+it on RackNES. Click the screen, press **Enter** twice and press **O**
+to enter Sock Hop. Press **P** at the title to go straight to the music.
+
+## Play
+
+| Action | NES | RackNES default |
+| --- | --- | --- |
+| Start or pause | Start | Enter |
+| Change player count at the title | Select | Right Shift |
+| Select a raccoon | D-pad | WASD |
+| Accept the displayed crew | Start | Enter |
+| Choose a road | Left or Right | A or D |
+| Change unlocked district | Up or Down | W or S |
+| Enter a road or jump | A | O |
+| Run, fire or air dash | B | P |
+
+Choose Gray for balance, Cinnamon for high jumps, Petal to slow a fall
+by holding jump or Rivet for speed. Press Select in the crew lineup for
+**Beat Shield**. A crown appears beside the setting. Each bar restores
+a mushroom shield and a shield can bounce you out of a pit. Leave the
+setting off for the normal challenge.
+
+For two players, select **Keyboard > Two players** in RackNES and press
+Right Shift at the title to pick 2P. Use WASD and F/G for player one,
+arrows and K/L for player two. Choose independently. Either press Start
+to accept both choices or confirm with A on both pads and press Start.
+
+Hold A for height. Hold B to run, release and tap again in the air to
+dash. With a mushroom, jump again in midair or tap B on the ground to
+fire a star. In water hold A to rise and Down to dive. A trash bag
+attracts cookies and protects you from enemies for four seconds at
+normal speed. Every 50 points earns a life up to nine.
+
+## Roads And Rescues
+
+Cross the flag for a checkpoint. Run into the glowing arrow lift to
+finish a street. On a fork either branch can open the next stop. Win
+both dock routes to switch H/L with B on the map. H starts you on the
+upper boarding platform. Start on the map returns to crew selection.
+
+Stand on an amber star board and hold Down to enter a den. Finish it to
+open the district's float route. Hold A as you descend to glide after a
+den rescue. Look for D and F beside the district name as you complete
+the den and repair the float. Return to the final ship after repairing
+all eight floats for the second ending.
+
+Stomp a boss as you descend. Stay clear of the warning mark. On the
+captain ships you can also land on the marked gold pad to counter.
+It moves after each hit. The captain takes three hits.
+
+While paused, press B to mute game music, A in solo play to retry,
+Select for the map or Down and Select for the title. Start continues
+after game over. Use RackNES SAVE or save the patch to resume later.
+The cartridge has no battery save.
+
+## Jukebox
+
+Press B at the title. Use Left and Right for one track, Up and Down for
+ten, A to restart and B to leave. The 112 cues play through the same
+NES sound driver in the jukebox and in the game.
+
+| Tracks | Music |
+| --- | --- |
+| 1-16 | Before and after rescue in each district |
+| 17-72 | The 56 numbered streets |
+| 73-80 | Fleet |
+| 81-88 | Duels |
+| 89-96 | Dens |
+| 97-104 | Works |
+| 105-112 | Title, crew, Trash Mode, clear, homecoming, continue and endings |
+
+Try 17 for house, 23 for two-step, 28 for liquid drum and bass, 37 for
+dubstep, 62 for juke and 71 for jungle. Patch DMC separately for the
+kick and clap samples, TRI for sub bass and NOI for hats. The pulse
+channels carry the hook, chord stabs and game effects.
+
+## CV Genie
+
+Use the plugin build containing map 109. The ROM plays standalone on
+earlier RackNES builds that support this MMC3 layout. Automatic mapping
+requires the new checksum. Keep Input Genie left and Output Genie right.
+
+At the title send `10 * (track - 1) / 111` volts to Track. Gate Clocked
+Select and trigger Play / Replay to cue on a downbeat. Start Course
+selects 1 through 99 in [manifest order](streets.txt) when you press
+Start to accept a fresh crew. Disconnect it for normal map progression.
+
+Patch Board Ship and Rescue to trigger percussion. Dock reports 0 V
+before a choice, 5 V for high and 10 V for low. District spans 0 to 10 V.
+The original [Trash Dash controls](../trash-dash/README.md#cv-genie)
+also cover music transport, button triggers and event pulse lengths.
+
+## Build And Replay
+
+Run from the repository root with Python 3.11, Pillow and cc65 tools
+`ca65` and `ld65` on PATH. Keep the neighboring Trash Dash source tree.
+No commercial ROM or external music files are needed.
+
+```shell
+python3 demos/trash-dash-3/build.py
+```
+
+The generator checks the encounter census and uniqueness of the 112
+encoded arrangements. See [album.py](album.py) for voicing and grooves,
+[percussion.py](percussion.py) for sample synthesis and
+[studio.py](studio.py) for CHR artwork. The linker map, symbols and track
+list go to `build/trash-dash-3/`.
+
+On macOS with the prepared Rack tree two directories above the checkout,
+replay [Washday Row](washday.txt) from the title to Neon Market.
+
+```shell
+make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
+mkdir -p build/trash-dash-3
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4344 \
+    demos/trash-dash-3/washday.txt
+```
+
+The [RackNES cartridge license](../../docs/licenses/LicenseRef-RackNES-Cartridge.txt)
+covers this game, its source, artwork and score.

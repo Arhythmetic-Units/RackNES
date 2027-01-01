@@ -1,0 +1,95 @@
+"""Build The Midnight Pickup. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import subprocess
+import sys
+from campaign import campaign, ROOT, FAMILIES
+
+# Reuse the original cartridge's sprite painters and APU instrument encoder.
+sys.path.append(str(ROOT.parent/'trash-dash'))
+import importlib.util
+spec = importlib.util.spec_from_file_location("classic", ROOT.parent/"trash-dash"/"build.py")
+original = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(original)
+import score
+import percussion
+from album import album
+from album import CLUB
+import studio
+from layouts import levels
+
+
+def build():
+    streets,worlds=campaign()
+    tunes,tracks,styles=album(streets)
+    chrrom=bytearray(original.graphics()[0]).ljust(256*1024,b'\0')
+    studio.captains(chrrom)
+    studio.costumes(chrrom)
+    screens=bytearray()
+    for i in range(13):
+        table,graphics=studio.screen((worlds+['']*5)[i],i,streets)
+        screens.extend(table)
+        chrrom[65536+i*4096:65536+(i+1)*4096]=graphics
+    for w in range(8):
+        for ship in (0,1):
+            for frame in (0,1):
+                pos=1024*(120+w*16+ship*8+frame*4)
+                chrrom[pos:pos+4096]=studio.scenery(w,ship,frame)
+    labels=''.join(f'{i+1:03} {t.name.upper()}'.center(24) for i,t in enumerate(tunes))
+    labels+=''.join(s.name.center(24) for s in streets)
+    labels+=''.join(style.upper().center(12) for style in styles)
+    assert len(labels)==6408
+    starts=[next(i for i,s in enumerate(streets) if s.world==w and s.id==key)
+            for w,key in enumerate(['1']*7+['T1'])]
+    game={
+        'levels':levels(streets)+tracks,
+        'tiles':chrrom,'screens':screens.ljust(16384,b'\0')+labels.encode().ljust(8192,b'\0'),
+        'kick':percussion.kit(),'effects':score.effects(),
+        'starts':bytes(starts[:-1]+[87]),'ends':bytes(starts[1:-1]+[87,99]),
+        'home':bytes(starts),
+        'families':bytes(ord(FAMILIES.get(i,' ')) for i in range(256)),
+        'next':bytes(next((j for j,t in enumerate(streets) if i in t.requires and
+                          t.id not in ('Patrol','G1','G2')),255)
+                     for i in range(99)),
+        'scenery':bytes(120+16*s.world+8*s.ship for s in streets),
+        'tints':bytes(16*(s.world+8*s.ship) for s in streets),
+        'colors':b''.join(studio.palette(w,ship) for ship in (0,1) for w in range(8)),
+        'realms':bytes(s.world for s in streets),
+        'courses':bytes(int(s.id)-1 if s.id.isdigit() else 0 for s in streets),
+        'bosses':bytes(s.boss for s in streets),
+        'docks':bytes(s.dock for s in streets),
+        'goals':bytes(s.goal for s in streets),
+        'water':bytes(s.water for s in streets),
+        'songs':bytes(s.song for s in streets),
+        'speed':bytes(CLUB[style][0] for style in styles),
+        'swing':bytes(int(style in ('garage','deep','juke')) for style in styles),
+        'duty':bytes(t.duty for t in tunes),
+        'x':bytes(s.x-8 for s in streets),'y':bytes(s.y-25 for s in streets),
+        'banks':bytes(i//3 for i in range(99)),
+        'offsets':bytes(0x80+10*(i%3) for i in range(99)),
+        'req1':bytes((s.requires+(255,))[0] for s in streets),
+        'req2':bytes((s.requires+(255,255))[1] for s in streets),
+        'entrance':bytes(22 if s.dock else 255 for s in streets),
+    }
+    assert len(game['levels'])==54*8192
+    with TemporaryDirectory() as folder:
+        tmp=Path(folder)
+        for name,data in game.items():
+            (tmp/name).write_bytes(data)
+        subprocess.run(['ca65','--bin-include-dir',folder,'-g','main.s','-o',str(tmp/'game.o')],
+                       cwd=ROOT,check=True)
+        subprocess.run(['ld65','-C','cartridge.cfg',str(tmp/'game.o'),'-o',str(tmp/'rom'),
+                        '-Ln',str(tmp/'symbols'),'-m',str(tmp/'map')],cwd=ROOT,check=True)
+        image=(tmp/'rom').read_bytes()
+        assert len(image)==786448
+        (ROOT/'TrashDash3.nes').write_bytes(image)
+        reports=ROOT.parent.parent/'build'/'trash-dash-3'
+        reports.mkdir(parents=True,exist_ok=True)
+        for name in ('symbols','map'):
+            (reports/name).write_bytes((tmp/name).read_bytes())
+        (reports/'tracks.txt').write_text('\n'.join(f'{i+1} {styles[i]} {t.name}' for i,t in enumerate(tunes)))
+        print('99 stages, 112 tracks,',len(image),'bytes')
+
+
+if __name__=='__main__':
+    build()

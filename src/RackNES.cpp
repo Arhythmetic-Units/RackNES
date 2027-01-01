@@ -58,6 +58,7 @@ static constexpr BundledROM bundledROMs[] = {
     {"Chaos Cartridge", "racknes://chaos-cartridge", "demos/chaos-cartridge/ChaosCartridge.nes"},
     {"Bit Crusher", "racknes://bit-crusher-flow", "demos/bit-crusher/BitCrusher.nes"},
     {"Noise Department", "racknes://noise-department", "demos/noise-department/NoiseDepartment.nes"},
+    {"Trash Dash 3", "racknes://trash-dash-3-midnight", "demos/trash-dash-3/TrashDash3.nes"},
     launcherROM
 };
 
@@ -85,7 +86,8 @@ static constexpr ROMMenuEntry romMenu[] = {
     {"Noise Department", "Sound effects", "Generative & sound design"},
     {"Radio 1985", "Shortwave radio", "Generative & sound design"},
     {"Raster Dreams", "Audio adventure", "Games & experiences"},
-    {"Trash Dash", "Platformer", "Games & experiences"}
+    {"Trash Dash", "Platformer", "Games & experiences"},
+    {"Trash Dash 3", "Platformer & jukebox", "Games & experiences"}
 };
 
 /// Resolve plugin paths off the engine thread, including file-dialog loads.

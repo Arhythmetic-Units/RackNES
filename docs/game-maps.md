@@ -45,6 +45,11 @@ The [cartridge](../demos/trash-dash/genie.s) consumes inputs at
 and Dens read `$48B`, `$05`, `$07` and `$78` directly. Each event counter
 change, including wraparound, triggers a 1 ms pulse.
 
+Map 109 is [Trash Dash 3](../demos/trash-dash-3/README.md#cv-genie).
+It shares the original mailbox and counter layout. Track spans 1 to 112
+and Start Course spans 1 to 99. District reads `$48F` and Dock reads
+`$65E`. Board Ship and Rescue use counters at `$65C` and `$65D`.
+
 ## Automatic Map Selection
 
 RackNES computes CRC-32 over the declared PRG ROM followed by CHR ROM.
@@ -61,6 +66,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
 | Trash Dash | Bundled platformer and jukebox | `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
+| Trash Dash 3 | Bundled platformer and jukebox | `F833F9A1` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |
 | Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |
