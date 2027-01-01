@@ -127,6 +127,11 @@ def deck(d,w,ship):
 
 def scenery(w,ship,frame):
     tiles=art.metatiles(w%3)
+    # Pulse the five-point star in the center of the den platform.
+    d=ImageDraw.Draw(tiles[3])
+    d.rounded_rectangle((0,0,15,15),3,1,3 if frame else 2)
+    d.polygon([(7,1),(10,5),(14,6),(11,10),(12,14),(7,12),
+               (3,14),(4,9),(1,6),(6,5)],3 if frame else 2)
     tiles[7]=visuals.cookie()
     if frame:
         ImageDraw.Draw(tiles[7]).line((11,2,14,5),3,2)

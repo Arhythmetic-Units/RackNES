@@ -50,7 +50,7 @@ PLANS={
         [(18,7),(22,7),(52,7),(81,10),(84,6)],
         [20,87,38,29,99,54,73,91],[(61,12)]),
     10:course(
-        "Bank cookies around the lip of each brass bowl or dive into its center for a magnet.",
+        "Run low after the checkpoint for a magnet, then spring up to collect the last cookies.",
         [(11,5,11),(16,3,12),(26,3,12),(29,5,11),(42,4,11),(46,3,12),
          (55,3,12),(58,4,11),(73,5,11),(78,4,12),(93,4,12),(97,6,11)],
         [(19,6,7),(50,4,7),(83,8,6)],[25,54,91],
@@ -168,7 +168,7 @@ PLANS={
         [(26,6),(48,6),(59,7),(89,6)],
         [15,33,55,96,61,(23,10),(41,6),(98,8),(44,10),(85,10)]),
     27:course(
-        "Dive under the pearl beds for a magnet, then scoop up the high pearls before it wears off.",
+        "Grab the magnet at the start, then ride the springs to sweep up the high pearls.",
         [(13,3,12),(37,4,12),(59,3,12),(78,3,12),(96,4,12)],
         [(10,7,8),(28,7,8),(43,9,7),(54,5,9),(72,8,8),(86,8,7),(101,5,9)],[41,83],
         [(28,7),(31,7),(34,7),(72,7),(75,7),(78,7)],

@@ -100,7 +100,6 @@ districtWon:
     sta stage
     jmp openMap
 parade:
-    inc evWin
     set screen,11
     set menuSong,110
     ldx #7
@@ -113,6 +112,8 @@ parade:
     inc menuSong
 showEnd:
     set mode,0
+    ; A frame boundary can fall inside parade. Publish only the settled ending.
+    inc evWin
     jmp paintScreen
 
 ; Preserve X and Y. Sentinel gates test district den and parade progress.

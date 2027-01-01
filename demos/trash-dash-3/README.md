@@ -65,8 +65,8 @@ or keep a finish time on screen. Release Select and tap Start after
 the first quarter second to skip the rest of the celebration.
 
 The [two-player sprint](sprint.txt) takes Zip Tie and Pop Top through
-55 courses in 44,999 video frames from boot without Bin Shield or a
-team retry. Try beating **00-08-48** on Sock Hop before tackling the city.
+55 courses in 44,818 video frames from boot without Bin Shield or a
+team retry. Try beating **00-08-42** on Sock Hop before tackling the city.
 To check the run on macOS from the repository root with Rack two
 directories above it, run
 
@@ -77,6 +77,11 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
 ```
 
 ### Power-Ups
+
+Watch the top of the screen when you pick up a new form. Its name
+and a control hint briefly replace the counters. Each street offers
+one form except Tin Roof, which offers two. Some streets also have a
+single trash bag. Hold Select to see your time instead.
 
 | Pickup | How To Use It |
 | --- | --- |
@@ -89,7 +94,7 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
 
 Try the magnet on Tin Roof just before the long overhead boards.
 After the flag, pick up the sock and jump against the side of a roof.
-In Lint Trap, grab the feather after the flag to steer between springs.
+In Lint Trap, grab the feather near the start to steer between springs.
 
 Each runner keeps their own specialty. Soda, Feather, Sock and Magnet
 replace one another. A hit knocks you back to the burger form, then
@@ -142,8 +147,9 @@ On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
 upper boarding platform. Start on the map returns to runner selection.
 
-Stand on an amber star board and hold Down to enter a den. Finish it to
-open the district's flag route. Hold A as you descend to glide after a
+Look for a pulsing star above a bouncing arrow. Stand on the star
+until **DEN / HOLD DOWN** appears, then hold Down to enter. Finish the
+den to open the district's flag route. Hold A as you descend to glide after a
 den rescue. Look for D and F beside the district name as you complete
 the den and raise the flag. Return to the final ship after raising
 all eight flags for the second ending.
@@ -249,6 +255,15 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash-3/sock-hop.txt
 ```
 
+The [Tin Roof replay](den.txt) stops on the star board at frame 900
+and enters the den with Down.
+
+```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/den 48000 1020 \
+    demos/trash-dash-3/den.txt
+```
+
 ### Two-Player Course Checks
 
 The [two-player runner](../../tests/td3.hpp) uses Start Course at the
@@ -262,9 +277,12 @@ independently and 2 periodically reverses.
 for course in $(seq 1 99); do
     partner=1
     case "$course" in
-        7|16|30|31|40|53|55|68|70|84|90|91|95|96|97|98) runner=1; rhythm=5 ;;
-        18|41|50) runner=2; rhythm=35 ;;
-        69) runner=1; rhythm=28; partner=2 ;;
+        7|16|17|19|30|31|40|41|53|55|70|84|90|91|96|97) runner=1; rhythm=5 ;;
+        13|18|50) runner=2; rhythm=35 ;;
+        56) runner=1; rhythm=21 ;;
+        68|95) runner=1; rhythm=33 ;;
+        69) runner=3; rhythm=5; partner=2 ;;
+        98) runner=3; rhythm=20; partner=2 ;;
         81|87) runner=1; rhythm=17; partner=2 ;;
         83) runner=0; rhythm=27; partner=2 ;;
         *) runner=0; rhythm=0 ;;

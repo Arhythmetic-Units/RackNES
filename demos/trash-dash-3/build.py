@@ -12,6 +12,8 @@ spec = importlib.util.spec_from_file_location("classic", ROOT.parent/"trash-dash
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)
 import score
+import visuals
+from tiles import glyph, tile
 import percussion
 from album import album
 from album import CLUB
@@ -66,6 +68,14 @@ def build():
             for frame in (0,1):
                 pos=1024*(120+w*16+ship*8+frame*4)
                 chrrom[pos:pos+4096]=studio.scenery(w,ship,frame)
+    # A two-line prompt uses the same sixteen sprite slots as the HUD.
+    # Keep the street actors, soda and badges in both R4 banks.
+    prompt=chrrom[32*1024:33*1024]
+    for i in range(26):
+        pos=16*(12+i if i<18 else 16+i)
+        prompt[pos:pos+16]=tile(visuals.outlined(glyph(chr(65+i))))
+    assert not any(chrrom[95*1024:96*1024])
+    chrrom[95*1024:96*1024]=prompt
     labels=''.join(f'{i+1:03} {t.name.upper()}'.center(24) for i,t in enumerate(tunes))
     labels+=''.join(s.name.center(24) for s in streets)
     labels+=''.join(style.upper().center(12) for style in styles)

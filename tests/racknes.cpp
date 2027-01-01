@@ -1578,22 +1578,51 @@ static void check_dash_pickups(bool sequel) {
     hold(RackNES::PARAM_PLAYER1_START, 4000);
     run(12000);
     if (sequel) {
-        ram[0x60a] = 2;  // Tin Roof
+        ram[0x60a] = 1;  // Sock Hop
         hold(RackNES::PARAM_PLAYER1_START, 4000);
         run(16000);
     }
-    assert(ram[0] == 1 && ram[3] == (sequel ? 1 : 0));
-    place(sequel ? 7 : 8, 192);
+    assert(ram[0] == 1 && ram[3] == 0);
+    place(sequel ? 28 : 8, 192);
     run(3200);
     assert(ram[form] == 1 && ram[0x62e] == 1 && ram[0x654] == 1);
+    const int onBoard = 0x666, tipTime = 0x667, tipItem = 0x668, hudPage = 0x669;
+    if (sequel) {
+        assert(ram[tipItem] == 1 && ram[tipTime] && ram[hudPage] == 95);
+        // Holding the clock over the pickup must not defer an old tip.
+        hold(RackNES::PARAM_PLAYER1_SELECT, 104000);
+        run(2400);
+        assert(!ram[tipTime] && ram[hudPage] == 32);
+        // Carry the Sock Hop burger into Tin Roof, which now offers
+        // just the magnet and sock. The early burger is gone.
+        ram[0x71] = 1;
+        place(46, 80);
+        run(80000);
+        assert(ram[0] == 0 && ram[3] == 1);
+        hold(RackNES::PARAM_PLAYER1_A, 4000);
+        run(16000);
+        assert(ram[0] == 1 && ram[form] == 1 && !ram[tipTime]);
+        place(7, 192);
+        run(3200);
+        assert(ram[0x62e] == 1 && !ram[tipTime]);
+    }
     place(sequel ? 12 : 38, 118);
     hold(RackNES::PARAM_PLAYER1_DOWN, 4000);
     assert(ram[0x63e] == 1 && ram[y] > 128);
     run(3200);
     if (sequel) {
+        place(22, 96);
+        run(1600);
+        assert(!ram[onBoard] && ram[hudPage] == 32);
+        place(22, 128);
+        run(6400);
+        assert(ram[onBoard] && ram[hudPage] == 95 && !ram[0x636]);
+        // The first three letters in the compact HUD spell DEN.
+        assert(ram[0x201] == 143 && ram[0x205] == 144 && ram[0x209] == 153);
         place(36, 160);
         run(3200);
         assert(ram[form] == 5 && ram[0x644] == 1);
+        assert(!ram[onBoard] && ram[tipItem] == 5 && ram[tipTime] && ram[hudPage] == 95);
         assert(ram[0x62b] >= 1 && !ram[0x657]);  // Nearby cookie, no Trash Mode
         place(45, 128);  // Ceiling below the high boards at row seven
         hold(RackNES::PARAM_PLAYER1_UP, 6400);
@@ -1603,6 +1632,7 @@ static void check_dash_pickups(bool sequel) {
         place(70, 192);
         run(3200);
         assert(ram[form] == 4 && ram[0x643] == 1);
+        assert(ram[tipItem] == 4 && ram[tipTime] && ram[hudPage] == 95);
         place(42, 106);
         ram[x] += 2;  // Press the right shoulder into the board at column 43.
         ram[vy] = 64;
@@ -1611,6 +1641,13 @@ static void check_dash_pickups(bool sequel) {
         assert(ram[y] < 114 && ram[vy] < 32);
         hold(RackNES::PARAM_PLAYER1_A, 2400);
         assert(ram[vx] >= 128 && ram[vy] >= 128 && ram[0x624] == 1);
+        nes->params[RackNES::PARAM_PLAYER1_RIGHT].setValue(0.f);
+        place(22, 128);
+        run(6400);
+        assert(ram[onBoard] && ram[tipTime] && ram[0x201] == 143);
+        hold(RackNES::PARAM_PLAYER1_DOWN, 4800);
+        run(8000);
+        assert(ram[0x71] == 6 && ram[0x636] == 1 && !ram[onBoard] && !ram[tipTime]);
     } else {
         place(33, 160);
         run(3200);
@@ -2653,6 +2690,8 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-burger", "Trash Dash 3");
     check_retired_rom("racknes://trash-dash-3-sprint", "Trash Dash 3");
+    check_retired_rom("racknes://trash-dash-3-roads", "Trash Dash 3");
+    assert(gameForCRC(0x15C6D254) == TRASH_DASH_3);
     assert(gameForCRC(0x26A36523) == TRASH_DASH_3);
     check_rom_identity();
     check_output_genie();
@@ -2675,8 +2714,8 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-roads",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x15C6D254, 0x700);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-hints",
+                        "demos/trash-dash-3/TrashDash3.nes", 0xE804BAD9, 0x700);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-sprint",
                         "demos/trash-dash/TrashDash.nes", 0xA2C45C4D, 0x05);  // Team lives
     {

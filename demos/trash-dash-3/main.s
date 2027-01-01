@@ -151,6 +151,10 @@ floats = $780
 dock = $788
 evBoard = $65c
 evRescue = $65d
+onBoard = $666
+tipTime = $667
+tipItem = $668
+hudPage = $669
 
 .macro set addr, value
     lda #value
@@ -242,6 +246,9 @@ main:
     set pending,0
 :
     jsr flushErasures
+    set $8000,4
+    lda hudPage
+    sta $8001
     ldx stage
     lda pulse
     lsr
@@ -418,6 +425,12 @@ inGame:
     lda mode
     cmp #2
     beq paused
+    ; Age the lesson even when Select or the den prompt hides the HUD.
+    lda tipTime
+    beq :+
+    dec tipTime
+:
+    set onBoard,0
     jmp teamStep
 skipObjects:
     rts
@@ -483,6 +496,8 @@ start:
     lda checkpoint
     sta section
 loadRoom:
+    set onBoard,0
+    set tipTime,0
     set roomChanged,1
     jsr rememberForms
     nop

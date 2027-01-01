@@ -21,6 +21,39 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Den And Pickup Hints
+
+January 1, 2027. A pulsing star and the existing arrow mark the den.
+Use the same position and landing checks for the two-line prompt and
+the door. Either runner can trigger it. Give Select priority for the
+clock and age pickup hints during gameplay so they cannot outlast
+Trash Mode when the clock is up.
+
+Cut the 99 streets from 200 form pickups and 104 bags to 100 forms
+and 42 bags. Keep both Tin Roof practice spots and allow at most one
+bag per street. Verify at build time that any two pickups have at
+least a screen between them. Boss protection and Bin Shield still
+follow their existing rules.
+
+Rebuilt with `python3.11 demos/trash-dash-3/build.py` (headerless CRC
+`E804BAD9`). Earlier bundled saves restart at the title. Checked all
+16 entrances and all six pickup prompts on both pads by positioning
+runners in the emulator, then sending controller input. Reviewed the
+rendered captions. The [controller replays](../demos/trash-dash-3/README.md#build-and-replay)
+show the Tin Roof prompt at frame 900 and the den at 1,020, all three
+Sock Hop stars at 1,140 and Neon Market by 4,440.
+
+The [individual checks](../demos/trash-dash-3/README.md#two-player-course-checks)
+cleared all 99 streets with Bin Shield off. The first full replay
+caught a frame boundary between publishing the win and entering the
+ending. Moved the win event after the mode change. This was the sole
+ROM change after the course sweep. The final [sprint](../demos/trash-dash-3/README.md#speedrunning)
+passed with 55 clears in 44,818 frames and no team retry. Rechecked
+the den replay and both pads on the final ROM. The Washday 1,500-frame
+save and restore, `make -j4` and `make -C tests -j2` passed. Rebuilding
+the original with `python3.11 demos/trash-dash/build.py` produced the
+same bytes. Testing was headless, with no Rack UI or phone session.
+
 ## Road Visibility
 
 January 1, 2027. The runner could hide the lock above Sock Hop.

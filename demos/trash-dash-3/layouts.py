@@ -37,11 +37,11 @@ FIELDS={'SYRUP SLICK':1, 'PAPER PLANES':2, 'HEADWIND':3, 'CROSS DRAFT':4,
         'THIN AIR':5, 'POLLINATION':6}
 
 
-# Item keys occupy the same column table as encounter IDs. A burger
-# starts the route. The next pickup previews the terrain past the flag.
+# Item keys occupy the same column table as encounter IDs. Most streets
+# offer a single form. The runner can carry it into the next street.
 BURGER, SODA, FEATHER, SOCK, MAGNET = range(1,6)
 SPECIALS = {
-    'SOCK HOP': SODA, 'TIN ROOF': SOCK, 'LINT TRAP': FEATHER,
+    'SOCK HOP': BURGER, 'TIN ROOF': SOCK, 'LINT TRAP': FEATHER,
     'SOCK EXCHANGE': SOCK, 'LOST SOCKS': SOCK, 'SODA SURGE': SODA,
     'COLD COIL': MAGNET, 'THE LAST PICKUP': MAGNET,
 }
@@ -50,6 +50,8 @@ SPECIALS = {
 def upgrade(street, plan):
     if street.name in SPECIALS:
         return SPECIALS[street.name]
+    if street.id=='1' or street.boss:
+        return BURGER
     if street.water:
         return MAGNET
     if street.name in FIELDS or any(x>=68 and y==15 for x,n,y in plan['ground']):
@@ -162,16 +164,22 @@ def layout(stage, street, room=0):
         if opening:
             for x in range(103,106):
                 put(x,9,5,3)
-        spawn((28,7,6)[stage] if opening else 5,12,5,BURGER)
-        spawn(70 if opening else 68,12,5,upgrade(street,plan))
-        # Offer a second choice on the first fork, before the long
-        # overhead boards in Tin Roof and the springs in Lint Trap.
+        # Introduce one ability at a time. Tin Roof has two different
+        # practice spots, with a checkpoint between them.
+        form=upgrade(street,plan)
+        if opening:
+            x=(28,70,6)[stage]
+        else:
+            x=5 if form==BURGER or street.dock or street.water else 68
+        spawn(x,12,5,form)
         if street.name=='TIN ROOF':
             spawn(36,10,5,MAGNET)
-        elif street.name=='LINT TRAP':
-            spawn(35,11,5,SODA)
-        for x,y in plan.get('bags',()):
-            spawn(x,y,6)
+        # Keep one authored rush at most. Prefer the middle of the run
+        # and never stack it within a screen of the regular pickup.
+        bags=[spot for spot in plan.get('bags',()) if abs(spot[0]-x)>=16]
+        if bags:
+            bx,by=min(bags,key=lambda pos:abs(pos[0]-54))
+            spawn(bx,by,6)
         roster=[k for k in street.keys if FAMILIES[k]!='B']
         assert len(roster)==len(plan['foes']), (stage+1,len(roster),len(plan['foes']))
         for key,position in zip(roster,plan['foes']):
@@ -200,6 +208,10 @@ def layout(stage, street, room=0):
             spawn(x,y,1)
         assert sorted(k for x,k in enumerate(keys)
                       if k and cells[x][15]>>4!=5)==sorted(roster)
+        pickups=[x for x,c in enumerate(cells) if c[15]>>4 in (5,6)]
+        assert 1<=len(pickups)<=2, (stage+1,pickups)
+        if len(pickups)==2:
+            assert pickups[1]-pickups[0]>=16, (stage+1,pickups)
         for x in springs:
             assert not any(t in (1,2,3,5) for t in cells[x][:floor[x]]), (stage+1,x)
         for column in cells:

@@ -85,7 +85,8 @@ complete emulator or UI validation.
     boards. The original also checks bouncing shots, damage tiers, double
     jumps, slow fall, Trash Mode expiry and all 16 pairs of forms across a
     course clear. Tin Roof checks magnetic cookie pickup, ceiling grip,
-    wall slides and wall jumps.
+    wall slides and wall jumps. It also checks the pickup hints, the
+    grounded den prompt and entry with Down.
 -   Trash Dash 3 checks cover 112 selections, track wrap, bank offsets,
     independent character selection, co-op street entry and the Washday Row
     map. The map checks read the rendered tiles for barriers, unlock hints
