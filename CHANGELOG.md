@@ -291,8 +291,10 @@
 ### Unreleased
 
 -   Expand Trash Dash from nine courses to 32 across eight worlds. Add
-    five guardians, a hidden den in every course and a world retry on
-    Game Over. Older bundled saves open at the new title screen.
+    a hidden den in every course and a world retry on Game Over. Follow
+    Princess Penny's cookie trail, claim dumpsters and fight King Hoot
+    at Frost Hall and Ember Keep. Press Start for the story or A for a
+    quick run. Older bundled saves open at the new title screen.
 
 -   Add Trash Dash 3 with 99 hand-authored streets, animated district maps,
     collectible notes, co-op sprite prioritization, a 112-track jukebox

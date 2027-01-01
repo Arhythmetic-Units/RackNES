@@ -46,7 +46,9 @@ and Dens read `$48B`, `$05`, `$07` and `$78` directly. Each event counter
 change, including wraparound, triggers a 1 ms pulse.
 
 Start Course and Course use 1 through 32. Dens uses 0 through 32.
-Recognized nine-course ROMs retain their original voltage ranges.
+The rescue campaign sends Enter Boss for the boar and again for King Hoot
+in 8-4. Only the second fight clears the course. Recognized nine-course
+ROMs retain their original voltage ranges.
 
 Map 109 is [Trash Dash 3](../demos/trash-dash-3/README.md#cv-genie).
 It shares the original mailbox and counter layout. Track spans 1 to 112
@@ -73,7 +75,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
-| Trash Dash | Bundled platformer and jukebox | `69150F9F`, `3205B738`, `A89DACD2`, `BE2AD410`, `A2C45C4D`, `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
+| Trash Dash | Bundled platformer and jukebox | `CAD077BE`, `69150F9F`, `3205B738`, `A89DACD2`, `BE2AD410`, `A2C45C4D`, `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
 | Trash Dash 3 | Bundled platformer and jukebox | `3132E27A`, `B47F9DA8`, `2874CEFE`, `E804BAD9`, `15C6D254`, `26A36523`, `809CA90A`, `0646AC5A` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |

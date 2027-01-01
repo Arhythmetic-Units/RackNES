@@ -277,7 +277,8 @@ For a longer controller-only run, use `--sprint ROM script` with the
 [solo](../demos/trash-dash/README.md#speedrunning) or
 [co-op](../demos/trash-dash-3/README.md#speedrunning) inputs. At 48 kHz
 the runner prints course times and frames from boot without saving media.
-It expects 32 clears and eight boss arenas in Trash Dash, or 55 clears
+It expects 32 clears, nine boss entries and King Hoot defeated at the
+second Ember Keep checkpoint in Trash Dash, or 55 clears
 with Bin Shield off in the sequel. Both runs must finish without losing
 a team life. The runner stops after 90,000 frames.
 

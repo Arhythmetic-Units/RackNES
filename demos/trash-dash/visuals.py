@@ -36,19 +36,38 @@ def boss(kind, pose):
             d.rectangle((x,19,x+1,22),2)
         if pose:
             d.line((5,16,18,19),2,2)
-    elif kind == 1:  # Snow owl
-        for x in (8,19):
-            d.ellipse((x,26,x+6,31),2,1)
-        d.ellipse((4,5,27,30),3,1,2)
-        d.polygon([(4,11),(2,1),(14,6),(26,1),(26,12)],1)
-        for x in (4,15):
-            d.ellipse((x,7,x+11,18),2,1)
-            d.ellipse((x+2,9,x+8,16),1)
-            d.rectangle((x+3,10,x+4,12),3)
-        d.polygon([(12,16),(18,16),(15,21)],1)
-        for x,dx in [(6,-1),(24,1)]:
-            d.polygon([(x,16),(x+dx*6,4 if pose else 24),(x+dx*5,27),(x,23)],2,1)
-        d.line([(12,23),(15,25),(18,23)],2,2)
+    elif kind == 1:  # King Hoot
+        # The three inks are black, amber and cream. Keep both poses
+        # inside the same four sprite columns, even with wings raised.
+        d.ellipse((6,12,25,30),1)
+        d.ellipse((10,18,21,28),3)
+        for x in (8,17):
+            d.rounded_rectangle((x,27,x+6,31),2,2,1)
+            d.line((x+3,30,x+3,31),1)
+        for x,dx in ((8,-1),(23,1)):
+            tip = 4 if pose else 23
+            # Light the outside feathers against Ember Keep's black sky.
+            wing = [(x,17),(x+dx*8,tip),(x+dx*7,tip+8),
+                    (x+dx*5,tip+6),(x+dx*4,27),(x,24)]
+            d.polygon(wing,1,2)
+            d.line(wing[:2],3)
+            d.line((x+dx*2,21,x+dx*6,tip+3),2)
+            d.line((x+dx*2,24,x+dx*3,22),2)
+        d.ellipse((4,6,27,23),1)
+        for x in (5,16):
+            d.ellipse((x,10,x+10,20),3)
+            d.ellipse((x+1,10,x+9,19),2)
+            d.ellipse((x+2,12,x+7,18),1)
+            d.rectangle((x+3,13,x+4,14),3)
+        for x,dx in ((3,1),(28,-1)):
+            d.polygon([(x,4),(x+dx*12,11),(x+dx*12,15),(x+dx*2,10)],1)
+            d.line((x+dx*2,7,x+dx*11,12),3)
+        d.polygon([(12,18),(15,23),(19,18),(16,16)],2,1)
+        d.line([(13,24),(15,25),(18,24)],2)
+        # Crooked tin crown with three teeth and a dark rivet.
+        d.polygon([(8,2),(13,4),(15,0),(18,3),(22,0),(21,8),(10,9)],2,1)
+        d.line((11,7,20,6),3)
+        d.rectangle((15,5,16,7),1)
     else:  # Briar boar
         for x in (5,19):
             d.rectangle((x,25,x+6,31),1)

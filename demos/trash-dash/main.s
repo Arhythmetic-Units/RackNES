@@ -1,6 +1,6 @@
 ; Trash Dash. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 .segment "HEADER"
-.byte "NES",$1a,32,16,$41
+.byte "NES",$1a,32,32,$41
 .res 9,0
 .segment "LEVELS"
 .incbin "levels"
@@ -182,6 +182,11 @@ main:
     jsr music
     set eraseCount,0
     jsr cvTitle
+    lda mode
+    cmp #6
+    bcc :+
+    jmp storyDisplay
+:
     jsr draw
     jsr cvPublish
     lda pending
@@ -210,6 +215,10 @@ main:
     set $8000,4
     lda hudPage
     sta $8001
+    cmp #25
+    bne :+
+    jsr claimGoal
+:
     lda cam
     and #16
     lsr
@@ -379,6 +388,10 @@ noRetry:
     beq skipObjects
     jmp titleScreen
 transition:
+    cmp #7
+    bne :+
+    jmp storyInput
+:
     cmp #5
     bcc timed
     jmp endingInput
@@ -410,6 +423,7 @@ advance:
     bne nextCourse
     lda denCount
     sta worldDens
+    jmp chapter
 nextCourse:
     jsr resetClock
     jmp start
@@ -417,7 +431,7 @@ nextCourse:
     dec stage
     inc evWin
     set mode,6
-    rts
+    jmp lastDive
 start:
     lda checkpoint
     sta section
@@ -679,3 +693,4 @@ title: .incbin "title"
 .include "title.s"
 .include "jukebox.s"
 .include "genie.s"
+.include "story.s"

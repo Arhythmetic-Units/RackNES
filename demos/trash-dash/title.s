@@ -11,6 +11,7 @@ demoHeld = $485
 resetTitle:
     lda #0
     sta demo
+    sta storyRun
     sta idleLo
     sta idleHi
     rts
@@ -35,7 +36,7 @@ titleInput:
     lda press
     and #9
     beq :+
-    jmp newGame
+    jmp chooseRun
 :
     lda pad
     ora pad+1
@@ -64,7 +65,7 @@ playDemo:
     ; Prevent a demo burger, cookies or checkpoint leaking into play.
     jsr resetTitle
     set mode,0
-    jmp newGame
+    jmp chooseRun
 :
     lda press
     and #4

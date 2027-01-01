@@ -85,7 +85,8 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
                 }
                 if (ram[0x63a]) {
                     assert(!ram[0x634] && !ram[0x63b]);
-                    assert((ram[0] == 6 && ram[3] == 31 && clears == 32 && ram[0x637] == 8) ||
+                    assert((ram[0] == 6 && ram[3] == 31 && clears == 32 && ram[0x637] == 9 &&
+                            ram[10] && ram[105] == 1 && !ram[101]) ||
                            (!ram[0] && ram[0x48d] == 11 && clears == 55 && !ram[0x4a7]));
                     std::printf("Win in %d frames, %d updates, %d clears\n", frame, updates, clears);
                     return 0;

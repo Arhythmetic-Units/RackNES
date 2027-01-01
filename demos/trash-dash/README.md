@@ -1,10 +1,19 @@
 # Trash Dash
 
+King Hoot has taken Princess Penny and the neighborhood's Lost and Found.
+The fox princess left Crumbs a trail of cookies. Follow it to Ember Keep
+and find out what an owl wants with all that trash.
+
 Right-click RackNES and choose **Load bundled ROM > Trash Dash**.
 Click the screen and press **Enter** to start. Use **A** and **D** to move,
 **O** to jump and **P** to run or dash. Press **Right Shift** at the title
 to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
+
+Choose **Start** for *The Missing Princess*. The pictures turn on their
+own. Tap **A** to turn a page or **Start** to skip to the action. For a
+quick run without the opening or chapter breaks, press **A** at the title
+(**O** on the solo keyboard). Both routes include the rescue.
 
 The green raccoon on the title and jukebox screens uses the same round
 form you get from a cheeseburger. Watch it hop for a cookie.
@@ -15,11 +24,12 @@ playback. Press Start or A on controller one for a fresh game, or press
 Select to switch player count and return to the title. Other button
 presses on either controller return to the title.
 
-Take a raccoon through eight worlds of four courses each. Follow the
-cookies to the glowing exit. The opener spans just under six screens.
-Later courses span seven to eight screens. Each has a checkpoint flag,
-a hidden den and no time limit. The fourth course in each
-world ends in a boss arena with its own checkpoint.
+Each of the eight worlds has four courses. The opener spans just under
+six screens. Later courses span seven to eight screens. Pass a flagged
+trash can to save your checkpoint. Reach the tall owl flag to claim the
+dumpster and watch the paw flag go up. Every fourth course ends at a
+door to a boss arena with its own checkpoint. Each course has a hidden
+den and no time limit.
 
 ## Jukebox
 
@@ -72,8 +82,8 @@ tempo. **Mute Game Music** leaves sound effects and the jukebox audible.
 
 Set **Start Course** from 0 to 10 V for courses 1 through 32 before
 triggering **Start / Pause**. Course 5 starts world 2. Course 32 starts
-Ember Keep at 8-4. **P1 Jump**, **P2 Jump**, **P1 Action**
-and **P2 Action** tap A and B. Use RackNES controller gates for holds.
+Ember Keep at 8-4. CV starts go straight to the course.
+**P1 Jump**, **P2 Jump**, **P1 Action** and **P2 Action** tap A and B. Use RackNES controller gates for holds.
 Gates turn on at 2 V. Triggers fire at 2 V and rearm at 0.1 V or less.
 Repeated commands on one input before the next game update can merge.
 
@@ -101,13 +111,13 @@ demo plays real inputs, so it can drive a patch on its own.
 | World | First course | Second | Third | Fourth | Guardian |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Clover Run | Quartz Mine | Kite Hill | Honey Keep | Beetle |
-| 2 | Moon Pines | Bubble Reef | Star Trail | Frost Hall | Snow owl |
+| 2 | Moon Pines | Bubble Reef | Star Trail | Frost Hall | King Hoot |
 | 3 | Cap Grove | Briar Path | Root Cellar | Hive Tower | Honey frog |
 | 4 | Tide Pool | Salt Mines | Eel Bay | Pearl Hall | Pearl crab |
 | 5 | Dusk Ridge | Cloud Caps | Bat Parade | Moon Keep | Moon bat |
 | 6 | Ore Shaft | Coal Run | Gem Chasm | Brass Keep | Brass dragon |
 | 7 | Ice Steps | Cold Tide | Sky Garden | Snow Spire | Frost porcupine |
-| 8 | Spore Leap | Cinder Pit | Ash Falls | Ember Keep | Boar |
+| 8 | Spore Leap | Cinder Pit | Ash Falls | Ember Keep | Boar, then King Hoot |
 
 In 4-1, swim straight up through the narrow shaft to find the den.
 On ice, press back to brake. In the last world, chain spring jumps and
@@ -155,8 +165,8 @@ spends one life and restarts at the checkpoint.
     returns to the title.
 -   At **GAME OVER**, press A on controller one to retry the world with
     four lives and no cookies. Dens from earlier worlds still count.
-    Start returns to the title. After the boar in 8-4, **YOU WIN** stays
-    on screen with your den total until you press Start.
+    Start returns to the title. After Hoot's last dive in 8-4, **YOU WIN**
+    stays on screen with your den total until you press Start.
 
 On RackNES, give A a sustained gate for long jumps and keep B high
 for the run-up. A brief trigger can miss a poll.
@@ -182,9 +192,9 @@ updates count as one second, even if you change the Rack clock. Pauses,
 loading and results cost no ticks. Checkpoint retries keep the time
 already spent on the course. Starting a new course resets the clock.
 
-The [solo sprint](sprint.txt) clears all 32 courses and eight bosses in
-21,521 video frames from boot in RackNES, including menus and transitions.
-The course times total 20,876 movement ticks. To check the run on macOS
+The [solo sprint](sprint.txt) clears all 32 courses and nine fights in
+22,125 video frames from boot in RackNES, including menus and transitions.
+The course times total 21,478 movement ticks. To check the run on macOS
 from the repository root with Rack two directories above it, run
 
 ```shell
@@ -247,7 +257,7 @@ shows hits remaining. Watch for changes as the boss loses health.
 
 -   **Beetle.** Jump the charge, then watch for a hop at center stage.
     On its last charge it brakes in the middle before lunging again.
--   **Snow owl.** Stomp at the bottom of the dive. Later it hovers longer
+-   **King Hoot.** Stomp at the bottom of the dive. Later it hovers longer
     and marks a raccoon's position with a second exclamation mark. Step
     away from that spot before the feather drops.
 -   **Honey frog.** It skips, then leaps high. The order reverses after
@@ -263,13 +273,18 @@ shows hits remaining. Watch for changes as the boss loses health.
 -   **Boar.** Wait for the spikes to go down after the final landing.
     Jump over the ground wave. Later it hops twice and eventually sends
     a wave from both landings.
+-   **King Hoot at Ember Keep.** The boar guards a second checkpoint.
+    Hoot now marks a target on every pass. With two hits left he sends a
+    wave along the floor after diving. Jump it as he lands. Losing a life
+    here or retrying from pause takes you back to Hoot. A world retry
+    after Game Over takes you back to 8-1.
 
 ## Build And Replay
 
 Run from the repository root with Python 3.10 or newer, Pillow and the
 cc65 tools `ca65` and `ld65` on PATH. No reference ROMs are required.
-To match the bundled ROM byte for byte, use Python 3.12 and Pillow 13.0.0.
-Pillow 11.3.0 produces different pixels in two graphics banks.
+The bundled build used Python 3.11 and Pillow 11.3.0. Different Pillow
+versions can change the graphics and the CRC that CV Genie recognizes.
 
 ```shell
 python3 demos/trash-dash/build.py
@@ -278,10 +293,12 @@ python3 demos/trash-dash/build.py
 The [generator](build.py) combines [courses](courses.py), [instruments](score.py),
 [arrangements](soundtrack.py), [jukebox](jukebox.s),
 [art](art.py), [scenery](habitats.py), [landmarks](landmarks.py),
-[guardians](guardians.py), [title artwork](marquee.py),
+[guardians](guardians.py), [story illustrations](storyart.py),
+[dumpsters](goals.py), [title artwork](marquee.py),
 [additional graphics](visuals.py) and [tile and font helpers](tiles.py).
 The [6502 program](main.s) and [linker layout](cartridge.cfg) target
-NTSC MMC3 with 512 KiB of program ROM and 128 KiB of graphics ROM.
+NTSC MMC3 with 512 KiB of program ROM and 256 KiB of graphics ROM.
+The [story player](story.s) uses the same frame loop, controls and sound driver as the courses.
 
 The [solo replay](clear.txt) and [co-op replay](coop.txt) both reach
 YOU WIN in world 8. The generator also packs the opening run from each
@@ -295,10 +312,10 @@ with a prepared Rack tree two directories above the plugin.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 27120 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 27900 \
     demos/trash-dash/clear.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 27120 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 27240 \
     demos/trash-dash/coop.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/TrashDash.nes build/trash-dash/den 48000 540 \

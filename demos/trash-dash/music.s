@@ -18,6 +18,13 @@ songSetup:
 selectCue:
     lda mode
     beq bookend
+    cmp #7
+    bne :+
+    lda scene
+    cmp #3
+    bcc bookend
+    bcs cleared
+:
     cmp #6
     beq bookend
     cmp #5

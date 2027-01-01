@@ -1,7 +1,15 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
-; Start always goes to the title. Only a team wipe offers a world retry.
+; Start leaves the final score or game over. Only a team wipe offers a world retry.
 ; Roll back dens to the last world boundary so a repeated den counts once.
 endingInput:
+    lda mode
+    cmp #6
+    bne :+
+    lda scene
+    cmp #12
+    bcc :+
+    jmp lastDiveInput
+:
     lda press
     and #8
     beq :+

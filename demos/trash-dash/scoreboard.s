@@ -196,6 +196,8 @@ finishCard:
     set hudPage,107
     jsr finishLane
 .else
+    jsr dumpsterDive
+    set ink,3
     set hudPage,25
     set sy,10
 .endif

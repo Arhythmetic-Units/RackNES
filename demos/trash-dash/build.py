@@ -8,9 +8,11 @@ from PIL import Image, ImageDraw
 import art
 import habitats
 import landmarks
+import goals
 import guardians
 import visuals
 import scoreboard
+import storyart
 import marquee
 import score
 from menutype import pause_page
@@ -258,11 +260,23 @@ def course(level):
     dx, dy = DENS[level]
     assert cells[dx][dy] == 5
     put(dx,dy,3,3)
-    put(66,11,62,3)
-    put(66,12,63,3)
+    put(64,11,62,3)
+    put(64,12,63,3)
     door = 64 + FINISH[level] - 1
     assert floor[door:door+3] == [13]*3
-    stamp(door,9,3,4,38,3)
+    if level%4 == 3:
+        stamp(door,9,3,4,38,3)
+    else:
+        # Keep the doorway trigger, but frame the crossing with a tall
+        # standard and a wheeled dumpster in the local foliage palette.
+        for x in range(door,door+3):
+            for y in range(5,13):
+                assert cells[x][y] not in (1,2,3,4,5,8)
+                put(x,y,0,0)
+        stamp(door,5,3,2,38,3)
+        for y in range(7,11):
+            put(door,y,41,3)
+        stamp(door,11,3,2,44,1)
     stamp(425,9,3,4,38,3)
     attrs = bytearray()
     for x in range(0,512,2):
@@ -346,13 +360,49 @@ def prompt_page(chrrom,bank):
     chrrom[bank*1024:(bank+1)*1024]=prompt
 
 
+def story_pages(chrdata):
+    """Each illustration has its own 4 KiB background and ASCII captions."""
+    pages, patterns = storyart.cards()
+    lines = [
+        ('THE MISSING PRINCESS', 'PRINCESS PENNY BROUGHT', 'MIDNIGHT COOKIES FOR CRUMBS'),
+        ('TROUBLE OVER CLOVER RUN', 'KING HOOT SNATCHED PENNY', 'AND HER BAG OF COOKIES'),
+        ('THE FIRST CLUE', 'ONE COOKIE AT EVERY TURN', 'PENNY LEFT A TRAIL'),
+        ('A TORN BAG', 'WHITE FEATHERS IN THE SEAM', 'NEXT STOP / FROST HALL'),
+        ('A NARROW ESCAPE', 'HOOT FLED OVER THE PINES', 'PENNY DROPPED A HONEYCOMB'),
+        ('THE ROYAL PANTRY', 'EVERY EMPTY BIN IN TOWN', 'HAD FED ONE VERY FULL OWL'),
+        ('DOWNRIVER', 'A BARGE FULL OF TREASURE', 'A COOKIE ON THE BOW'),
+        ('THE LOST AND FOUND', 'MY BEAR AND YOUR OLD RADIO', 'HOOT HAD TAKEN EVERYTHING'),
+        ('A JAM IN THE WORKS', 'PENNY FED HER TIN CROWN', 'TO THE GEARS OF THE MILL'),
+        ('A SIGNAL FROM THE TOWER', 'THREE WAVES OF A BLUE FLAG', 'PENNY WAS IN EMBER KEEP'),
+        ('YOU WIN', 'PENNY SPLIT THE LAST BURGER', 'WITH THE RESCUE CREW'),
+        ('YOU WIN', 'ALL THE DENS ARE SAFE', 'A CROWN FOR CRUMBS'),
+        ('ONE LAST DIVE', 'HOOT WANTED EVERY BIN', 'IN THE KINGDOM'),
+        ('CLANG', 'PENNY LET HIM KEEP', 'THIS ONE'),
+    ]
+    assert len(pages) == len(lines)*1024 and len(patterns) == len(lines)*4096
+    assert len(storyart.PALETTE) == 16
+    assert len(patterns) <= 64*1024
+    chrdata[128*1024:128*1024+len(patterns)] = patterns
+    result = bytearray(pages)
+    for i, (heading, first, second) in enumerate(lines):
+        ending = i in (10,11)
+        prompt = 'START TITLE' if ending else 'A NEXT   START SKIP'
+        for y, text in ((2,heading), (20,first), (22,second),
+                        (24,'DENS 00/32' if ending else ''), (26,prompt)):
+            assert len(text) <= 28 and all(32 <= ord(c) <= 90 for c in text)
+            pos = i*1024 + 32*y
+            result[pos:pos+32] = text.center(32).encode('ascii')
+    return result
+
+
 def build():
     chrdata, title, player = graphics()
     scoreboard.cards(chrdata)
     chrdata.extend(guardians.banks(chrdata,tile))
-    chrdata = chrdata.ljust(128*1024, b'\0')
+    chrdata = chrdata.ljust(256*1024, b'\0')
     scenery = landmarks.install(chrdata, BIOMES, SCENERY)
     scoreboard.classic_prompts(chrdata)
+    streets = goals.install(chrdata, scenery, BIOMES)
     font = [chrdata[i:i+16] for i in range(60*1024,64*1024,16)]
     album = list(soundtrack.album())
     assert len(album) == len({soundtrack.render(t) for _,_,_,t in album}) == 45
@@ -375,6 +425,7 @@ def build():
             assert all(scores[biome][0xb03:0xb05]), STAGES[i][0]
         data = course(i)
         data[0xa21] = scenery[i]
+        data[0xa22] = streets[i]
         data[0x9c8:0xa00] = pause[:56]
         data[0xa00:0xa10] = pause[56+i*16:72+i*16]
         data[0xb00:0xb20] = scores[biome][0xb00:0xb20]
@@ -383,6 +434,7 @@ def build():
     for score_bank in scores:
         levels.extend(score_bank[8192:])
     assert len(levels) == 41*8192
+    levels.extend(story_pages(chrdata))
     with TemporaryDirectory() as folder:
         tmp = Path(folder)
         for name, data in [('soloDemo',attract('clear.txt')), ('duoDemo',attract('coop.txt')),
@@ -391,6 +443,7 @@ def build():
                            ('slots',bytes(slot for _,slot,_,_ in album)),
                            ('pages',bytes(soundtrack.PAGES)),
                            ('tiles',chrdata), ('title',title),
+                           ('storyColors',storyart.PALETTE),
                            ('levels',levels), ('kick',score.kick()), ('effects',score.effects()),
                            ('finish',bytes(FINISH)), ('entrance',bytes(x for x,y in DENS)),
                            ('height',bytes(y*16-16 for x,y in DENS))]:

@@ -1,17 +1,34 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; The guardian crosses the arena, then recovers on the opposite ledge.
 ; Latch the attack at each turn so a stomp cannot change a jump in flight.
+; A second checkpoint in Ember Keep survives a lost life or solo retry.
+; newGame clears both checkpoint bytes. A world retry enters a street.
+throne = checkpoint+1
 bossInit:
     lda section
     cmp #7
-    bne noBoss
+    beq :+
+    set throne,0
+    rts
+:
     inc evBoss
     set shield,1
     set bossX,192
     set bossY,176
     ldx realm
-    stx bossKind
+    lda throne
+    beq :+
+    ; banks loaded the boar. Switch R5 while rendering is still off.
+    ldx #1
+    set $8000,5
+    lda guardianArt,x
+    sta $8001
+    lda #4
+    bne setHealth
+:
     lda health,x
+setHealth:
+    stx bossKind
     sta bossHP
     sta bossPhase
     set hazardTile,0
@@ -111,7 +128,7 @@ airborne:
     beq :+
     jmp middleWorlds
 :
-    jsr feather
+    jsr owlAttack
     ; The owl climbs in place, then swoops to the floor.
     lda bossTick
     cmp #24
@@ -137,7 +154,7 @@ dive:
     sbc #60
     ldx bossPhase
     cpx #3
-    beq glide
+    bcs glide
     cmp #16
     bcc hover
     sbc #16
@@ -222,6 +239,13 @@ open:
     inc evStrike
     dec bossHP
     bne safe
+    lda bossKind
+    cmp #7
+    bne :+
+    ; The boar guarded the throne. Only defeating Hoot clears 8-4.
+    inc throne
+    jmp start
+:
     jmp clear
 wound:
     lda shield
@@ -242,10 +266,23 @@ arc:
 .byte 111,116,122,128,135,142,150,158,167,176
 
 ; One shared projectile. Both players see and test the same coordinates.
+owlAttack:
+    lda throne
+    beq feather
+    ; Mark a lane on every dive. On the last two passes the quill
+    ; gives way to a returning wave as Hoot skids along the ground.
+    lda bossTick
+    cmp #100
+    bcc markLane
+    lda bossPhase
+    cmp #3
+    bcs noHazard
+    jmp quake
 feather:
     lda bossPhase
     cmp #3
     bcs noHazard
+markLane:
     ; Mark one raccoon's lane, then commit to it. Keep moving to bait it.
     lda bossTick
     cmp #30

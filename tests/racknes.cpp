@@ -1340,7 +1340,7 @@ static void check_trash_dash_title() {
     almostIdle();
     run(56000);
     assert(ram[demo] && ram[camera] && ram[shield] && ram[x + partner] > 16);
-    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
     // Sample the fresh room before switchHero swaps the two X registers.
     const auto deadline = args.frame + 8000;
     while (ram[mode] == 1 && args.frame < deadline) run(1);
@@ -1352,7 +1352,7 @@ static void check_trash_dash_title() {
     assert(!ram[shield] && !ram[shield + partner]);
 }
 
-/// Enter each exit and check that only the eighth guardian ends the run.
+/// Enter each exit and verify the chapter cards and second fight in 8-4.
 /// The full controller replays cover the route to each gate and the fights.
 static void check_trash_dash_campaign() {
     std::unique_ptr<RackNES> nes(new RackNES);
@@ -1381,6 +1381,13 @@ static void check_trash_dash_campaign() {
         nes->params[button].setValue(0.f);
         run(3200);
     };
+    const int story = 0x66b, scene = 0x66c, throne = 10;
+    const int x = 46, y = 47, vy = 49, ground = 52, shield = 56, bossX = 99, bossY = 100;
+    run(3200);
+    assert(ram[mode] == 7 && ram[story] && ram[scene] == 0 && !ram[0x65b]);
+    tap(RackNES::PARAM_PLAYER1_A);
+    assert(ram[mode] == 7 && ram[scene] == 1);
+    tap(RackNES::PARAM_PLAYER1_START);
     for (int i = 0; i < 32; ++i) {
         assert(ram[mode] == 1 && ram[stage] == i && !ram[flag] && !ram[win]);
         assert(ram[realm] == i / 4 && ram[course] == i % 4 && ram[0x65a] == i + 1);
@@ -1409,18 +1416,54 @@ static void check_trash_dash_campaign() {
         if (i % 4 == 3) {
             assert(ram[mode] == 1 && ram[section] == 7 && ram[flag] == 7);
             assert(ram[kind] == i / 4 && ram[hp]);
+            if (i == 31) {
+                // Land the last hit on the boar before its spikes open.
+                ram[hp] = 1;
+                ram[x] = ram[bossX];
+                ram[y] = ram[bossY] - 12;
+                ram[vy] = ram[ground] = 0;
+                run(8000);
+                assert(ram[mode] == 1 && ram[throne] && ram[kind] == 1);
+                assert(ram[hp] == 4 && ram[bosses] == 9 && !ram[win]);
+                ram[hp] = ram[timer] = 1;
+                ram[mode] = 3;
+                run(8000);
+                assert(ram[mode] == 1 && ram[throne] && ram[kind] == 1);
+                assert(ram[hp] == 4 && ram[bosses] == 10 && !ram[win]);
+            }
             ram[mode] = 4;
         }
         assert(ram[mode] == 4 && !ram[win]);
         ram[timer] = 1;
         run(6400);
+        if (i % 4 == 3 && i < 31) {
+            assert(ram[mode] == 7 && ram[scene] == 3 + i / 4);
+            assert(!ram[0x65b] && !ram[win]);
+            const int form = ram[shield];
+            tap(RackNES::PARAM_PLAYER1_START);
+            assert(ram[shield] == form);
+        }
     }
     assert(ram[mode] == 6 && ram[stage] == 31 && ram[win] == 1);
+    assert(ram[scene] == 12);
     run(96000);
+    assert(ram[scene] == 13);
+    run(96000);
+    assert(ram[scene] == 10);
     tap(RackNES::PARAM_PLAYER1_A);
     assert(ram[mode] == 6 && ram[stage] == 31 && ram[win] == 1);
     tap(RackNES::PARAM_PLAYER1_START);
     assert(!ram[mode] && !ram[stage]);
+    ram[0x60a] = 32;
+    ram[0x609] = 1;
+    run(8000);
+    assert(ram[mode] == 1 && ram[stage] == 31 && !ram[throne] && !ram[story]);
+    ram[dens] = 32;
+    ram[mode] = 4;
+    ram[timer] = 1;
+    run(8000);
+    tap(RackNES::PARAM_PLAYER1_START);
+    assert(ram[mode] == 6 && ram[scene] == 11 && ram[win] == 2);
 }
 
 /// Probe both ends of Clover Run's first overhead board at column 38.
@@ -1439,9 +1482,9 @@ static void check_trash_dash_jumps() {
         }
     };
     run(24000);
-    nes->params[RackNES::PARAM_PLAYER1_START].setValue(1.f);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(1.f);
     run(6400);
-    nes->params[RackNES::PARAM_PLAYER1_START].setValue(0.f);
+    nes->params[RackNES::PARAM_PLAYER1_A].setValue(0.f);
     run(4000);
     auto* ram = nes->emulator.get_memory_buffer();
     const int x = 46, y = 47, vy = 49, fractionY = 51, ground = 52, camera = 54;
@@ -1571,6 +1614,10 @@ static void check_dash_sprint(bool sequel) {
     run(24000);
     assert(!ram[0x48b]);
     tapStart();
+    if (!sequel) {
+        assert(ram[mode] == 7);
+        tapStart();
+    }
     if (sequel) {
         ram[0x60a] = 1;
         tapStart();
@@ -1715,7 +1762,7 @@ static void check_dash_pickups(bool sequel) {
         ram[vx] = ram[vy] = ram[ground] = 0;
     };
     run(24000);
-    hold(RackNES::PARAM_PLAYER1_START, 4000);
+    hold(sequel ? RackNES::PARAM_PLAYER1_START : RackNES::PARAM_PLAYER1_A, 4000);
     run(12000);
     if (sequel) {
         ram[0x60a] = 1;  // Sock Hop
@@ -2871,6 +2918,7 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-menus", "Trash Dash");
     assert(gameForCRC(0xA89DACD2) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-hints", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-cues", "Trash Dash");
     assert(gameForCRC(0xBE2AD410) == TRASH_DASH);
     check_retired_rom("racknes://trash-dash-3-menus", "Trash Dash 3");
     assert(gameForCRC(0xB47F9DA8) == TRASH_DASH_3);
@@ -2905,8 +2953,8 @@ int main(int argc, char** argv) {
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-scoreboard",
                         "demos/trash-dash-3/TrashDash3.nes", 0x3132E27A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cues",
-                        "demos/trash-dash/TrashDash.nes", 0x69150F9F, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-penny",
+                        "demos/trash-dash/TrashDash.nes", 0xCAD077BE, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

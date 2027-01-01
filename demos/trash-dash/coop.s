@@ -60,11 +60,17 @@ encounter:
     jsr bossStep
     lda duo
     beq doneTeam
+    lda roomChanged
+    bne doneTeam
     lda mode
     cmp #1
     bne doneTeam
     jsr switchHero
     jsr contact
+    ; Either player's stomp can load the throne room. loadRoom
+    ; already put both runners back in controller order.
+    lda roomChanged
+    bne doneTeam
     jmp switchHero
 doneTeam:
     rts

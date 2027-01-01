@@ -1,6 +1,6 @@
 """Original 8x8 tile artwork for the Trash Dash marquee. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw, ImageFilter
-from menutype import keycap, lettering, play, rule, tracks, transport
+from menutype import action, keycap, lettering, rule, tracks, transport
 
 
 def title_card(glyph, tile, player=False):
@@ -46,7 +46,9 @@ def title_card(glyph, tile, player=False):
         transport(canvas,216)
     else:
         # Keep the moving raccoons on the selected side of the switch.
-        play(canvas,144)
+        action(canvas,32,144,'Start','Story')
+        action(canvas,144,144,'B','Jukebox')
+        action(canvas,80,192,'A','Quick run')
         rule(canvas,161)
         lettering(canvas,48,176,'Solo')
         keycap(canvas,104,176,'Select')
@@ -62,7 +64,7 @@ def title_card(glyph, tile, player=False):
             d.rectangle((x,232,x+15,239),1)
             d.line((x,232,x+15,232),2)
             d.line((x+3,234,x+7,234),3)
-        for x,y in ((24,200),(72,208),(144,200),(208,208),(232,192)):
+        for x,y in ((24,200),(72,208),(184,200),(208,208),(232,192)):
             d.line((x-2,y,x+2,y),2)
             d.line((x,y-2,x,y+2),3)
     tiles, table = [], bytearray()

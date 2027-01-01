@@ -24,6 +24,11 @@ banks:
     sta $8001
     clc
     adc #2
+    ldx section
+    cpx #6
+    bcs :+
+    lda $8a22  ; Street goals share the landmarks above tile 31.
+:
     ldx #1
     stx $8000
     sta $8001
@@ -162,3 +167,5 @@ arena:
     lda #7
     sta checkpoint
     jmp start
+
+.include "goals.s"
