@@ -5,50 +5,88 @@ import art
 from tiles import tile
 
 
-def head(n,pose):
-    # Share the first game's mask and turned cheek with Crumbs.
-    if n==0:
-        return art.raccoon(int(pose==2)).crop((0,0,16,16))
-    im=Image.new('L',(16,16))
-    d=ImageDraw.Draw(im)
-    active=pose==1
-    look=int(pose==2)
-    for x in (1,10):
-        d.polygon([(x,7),(x,1),(x+2,0),(x+5,5),(x+5,7)],2,1)
-        d.point((x+2,3),3)
-    d.ellipse((0,3,15,15),2,1)
-    d.polygon([(1,10),(7,7),(14,10),(12,13),(9,14),(6,14),(3,13)],3)
-    for x in (5+look,10+look):
-        d.ellipse((x-3,6,x+3,11),1)
-        if n==3:
-            d.line((x-2,7,x+2,7),2)
-            d.line((x+active,8,x-1+active,9),3)
-        elif active and n!=2:
-            d.line([(x-1,9),(x,8),(x+1,9)],3)
-        else:
-            d.rectangle((x,7,x+1,9),3)
-            d.point((x+1,9),1)
-    d.line((7+look,11,8+look,11),1)
-    d.point((8+look,12),1)
-    if n==1:
-        d.pieslice((2,0,13,9),180,360,2,1)
-        d.rectangle((0,4,12,5),1)
-        d.line((1,4,10,4),3)
-        d.point((8,2),3)
-    elif n==2:
-        for x,y in ((1,4),(3,2),(5,4),(3,6)):
-            d.ellipse((x-1,y-1,x+1,y+1),3)
-        d.rectangle((3,4,4,5),1)
-        if active:
-            d.point((14,2),3)
-            d.point((13,4),3)
+def fox(n,pose):
+    # Pointed ears and a white bib leave the eyes clear of the cheek
+    # tufts. The first eight rows are shared by both street expressions.
+    ears=[
+        '.11..........11.',
+        '.121........121.',
+        '.1321......1231.',
+        '.13321111112331.',
+        '.12322222222321.',
+        '.12222222222221.',
+        '..122222222221..',
+        '.12222222222221.',
+    ]
+    if n==3:
+        # Zip Tie's ears sweep back around a pale lightning blaze.
+        ears=[
+            '11............11',
+            '121..........121',
+            '1231111111111321',
+            '.12322223322321.',
+            '.12322233222321.',
+            '..122233332221..',
+            '..122222322221..',
+            '.12222232222221.',
+        ]
     else:
-        d.polygon([(8,0),(11,0),(8,3),(10,3),(6,6),(7,4),(5,4)],3)
-        d.line((2,6,14,6),1)
+        # A little crimped bottle cap between Pop Top's ears.
+        ears[1:5]=[
+            '.121..1111..121.',
+            '.13211332211231.',
+            '.13312222221331.',
+            '.12321111112321.',
+        ]
+    cheeks=[
+        '1122312222312211',
+        '1322112222112231',
+        '1332222332222331',
+        '.13333311333331.',
+        '..113133331311..',
+        '...1331111331...',
+        '....12233221....',
+        '.....111111.....',
+    ]
+    if pose==2:
+        cheeks=[
+            '1122223122221311',
+            '1322221122221111',
+            '1332222233322231',
+            '.13333333113331.',
+            '..113331333331..',
+            '...1333311131...',
+            '....12223321....',
+            '.....111111.....',
+        ]
+    elif pose==1:
+        cheeks[:3]=[
+            '1122212222122211',
+            '1322121221212231',
+            '1332222332222331',
+        ]
+    return art.grid(ears+cheeks)
+
+
+def head(n,pose):
+    if n in (1,3):
+        return fox(n,pose)
+    im=art.raccoon(int(pose==2)).crop((0,0,16,16))
+    if n==2:
+        # Lint wears a daisy over the near ear even in her glide.
+        im.paste(art.grid([
+            '..131..',
+            '.13331.',
+            '1332331',
+            '.13231.',
+            '..131..',
+        ]),(0,0))
     return im
 
 
 def jacket(n,pose):
+    if n==2 and pose>=2:
+        return art.raccoon(pose-1).crop((0,16,16,24))
     im=Image.new('L',(16,8))
     d=ImageDraw.Draw(im)
     # Alternate planted and extended feet. Zip Tie kicks further back.
@@ -68,26 +106,22 @@ def jacket(n,pose):
             d.ellipse((x,y,x+5,y+5),3,1)
             d.point((x+2,y+2),1)
             d.point((x+4,y+3),1)
-        elif n==1:  # Trade strokes on a can.
-            d.rectangle((5,2,10,5),1,3)
-            for x,k in ((1,pose),(14,1-pose)):
-                d.line((x,3*k,6 if x==1 else 9,2),3)
+        elif n==1:  # Pop Top cups both paws under his chin.
+            for x in (2,10):
+                d.rounded_rectangle((x,2-pose*2,x+3,5-pose*2),1,1)
+                d.line((x+1,3-pose*2,x+2,3-pose*2),3)
         elif n==2:  # Oversized sleeves sway out.
             for x in (2-pose,10+pose):
                 d.rounded_rectangle((x,pose,x+3,5-pose),1,2,1)
                 d.line((x+1,4-pose,x+2,4-pose),3)
-        else:  # Patch cable and spark.
-            d.arc((2,0,11,5),0,180,3)
-            d.rectangle((10,1,13,3),1)
-            if pose:
-                d.line((14,0,14,3),3)
-                d.line((13,1,15,1),3)
+        else:  # Zip Tie leans into the next sprint.
+            d.line((1,3-pose,6,1),1,2)
+            d.line((10,3,14,1+pose),1,2)
+            d.line((6,0,9,0,7,3),3)
     else:
         for x in (0,12):
             y=(0,0,2,3)[n] if pose==4 else (0 if (x==0)==(pose==2) else 3)
             d.rounded_rectangle((x,y,x+3,y+2),1,3,1)
-        if n==2 and pose==4:
-            d.line((0,1,15,1),3,2)
         if n==1 and pose==4:
             d.rectangle((11,0,14,3),3,1)
         if n==3:
@@ -96,44 +130,51 @@ def jacket(n,pose):
 
 
 def tail(n):
-    im=Image.new('L',(8,16))
-    d=ImageDraw.Draw(im)
-    d.polygon([(0,2),(2,0),(5,0),(7,3),(6,8),(7,14),(4,13),(1,9)],2,1)
-    for y in ((3,7),(2,5,8),(4,9),(2,6,10))[n]:
-        end=y+(2 if n==3 else 0)
-        d.line((1,y,6,end),3,2)
-        d.line((1,y+2,6,end+2),1)
-    if n==2:
-        d.ellipse((0,0,6,4),3,1)
-    return im
+    if n in (0,2):
+        return art.tail()
+    # A single white tip instead of the raccoons' black rings.
+    return art.grid([
+        '1.......',
+        '11......',
+        '131.....',
+        '13311...',
+        '133331..',
+        '1333331.',
+        '1233231.',
+        '12222221',
+        '12222221',
+        '.1222221',
+        '.1222221',
+        '..122221',
+        '...12221',
+        '....1221',
+        '.....111',
+        '........',
+    ])
 
 
 def full(n,stride):
     # Spend the bottom of the cheeks on a big round potbelly. The
     # player's feet and collision probes remain in the same places.
     im=Image.new('L',(16,24))
-    if n==0:
+    if n in (0,2):
         # The cheek row shares the eyebrow tiles of the running pose.
         im=art.plump_raccoon(1,True)
-        im.paste(head(0,2).crop((0,0,16,13)))
+        im.paste(head(n,2).crop((0,0,16,13)))
         im.paste(art.grid(['...122333333321.']),(0,13))
         if not stride:
             im.paste(art.plump_raccoon(0,True).crop((0,16,16,24)),(0,16))
         return im
-    im.paste(head(n,2))
     d=ImageDraw.Draw(im)
-    d.rectangle((0,12,15,23),0)
     for x,y in (((0,20),(11,22)) if stride else ((3,22),(9,22))):
         d.rectangle((x,y,x+4,y+1),1)
         d.line((x+1,y,x+3,y),3)
-    d.ellipse((0,10,15,22),2,1)
+    d.ellipse((0,12,15,22),2,1)
     d.ellipse((3,13,13,21),3)
     d.line((8,19,9,19),2)
     d.arc((3,13,13,21),35,130,2)
-    d.line((5,13,10,13),1)
-    d.polygon([(2,10),(6,11),(9,10),(14,10),(12,12),(8,13),(4,12)],3)
-    d.line((8,11,10,11),1)
-    d.point((9,12),1)
+    im.paste(head(n,2).crop((0,0,16,13)))
+    d.line((8,13,10,13),1)
     for x,y in ((0,16+2*stride),(12,18-2*stride)):
         d.rounded_rectangle((x,y,x+3,y+2),1,1)
         d.line((x+1,y+1,x+2,y+1),3)

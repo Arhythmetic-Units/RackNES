@@ -18,14 +18,18 @@ to enter Sock Hop. Press **P** at the title to go straight to the music.
 | --- | --- | --- |
 | Start or pause | Start | Enter |
 | Change player count at the title | Select | Right Shift |
-| Select a raccoon | D-pad | WASD |
+| Select a runner | D-pad | WASD |
 | Accept the lineup | Start | Enter |
 | Walk to an adjacent open stop | D-pad | WASD |
 | Cycle unlocked districts | Select | Right Shift |
 | Enter a road or jump | A | O |
 | Run, fire or air dash | B | P |
 
-### Select Raccoon
+### Select Runner
+
+Crumbs and Lint are raccoons. Look for Lint’s daisy above her mask.
+Pop Top and Zip Tie are foxes with white-tipped tails. Pop Top wears
+a bottle cap between his ears. Zip Tie has a lightning streak.
 
 | Runner | Specialty | How they play |
 | --- | --- | --- |
@@ -50,7 +54,7 @@ Hold A for height. Hold B to run, release and tap again in the air to
 dash. With a mushroom, jump again in midair or tap B on the ground to
 fire a star. In water hold A to rise and Down to dive. A trash bag
 attracts cookies and protects you from enemies for four seconds at
-normal speed. Watch your raccoon grow a round belly with either power.
+normal speed. Watch your runner grow a round belly with either power.
 Your hitbox stays the same. Every 50 points earns a life up to nine.
 
 ## Roads And Rescues
@@ -85,7 +89,7 @@ three to put a star beside the payout and replace the map crown.
 
 On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
-upper boarding platform. Start on the map returns to raccoon selection.
+upper boarding platform. Start on the map returns to runner selection.
 
 Stand on an amber star board and hold Down to enter a den. Finish it to
 open the district's flag route. Hold A as you descend to glide after a
@@ -160,7 +164,7 @@ encoded arrangements. See [album.py](album.py) for voicing and grooves,
 [percussion.py](percussion.py) for sample synthesis and
 [studio.py](studio.py) for CHR artwork. [sleeve.py](sleeve.py) draws
 Crumbs on the rooftops with the red sock. His mask comes from
-[the original game](../trash-dash/art.py). [lineup.py](lineup.py) draws the raccoon
+[the original game](../trash-dash/art.py). [lineup.py](lineup.py) draws the runner
 portraits, flags and ready prompts. [band.py](band.py) packs the
 runner animation pages. [borough.py](borough.py) builds the
 district maps. [neighbors.py](neighbors.py) draws

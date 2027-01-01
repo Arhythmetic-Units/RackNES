@@ -1,6 +1,6 @@
 """Crew selection art. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
-import art
+import band
 from tiles import glyph, tile
 
 COLORS=bytes([2,12,44,48, 15,6,38,48, 15,3,36,48, 15,15,39,48])
@@ -13,47 +13,8 @@ def label(im,x,y,s,color=3):
 
 
 def face(n):
-    if n==0:
-        return art.raccoon(0).crop((0,0,16,16)).resize((32,32),0)
-    im=Image.new('L',(32,32))
-    d=ImageDraw.Draw(im)
-    # Ears, cheek tufts and mask.
-    for x in (2,20):
-        d.rounded_rectangle((x,3,x+9,15),3,2,0)
-        d.rounded_rectangle((x+2,5,x+7,12),2,3)
-        d.rectangle((x+3,7,x+6,10),1)
-    d.polygon([(1,16),(7,9),(13,6),(19,6),(25,9),(30,16),(29,18),
-               (31,21),(27,21),(29,24),(21,27),(11,27),(2,24),(4,21),(0,21)],2)
-    d.polygon([(1,20),(9,13),(15,16),(17,16),(23,13),(30,20),
-               (27,24),(20,27),(11,27),(4,24)],3)
-    for x in (10,22):
-        d.ellipse((x-7,14,x+6,23),0)
-        if n==1:
-            d.line([(x-3,19),(x,16),(x+2,19)],3,2)
-        elif n==3:
-            d.polygon([(x-4,16),(x+3,17),(x+2,20),(x-2,20)],2)
-            d.line((x,17,x-2,20),3)
-        else:
-            d.ellipse((x-2,15,x+2,21),3)
-            d.rectangle((x-1,17,x+1,20),0)
-            d.point((x,17),3)
-    d.ellipse((12,20,20,26),3)
-    d.polygon([(13,20),(19,20),(16,23)],0)
-    d.line([(14,24),(16,25),(18,24)],0)
-    if n==1:  # Backwards cap
-        d.pieslice((6,1,26,18),180,360,2,0)
-        d.rectangle((2,9,25,11),0)
-        d.line((1,9,24,9),3)
-        d.arc((13,5,20,12),180,360,0,2)
-    elif n==2:  # Daisy
-        for x,y in ((21,7),(25,3),(29,7),(25,11)):
-            d.ellipse((x-2,y-2,x+2,y+2),3)
-        d.ellipse((22,4,28,10),2,0)
-        d.point((24,6),3)
-    else:  # Lightning stripe and racing shades
-        d.polygon([(16,2),(21,2),(17,6),(20,6),(12,13),(15,8),(12,8)],3)
-        d.line((3,15,28,15),0,2)
-    return im
+    # Use the actual street pixels at twice their native size.
+    return band.head(n,0).resize((32,32),0)
 
 
 def backdrop(d):
@@ -96,7 +57,7 @@ def panel():
         ink[y][8:]=[3]*8
     backdrop(d)
     # Slanted type with a two-tone chrome edge.
-    for x,s in ((37,'SELECT'),(125,'RACCOON')):
+    for x,s in ((44,'SELECT'),(132,'RUNNER')):
         for i,c in enumerate(s):
             letter=glyph(c).resize((13,16),0)
             for j in range(16):

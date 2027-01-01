@@ -1,6 +1,6 @@
 # Trash Dash 3 Creative Direction
 
-Give four raccoons a whole city to raid before garbage day. Choose a
+Give two raccoons and two foxes a city to raid before garbage day. Choose a
 route across the rooftops, chase the flying garbage trucks and bring
 color back to eight districts before dawn.
 
@@ -20,6 +20,16 @@ weeks. Lint starts a fight with a red sock. A passing truck swallows
 it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
+
+## Mixed Lineup
+
+January 1, 2027 UTC. Built the character preview with
+`python3.11 demos/trash-dash-3/build.py` against the Rooftop Chase
+sources. Headerless CRC `DC2FC917`. The selection portraits double the
+same 16-pixel faces used by the runners. Verified all 16 ordered pairs
+with and without Bin Shield in FCEUmm. Automated co-op runs cleared
+all 99 courses with retries. The only differences outside CHR were
+in the character selection nametable. No physical NES test.
 
 ## Rooftop Chase
 
@@ -440,24 +450,26 @@ the map. Keep the first game's immediate run-up inside each new district.
 Save harder remixes for optional streets. Use the drop into a new space
 for a first glimpse of the city from above.
 
-## Choose A Raccoon
+## Select Runner
 
 [Nintendo's series history][history] places the four-hero team in the
 second game. [The third game][third] centers on Mario and Luigi. Combine
 the second game's roster choice with the third game's map and Trash Dash's
 simultaneous play. Support one or two controllers and four selectable
-raccoons. Keep the family resemblance in the mask and striped tail.
+runners. Crumbs and Lint share the original raccoon mask and ringed
+tail. Pop Top and Zip Tie have pointed ears, white cheeks and a solid
+white tail tip. Keep those markings visible through the power-up poses.
 
 Use [the original physics](../demos/trash-dash/physics.s) as the baseline.
 These are proposed starting values. Horizontal caps use 32nds of a pixel
 per tick and vertical impulses use sixteenths. Negative values launch up.
 
-| Raccoon | Readable silhouette | Run cap / jump | Advantage and cost |
+| Runner | Readable silhouette | Run cap / jump | Advantage and cost |
 | --- | --- | --- | --- |
 | Crumbs | Rounded ears and white cheeks | 96 / -90 | Balanced reference. Keep the original five-unit release brake. |
-| Pop Top | Backwards cap and drumsticks | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
+| Pop Top | Upright ears and bottle cap | 96 / -100 | Clear high shelves. Brake by three units on release and allow extra landing room. |
 | Lint | Flower clip, fan tail | 88 / -90 | Hold A on descent to fan the tail for 30 ticks at most, capping fall speed at 12. Slower run. |
-| Zip Tie | Lightning stripe and racing shades | 104 / -86 | Brake by eight units. Lowest jump. |
+| Zip Tie | Swept ears and lightning streak | 104 / -86 | Brake by eight units. Lowest jump. |
 
 Select player count at the title. At the lineup each pad moves its own
 cursor and confirms with A. B returns to the previous screen. Default to Crumbs and
@@ -481,7 +493,7 @@ revival. A character shortcut must reconnect before the next checkpoint.
 
 Crumbs steals the red sock and runs along a roof between two laundry
 lines. Windows blink in the apartments behind him. Start opens Select
-Raccoon.
+Runner.
 
 1.  Enter **Sock Hop** from Washday Row. Follow the cookie arcs.
 2.  Clear the street to bring up the lights and find out what Lint did.
@@ -573,7 +585,7 @@ already folded the paper.
     outlines and a bright top edge on solid ground. Give distant props
     less contrast. Reserve sharp flashes for threats and pickups.
 -   Animate idle tails, sagging lines and bags that strain against their
-    knots. Spend background tiles on the hull. Keep both raccoons, safe
+    knots. Spend background tiles on the hull. Keep both runners, safe
     footing and attack warnings readable if decorative sprites disappear.
 -   Review at native 256 by 240 and through RackNES's NTSC filter. Check
     both players against every backdrop with music muted and in grayscale.
