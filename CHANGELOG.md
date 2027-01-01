@@ -288,7 +288,7 @@
 -   Patches using current cartridges or external ROMs retain their existing
     restore behavior. Check CV Genie assignments after a cartridge changes.
 
-### 2.5.0 (Unreleased)
+### 2.5.0 (2027-01-01)
 
 -   Expand Trash Dash from nine courses to 32 across eight worlds. Add
     a hidden den in every course and a world retry on Game Over. Follow

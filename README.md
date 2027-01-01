@@ -20,7 +20,7 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
-## Coming In 2.5.0
+## New In 2.5.0
 
 Choose from ten bundled cartridges in the launcher. For a quick reference
 in your patch, add the RackNES Panel Guide or CV Genie Panel Guide.
