@@ -2992,11 +2992,16 @@ int main(int argc, char** argv) {
     if (argc == 7 && std::string(argv[1]) == "--td3-pair")
         return td3_pair(argv[2], std::stoi(argv[3]), std::stoi(argv[4]),
                         std::stoi(argv[5]), std::stoi(argv[6]));
+    if (argc == 4 && std::string(argv[1]) == "--solo-completion")
+        return replay_game(argv, ReplayMode::SoloCompletion);
     if (argc == 4 && std::string(argv[1]) == "--completion")
-        return replay_game(argv, false, true, true);
-    if (argc == 4 && std::string(argv[1]) == "--sprint") return replay_game(argv, false, true);
-    if (argc == 7 && std::string(argv[1]) == "--replay") return replay_game(argv, false);
-    if (argc == 7 && std::string(argv[1]) == "--replay-roundtrip") return replay_game(argv, true);
+        return replay_game(argv, ReplayMode::Completion);
+    if (argc == 4 && std::string(argv[1]) == "--sprint")
+        return replay_game(argv, ReplayMode::Sprint);
+    if (argc == 7 && std::string(argv[1]) == "--replay")
+        return replay_game(argv, ReplayMode::Capture);
+    if (argc == 7 && std::string(argv[1]) == "--replay-roundtrip")
+        return replay_game(argv, ReplayMode::Roundtrip);
     // Allow isolated audio characterization; the default Make target runs it too.
     if (argc == 2 && std::string(argv[1]) == "--audio-only") {
         check_graphics_audio_preservation(NES::CLOCK_RATE);
@@ -3116,9 +3121,11 @@ int main(int argc, char** argv) {
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
     assert(gameForCRC(0x966DAA34) == TRASH_DASH_3);
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-cookie",
-                        "demos/trash-dash-3/TrashDash3.nes", 0xE9365A3A, 0x700);
     assert(gameForCRC(0x4B83DDF5) == TRASH_DASH_3);
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-cookie",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x1233DE14, 0x700);
+    assert(gameForCRC(0xE9365A3A) == TRASH_DASH_3);
+    assert(gameForCRC(0xEA0F3429) == TRASH_DASH_3);
     check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-trails",
                         "demos/trash-dash/TrashDash.nes", 0x94F04AEB, 0x05);  // Team lives
     {

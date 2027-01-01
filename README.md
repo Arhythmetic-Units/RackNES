@@ -20,7 +20,10 @@ moments into musical patterns. Add **CV Genie** to read and write game memory.
 Read the [**RackNES research page**][research] or the [full report (PDF)][Whitepaper]
 for the architecture and implementation details. [BibTeX citation](docs/whitepaper/CITATION.bib).
 
-## In Development
+## New In 2.5.0
+
+Choose from ten bundled cartridges in the launcher. For a quick reference
+in your patch, add the RackNES Panel Guide or CV Genie Panel Guide.
 
 In [Trash Dash](demos/trash-dash/README.md), follow Princess Penny's cookie
 trail through 32 courses. Claim the dumpsters and face King Hoot twice.
@@ -30,15 +33,14 @@ controller one to retry the world or Start to return to the title.
 In [Trash Dash 3](demos/trash-dash-3/README.md), chase Hoot’s flying trucks
 across eight districts and bring the neighborhood home. The Midnight Pickup
 has four runners and a 112-track jukebox. In either game, tap A to turn a
-story page or Start to skip. Load the
-standalone ROM or select it from the launcher in a build of this branch.
+story page or Start to skip. You can also load either game as a standalone ROM.
 
 Both [Trash Dash](demos/trash-dash/README.md#secrets-and-power-ups) games
 now have cheeseburgers, soda, feathers and shared Trash Mode. Try the
 [red sock and magnet](demos/trash-dash-3/README.md#power-ups) in Trash Dash 3.
 Both games also have a [course timer and dive](demos/trash-dash/README.md#speedrunning).
 Hold Down and tap B in midair to race back to the ground.
-Patches saved with earlier bundled versions open the new games at the
+Patches using retired bundled versions of either game open at the
 title screen. Keep the old plugin and an original patch copy to resume
 a previous run or SAVE slot.
 

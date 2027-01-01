@@ -294,6 +294,12 @@ flags, all 99 street clears, 297 stars and all three final ship phases.
 The sequel run uses Bin Shield. Cookies replenish and have no permanent
 collection record.
 
+Use `--solo-completion ROM script` with [the solo replay](../demos/trash-dash-3/solo.txt)
+for the same sequel checks with Bin Shield off. The runner rejects
+second-controller input, checks player count and Bin Shield every frame,
+and requires all four ending pages before the final screen. Normal
+power-ups, den rewards and retries are allowed.
+
 For optional game evidence, build the same test executable and supply your own
 ROM and an existing output directory. The bundled Orbit 16 ROM works for replay.
 From `tests/`, with the Rack library in the platform's runtime search path:

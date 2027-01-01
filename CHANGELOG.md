@@ -288,20 +288,26 @@
 -   Patches using current cartridges or external ROMs retain their existing
     restore behavior. Check CV Genie assignments after a cartridge changes.
 
-### Unreleased
+### 2.5.0 (2027-01-01)
 
 -   Expand Trash Dash from nine courses to 32 across eight worlds. Add
     a hidden den in every course and a world retry on Game Over. Follow
     Princess Penny's cookie trail, claim dumpsters and fight King Hoot
     at Frost Hall and Ember Keep. Press Start for the story or A for a
-    quick run. Older bundled saves open at the new title screen.
+    quick run.
 
 -   Add Trash Dash 3 with 99 hand-authored streets, animated district maps,
-    collectible notes, co-op sprite prioritization, a 112-track jukebox
+    297 collectible stars, co-op sprite prioritization, a 112-track jukebox
     and a separate CV Genie map. In The Midnight Pickup, raid King Hoot’s
     fleet and escape the collapsing Hootermatic. Both games wait for A
-    on story pages. Start skips a sequence. Older bundled snapshots
-    restart at the title.
+    on story pages. Start skips a sequence.
+
+-   Time each course in either game. Hold Down and tap B in midair to
+    dive. Share Trash Mode in co-op and collect power-ups along the way.
+
+-   Patches using retired bundled versions of either Trash Dash game
+    restart at the title. Keep the original patch and matching plugin
+    to resume a run or restore a SAVE slot.
 
 -   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
     reference panels that stay dark in both Rack themes.

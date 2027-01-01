@@ -92,10 +92,46 @@ In the independent two-player checks with Bin Shield off, 62 streets
 cleared on the first try and 37 needed one to four retries.
 
 A separate solo diagnostic with Bin Shield off reached 32 clears and
-98 stars before the pilot stalled in course 32. The full solo route
-with the assist disabled remains unverified.
+98 stars before the pilot stalled in course 32. The follow-up below
+resolved the stall.
 
 The macOS Rack build, AddressSanitizer and UndefinedBehaviorSanitizer
 regressions, CV Genie and audio checks passed. These are headless
 simulations. No manual Rack session, hardware run or human playtest
 was performed.
+
+## Solo Without Bin Shield, January 1, 2027
+
+The [solo replay](../../demos/trash-dash-3/solo.txt) finishes After Rain
+on frame 96,704 with the lower deck fix (`EA0F3429`) and again with
+the combined cookie title and gameplay build (`1233DE14`). Cork starts
+from the title, clears 99 distinct streets, takes all 297 stars,
+returns from 16 dens, raises all eight flags and beats the three ship
+phases. Two boss retries cost two lives. Repeating streets 37 and 38
+after den visits accounts for 101 clear events.
+
+Glass Bottom's checkpoint exposed a pilot error. Six idle frames let
+the glider drop onto a turret. Holding A across the transition worked.
+In The Last Pickup, the single trash bag moved from column 49 to
+column 9 on the lower deck. The upper route keeps the original jumping
+challenge and the magnet stays after the checkpoint.
+
+A separate FCEUmm check started each runner at the low dock without
+Bin Shield. Hold Right and B. Start jumping at columns 4 through 13,
+hold A for 3, 6, 9, 12, 16, 22 or 30 frames and wait 0, 7 or 14 frames
+between jumps. Count attempts reaching column 36 within 240 frames.
+The original placement passed 0 of 840 attempts. The new one passed
+133 for Crumbs, 124 for Cork, 106 for Lint and 154 for Bolt, out of
+210 each. These are input patterns, not human success rates.
+
+With the runner and environment above, run both checks.
+
+```shell
+"$runner" --solo-completion demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/solo.txt
+"$runner" --td3-pair demos/trash-dash-3/TrashDash3.nes 98 3 20 2
+```
+
+Both checks passed. The solo check rejects second-controller input
+and the assisted script. The assisted replay and co-op sprint still
+pass their own checks. The Rack build, sanitized regressions and audio
+checks passed with the updated title sprite expectations.

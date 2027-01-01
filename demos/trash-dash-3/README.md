@@ -82,13 +82,23 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
     demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/sprint.txt
 ```
 
-The [completion run](completion.txt) uses Cork and Bin Shield.
+### Full Solo Run
+
+The [unassisted replay](solo.txt) takes Cork through all 99 streets
+with Bin Shield off. He collects 297 stars, exits 16 dens and raises
+all eight flags before the final truck. The two boss retries cost a
+life each. Two return trips through Big Bin Borough end at the pole,
+so the clock records 101 finishes. The [assisted replay](completion.txt)
+uses the same runner with Bin Shield on.
+
 For all 297 stars, take the long way through each dock street first.
 Its hidden door skips the middle star. Come back
 after the clear, take the door and reach the den exit. Pause and press
 Select to return to the map. The rescue and the stars stay collected.
 
 ```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --solo-completion \
+    demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/solo.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --completion \
     demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/completion.txt
 ```
@@ -208,6 +218,11 @@ jump. Release A early for a shorter hop between high platforms.
 Stomp a boss as you descend. Stay clear of the warning mark. On the
 captain ships you can also land on the gold pad to counter.
 It moves after each hit. The captain takes three hits.
+
+In The Last Pickup, run along the lower deck for a trash bag just
+past the starting balcony. Use the rush to cross the first rotor line.
+For the first star, try the high dock and tap A before the gap.
+The magnet waits just beyond the checkpoint on either route.
 
 At the Dump, board the **Hootermatic 3000**. Dodge the marked claw
 and land on the moving gold pad three times to crack the cab. The pad
