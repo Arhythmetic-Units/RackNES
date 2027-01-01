@@ -1,5 +1,6 @@
 """Three inks and a transparent backdrop. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
+import art
 from tiles import tile, icon
 
 # The two poses share eyes and outlines. Legs, wings and claws express
@@ -97,6 +98,50 @@ def critter(kind,pose,world):
     return b''.join(tile(im.crop((x,y,x+8,y+8))) for y in (0,8) for x in (0,8))
 
 
+def sock():
+    return art.grid([
+        '.......11111111.', '.......13333331.', '.......13222231.',
+        '.......11111111.', '........122221..', '........122221..',
+        '........122221..', '.......1222331..', '.....112222331..',
+        '...11222222221..', '..13322222221...', '.13332222211....',
+        '.133322211......', '..122211........', '...111..........',
+        '................'
+    ])
+
+
+def magnet():
+    return art.grid([
+        '................', '.111111..111111.', '.133331..133331.',
+        '.133331..133331.', '.111111..111111.', '.132221..132221.',
+        '.132221..132221.', '.132221..132221.', '.132221..132221.',
+        '.13222111122221.', '.12222222222221.', '..122222222221..',
+        '...1222222221...', '....11222211....', '......1111......',
+        '................'
+    ])
+
+
+def pickups(rom):
+    def stamp(bank, slot, image):
+        start=bank*1024+slot*16
+        rom[start:start+64]=b''.join(tile(image.crop((x,y,x+8,y+8)))
+                                     for y in (0,8) for x in (0,8))
+    # The street cast uses district-specific kits instead of the common
+    # kit at 0 and 120. Keep the map's original bank and icons intact.
+    page=6*1024
+    rom[page:page+1024]=rom[4096:5120]
+    rom[page+32*16:page+34*16]=rom[page+14*16:page+16*16]  # Den arrow and slash.
+    stamp(6,0,sock())
+    stamp(6,12,magnet())
+    stamp(5,120-64,art.feather())
+    # The street HUD never spells J, K or X. Reuse those glyph pairs
+    # for the can and two badges without touching the map's lettering.
+    stamp(32,158-128,art.soda())
+    pos=32*1024+(186-128)*16
+    rom[pos:pos+32]=(
+        icon('00011111 00013331 00012210 00012210 01122310 13222100 13211000 01100000')+
+        icon('11100111 13100131 11100111 12100121 12100121 12211221 01222210 00111100'))
+
+
 def cast(rom):
     # R2 and R3 carry the common cast, R4 holds the third common pose.
     for i,name in enumerate(('kit','moth','thorn')):
@@ -125,3 +170,4 @@ def cast(rom):
             '11110000 13321100 13222211 13222110 12211000 11100000 00000000 00000000')):
         start=4096+(32+i)*16
         rom[start:start+16]=icon(rows)
+    pickups(rom)

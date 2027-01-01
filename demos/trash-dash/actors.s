@@ -76,7 +76,7 @@ heroSprites:
     sta sx
     lda shotY
     sta sy
-    lda #138
+    lda #16
     jsr sprite
 :
     lda immune
@@ -90,13 +90,21 @@ heroSprites:
     sec
     sbc #9
     sta sy
+    lda rush
+    bne noBadge
+    lda shield
+    beq noBadge
+    lda duo
+    bne drawBadge
+    lda shield
+    cmp #burgerForm
+    beq noBadge
+drawBadge:
+    jsr badge
+noBadge:
     lda duo
     beq soloTint
     ; Keep gray and cinnamon recognizable even with both shields up.
-    lda shield
-    beq :+
-    jsr badge
-:
     lda player
     jmp tint
 soloTint:
@@ -189,8 +197,10 @@ badge:
     clc
     adc #4
     sta sx
-    set ink,2
-    lda #138
+    ldx shield
+    lda badgeInk-1,x
+    sta ink
+    lda badgeTile-1,x
     jsr sprite
     lda px
     sta sx
@@ -199,6 +209,9 @@ badge:
     sbc #9
     sta sy
     rts
+
+badgeInk: .byte 2,1,2
+badgeTile: .byte 138,222,223
 
 objects:
     lda cam
@@ -246,12 +259,15 @@ skip:
 
 object:
     lda kind
+    cmp #$d0
+    bcs powerItem
     cmp #$70
     bcc :+
     jmp critter
 :
     cmp #$50
     bcc :+
+powerItem:
     jmp pickup
 :
     cmp #$10
@@ -310,7 +326,9 @@ body:
     clc
     adc #13
     cmp #27
-    bcs show
+    bcc :+
+    jmp show
+:
     lda sy
     sec
     sbc py
@@ -325,6 +343,9 @@ body:
     bne grab
     ldx dash
     bne grab
+    ldx vy
+    cpx #flopSpeed
+    beq grab
     cmp #$40
     beq hurt
     cmp #$c0
@@ -368,7 +389,7 @@ hurt:
 :
     ldx player
     inc evHit,x
-    set shield,0
+    jsr loseForm
     set immune,96
     set fx,97
 gone:
@@ -492,13 +513,16 @@ sprite:
 goneSprite:
     rts
 
-; A charged raccoon can tap B to send one star across the screen.
+; Soda fires one bouncing bubble. An airborne B tap belongs to the dash.
 fire:
     lda shot
     bne travel
     lda dash
     bne quiet
     lda shield
+    cmp #sodaForm
+    bne quiet
+    lda ground
     beq quiet
     lda edge
     and #2
@@ -511,6 +535,7 @@ fire:
     clc
     adc #5
     sta shotY
+    set shotVY,0
     inc evShot
     set fx,193
     set shot,6
@@ -524,13 +549,7 @@ travel:
     sta shotX
     cmp #237
     bcs expire
-    clc
-    adc #3
-    sta probeX
-    lda shotY
-    sta probeY
-    jsr solid
-    bcc quiet
+    jmp bubbleStep
 expire:
     set shot,0
 quiet:

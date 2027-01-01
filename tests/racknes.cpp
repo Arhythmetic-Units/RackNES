@@ -741,7 +741,14 @@ static void check_synth_genies() {
     run(12000);
     ram = nes->emulator.get_memory_buffer();
     assert(input.gameMap.gameId == TRASH_DASH && output.gameMap.gameId == TRASH_DASH);
-    assert(input.gameMap.getNumCheats() == 15 && output.gameMap.getNumCheats() == 49);
+    assert(input.gameMap.getNumCheats() == 15 && output.gameMap.getNumCheats() == 51);
+    assert(output.gameMap.getAddress(48) == 0x655);
+    assert(output.gameMap.getAddress(49) == 0x641 && output.gameMap.getAddress(50) == 0x642);
+    assert(dash3Output.count == 57 && dash3Output.parameters[52].address == 0x65D);
+    for (int i = 0; i < 4; ++i) {
+        const auto& pickup = dash3Output.parameters[53 + i];
+        assert(pickup.address == 0x641 + i && pickup.mapping == Mapping::Trigger);
+    }
     // Track selection and playback feedback use distinct bytes. The next
     // output reports jukebox state as a gate, not a track number.
     assert(input.gameMap.getAddress(0) == 0x600 && output.gameMap.getAddress(0) == 0x656);
@@ -1149,7 +1156,7 @@ static void check_trash_dash_3() {
     run(6400);
     assert(ram[notes] == 7 && ram[lives] == before + 1);
     // Line up two runners, their tails, the first walker and the
-    // mushroom. Inspect the PPU's DMA result, since the CPU may already
+    // burger. Inspect the PPU's DMA result, since the CPU may already
     // be composing a different frame in page two.
     ram[cam] = 14;
     for (int offset : {0, 0x80}) {
@@ -1428,12 +1435,132 @@ static void check_trash_dash_quill() {
     assert(!ram[tile] && ram[shield] && !ram[shield + partner]);
 }
 
+/// Place the runner at packed course objects, then use the normal controller
+/// and collision paths. Both games share the player and CV register layout.
+static void check_dash_pickups(bool sequel) {
+    std::unique_ptr<RackNES> nes(new RackNES);
+    load_rom(*nes, sequel ? "../demos/trash-dash-3/TrashDash3.nes"
+                          : "../demos/trash-dash/TrashDash.nes");
+    assert(nes->emulator.has_game());
+    Module::ProcessArgs args = {};
+    args.sampleRate = 48000;
+    args.sampleTime = 1.f / args.sampleRate;
+    auto* ram = nes->emulator.get_memory_buffer();
+    const int x = 46, y = 47, vx = 48, vy = 49, ground = 52, cam = 54, form = 56;
+    auto run = [&](int samples) {
+        while (samples-- > 0) {
+            nes->process(args);
+            ++args.frame;
+        }
+    };
+    auto hold = [&](int button, int samples) {
+        nes->params[button].setValue(1.f);
+        run(samples);
+        nes->params[button].setValue(0.f);
+    };
+    auto place = [&](int column, int height) {
+        ram[cam] = column - 6;
+        ram[x] = 96;
+        ram[y] = height;
+        ram[vx] = ram[vy] = ram[ground] = 0;
+    };
+    run(24000);
+    hold(RackNES::PARAM_PLAYER1_START, 4000);
+    run(12000);
+    if (sequel) {
+        ram[0x60a] = 2;  // Tin Roof
+        hold(RackNES::PARAM_PLAYER1_START, 4000);
+        run(16000);
+    }
+    assert(ram[0] == 1 && ram[3] == (sequel ? 1 : 0));
+    place(sequel ? 7 : 8, 192);
+    run(3200);
+    assert(ram[form] == 1 && ram[0x62e] == 1 && ram[0x654] == 1);
+    place(sequel ? 12 : 38, 118);
+    hold(RackNES::PARAM_PLAYER1_DOWN, 4000);
+    assert(ram[0x63e] == 1 && ram[y] > 128);
+    run(3200);
+    if (sequel) {
+        place(36, 160);
+        run(3200);
+        assert(ram[form] == 5 && ram[0x644] == 1);
+        assert(ram[0x62b] >= 1 && !ram[0x657]);  // Nearby cookie, no Trash Mode
+        place(45, 128);  // Ceiling below the high boards at row seven
+        hold(RackNES::PARAM_PLAYER1_UP, 6400);
+        assert(ram[y] == 128 && !ram[vy] && !ram[ground]);
+        run(4000);
+        assert(ram[y] > 128);
+        place(70, 192);
+        run(3200);
+        assert(ram[form] == 4 && ram[0x643] == 1);
+        place(42, 106);
+        ram[x] += 2;  // Press the right shoulder into the board at column 43.
+        ram[vy] = 64;
+        nes->params[RackNES::PARAM_PLAYER1_RIGHT].setValue(1.f);
+        run(2400);
+        assert(ram[y] < 114 && ram[vy] < 32);
+        hold(RackNES::PARAM_PLAYER1_A, 2400);
+        assert(ram[vx] >= 128 && ram[vy] >= 128 && ram[0x624] == 1);
+    } else {
+        place(33, 160);
+        run(3200);
+        assert(ram[form] == 2 && ram[0x641] == 1);
+        place(8, 192);
+        run(3200);
+        hold(RackNES::PARAM_PLAYER1_B, 2400);
+        assert(ram[0x63d] == 1 && ram[0x54]);
+        const int bubble = ram[0x56];
+        run(4000);
+        assert(ram[0x54] && ram[0x56] < bubble);
+        // A side contact strips Soda first. Let the same walker hit
+        // again after the immunity window to test the second tier.
+        ram[0x54] = 0;
+        place(22, 192);
+        run(3200);
+        assert(ram[form] == 1 && ram[0x630] == 1);
+        ram[0x39] = 0;
+        run(3200);
+        assert(!ram[form] && ram[0x630] == 2);
+        place(71, 176);
+        run(3200);
+        assert(ram[form] == 3 && ram[0x642] == 1);
+        place(70, 96);
+        hold(RackNES::PARAM_PLAYER1_A, 3200);
+        assert(ram[0x5c] && ram[vy] >= 128 && ram[0x624] == 1);
+        ram[vy] = 90;
+        hold(RackNES::PARAM_PLAYER1_A, 3200);
+        assert(ram[vy] <= 27 && ram[0x624] == 1);
+        place(78, 128);
+        run(3200);
+        assert(ram[0x62f] == 1 && ram[0x657] && ram[form] == 3);
+        ram[0x5b] = 2;
+        run(3200);
+        assert(!ram[0x657] && ram[form] == 3);
+
+        // Two belly flops in the same frame must queue both nametable
+        // addresses. Clover Run columns 40 and 41 share row nine.
+        ram[2] = 1;
+        place(40, 126);
+        for (int offset : {0, 128}) {
+            ram[x + offset] = offset ? 112 : 96;
+            ram[y + offset] = 126;
+            ram[vy + offset] = 112;
+            ram[ground + offset] = 0;
+            ram[form + offset] = 1;
+        }
+        run(3200);
+        assert(ram[0x63e] == 3 && ram[0x328] == 2 && ram[0x329] == 2);
+        assert(ram[0x448] == 0x22 && ram[0x449] == 0x22);
+        assert(ram[0x44a] == 0x50 && ram[0x44b] == 0x52);
+    }
+}
+
 /// Exercise the cartridge's real clear countdown and room loader. Stop when
 /// play resumes, before the co-op movement passes can swap working registers.
 static void check_trash_dash_forms() {
     const unsigned mode = 0, duo = 2, stage = 3, timer = 17;
     const unsigned shield = 0x38, partnerShield = shield + 0x80;
-    for (int forms = 0; forms < 4; ++forms) {
+    for (int forms = 0; forms < 16; ++forms) {
         std::unique_ptr<RackNES> nes(new RackNES);
         load_rom(*nes, "../demos/trash-dash/TrashDash.nes");
         assert(nes->emulator.has_game());
@@ -1444,8 +1571,8 @@ static void check_trash_dash_forms() {
         auto* ram = nes->emulator.get_memory_buffer();
         assert(ram[mode] == 0);
         ram[duo] = 1;
-        ram[shield] = forms & 1;
-        ram[partnerShield] = forms >> 1;
+        ram[shield] = forms & 3;
+        ram[partnerShield] = forms >> 2;
         ram[mode] = 4;  // CLEAR
         ram[timer] = 1;
         while (ram[mode] != 1 && args.frame < 32000) {
@@ -1453,8 +1580,8 @@ static void check_trash_dash_forms() {
             ++args.frame;
         }
         assert(ram[mode] == 1 && ram[stage] == 1);
-        assert(ram[shield] == (forms & 1));
-        assert(ram[partnerShield] == (forms >> 1));
+        assert(ram[shield] == (forms & 3));
+        assert(ram[partnerShield] == (forms >> 2));
     }
 }
 
@@ -2387,6 +2514,8 @@ int main(int argc, char** argv) {
     check_bundled_menu();
     check_keyboard();
     check_launcher();
+    check_dash_pickups(false);
+    check_dash_pickups(true);
     check_trash_dash_forms();
     check_trash_dash_quill();
     check_trash_dash_3();
@@ -2406,6 +2535,8 @@ int main(int argc, char** argv) {
     check_retired_rom("racknes://trash-dash-jukebox", "Trash Dash");
     check_retired_rom("racknes://trash-dash-mask", "Trash Dash");
     check_retired_rom("racknes://trash-dash-cv", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-cookie", "Trash Dash");
+    check_retired_rom("racknes://trash-dash-3-midnight", "Trash Dash 3");
     check_rom_identity();
     check_output_genie();
     check_bundled_state(bundledROMs[8], "Noise Department", "racknes://noise-department",
@@ -2427,10 +2558,10 @@ int main(int argc, char** argv) {
     assert(gameForCRC(0x8096F1A8) == BREAKBEAT_BANDIT);
     check_bundled_state(bundledROMs[1], "Pulse Bay", "racknes://pulse-bay",
                         "demos/pulse-bay/PulseBay.nes", 0x3CB3E1C7, 0x400);  // Tape
-    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-midnight",
-                        "demos/trash-dash-3/TrashDash3.nes", 0x0646AC5A, 0x700);
-    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-cookie",
-                        "demos/trash-dash/TrashDash.nes", 0x391BF40E, 0x05);  // Team lives
+    check_bundled_state(bundledROMs[9], "Trash Dash 3", "racknes://trash-dash-3-burger",
+                        "demos/trash-dash-3/TrashDash3.nes", 0x809CA90A, 0x700);
+    check_bundled_state(bundledROMs[2], "Trash Dash", "racknes://trash-dash-burger",
+                        "demos/trash-dash/TrashDash.nes", 0xA17412B2, 0x05);  // Team lives
     {
         std::unique_ptr<RackNES> module(new RackNES);
         for (int rate : {44100, 48000, 96000, 192000}) {

@@ -1,15 +1,26 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
-; Static cookies live in the nametable. Queue their original address once
-; on collection or first attraction, even when both players share a room.
-eraseCount = $448
-eraseHigh = $449
-eraseLow = $451
+; Both players can smash a board in one frame, even while scrolling.
+; Queue up to two blocks plus a cookie from each visible column.
+eraseHigh = $448
+; Classic has only the two boards. Leave room for more entries in TD3.
+.ifdef TD3
+eraseLow = $45a
+.else
+eraseLow = $44a
+.endif
+eraseBoard:
+    stx actor
+    lda #9
+    .ifdef TD3
+    bne eraseTile
 eraseCookie:
     lda actor
     jsr address
     ldy #15
     lda (ptr),y
     and #15
+    .endif
+eraseTile:
     ldx eraseCount
     pha
     lsr
@@ -36,12 +47,12 @@ eraseCookie:
     inc eraseCount
     rts
 
-flushCookies:
+flushErasures:
     ldx eraseCount
     beq flushed
     set $2000,4
     lda #0
-wipeCookie:
+wipeTile:
     dex
     ldy eraseHigh,x
     sty $2006
@@ -57,6 +68,6 @@ wipeCookie:
     sta $2007
     sta $2007
     cpx #0
-    bne wipeCookie
+    bne wipeTile
 flushed:
     rts

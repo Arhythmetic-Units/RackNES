@@ -21,6 +21,33 @@ it. The two friends raid the market, share a green apple in silence
 and steal a sink full of violets. By the last district Crumbs is the
 one knocking on Lint's bin. There is no countdown.
 
+## Street Power-Ups
+
+January 1, 2027 UTC. The [original game](../demos/trash-dash/README.md#secrets-and-power-ups)
+and [the sequel](../demos/trash-dash-3/README.md#power-ups) split the
+mushroom abilities between a burger, soda and feather. Give the burger a
+belly flop and reserve the shared four-second rush for trash bags. Tin
+Roof introduces ceiling grip and wall jumps. The runners keep their own
+handling. A hit costs the equipped upgrade before it costs the belly.
+
+Rebuilt with `python3.11 demos/trash-dash/build.py` and
+`python3.11 demos/trash-dash-3/build.py`. Headerless CRCs are `A17412B2`
+and `809CA90A`, respectively. The new bundled identifiers start earlier
+patches at the title screen to avoid resuming at obsolete program
+addresses. Existing Genie assignments keep their indices.
+
+All 99 [two-player course checks](../demos/trash-dash-3/README.md#two-player-course-checks)
+cleared in RackNES with retries and Bin Shield off. The old Washday
+inputs stalled at Steam Press after the burger lost the double jump.
+The updated [controller replay](../demos/trash-dash-3/washday.txt)
+reached Neon Market by frame 4,440. The 1,500-frame save and restore
+passed. Sock Hop still awards all three stars and an extra life in
+1,140 frames. Both 8,580-frame original game replays reached the ending
+and the den replay earned its fifth life. The macOS plugin build
+(`make -j4`), sanitizer checks (`make -C tests -j2`) and `git diff --check`
+passed. Coverage includes both players breaking boards in one frame.
+Reviewed emulator captures. No manual Rack session or physical NES test.
+
 ## Mixed Lineup
 
 January 1, 2027 UTC. Built the character preview with

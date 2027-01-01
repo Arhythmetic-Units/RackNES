@@ -239,6 +239,13 @@ vertical:
     set fracy,0
     jmp progress
 gravity:
+    lda shield
+    cmp #magnetForm
+    bne :+
+    jsr magnetGrip
+    bcc :+
+    jmp progress
+:
     jsr inWater
     bcc dryGravity
     ; Ease into the stroke, drift down on release, dive with Down.
@@ -275,6 +282,11 @@ settle:
     adc #3
     jmp integrate
 dryGravity:
+    lda shield
+    cmp #sockForm
+    bne ordinaryGravity
+    jsr wallGrip
+ordinaryGravity:
     lda vy
     bpl falling
     lda spring
@@ -290,8 +302,6 @@ floatUp:
 falling:
     lda vy
     bmi cutJump
-    cmp #96
-    bcs integrate
     jmp fast
 cutJump:
     clc
@@ -367,6 +377,16 @@ surface:
     bmi head
     set extraJump,0
     set dashed,0
+    lda vy
+    cmp #flopSpeed
+    bne :+
+    set fx,49
+    lda block
+    cmp #5
+    bne :+
+    cpy #9
+    beq breakBoard
+:
     lda block
     cmp #8
     bne land
@@ -388,7 +408,7 @@ land:
     set ground,5
     jmp ceiling
 head:
-    ; Only timber can break. The amber den entrance is permanent.
+    ; Only the cracked boards break. The amber den entrance is permanent.
     lda shield
     beq ceiling
     lda block
@@ -396,13 +416,11 @@ head:
     bne ceiling
     cpy #9
     bne ceiling
+breakBoard:
     ldx world
     lda #2
     sta $300,x
-    lda pending
-    sta delayed
-    stx col
-    set pending,1
+    jsr eraseBoard
     inc evBlock
     set fx,217
 ceiling:
@@ -477,9 +495,106 @@ air:
     clc
     rts
 
+.segment "AI"
+; Press toward a solid wall to slide. A buffered jump kicks away.
+wallGrip:
+    lda ground
+    bne releaseGrip
+    lda input
+    bmi rightWall
+    and #64
+    beq releaseGrip
+    lda px
+    clc
+    adc #1
+    bne wallProbe
+rightWall:
+    lda px
+    clc
+    adc #14
+wallProbe:
+    sta probeX
+    lda py
+    clc
+    adc #7
+    sta probeY
+    jsr solid
+    bcc releaseGrip
+    lda jumpbuf
+    bne kickOff
+    lda vy
+    bmi releaseGrip
+    cmp #12
+    bcc releaseGrip
+    ; Gravity adds seven before displacement.
+    set vy,5
+    clc
+    rts
+kickOff:
+    ; A fresh push away from the wall, with this runner's own impulse.
+    lda input
+    bmi kickLeft
+    set vx,88
+    set facing,0
+    beq kickUp
+kickLeft:
+    set vx,<-88
+    set facing,64
+kickUp:
+    set jumpbuf,0
+    set spring,0
+    ldx player
+    ldy crew,x
+    lda impulse,y
+    sta vy
+    inc evJump,x
+    set fx,1
+releaseGrip:
+    clc
+    rts
+; Check after the horizontal sweep, so the runner can move along a
+; ceiling and drops away as soon as both shoulders are clear.
+magnetGrip:
+    lda input
+    and #16
+    beq releaseGrip
+    lda py
+    and #15
+    bne releaseGrip
+    lda py
+    sec
+    sbc #1
+    sta probeY
+    lda px
+    clc
+    adc #2
+    sta probeX
+    jsr metal
+    bcs latch
+    lda px
+    clc
+    adc #13
+    sta probeX
+    jsr metal
+    bcc releaseGrip
+latch:
+    set vy,0
+    set fracy,0
+    set ground,0
+    sec
+    rts
+metal:
+    jsr solid
+    bcc releaseGrip
+    cpy #9
+    beq releaseGrip
+    lda block
+    cmp #5
+    bne releaseGrip
+    rts
+
 ; Apply the local flow to displacement only. Momentum, dash and the
 ; partner's state survive a transition between lanes unchanged.
-.segment "AI"
 fields: .incbin "fields"
 driftSpeed:
     lda section

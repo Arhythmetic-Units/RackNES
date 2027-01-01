@@ -13,7 +13,7 @@ OPENING={
         idea="Follow the first cookie arc, then tap jump between the two high steps.",
         ground=[(33,5,12),(51,6,12),(77,4,12),(81,5,11),(86,4,12)],
         ledges=[(11,5,10),(43,4,10),(49,6,8),(88,6,8)],
-        springs=[],foes=[21,39,58,83],
+        springs=[],foes=[21,39,58,83],bags=[(79,11)],
         cookies=[(7,12),(9,11),(11,9),(50,7),(54,7),(88,7),(93,7)]),
     2: dict(
         idea="Climb the tin steps and leap from the roof to the hanging boards.",
@@ -35,6 +35,30 @@ PLANS=OPENING | COAST | HEIGHTS | FINALE
 # Physics and animated terrain cues use the same set of course names.
 FIELDS={'SYRUP SLICK':1, 'PAPER PLANES':2, 'HEADWIND':3, 'CROSS DRAFT':4,
         'THIN AIR':5, 'POLLINATION':6}
+
+
+# Item keys occupy the same column table as encounter IDs. A burger
+# starts the route. The next pickup previews the terrain past the flag.
+BURGER, SODA, FEATHER, SOCK, MAGNET = range(1,6)
+SPECIALS = {
+    'SOCK HOP': SODA, 'TIN ROOF': SOCK, 'LINT TRAP': FEATHER,
+    'SOCK EXCHANGE': SOCK, 'LOST SOCKS': SOCK, 'SODA SURGE': SODA,
+    'COLD COIL': MAGNET, 'THE LAST PICKUP': MAGNET,
+}
+
+
+def upgrade(street, plan):
+    if street.name in SPECIALS:
+        return SPECIALS[street.name]
+    if street.water:
+        return MAGNET
+    if street.name in FIELDS or any(x>=68 and y==15 for x,n,y in plan['ground']):
+        return FEATHER
+    if any(x>=68 and y<=10 for x,n,y in plan['ground']):
+        return SOCK
+    if any(x>=68 and n>=8 and y!=9 for x,n,y in plan['ledges']):
+        return MAGNET
+    return SODA
 
 
 def layout(stage, street, room=0):
@@ -138,11 +162,14 @@ def layout(stage, street, room=0):
         if opening:
             for x in range(103,106):
                 put(x,9,5,3)
-            spawn((28,7,6)[stage],12,5)
-            spawn(70,12,5)
-        else:
-            spawn(5,12,5)
-            spawn(68,12,5)
+        spawn((28,7,6)[stage] if opening else 5,12,5,BURGER)
+        spawn(70 if opening else 68,12,5,upgrade(street,plan))
+        # Offer a second choice on the first fork, before the long
+        # overhead boards in Tin Roof and the springs in Lint Trap.
+        if street.name=='TIN ROOF':
+            spawn(36,10,5,MAGNET)
+        elif street.name=='LINT TRAP':
+            spawn(35,11,5,SODA)
         for x,y in plan.get('bags',()):
             spawn(x,y,6)
         roster=[k for k in street.keys if FAMILIES[k]!='B']
@@ -171,7 +198,8 @@ def layout(stage, street, room=0):
             spawn(x,y,kind,key)
         for x,y in plan['cookies']:
             spawn(x,y,1)
-        assert sorted(k for k in keys if k)==sorted(roster)
+        assert sorted(k for x,k in enumerate(keys)
+                      if k and cells[x][15]>>4!=5)==sorted(roster)
         for x in springs:
             assert not any(t in (1,2,3,5) for t in cells[x][:floor[x]]), (stage+1,x)
         for column in cells:

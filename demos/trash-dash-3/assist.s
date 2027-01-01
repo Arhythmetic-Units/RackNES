@@ -30,7 +30,7 @@ showDens:
     lda denCount
     jsr digit
     set sy,162
-    lda #15
+    lda #33
     jsr sprite
     set sx,159
     set sy,158
@@ -78,7 +78,7 @@ hintAndSparks:
     adc #33
     sta sy
     set ink,3
-    lda #14
+    lda #32
     jmp sprite
 
 stompBounce:

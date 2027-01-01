@@ -12,6 +12,7 @@
 .word latchFrame,reset,horizonIRQ
 
 .segment "ZEROPAGE"
+TD3 = 1
 partner = $80
 mode: .res 1
 player: .res 1
@@ -77,7 +78,7 @@ shotX: .res 1
 shotY: .res 1
 seconds: .res 1
 subsec: .res 1
-delayed: .res 1
+eraseCount: .res 1
 spring: .res 1
 rush: .res 1
 extraJump: .res 1
@@ -121,6 +122,8 @@ hazardTile: .res 1
 
 ; $200 OAM, $300 spent blocks, $380 collected objects, $400 column buffer
 .segment "CODE"
+; The active bubble and its partner are separated by the usual $80.
+shotVY = $46c
 demo = $482
 jukebox = $48b
 track = $48c
@@ -206,6 +209,7 @@ main:
     set $8000,7
     set $8001,58
     jsr rescueBeat
+    set eraseCount,0
     jsr cvTitle
     jsr draw
     jsr cvPublish
@@ -235,16 +239,9 @@ main:
     lda pending
     beq :+
     jsr column
-    lda delayed
-    sta pending
-    beq :+
-    lda cam
-    clc
-    adc #17
-    sta col
-    set delayed,0
+    set pending,0
 :
-    jsr flushCookies
+    jsr flushErasures
     ldx stage
     lda pulse
     lsr
@@ -527,8 +524,7 @@ loadRoom:
     set immune+partner,60
     lda rescueMode
     beq :+
-    set shield,1
-    set shield+partner,1
+    jsr grantShields
 :
     ldx stage
     lda goals,x
@@ -653,7 +649,8 @@ cookieTile:
     lda #0
     beq tileReady
 intact:
-    lda #5
+    ; Row nine uses the cracked face of the otherwise solid ledge.
+    lda #4
 :
     cmp #3
     bne :+
@@ -739,11 +736,13 @@ column:
 .include "world.s"
 .include "boss.s"
 .include "physics.s"
-.include "cookies.s"
+.include "../trash-dash/erasures.s"
 .include "actors.s"
 .include "../trash-dash/critters.s"
 .include "hud.s"
+.segment "AI"
 .include "../trash-dash/powers.s"
+.segment "CODE"
 .include "music.s"
 scenery: .incbin "scenery"
 tints: .incbin "tints"

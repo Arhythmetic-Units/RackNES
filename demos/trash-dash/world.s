@@ -37,6 +37,10 @@ banks:
     lda animals,y
     bne selectBank
 guardianBank:
+    ; Compact co-op sprites replace pickup art in the arena.
+    set $8000,3
+    set $8001,6
+    set $8000,5
     lda realm
     clc
     adc #33

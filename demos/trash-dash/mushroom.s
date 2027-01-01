@@ -3,9 +3,9 @@
 ; poses arrive as tile IDs 96, 102, 108 and 114 with X = 3 rows.
 heroBody:
     lda shield
-    bne mushroomBody
+    bne plumpBody
     jmp rows
-mushroomBody:
+plumpBody:
     lda duo
     beq wideBody
     lda section
@@ -112,7 +112,7 @@ restoreForms:
     ; Boss arenas still grant a shield to both players on every attempt.
     lda shield
     bne grantPartner
-    ; Only doors (playing) and course clears carry the mushroom forward.
+    ; Only doors (playing) and course clears carry the form forward.
     ; New games, retries and team wipes start with the usual small form.
     lda mode
     cmp #1

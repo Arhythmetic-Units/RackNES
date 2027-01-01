@@ -1,7 +1,6 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
 ; Actor origins are stored with the terrain, independent of camera motion.
 draw:
-    set eraseCount,0
     lda #255
     ; Only Y needs clearing to hide a sprite. Leave the other bytes
     ; untouched until sprite writes all four attributes.
@@ -92,8 +91,14 @@ trim:
     sta sx
     lda shotY,x
     sta sy
-    lda #138
+    lda #16
     jsr sprite
+:
+    ; The solo Trash crown occupies the badge slot.
+    lda duo
+    bne :+
+    lda rush
+    bne tailDone
 :
     lda shield,x
     beq tailDone
@@ -105,9 +110,13 @@ trim:
     clc
     adc #4
     sta sx
-    set ink,2
-    lda #138
+    ldy shield,x
+    lda badgeInk-1,y
+    sta ink
+    lda formBadge-1,y
     jmp sprite
+formBadge: .byte 138,222,223,186,187
+badgeInk: .byte 2,1,2,1,1
 tailDone:
     rts
 objectsNear:
@@ -171,7 +180,7 @@ tint:
     ora facing
     sta ink
     ; Share the ears between all poses. The two lower rows change
-    ; together on a mushroom or during the shared trash rush.
+    ; together on a burger or during the shared trash rush.
     ldx player
     ldy crew,x
     lda runnerBase,x
@@ -455,6 +464,9 @@ body:
     bne grab
     ldx dash
     bne grab
+    ldx vy
+    cpx #flopSpeed
+    beq grab
     cmp #$40
     beq hurt
     cmp #$c0
@@ -503,7 +515,7 @@ hurt:
 :
     ldx player
     inc evHit,x
-    set shield,0
+    jsr loseForm
     set immune,96
     set fx,97
 gone:
@@ -670,14 +682,15 @@ sprite:
 goneSprite:
     rts
 
-; A charged raccoon can tap B to send one star across the screen.
+; Tap B on solid ground to launch a single bouncing soda bubble.
 fire:
     lda shot
     bne travel
-    lda dash
-    bne quiet
-    lda shield
+    lda ground
     beq quiet
+    lda shield
+    cmp #sodaForm
+    bne quiet
     lda edge
     and #2
     beq quiet
@@ -691,6 +704,7 @@ fire:
     sta shotY
     inc evShot
     set fx,193
+    set shotVY,0
     set shot,6
     lda facing
     beq travel
@@ -702,13 +716,7 @@ travel:
     sta shotX
     cmp #237
     bcs expire
-    clc
-    adc #3
-    sta probeX
-    lda shotY
-    sta probeY
-    jsr solid
-    bcc quiet
+    jmp bubbleStep
 expire:
     set shot,0
 quiet:

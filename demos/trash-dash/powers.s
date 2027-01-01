@@ -1,4 +1,21 @@
 ; SPDX-License-Identifier: LicenseRef-RackNES-Cartridge
+; Each runner carries one form in the original shield byte. Values above
+; burger lose the special ability first, leaving one more hit in reserve.
+burgerForm = 1
+sodaForm = 2
+featherForm = 3
+sockForm = 4
+magnetForm = 5
+flopSpeed = 112     ; faster than terminal velocity, still safe with fracy
+
+loseForm:
+    lda shield
+    cmp #2
+    lda #0
+    adc #0
+    sta shield
+    rts
+
 ; Air moves refresh on landing. A held run button never spends the dash.
 powers:
     jsr inWater
@@ -6,13 +23,24 @@ powers:
     lda ground
     ora dash
     bne noMove
+    lda shield
+    cmp #burgerForm
+    bne tryJump
+    lda edge
+    and #32
+    beq tryJump
+    set vy,flopSpeed
+    set jumpbuf,0
+    rts
+tryJump:
     lda edge
     and #1
     beq tryDash
     lda extraJump
     bne noMove
     lda shield
-    beq noMove
+    cmp #featherForm
+    bne noMove
     set extraJump,1
     set spring,0
     set ground,1
@@ -46,7 +74,29 @@ noMove:
 ; Coordinates in $500 and $580 are indexed by the home column.
 magnet:
     lda waiting
-    bne noMove
+    bne observePull
+.ifdef TD3
+    ; Ignore non-magnetic partners until Trash Mode makes both eligible.
+    ; Finish pulls already in progress even after the last magnet is lost.
+    lda rush
+    bne comparePull
+    lda shield
+    cmp #magnetForm
+    beq ownMagnet
+    lda duo
+    beq comparePull
+    lda waiting+partner
+    bne comparePull
+    lda shield+partner
+    cmp #magnetForm
+    beq observePull
+    bne comparePull
+ownMagnet:
+    lda shield+partner
+    cmp #magnetForm
+    bne attract
+comparePull:
+.endif
     ; Only one pull per frame. Prefer the nearer raccoon.
     lda duo
     beq attract
@@ -68,30 +118,49 @@ magnet:
     adc #1
 :
     cmp temp
-    bcc noMove
+    bcc observePull
     bne attract
     lda player
-    bne noMove
+    beq attract
+observePull:
+    ; The partner may already have moved this cookie on this frame.
+    ; Render and collide at its current location without a second pull.
+    ldx actor
+    lda $500,x
+    beq leaveCookie
+    sta sx
+    lda $580,x
+    sta sy
+leaveCookie:
+    rts
 attract:
     ldx actor
     lda $500,x
     bne pulling
+.ifdef TD3
+    lda shield
+    cmp #magnetForm
+    beq startPull
+.endif
     lda rush
-    beq noMove
+    beq leaveCookie
+startPull:
     lda sx
     sec
     sbc px
-    clc
-    adc #50
-    cmp #100
-    bcs noMove
+    bcs :+
+    eor #255
+:
+    cmp #50
+    bcs leaveCookie
     lda sy
     sec
     sbc py
-    clc
-    adc #55
-    cmp #110
-    bcs noMove
+    bcs :+
+    eor #255
+:
+    cmp #55
+    bcs leaveCookie
     lda sy
     sta $580,x
     lda sx
@@ -132,10 +201,21 @@ pickup:
     lda kind
     cmp #$60
     beq trash
-    inc evMushroom
-    set shield,1
+    jsr formPickup
+    lda formSounds-1,x
+    sta fx
+    cpx #burgerForm
+    bne upgrade
+    inc evBurger
+    lda shield
+    bne doneForm
+    beq equip
+upgrade:
+    inc evSoda-2,x
+equip:
+    stx shield
     set extraJump,0
-    set fx,73
+doneForm:
     rts
 trash:
     inc evTrash
@@ -160,9 +240,11 @@ icon:
     lda kind
     cmp #$60
     beq bag
-    lda hues,x
+    jsr formPickup
+    lda formPalettes-1,x
     sta ink
-    set pattern,17
+    lda formTiles-1,x
+    sta pattern
     jmp drawPickup
 bag:
     set ink,0
@@ -191,7 +273,70 @@ drawPickup:
 donePickup:
     rts
 float: .byte 0,255,254,255
-hues: .byte 1,3,2,1
+formSounds: .byte 73,25,121,1,193
+.ifdef TD3
+formPalettes: .byte 3,1,2,1,1
+formTiles: .byte 17,158,120,0,12
+.else
+formPalettes: .byte 3,1,2
+formTiles: .byte 17,68,72
+; The two unused actor classes above ember store Soda and Feather.
+formPickup:
+    ldx #burgerForm
+    lda kind
+    cmp #$d0
+    bcc :+
+    inx
+    cmp #$e0
+    bcc :+
+    inx
+:
+    rts
+.endif
+
+; A bubble moves six pixels sideways, then arcs between floor contacts.
+; Check its center before the vertical step to stop on a wall.
+bubbleStep:
+    lda shotX
+    clc
+    adc #3
+    sta probeX
+    lda shotY
+    clc
+    adc #3
+    sta probeY
+    jsr solid
+    bcs popBubble
+    lda shotVY
+    cmp #5
+    beq :+
+    inc shotVY
+:
+    lda shotY
+    clc
+    adc shotVY
+    cmp #232
+    bcs popBubble
+    sta temp
+    ldx shotVY
+    bmi bubbleProbe
+    clc
+    adc #7
+bubbleProbe:
+    sta probeY
+    jsr solid
+    bcc moveBubble
+    lda shotVY
+    bmi popBubble
+    set shotVY,$fa
+    rts
+moveBubble:
+    lda temp
+    sta shotY
+    rts
+popBubble:
+    set shot,0
+    rts
 
 sparkle:
     set burst,10

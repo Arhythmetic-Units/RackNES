@@ -4,6 +4,16 @@ speedCap: .byte 96,96,88,104
 impulse: .byte <-90,<-100,<-90,<-86
 braking: .byte 5,3,5,8
 parachute:
+    lda shield
+    cmp #featherForm
+    bne :+
+    lda input
+    and #1
+    bne fanTail
+:
+    lda vy
+    cmp #96
+    bcs keepSpeed
     ; Pollination's drifting pollen carries any runner on the way down.
     lda section
     cmp #2
@@ -38,13 +48,12 @@ normalFall:
     lda vy
     clc
     adc #7
+keepSpeed:
     rts
 
 encounterObject:
     lda kind
     cmp #$10
-    beq basic
-    cmp #$50
     beq basic
     cmp #$60
     beq basic
@@ -73,6 +82,9 @@ findKey:
     tay
     lda (ptr),y
     sta foeKey
+    ldx kind
+    cpx #$50
+    beq basic
     clc
     adc anim
     adc actor
@@ -97,6 +109,15 @@ findKey:
     jmp walker
 basic:
     jmp object
+
+; The kind identifies a pickup, the per-column key identifies its form.
+; Enemy keys still take the regular family dispatch above.
+formPickup:
+    ldx foeKey
+    bne :+
+    inx
+:
+    rts
 
 movingPad:
     lda foeClock
@@ -587,8 +608,14 @@ rescueBeat:
     and #15
     ora tick
     bne noRescue
-    set shield,1
-    set shield+partner,1
+grantShields:
+    lda shield
+    bne :+
+    inc shield
+:
+    lda shield+partner
+    bne noRescue
+    inc shield+partner
 noRescue:
     rts
 
@@ -749,7 +776,7 @@ counterSprite:
     sec
     sbc #11
     sta sy
-    lda #14
+    lda #32
     jmp sprite
 .segment "CODE"
 .segment "AI"
@@ -758,7 +785,7 @@ pitFall:
     beq pitDeath
     lda shield
     beq pitDeath
-    set shield,0
+    jsr loseForm
     set immune,72
     set spring,1
     set py,204
@@ -773,8 +800,10 @@ pitDeath:
 
 .segment "AI"
 costume:
-    ; Accessories are part of the face now. Reserve the overhead slot
-    ; for the newspaper when it is actually slowing a fall.
+    ; Leave the badge or crown visible while gliding.
+    lda shield
+    ora rush
+    bne bare
     lda paper
     beq bare
     lda input

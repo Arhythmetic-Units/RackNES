@@ -23,8 +23,15 @@ for the architecture and implementation details. [BibTeX citation](docs/whitepap
 ## In Development
 
 [Trash Dash 3](demos/trash-dash-3/README.md) adds eight districts, four
-playable raccoons and a 112-track NES dance music jukebox. Load the
+playable runners and a 112-track NES dance music jukebox. Load the
 standalone ROM or select it from the launcher in a build of this branch.
+
+Both [Trash Dash](demos/trash-dash/README.md#secrets-and-power-ups) games
+now have cheeseburgers, soda, feathers and shared Trash Mode. Try the
+[red sock and magnet](demos/trash-dash-3/README.md#power-ups) in Trash Dash 3.
+Patches saved with earlier bundled versions open the new games at the
+title screen. Keep the old plugin and an original patch copy to resume
+a previous run or SAVE slot.
 
 ## New In 2.4.1
 

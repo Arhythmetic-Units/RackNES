@@ -224,7 +224,7 @@ wound:
     beq fatal
     ldx player
     inc evHit,x
-    set shield,0
+    jsr loseForm
     set immune,96
     set fx,97
 safe:

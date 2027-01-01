@@ -31,6 +31,9 @@ storeBase:
     stx $8000
     sta $8001
     jsr sharedSprites
+    ; Replace the map markers with the street pickups.
+    set $8000,2
+    set $8001,6
     jsr dressBand
     ldy stage
     lda section

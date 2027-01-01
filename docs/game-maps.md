@@ -41,7 +41,7 @@ The [cartridge](../demos/noise-department/main.s) consumes controls at
 Map 108 is [Trash Dash](../demos/trash-dash/README.md#cv-genie).
 The [cartridge](../demos/trash-dash/genie.s) consumes inputs at
 `$600-$60E`, reserves `$610-$61F` for its own copies, counts events at
-`$620-$640` and publishes state at `$650-$65B`. Jukebox, Lives, Cookies
+`$620-$642` and publishes state at `$650-$65B`. Jukebox, Lives, Cookies
 and Dens read `$48B`, `$05`, `$07` and `$78` directly. Each event counter
 change, including wraparound, triggers a 1 ms pulse.
 
@@ -49,6 +49,11 @@ Map 109 is [Trash Dash 3](../demos/trash-dash-3/README.md#cv-genie).
 It shares the original mailbox and counter layout. Track spans 1 to 112
 and Start Course spans 1 to 99. District reads `$48F` and Dock reads
 `$65E`. Board Ship and Rescue use counters at `$65C` and `$65D`.
+
+Both games keep the previous Mushroom and Star Shot assignments as Burger
+and Bubble Shot. Soda and Feather use positions appended to each output
+list at addresses `$641` and `$642`. Trash Dash 3 adds Sock and Magnet at
+`$643` and `$644`. The new triggers require the updated cartridges.
 
 ## Automatic Map Selection
 
@@ -65,8 +70,8 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Chaos Cartridge | Bundled modulation source | `79D675C6` |
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
-| Trash Dash | Bundled platformer and jukebox | `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
-| Trash Dash 3 | Bundled platformer and jukebox | `0646AC5A` |
+| Trash Dash | Bundled platformer and jukebox | `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
+| Trash Dash 3 | Bundled platformer and jukebox | `809CA90A`, `0646AC5A` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |
 | Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |

@@ -39,7 +39,7 @@ def graphics():
         for j in range(4):
             x, y = 8*(j%2), 8*(j//2)
             sprites[4*i+j] = tile(im.crop((x,y,x+8,y+8)))
-    for i, im in enumerate((art.mushroom(), art.trash())):
+    for i, im in enumerate((art.burger(), art.trash())):
         for j in range(4):
             x, y = 8*(j%2), 8*(j//2)
             sprites[17+4*i+j] = tile(im.crop((x,y,x+8,y+8)))
@@ -53,7 +53,7 @@ def graphics():
     sprites[26] = icon('00011000 01031010 01333130 01323310 13222331 13222231 13333331 01111110')
     sprites[27] = icon('00030000 00000000 00000300 00300300 00300000 00030000 00030000 00030000')
     sprites[28] = icon('00000000 00000000 03000000 00000030 00033000 00000000 00333330 00000000')
-    sprites[16] = icon('00000000 00111100 01330210 01300210 01200210 00111100 00000000 00000000')
+    sprites[16] = icon('00111100 01333210 13300221 13000021 12000031 12200321 01223210 00111100')
     sprites[30] = icon("00111100 01233210 01233210 01233210 01233210 01233210 00122100 00122100")
     sprites[31] = icon("00111100 00000000 00111100 01233210 01233210 00111100 00000000 00000000")
     sprites[29] = icon('00033000 30022003 23022032 22322322 22222222 23333332 02222220 00000000')
@@ -75,10 +75,16 @@ def graphics():
             sprites[slot+j] = tile(image.crop((x,y,x+8,y+8)))
     title, title_tiles = marquee.title_card(glyph,tile)
     sprites.extend([bytes(16)]*(256-len(sprites)))
-    # Each course owns 4 KiB of background tiles. All share sprite banks
-    # 4 and 5. Banks 32-44 hold the HUD, bosses, title and extra actors.
+    # Every R5 bank carries the same soda and feather badges beside the cookie.
+    sprites[222] = icon('01111110 01333310 01222310 01233210 01222310 01332210 01222210 01111110')
+    sprites[223] = icon('00001111 00113321 01333221 01332110 01321210 01211100 13100000 11000000')
+    # Preserve the compact co-op poses for boss arenas in bank 6. The
+    # regular streets can reuse that space in bank 5 for two pickups.
     banks = bytearray(32 * 1024)
-    banks[4096:8192] = b''.join(sprites)
+    banks[6144:7168] = b''.join(sprites[64:128])
+    sprites[68:76] = [tile(im.crop((x,y,x+8,y+8))) for im in (art.soda(),art.feather())
+                      for y in (0,8) for x in (0,8)]
+    banks[4096:6144] = b''.join(sprites[:128])
     banks.extend(visuals.game_banks(sprites,glyph,tile))
     banks.extend(title_tiles)
     # Bank 40 replaces boss graphics only during side-scrolling play.
@@ -91,7 +97,7 @@ def graphics():
                 for x in (0, 8):
                     banks.extend(tile(image.crop((x, y, x+8, y+8))))
     # Each title pose occupies a 1 KiB sprite bank. Double the real
-    # mushroom sprite pixel for pixel, including its striped tail.
+    # burger sprite pixel for pixel, including its striped tail.
     assert len(banks) == 41 * 1024
     for pose in range(4):
         frame = Image.new('L', (32,24))
@@ -178,7 +184,7 @@ def course(level):
                 if section == 6:
                     objects.append((x+1,1,row-2))
             else:
-                kind = 'cbwhmtfvkujl'.index(cmd)+1
+                kind = 'cbwhmtfvkujlde'.index(cmd)+1
                 y = args[0] if args else floor[x]-{'w': 3, 'v': 5}.get(cmd, 1)
                 objects.append((x,kind,y))
     theme = THEMES[level]

@@ -13,6 +13,7 @@
 
 .segment "ZEROPAGE"
 partner = $80
+shotVY = $45a   ; outside the column buffer, partner at $4da
 mode: .res 1
 player: .res 1
 duo: .res 1
@@ -77,7 +78,7 @@ shotX: .res 1
 shotY: .res 1
 seconds: .res 1
 subsec: .res 1
-delayed: .res 1
+eraseCount: .res 1
 spring: .res 1
 rush: .res 1
 extraJump: .res 1
@@ -172,6 +173,7 @@ main:
     jsr controls
     jsr cvRead
     jsr music
+    set eraseCount,0
     jsr cvTitle
     jsr draw
     jsr cvPublish
@@ -189,15 +191,9 @@ main:
     lda pending
     beq :+
     jsr column
-    lda delayed
-    sta pending
-    beq :+
-    lda cam
-    clc
-    adc #17
-    sta col
-    set delayed,0
+    set pending,0
 :
+    jsr flushErasures
     lda cam
     and #16
     lsr
@@ -505,7 +501,7 @@ nextTile:
     lda #0
     beq tileReady
 intact:
-    lda #5
+    lda #4  ; cracked face on breakable timber only
 :
     cmp #3
     bne :+
@@ -587,6 +583,7 @@ column:
 .endrepeat
     rts
 
+.include "erasures.s"
 .include "coop.s"
 .include "world.s"
 .include "boss.s"

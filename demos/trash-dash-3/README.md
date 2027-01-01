@@ -40,7 +40,8 @@ a bottle cap between his ears. Zip Tie has a lightning streak.
 
 Press Select on the lineup screen for
 **Bin Shield**. The switch lights up when enabled.
-Each bar restores a mushroom shield that can bounce you out of a pit.
+Each bar gives unprotected runners a burger. With Bin Shield on, a
+protected runner can spend one hit to bounce out of a pit.
 Leave the setting off for the normal challenge.
 
 For two players, select **Keyboard > Two players** in RackNES and press
@@ -51,11 +52,29 @@ The gold flag tracks player one and the pink flag tracks player two.
 A checkmark means ready. Moving your flag clears your checkmark.
 
 Hold A for height. Hold B to run, release and tap again in the air to
-dash. With a mushroom, jump again in midair or tap B on the ground to
-fire a star. In water hold A to rise and Down to dive. A trash bag
-attracts cookies and protects you from enemies for four seconds at
-normal speed. Watch your runner grow a round belly with either power.
-Your hitbox stays the same. Every 50 points earns a life up to nine.
+dash. In water hold A to rise and Down to dive. Every 50 points earns
+a life up to nine.
+
+### Power-Ups
+
+| Pickup | How To Use It |
+| --- | --- |
+| Cheeseburger | Grow a round belly. Tap Down in midair to flatten foes or smash cracked boards. |
+| Soda | Tap B on the ground to fire a bouncing bubble. |
+| Feather | Tap A again in the air to double jump. Hold A to drift down. |
+| Red sock | Press toward a wall to slide down it. Tap A to kick away. |
+| Magnet | Pull in nearby cookies. Hold Up against the underside of an uncracked platform to cling. Release to drop. |
+| Trash bag | Both runners can plow through enemies and attract cookies for four seconds at normal speed. Watch out for pits. |
+
+Try the magnet on Tin Roof just before the long overhead boards.
+After the flag, pick up the sock and jump against the side of a roof.
+In Lint Trap, grab the feather after the flag to steer between springs.
+
+Each runner keeps their own specialty. Soda, Feather, Sock and Magnet
+replace one another. A hit knocks you back to the burger form, then
+the next hit takes away the belly. Picking up a burger keeps your
+upgrade. Trash Mode leaves both players' forms intact. Boss arenas
+start both runners with burgers.
 
 ## Roads And Rescues
 
@@ -144,7 +163,9 @@ Select and trigger Play / Replay to cue on a downbeat. Start Course
 selects 1 through 99 in [manifest order](streets.txt) when you press
 Start to accept a new lineup. Disconnect it for normal map progression.
 
-Patch Board Ship and Rescue to trigger percussion. Dock reports 0 V
+Try Burger, Soda, Feather, Sock, Magnet or Trash Pickup as drum triggers.
+Bubble Shot fires when either runner shoots. Patch Board Ship and Rescue
+to trigger percussion. Dock reports 0 V
 before a choice, 5 V for high and 10 V for low. District spans 0 to 10 V.
 The original [Trash Dash controls](../trash-dash/README.md#cv-genie)
 also cover music transport, button triggers and event pulse lengths.
@@ -183,7 +204,7 @@ replay [Washday Row](washday.txt) from the title to Neon Market.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash-3
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 3720 \
+    demos/trash-dash-3/TrashDash3.nes build/trash-dash-3/wash 48000 4440 \
     demos/trash-dash-3/washday.txt
 ```
 
@@ -209,9 +230,11 @@ independently and 2 periodically reverses.
 for course in $(seq 1 99); do
     partner=1
     case "$course" in
-        7|39|90|96) runner=2; rhythm=35 ;;
-        16|31|55|83|98) runner=0; rhythm=13; partner=0 ;;
-        40|95|97) runner=1; rhythm=5 ;;
+        7|16|30|31|40|41|53|55|68|70|84|90|91|95|96|97) runner=1; rhythm=5 ;;
+        18|50) runner=2; rhythm=35 ;;
+        69) runner=1; rhythm=28; partner=2 ;;
+        81|87) runner=1; rhythm=17; partner=2 ;;
+        83) runner=0; rhythm=27; partner=2 ;;
         *) runner=0; rhythm=0 ;;
     esac
     DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --td3-pair \

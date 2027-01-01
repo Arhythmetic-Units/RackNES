@@ -305,7 +305,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x29938247: return NOISE_DEPARTMENT;
         case 0xFC8F9D21:
         case 0x7FB2C1E3:
-        case 0x391BF40E: return TRASH_DASH;
+        case 0x391BF40E:
+        case 0xA17412B2: return TRASH_DASH;
         case 0xF833F9A1:
         case 0x8F69B866:
         case 0x61A6BFF6:
@@ -319,7 +320,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0x8DB27BCE:
         case 0x6F6CF592:
         case 0xD23C0FC9:
-        case 0x0646AC5A: return TRASH_DASH_3;
+        case 0x0646AC5A:
+        case 0x809CA90A: return TRASH_DASH_3;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;
@@ -1361,7 +1363,7 @@ static const GameParameter DASH_OUTPUTS[] = {
     {0x62B, 0, 255, "Cookie", Mapping::Trigger},
     {0x62C, 0, 255, "Enemy Defeated", Mapping::Trigger},
     {0x62D, 0, 255, "Stomp", Mapping::Trigger},
-    {0x62E, 0, 255, "Mushroom", Mapping::Trigger},
+    {0x62E, 0, 255, "Burger", Mapping::Trigger},
     {0x62F, 0, 255, "Trash Pickup", Mapping::Trigger},
     {0x630, 0, 255, "P1 Shield Hit", Mapping::Trigger},
     {0x631, 0, 255, "P2 Shield Hit", Mapping::Trigger},
@@ -1376,7 +1378,7 @@ static const GameParameter DASH_OUTPUTS[] = {
     {0x63A, 0, 255, "Win", Mapping::Trigger},
     {0x63B, 0, 255, "Game Over", Mapping::Trigger},
     {0x63C, 0, 255, "Kick", Mapping::Trigger},
-    {0x63D, 0, 255, "Star Shot", Mapping::Trigger},
+    {0x63D, 0, 255, "Bubble Shot", Mapping::Trigger},
     {0x63E, 0, 255, "Block Break", Mapping::Trigger},
     {0x63F, 0, 255, "Boss Attack", Mapping::Trigger},
     {0x640, 0, 255, "Snare", Mapping::Trigger},
@@ -1392,7 +1394,9 @@ static const GameParameter DASH_OUTPUTS[] = {
     {0x652, 0, 224, "P1 Y"},
     {0x653, 0, 224, "P2 Y"},
     {0x654, 0, 1, "P1 Plump", true},
-    {0x655, 0, 1, "P2 Plump", true}
+    {0x655, 0, 1, "P2 Plump", true},
+    {0x641, 0, 255, "Soda", Mapping::Trigger},
+    {0x642, 0, 255, "Feather", Mapping::Trigger}
 };
 
 /// Midnight Pickup uses its own course and track ranges and map events.
@@ -1433,7 +1437,7 @@ static const GameParameter DASH3_OUTPUTS[] = {
     {0x62B, 0, 255, "Cookie", Mapping::Trigger},
     {0x62C, 0, 255, "Enemy Defeated", Mapping::Trigger},
     {0x62D, 0, 255, "Stomp", Mapping::Trigger},
-    {0x62E, 0, 255, "Mushroom", Mapping::Trigger},
+    {0x62E, 0, 255, "Burger", Mapping::Trigger},
     {0x62F, 0, 255, "Trash Pickup", Mapping::Trigger},
     {0x630, 0, 255, "P1 Shield Hit", Mapping::Trigger},
     {0x631, 0, 255, "P2 Shield Hit", Mapping::Trigger},
@@ -1448,7 +1452,7 @@ static const GameParameter DASH3_OUTPUTS[] = {
     {0x63A, 0, 255, "Win", Mapping::Trigger},
     {0x63B, 0, 255, "Game Over", Mapping::Trigger},
     {0x63C, 0, 255, "Kick", Mapping::Trigger},
-    {0x63D, 0, 255, "Star Shot", Mapping::Trigger},
+    {0x63D, 0, 255, "Bubble Shot", Mapping::Trigger},
     {0x63E, 0, 255, "Block Break", Mapping::Trigger},
     {0x63F, 0, 255, "Boss Attack", Mapping::Trigger},
     {0x640, 0, 255, "Snare", Mapping::Trigger},
@@ -1468,7 +1472,11 @@ static const GameParameter DASH3_OUTPUTS[] = {
     {0x48F, 0, 7, "District"},
     {0x65E, 0, 2, "Dock"},
     {0x65C, 0, 255, "Board Ship", Mapping::Trigger},
-    {0x65D, 0, 255, "Rescue", Mapping::Trigger}
+    {0x65D, 0, 255, "Rescue", Mapping::Trigger},
+    {0x641, 0, 255, "Soda", Mapping::Trigger},
+    {0x642, 0, 255, "Feather", Mapping::Trigger},
+    {0x643, 0, 255, "Sock", Mapping::Trigger},
+    {0x644, 0, 255, "Magnet", Mapping::Trigger}
 };
 
 /// Keep each title with its array and derive the length at compile time.

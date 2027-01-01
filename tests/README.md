@@ -81,6 +81,11 @@ complete emulator or UI validation.
 -   Breakbeat Bandit checks cover clock hold, manual chops, snare gates,
     reverse sequencing, disconnects, generated patterns, one offbeat change
     per bar, locking and restoration of both bundled ROM versions.
+-   Both Trash Dash games test collecting a burger and smashing cracked
+    boards. The original also checks bouncing shots, damage tiers, double
+    jumps, slow fall, Trash Mode expiry and all 16 pairs of forms across a
+    course clear. Tin Roof checks magnetic cookie pickup, ceiling grip,
+    wall slides and wall jumps.
 -   Trash Dash 3 checks cover 112 selections, track wrap, bank offsets,
     independent character selection, a locked branch and co-op street entry.
 -   Trash Dash checks cover all 45 track voltages, clocked selection,

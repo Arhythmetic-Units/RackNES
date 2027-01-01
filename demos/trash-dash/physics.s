@@ -278,6 +278,20 @@ floatUp:
 falling:
     lda vy
     bmi cutJump
+    ldx shield
+    cpx #featherForm
+    bne normalFall
+    lda input
+    and #1
+    beq restoreFall
+    lda vy
+    cmp #20
+    bcc fast
+    lda #20
+    bne integrate
+restoreFall:
+    lda vy
+normalFall:
     cmp #96
     bcs integrate
     jmp fast
@@ -356,6 +370,16 @@ surface:
     bmi head
     set extraJump,0
     set dashed,0
+    lda vy
+    cmp #flopSpeed
+    bne checkSpring
+    set fx,49
+    lda block
+    cmp #5
+    bne checkSpring
+    cpy #9
+    beq breakTimber
+checkSpring:
     lda block
     cmp #8
     bne land
@@ -382,13 +406,11 @@ head:
     bne ceiling
     cpy #9
     bne ceiling
+breakTimber:
     ldx world
     lda #2
     sta $300,x
-    lda pending
-    sta delayed
-    stx col
-    set pending,1
+    jsr eraseBoard
     inc evBlock
     set fx,217
 ceiling:

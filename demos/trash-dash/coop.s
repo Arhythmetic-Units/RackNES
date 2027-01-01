@@ -18,6 +18,7 @@ switchHero:
     exchange shot
     exchange shotX
     exchange shotY
+    exchange shotVY
     exchange spring
     exchange extraJump
     exchange dashed

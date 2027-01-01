@@ -61,7 +61,7 @@ playDemo:
     lda press
     and #9
     beq :+
-    ; Prevent a demo mushroom, cookies or checkpoint leaking into play.
+    ; Prevent a demo burger, cookies or checkpoint leaking into play.
     jsr resetTitle
     set mode,0
     jmp newGame

@@ -30,7 +30,7 @@ evSpring = $62a
 evCookie = $62b
 evEnemy = $62c
 evStomp = $62d
-evMushroom = $62e
+evBurger = $62e
 evTrash = $62f
 evHit = $630
 evKO = $632
@@ -47,6 +47,11 @@ evShot = $63d
 evBlock = $63e
 evAttack = $63f
 evSnare = $640
+; Form order after Burger, indexed together by the pickup routine.
+evSoda = $641
+evFeather = $642
+evSock = $643
+evMagnet = $644
 
 ; Publish after both players' passes. Never expose transient switchHero swaps.
 outX = $650
@@ -218,6 +223,9 @@ publishHero:
     lda py,y
     sta outY,x
     lda shield,y
+    beq :+
+    lda #1
+:
     sta outBig,x
     jmp nextHero
 hideHero:

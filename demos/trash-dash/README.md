@@ -7,7 +7,7 @@ to switch player count. You can also load [TrashDash.nes](TrashDash.nes)
 directly in an NES emulator.
 
 The green raccoon on the title and jukebox screens uses the same round
-form you get from a rainbow mushroom. Watch it hop for a cookie.
+form you get from a cheeseburger. Watch it hop for a cookie.
 
 Leave the title idle for about eight seconds to watch the selected
 raccoon team play Clover Run. **DEMO** replaces the counters during
@@ -88,9 +88,9 @@ demo plays real inputs, so it can drive a patch on its own.
 -   Each player has Jump, Dash, Land, Shield Hit and Knockout triggers,
     X and Y position voltages and a Plump gate.
 -   Shared triggers include Spring, Cookie, Enemy Defeated, Stomp,
-    Mushroom, Trash Pickup, Life Lost, Checkpoint, Enter Den, Enter Boss,
-    Boss Hit, Course Clear, Win, Game Over, Star Shot, Block Break and
-    Boss Attack.
+    Burger, Soda, Feather, Trash Pickup, Life Lost, Checkpoint, Enter Den,
+    Enter Boss, Boss Hit, Course Clear, Win, Game Over, Bubble Shot,
+    Block Break and Boss Attack.
 -   Playing and Trash Mode are gates. Course, Lives, Cookies, Dens and
     Boss HP report progress as 0–10 V.
 
@@ -138,7 +138,7 @@ spends one life and restarts at the checkpoint.
     to run, release it and press again.
 -   **Bubble Reef.** Hold A to swim up, release to sink or hold Down
     to dive faster. Hold B to swim forward faster. Swimming replaces
-    the air dash and double jump. There is no oxygen timer. Settle on
+    the air dash, belly flop and double jump. There is no oxygen timer. Settle on
     the star board and hold Down to enter a dry den. A partner can
     rejoin in open water.
 -   While paused, press B on controller one to toggle music.
@@ -155,23 +155,32 @@ for the run-up. A brief trigger can miss a poll.
     with a star and a bouncing arrow below it. Stand on it and hold Down. Reach the
     den's exit for an extra life and a shortcut to the first flag. Pause
     to see your den count. Complete all nine for a crown on the win screen.
--   **Rainbow mushroom.** Your raccoon gets a big round belly and a second
-    jump. One hit shrinks you back to normal. The extra fluff leaves your
-    speed and hitbox unchanged. In solo play you turn green. In co-op
-    you keep your color and get a green star. Each raccoon keeps its own
-    mushroom form through doors, secret dens and course clears. A retry
-    or lost team life resets the form. Boss arenas always grant a shield.
-    Tap A again in midair or tap B on the ground to fire a star.
+-   **Cheeseburger.** Get a big round belly without changing your speed
+    or hitbox. Tap Down in midair to belly-flop onto enemies or smash
+    cracked boards. In Clover Run, jump over the soda to keep the burger
+    and try a flop beside the first den.
+-   **Soda.** Tap B on the ground to fire a bouncing bubble at enemies.
+    Wait for it to pop before firing again. B in the air still dashes.
+-   **Feather.** Tap A again in midair for a second jump. Hold A on the
+    way down to slow your fall.
 -   **Trash bag.** A crown, orbiting stars and a TRASH countdown mark
     four seconds of Trash Mode at normal speed. Run through enemies and
     pull nearby cookies toward you. Pits still knock you out.
 -   **Cookies.** Collect cookies and defeat enemies for an extra life
     every 50 points, up to nine lives.
 
+Each raccoon keeps one form through doors, dens and course clears.
+Soda and Feather replace each other. Both keep the round belly and
+add a badge. A burger leaves either upgrade in place. One hit strips
+the upgrade, leaving the burger. Another shrinks you to normal.
+A retry or lost team life resets the form. Boss arenas start both
+players with burgers. Trash Mode protects both players for its duration
+and leaves their forms intact.
+
 ## Woodland Creatures
 
 -   Ladybugs patrol the turf and wasps bob in the air. Hedgehogs always
-    have their spikes out. Dash through them or fire a star.
+    have their spikes out. Dash through them or fire a soda bubble.
 -   Wait for a frog to land or run under it mid-hop. A crayfish holds
     its claws up at the ends of its run, then bolts across the trail.
 -   Watch the bats swoop and pass underneath as they climb. Look down
