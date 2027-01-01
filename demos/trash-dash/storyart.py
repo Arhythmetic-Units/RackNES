@@ -284,11 +284,14 @@ def panel(index):
 
 
 def cards():
+    return pack(panel(i) for i in range(14))
+
+
+def pack(panels):
     """One nametable and one 4 KiB pattern table per illustration."""
     tables=bytearray()
     patterns=bytearray()
-    for i in range(14):
-        im,attrs=panel(i)
+    for i,(im,attrs) in enumerate(panels):
         # Leave tile 0 blank and map text directly to ASCII. Use the
         # nonprinting slots for picture tiles after the normal range fills.
         tiles=[tile(glyph(chr(c))) for c in range(91)]

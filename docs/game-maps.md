@@ -54,6 +54,9 @@ Map 109 is [Trash Dash 3](../demos/trash-dash-3/README.md#cv-genie).
 It shares the original mailbox and counter layout. Track spans 1 to 112
 and Start Course spans 1 to 99. District reads `$48F` and Dock reads
 `$65E`. Board Ship and Rescue use counters at `$65C` and `$65D`.
+The Start / Pause trigger at the title bypasses the opening story. The last truck
+awards one clear after the escape. Win fires once when the ending
+begins, regardless of how long the player spends on each page.
 
 Both games keep the previous Mushroom and Star Shot assignments as Burger
 and Bubble Shot. Soda and Feather use positions appended to each output
@@ -76,7 +79,7 @@ A checksum for the entire `.nes` file includes the header and will differ.
 | Radio 1985 | Bundled receiver | `66DCBAC3` |
 | Noise Department | Bundled sound effects | `29938247` |
 | Trash Dash | Bundled platformer and jukebox | `62BB44C7`, `932CA6D4`, `CAD077BE`, `69150F9F`, `3205B738`, `A89DACD2`, `BE2AD410`, `A2C45C4D`, `A17412B2`, `391BF40E`, `7FB2C1E3`, `FC8F9D21` |
-| Trash Dash 3 | Bundled platformer and jukebox | `3132E27A`, `B47F9DA8`, `2874CEFE`, `E804BAD9`, `15C6D254`, `26A36523`, `809CA90A`, `0646AC5A` |
+| Trash Dash 3 | Bundled platformer and jukebox | `CD72C84D`, `E89C169D`, `3132E27A`, `B47F9DA8`, `2874CEFE`, `E804BAD9`, `15C6D254`, `26A36523`, `809CA90A`, `0646AC5A` |
 | Orbit 16 | Bundled synth | `B976907C` |
 | Pulse Bay | Bundled synth | `3CB3E1C7` |
 | Raster Dreams | Ambient score, sonar game, original visualizer | `5C3AC50C`, `E1D03BE8`, `65258BA5` |

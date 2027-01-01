@@ -23,7 +23,7 @@ from courses import BIOMES, BONUS, DENS, FINISH, STAGES
 HERE = Path(__file__).resolve().parent
 
 
-def graphics():
+def graphics(*, base_bank_zero=False):
     sprites = [tile(glyph(chr(i))) for i in range(96)]
     frames = [art.raccoon(i) for i in range(4)]
     frames.extend(art.enemy(i) for i in range(3))
@@ -127,7 +127,9 @@ def graphics():
         banks.extend(bytes(12*16))
     banks = banks.ljust(64 * 1024, b'\0')
     for level, bank in enumerate(SCENERY):
-        tiles = habitats.paint(art.metatiles(THEMES[level]), level)
+        tiles = art.metatiles(THEMES[level])
+        if bank != 0 or not base_bank_zero:
+            tiles = habitats.paint(tiles, level)
         data = b''.join(tile(im.crop((x,y,x+8,y+8))) for im in tiles
                         for y in (0,8) for x in (0,8))
         assert len(data) == 4096 and bank % 2 == 0

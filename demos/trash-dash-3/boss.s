@@ -4,7 +4,10 @@
 bossInit:
     lda section
     cmp #7
-    bne noBoss
+    beq :+
+    set switchPhase,0
+    rts
+:
     ldx stage
     lda goals,x
     sta goalsFlag
@@ -17,6 +20,12 @@ bossInit:
     sta bossHP
     sta bossPhase
     set hazardTile,0
+    cpx #1
+    bne noBoss
+    lda stage
+    cmp #97
+    bne noBoss
+    jmp shipPhase
 noBoss:
     rts
 health: .byte 3,3,3
@@ -27,6 +36,11 @@ bossStep:
     lda mode
     cmp #1
     bne noBoss
+    lda switchPhase
+    cmp #3
+    bne :+
+    jmp fallingDeck
+:
     lda bossHurt
     beq :+
     dec bossHurt
@@ -95,16 +109,22 @@ height:
     bne airborne
     lda bossPhase
     cmp #2
-    bne contact
+    bne checkBeetle
     lda bossTick
     sec
     sbc #80
     cmp #40
-    bcs contact
-    jmp shortHop
+    bcc shortHop
+checkBeetle:
+    jmp contact
 airborne:
     cpx #2
     beq jumpArc
+    lda switchPhase
+    cmp #1
+    bne :+
+    jmp cabAttack
+:
     jsr feather
     ; The owl climbs in place, then swoops to the floor.
     lda bossTick
@@ -170,6 +190,11 @@ singleHop:
     lda arc,y
     sta bossY
 contact:
+    lda switchPhase
+    cmp #3
+    bne :+
+    jmp escapeContact
+:
     jsr springContact
     lda waiting
     ora immune
@@ -178,6 +203,9 @@ contact:
 :
     jsr hazardContact
     bcs wound
+    lda switchPhase
+    cmp #1
+    beq safe
     lda bossHurt
     bne safe
     lda px
@@ -218,6 +246,11 @@ bounceHit:
     inc evStrike
     dec bossHP
     bne safe
+    lda switchPhase
+    beq :+
+    inc switchPhase
+    jmp start
+:
     jmp clear
 wound:
     lda shield
@@ -242,6 +275,7 @@ feather:
     lda bossPhase
     cmp #3
     bcs noHazard
+markLane:
     ; Mark one raccoon's lane, then commit to it. Keep moving to bait it.
     lda bossTick
     cmp #30
@@ -340,6 +374,11 @@ missHazard:
     rts
 
 bossDraw:
+    lda switchPhase
+    cmp #3
+    bne :+
+    jmp drawEscape
+:
     jsr counterSprite
     lda hazardTile
     beq drawGuardian
@@ -359,8 +398,8 @@ bossDraw:
     bne drawGuardian
     ; Leave a broken trail behind the solid, damaging tip.
     lda hazardTile
-    cmp #25
-    bne dust
+    cmp #26
+    beq dust
     lda sy
     sec
     sbc #8
@@ -481,3 +520,5 @@ cell:
     rts
 dustOffset: .byte 248,8
 paints: .byte 1,3,1
+
+.include "hoot.s"

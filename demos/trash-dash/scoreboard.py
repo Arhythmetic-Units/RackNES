@@ -32,17 +32,6 @@ def chip(label):
         d.ellipse((0,4,7,11),2)
         d.point([(2,6),(5,7),(3,9)],1)
         d.line((2,5,4,5),3)
-    elif len(label)==2:
-        # A two-character map token still costs only one sprite per line.
-        for i,c in enumerate(label):
-            # A three-pixel stroke grid leaves a clear gutter between glyphs.
-            mini={'F':(7,4,6,4,4),'T':(7,2,2,2,2),'H':(5,5,7,5,5),
-                  'G':(7,4,5,5,7),'1':(2,6,2,2,7),'2':(7,1,7,4,7),
-                  '3':(7,1,7,1,7),'0':(7,5,5,5,7)}
-            for row,bits in enumerate(mini[c]):
-                for k in range(3):
-                    if bits & (4>>k):
-                        d.line((4*i+k,3+2*row,4*i+k,4+2*row),3)
     else:
         stamp(im,0,4,label,3,(8,10))
     return im
@@ -82,18 +71,32 @@ def markers(rom,labels):
     data=page(rom,114,True)
     slots=iter([*range(140,158,2),*range(162,186,2)])
     ids={}
-    for label in labels:
-        if label in ids:
-            continue
-        if label.isdigit() and len(label)==1:
-            ids[label]=192+2*int(label)
-            continue
-        first=next(slots)
-        ids[label]=first
-        im=chip(label)
-        pos=16*(first-128)
-        data[pos:pos+32]=b''.join(tile(im.crop((0,y,8,y+8))) for y in (0,8))
-    return bytes(ids[label] for label in labels)
+    def symbol(c,lead=False):
+        key=(c,lead)
+        if key not in ids:
+            first=next(slots)
+            ids[key]=first
+            if lead or c=='*':
+                im=chip(' ')
+                d=ImageDraw.Draw(im)
+                if lead:
+                    d.line((0,8,1,8),2)
+                    stamp(im,2,4,c,3,(6,10))
+                else:
+                    d.polygon([(0,5),(2,7),(4,4),(5,7),(7,5),(6,10),(1,10)],2)
+                    d.line((1,11,6,11),3)
+            else:
+                im=chip(c)
+            pos=16*(first-128)
+            data[pos:pos+32]=b''.join(tile(im.crop((0,y,8,y+8))) for y in (0,8))
+        return ids[key]
+
+    # The final tile selects the marker bank, so duplicate suffix digits
+    # there even though ordinary one-digit roads use the base page.
+    heads=bytes(symbol(s[0],True) if len(s)==2 else 212 for s in labels)
+    tails=bytes(192+2*int(s) if len(s)==1 and s.isdigit() else symbol(s[-1])
+                for s in labels)
+    return heads,tails
 
 
 def cards(rom,sequel=False):

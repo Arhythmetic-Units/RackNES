@@ -260,6 +260,22 @@ main:
     sta $8001
     inx
     stx $8000
+    ; Keep the pennants waving until the finish can scroll into view.
+    ; The den exit already belongs to the crew. R0 keeps animating
+    ; pickups and hazards regardless of which flag flies in R1.
+    ldx section
+    beq sceneReady
+    cpx #7
+    beq sceneReady
+    and #$fb
+    cpx #6
+    beq pawFlag
+    ldx mode
+    cpx #4
+    bne sceneReady
+pawFlag:
+    ora #4
+sceneReady:
     ora #2
     sta $8001
     lda cam
@@ -778,5 +794,9 @@ colorTable: .incbin "colors"
 .include "motion.s"
 .segment "TABLES"
 .incbin "screens"
+.segment "CODE"
+prefixes: .incbin "prefixes"
 .segment "EXTRA"
 .incbin "hints"
+.res 8192-99*80,0
+.incbin "pictures"

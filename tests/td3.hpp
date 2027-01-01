@@ -26,7 +26,8 @@ static int td3_pair(const char* path, int course, int runner, int rhythm, int pa
         const int mode = ram[0];
         if (!played) ram[0x60a] = course;
         if (frame == 11) first = 4;  // Two players
-        if (frame == 20 || frame == 70) first = 8;
+        if (frame == 20) first = a;  // Quick run
+        if (frame == 70) first = 8;
         if (frame >= 30 && frame < 30 + runner * 4 && frame % 4 == 2) first = 32;
         if (mode == 1) {
             played = true;
@@ -35,14 +36,23 @@ static int td3_pair(const char* path, int course, int runner, int rhythm, int pa
             const int vy = static_cast<int8_t>(ram[0x31]);
             const bool grounded = ram[0x34], shield = ram[0x38];
             const int pattern = rhythm + attempts;
-            if (ram[0x71] == 7) {
+            if (course == 98 && ram[0x71] == 7 && ram[0x4aa] == 3) {
+                first = right | run;
+                if (grounded) jump = x >= 65 && x < 190;
+                if (jump && vy <= 0) first |= a;
+            } else if (ram[0x71] == 7) {
                 // Line up a stomp or use the captain's moving counter pad.
                 const int target = ram[0x4af] ? ram[0x4a8] : ram[0x63] + 8;
                 first = target > x + 5 ? right : target < x - 5 ? left : 0;
-                if (grounded) jump = !jump;
-                if (pattern % 3 == 1 && vy < -55 && y < 120) jump = false;
-                if (pattern % 3 != 2 && shield && vy > 4 && !ram[0x5c] && y > 132)
-                    jump = !jump;
+                if (course == 98) {
+                    // Hold through ascent to reach the high magnet pad.
+                    jump = grounded ? frame % 2 == 0 : vy < 0;
+                } else {
+                    if (grounded) jump = !jump;
+                    if (pattern % 3 == 1 && vy < -55 && y < 120) jump = false;
+                    if (pattern % 3 != 2 && shield && vy > 4 && !ram[0x5c] && y > 132)
+                        jump = !jump;
+                }
                 if (jump) first |= a;
             } else if (!ram[0x36] && x < 94 - (pattern % 4) * 9) {
                 jump = false;

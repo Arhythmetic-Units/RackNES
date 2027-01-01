@@ -49,6 +49,7 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
     int frame = 0;
     bool started = false;
     std::size_t next_input = 0;
+    unsigned phases = 0;
     uint64_t samples = 0;
     NES::CycleScheduler scheduler;
     json_t* saved = nullptr;
@@ -71,6 +72,9 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
             ++frame;
             if (sprint) {
                 const auto* ram = emulator->get_memory_buffer();
+                if (ram[0] == 1 && ram[3] == 97 && ram[0x71] == 7 &&
+                    ram[0x4aa] >= 1 && ram[0x4aa] <= 3)
+                    phases |= 1u << ram[0x4aa];
                 if (ram[0x639] != clears) {
                     ++clears;
                     assert(ram[0x639] == clears);
@@ -87,7 +91,8 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
                     assert(!ram[0x634] && !ram[0x63b]);
                     assert((ram[0] == 6 && ram[3] == 31 && clears == 32 && ram[0x637] == 9 &&
                             ram[10] && ram[105] == 1 && !ram[101]) ||
-                           (!ram[0] && ram[0x48d] == 11 && clears == 55 && !ram[0x4a7]));
+                           (!ram[0] && ram[0x48d] == 11 && clears == 55 &&
+                            !ram[0x4a7] && phases == 14 && ram[0x66a] == 6));
                     std::printf("Win in %d frames, %d updates, %d clears\n", frame, updates, clears);
                     return 0;
                 }

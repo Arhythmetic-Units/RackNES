@@ -1,7 +1,7 @@
 """Midnight Pickup sleeve. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from PIL import Image, ImageDraw
 import art
-from menutype import play, keycap, lettering, rule
+from menutype import action, keycap, lettering, rule
 from tiles import tile, icon
 
 # Chrome, tangerine, brass and the blue-black of a rack panel.
@@ -148,7 +148,9 @@ def cover(f):
             d.rectangle((x,y,x+14,y+5),2)
             d.line((x+1,y+1,x+6,y+1),1)
     d.line((16,186,239,186),2)
-    play(im,192)
+    action(im,16,192,'Start','Story')
+    action(im,112,192,'A','Run')
+    action(im,168,192,'B','Jukebox')
     rule(im,207)
     d.line((32+f*24,207,47+f*24,207),3)
     keycap(im,32,216,'Select')

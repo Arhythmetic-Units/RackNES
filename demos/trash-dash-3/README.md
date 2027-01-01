@@ -1,28 +1,29 @@
-# Trash Dash 3
+# Trash Dash 3 / The Midnight Pickup
 
-Crumbs spent weeks in a bin behind the laundromat. Then Lint hit him
-with a wet red sock. He was halfway over the fence to get her back
-when the garbage truck took it.
+Crumbs spent weeks in his bin behind the laundromat. Lint finally got
+him out with a wet sock. Then a claw grabbed their whole house.
 
-Raid the city before the last pickup. Crumbs tells the story on the
-map, whoever you play. Clear the first street in each district to see
-the neighborhood in color.
+King Hoot promises spotless streets by sunrise. His flying garbage trucks
+are hauling away everything the neighborhood owns. Princess Penny has
+the list. Pop Top and Zip Tie have a shopping cart. Go get it all back.
 
 Load [TrashDash3.nes](TrashDash3.nes) in an NTSC MMC3 emulator or drop
-it on RackNES. Click the screen, press **Enter** twice and press **O**
-to enter Sock Hop. Press **P** at the title to go straight to the music.
+it on RackNES. Click the screen. In solo play, press **Enter** for the
+story. Tap **O** to turn each page or **Enter** to skip to the lineup.
+Pages wait for you. For a quick run, press **O** at the title, **Enter**
+to accept the lineup and **O** to enter Sock Hop. **P** opens the jukebox.
 
 ## Play
 
 | Action | NES | RackNES default |
 | --- | --- | --- |
-| Start or pause | Start | Enter |
+| Read the story, skip a sequence or pause | Start | Enter |
 | Change player count at the title | Select | Right Shift |
 | Select a runner | D-pad | WASD |
 | Accept the lineup | Start | Enter |
 | Walk to an adjacent open stop | D-pad | WASD |
 | Cycle unlocked districts | Select | Right Shift |
-| Enter a road or jump | A | O |
+| Quick run, next page, enter a road or jump | A | O |
 | Run, fire or air dash | B | P |
 
 ### Select Runner
@@ -58,7 +59,7 @@ a life up to nine.
 ### Speedrunning
 
 The counters show lives, cookies and your district and street. Look for
-the same street marker as on the map, even on side routes. At the pole,
+the street marker from the map. A crown marks the captain’s truck. At the pole,
 the cookie bonus appears below your finish time. In co-op the panel
 moves to leave both runners in view.
 
@@ -70,7 +71,7 @@ or keep a finish time on screen. Release Select and tap Start after
 the first quarter second to skip the rest of the celebration.
 
 The [two-player sprint](sprint.txt) takes Zip Tie and Pop Top through
-55 courses in 44,818 video frames from boot without Bin Shield or a
+55 courses in 44,993 video frames from boot without Bin Shield or a
 team retry. Try beating **00:08:42** on Sock Hop before tackling the city.
 To check the run on macOS from the repository root with Rack two
 directories above it, run
@@ -114,6 +115,9 @@ Press A to run the course, Start to change your crew or Select to cycle
 districts. Numbered forts and side roads have their own labels, such as
 **F1** and **F2**.
 
+Tap A while walking to start the street as soon as you arrive.
+Tap B during the walk to cancel the request.
+
 Follow **solid roads**. The arrows beside **Open** show which directions
 you can take from your stop. A dotted road with an **X** is closed.
 Tap toward it to see the destination and how to open it. Try another
@@ -139,12 +143,15 @@ pushes low jumps back and high jumps forward. In Pollination, hold
 jump to let the pollen carry any runner down slowly.
 
 Locks mark stops you cannot enter yet. A crown marks each clear.
-Check the line below the street name when you reach each truck.
+Crumbs tells the story below the street name, whoever you play.
+Clear the first street to bring back color. Look for the missing cargo
+on each truck and check the line again when you board.
 It changes again when you return to a district after beating its captain.
 
-Pass the short checkpoint pole to raise its pennant from gray to red.
-Jump high at the tall paw-print flag to earn five cookies. A middle
-crossing pays three and a low one pays one. Beating a boss pays five.
+Pass the little can to raise the checkpoint pennant from gray to red.
+Jump high at the dumpster to earn five cookies and replace Hoot’s
+flag with a paw print. A middle crossing pays three and a low one pays
+one. Beating a boss pays five.
 The first runner across sets the team reward.
 
 Look above ledges and at the far ends of jumps for cookies. Sock Hop
@@ -161,8 +168,8 @@ Look for a pulsing star above a bouncing arrow. Stand on the star
 until **DEN / HOLD DOWN** appears, then hold Down to enter. Finish the
 den to open the district's flag route. Hold A as you descend to glide after a
 den rescue. Look for D and F beside the district name as you complete
-the den and raise the flag. Return to the final ship after raising
-all eight flags for the second ending.
+the den and raise the flag. Flags from districts 1 through 7 open
+False Dawn east of Searchlights in Daybreak Dump.
 
 On truck decks, the lit rail above the counters marks the top of your
 jump. Release A early for a shorter hop between high platforms.
@@ -170,6 +177,18 @@ jump. Release A early for a shorter hop between high platforms.
 Stomp a boss as you descend. Stay clear of the warning mark. On the
 captain ships you can also land on the gold pad to counter.
 It moves after each hit. The captain takes three hits.
+
+At the Dump, board the **Hootermatic 3000**. Dodge the marked claw
+and land on the moving gold pad three times to crack the cab. The pad
+disappears. Catch King Hoot low on his dive and stomp him twice.
+Sprint right as the deck falls away. Jump from the edge of the first
+gap and hold A to clear both breaks. Either runner can reach safety.
+A lost life restarts the current phase with fresh burgers. Leaving for
+the map resets the encounter. All three phases share one course time.
+
+Turn the pages with A at sunrise. For Penny’s feast, raise all eight
+district flags and beat the last truck again. Press Start on the final
+crew screen to return to the map.
 
 In co-op, look for a narrower captain and a single gold pad. When
 runners cross the counters the HUD can briefly hide. On crowded rows
@@ -240,7 +259,10 @@ Crumbs on the rooftops with the red sock. His mask comes from
 [the original game](../trash-dash/art.py). [lineup.py](lineup.py) draws the runner
 portraits, flags and ready prompts. [band.py](band.py) packs the
 runner animation pages. [borough.py](borough.py) builds the
-district maps. [neighbors.py](neighbors.py) draws
+district maps. [midnight.py](midnight.py) draws the story pages and
+[midnight.s](midnight.s) handles reading controls. [hoot.py](hoot.py)
+and [hoot.s](hoot.s) supply the last ship’s art and behavior.
+[neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles stars and rewards.
 [layouts.py](layouts.py) packs hand-authored terrain and checks that all
 99 playable layouts are distinct. The opening fork lives there. The

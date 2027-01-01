@@ -82,7 +82,12 @@ dropTip:
     clc
     adc #1
     jsr digit
+.ifdef TD3
+    ldx stage
+    lda prefixes,x
+.else
     lda #212
+.endif
     jsr tall
 .ifdef TD3
     lda course
@@ -99,6 +104,12 @@ dropTip:
     jmp digit
 .endif
 fightHUD:
+.ifdef TD3
+    lda switchPhase
+    beq :+
+    jmp shipHUD
+:
+.endif
     set sx,108
     ldx #174
     jsr shortLabel

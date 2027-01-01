@@ -1,6 +1,6 @@
 # Implementation Specifications
 
-Four specs are in progress and two mapper designs are planned. Each spec
+Three specs are in progress and two mapper designs are planned. Each spec
 holds its own acceptance criteria and evidence. Follow the [spec workflow][flow]
 when adding or archiving work.
 
@@ -11,7 +11,6 @@ when adding or archiving work.
 | [001 - nes-py integration](001-nes-py-integration.md) | [#1][i1], [#31][i31] | Finish NES 2.0 parsing, verify Pulsar and PR8, and complete mapper, state, audio and Rack checks. |
 | [005 - MMC1 and NTSC regressions](005-mmc1-ntsc-regressions.md) | [#26][i26], [#45][i45] | Metroid and Bubble Bobble replays passed. Check gameplay audio, routing and clock extremes in Rack, then record each issue's outcome. |
 | [011 - Trash Dash 3](011-trash-dash-3-creative-direction.md) | | Playable campaign and score. Check remaining encounter, co-op and hardware targets. |
-| [012 - Trash Dash After Dark](012-trash-dash-story.md) | | Implement the planned sequel story. The original rescue is playable. |
 
 ## Planned
 
@@ -33,6 +32,7 @@ Each mapper spec owns its implementation, tests, manual and report updates.
 | [006 - CV Genie readback](archive/006-cv-genie-readback.md) | Abandoned | The original proposal covered arbitrary RAM and APU registers. [Output Genie](../README.md#cv-genie) later added mapped readback for the use case in [#6][i6] and [#51][i51]. |
 | [007 - Multiple snapshot slots](archive/007-snapshot-slots.md) | Abandoned | [#12][i12] proposed multiple slots. RackNES retains one SAVE slot. |
 | [010 - CV Genie first 100 maps](archive/010-cv-genie-100.md) | Complete | Both expanders support 100 external games. Nine bundled cartridges bring the [catalog](../docs/game-maps.md) to 109 maps in 2.4.0. |
+| [012 - Trash Dash After Dark](archive/012-trash-dash-story.md) | Complete | The Missing Princess and The Midnight Pickup, with player-paced story pages and King Hoot encounters. |
 
 ## Other Scope Decisions
 

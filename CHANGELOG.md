@@ -298,7 +298,10 @@
 
 -   Add Trash Dash 3 with 99 hand-authored streets, animated district maps,
     collectible notes, co-op sprite prioritization, a 112-track jukebox
-    and a separate CV Genie map.
+    and a separate CV Genie map. In The Midnight Pickup, raid King Hoot’s
+    fleet and escape the collapsing Hootermatic. Both games wait for A
+    on story pages. Start skips a sequence. Older bundled snapshots
+    restart at the title.
 
 -   Add RackNES Panel Guide and CV Genie Panel Guide, two passive 48 HP
     reference panels that stay dark in both Rack themes.
