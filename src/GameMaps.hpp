@@ -194,6 +194,7 @@ static constexpr uint32_t DASH_CUES_CRC = 0x69150F9F;
 static constexpr uint32_t DASH_PENNY_CRC = 0xCAD077BE;
 static constexpr uint32_t DASH_STORY_CRC = 0x932CA6D4;
 static constexpr uint32_t DASH_SCENERY_CRC = 0x62BB44C7;
+static constexpr uint32_t DASH_TRAILS_CRC = 0x94F04AEB;
 
 /// Match only listed headerless PRG + CHR payloads. See docs/game-maps.md.
 inline int gameForCRC(uint32_t crc) {
@@ -320,7 +321,8 @@ inline int gameForCRC(uint32_t crc) {
         case DASH_CUES_CRC:
         case DASH_PENNY_CRC:
         case DASH_STORY_CRC:
-        case DASH_SCENERY_CRC: return TRASH_DASH;
+        case DASH_SCENERY_CRC:
+        case DASH_TRAILS_CRC: return TRASH_DASH;
         case 0xF833F9A1:
         case 0x8F69B866:
         case 0x61A6BFF6:
@@ -343,7 +345,8 @@ inline int gameForCRC(uint32_t crc) {
         case 0xB47F9DA8:
         case 0x3132E27A:
         case 0xE89C169D:
-        case 0xCD72C84D: return TRASH_DASH_3;
+        case 0xCD72C84D:
+        case 0x966DAA34: return TRASH_DASH_3;
         case 0x724B47C1:
         case 0x9452BA0C: return BIT_CRUSHER;
         case 0x79D675C6: return CHAOS_CARTRIDGE;

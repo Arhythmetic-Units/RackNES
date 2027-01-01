@@ -448,11 +448,17 @@ def build():
     # score in banks 32..40. Generate in CPU address order before splitting.
     scores = [soundtrack.install(i, bytearray(16384)) for i in range(9)]
     levels = bytearray()
+    dens = set()
     for i, biome in enumerate(BIOMES):
         # Only keep themes supply both guardian cues.
         if i % 4 == 3:
             assert all(scores[biome][0xb03:0xb05]), STAGES[i][0]
         data = course(i)
+        # Compare traversable geometry, ignoring cookies and scenery.
+        den = bytes(t if t in (1,2,3,5,8) else 0
+                    for j,t in enumerate(data[384*16:426*16]) if j%16 != 15)
+        assert den not in dens, STAGES[i][0]
+        dens.add(den)
         data[0xa21] = scenery[i]
         data[0xa22] = streets[i]
         data[0x9c8:0xa00] = pause[:56]

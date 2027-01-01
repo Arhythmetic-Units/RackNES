@@ -285,6 +285,15 @@ second Ember Keep checkpoint in Trash Dash, or 55 clears
 with Bin Shield off in the sequel. Both runs must finish without losing
 a team life. The runner stops after 90,000 frames.
 
+Use `--completion ROM script` for the [crown](../demos/trash-dash/completion.txt)
+or [feast](../demos/trash-dash-3/completion.txt) run. The runner waits up
+to 300,000 frames for the final screen after the story. It counts unique
+den exits by course. The original requires 32 exits and nine fights.
+The sequel requires both docks in every district, eight rescues, eight
+flags, all 99 street clears, 297 stars and all three final ship phases.
+The sequel run uses Bin Shield. Cookies replenish and have no permanent
+collection record.
+
 For optional game evidence, build the same test executable and supply your own
 ROM and an existing output directory. The bundled Orbit 16 ROM works for replay.
 From `tests/`, with the Rack library in the platform's runtime search path:

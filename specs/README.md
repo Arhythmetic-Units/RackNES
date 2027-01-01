@@ -33,6 +33,7 @@ Each mapper spec owns its implementation, tests, manual and report updates.
 | [007 - Multiple snapshot slots](archive/007-snapshot-slots.md) | Abandoned | [#12][i12] proposed multiple slots. RackNES retains one SAVE slot. |
 | [010 - CV Genie first 100 maps](archive/010-cv-genie-100.md) | Complete | Both expanders support 100 external games. Nine bundled cartridges bring the [catalog](../docs/game-maps.md) to 109 maps in 2.4.0. |
 | [012 - Trash Dash After Dark](archive/012-trash-dash-story.md) | Complete | The Missing Princess and The Midnight Pickup, with player-paced story pages and King Hoot encounters. |
+| [013 - Trash Dash routes](archive/013-trash-dash-routes.md) | Complete | Distinct hidden dens, alternate paths and controller replays for both endings in each game. |
 
 ## Other Scope Decisions
 

@@ -796,6 +796,20 @@ colorTable: .incbin "colors"
 .incbin "screens"
 .segment "CODE"
 prefixes: .incbin "prefixes"
+
+; Banks 34..39 use the same three-room layout as the streets.
+; Reuse their first sixteen table entries for the two docks per district.
+selectDen:
+    lda realm
+    asl
+    clc
+    adc docks,y
+    tax
+    lda levelBanks-1,x
+    adc #34
+    sta $8001
+    lda offsets-1,x
+    jmp storeBase
 .segment "EXTRA"
 .incbin "hints"
 .res 8192-99*80,0

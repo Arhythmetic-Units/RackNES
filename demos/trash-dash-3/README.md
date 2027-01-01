@@ -82,6 +82,17 @@ DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
     demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/sprint.txt
 ```
 
+The [completion run](completion.txt) uses Pop Top and Bin Shield.
+For all 297 stars, take the long way through each dock street first.
+Its hidden door skips the middle star. Come back
+after the clear, take the door and reach the den exit. Pause and press
+Select to return to the map. The rescue and the stars stay collected.
+
+```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --completion \
+    demos/trash-dash-3/TrashDash3.nes demos/trash-dash-3/completion.txt
+```
+
 ### Power-Ups
 
 Watch the top of the screen when you pick up a new form. Its name
@@ -162,14 +173,34 @@ three to put a star beside the payout and replace the map crown.
 
 On a fork either branch can open the next stop. Win
 both dock routes to switch H/L with B on the map. H starts you on the
-upper boarding platform. Start on the map returns to runner selection.
+upper boarding platform. Try H on Cold Storage. Run toward the first
+gap and tap A about two blocks before the edge to land on the first star.
+If you miss it from the low dock, climb onto the right ledge and
+jump back. On Oil Drum, stay on the drum tops and air dash to the
+second star. Start on the map returns to runner selection.
 
 Look for a pulsing star above a bouncing arrow. Stand on the star
-until **DEN / HOLD DOWN** appears, then hold Down to enter. Finish the
-den to open the district's flag route. Hold A as you descend to glide after a
-den rescue. Look for D and F beside the district name as you complete
-the den and raise the flag. Flags from districts 1 through 7 open
-False Dawn east of Searchlights in Daybreak Dump.
+until **DEN / HOLD DOWN** appears, then hold Down to enter. Each dock
+has its own den. Run along the floor for a quick rescue or chase the
+eight cookies. In Pearl Divers, drop below the piers to find the low
+trail. In Breakwater, ride the springs to the highest ledge.
+
+Reach the exit in either den to gain a life (up to nine) and return
+to the checkpoint with a glider. Hold A as you descend to glide.
+One rescue per district opens its flag route. The map shows **D** for
+the rescue and **F** for the flag. Flags from districts 1 through 7
+open False Dawn east of Searchlights in Daybreak Dump.
+
+| District | First Den | Second Den | Flag |
+|---|---|---|---|
+| Washday Row | Tin Roof | Lint Trap | Button Box |
+| Neon Market | Odd Change | Dog Credit | Cart Stack |
+| Bottle Beach | Pearl Divers | Breakwater | One Big Bite |
+| Big Bin Borough | Air Pocket | Tin Alley | Double Vision |
+| Paper Heights | Headwind | Last Edition | Forgery |
+| Freezer Pier | Snow Day | Defrost | Under Ice |
+| Garden Exchange | Overgrowth | Hedge Maze | Ten Bells |
+| Daybreak Dump | Searchlights | Sunrise | Fly Tip |
 
 On truck decks, the lit rail above the counters marks the top of your
 jump. Release A early for a shorter hop between high platforms.
@@ -187,8 +218,10 @@ A lost life restarts the current phase with fresh burgers. Leaving for
 the map resets the encounter. All three phases share one course time.
 
 Turn the pages with A at sunrise. For Penny’s feast, raise all eight
-district flags and beat the last truck again. Press Start on the final
-crew screen to return to the map.
+district flags before beating the last truck. You can do this on your
+first trip. If you already saw First Light, press Start on the crew
+screen to return to the map, collect the missing flags and beat the
+last truck again.
 
 In co-op, look for a narrower captain and a single gold pad. When
 runners cross the counters the HUD can briefly hide. On crowded rows
@@ -264,8 +297,9 @@ district maps. [midnight.py](midnight.py) draws the story pages and
 and [hoot.s](hoot.s) supply the last ship’s art and behavior.
 [neighbors.py](neighbors.py) draws
 the enemy poses and [encore.s](encore.s) handles stars and rewards.
-[layouts.py](layouts.py) packs hand-authored terrain and checks that all
-99 playable layouts are distinct. The opening fork lives there. The
+[layouts.py](layouts.py) packs hand-authored terrain and checks that the
+99 streets and the 16 rooms in [dens.py](dens.py) have distinct layouts.
+The opening fork lives in the packer. The
 remaining streets are in [coast.py](coast.py), [heights.py](heights.py)
 and [finale.py](finale.py), in Start Course order. Find a hint for every
 street in `build/trash-dash-3/courses.txt` alongside the linker map,
@@ -313,13 +347,13 @@ independently and 2 periodically reverses.
 for course in $(seq 1 99); do
     partner=1
     case "$course" in
-        7|16|17|19|30|31|40|41|53|55|70|84|90|91|96|97) runner=1; rhythm=5 ;;
+        5|7|16|17|19|23|26|30|31|40|41|53|55|70|84|90|91|96|97) runner=1; rhythm=5 ;;
         13|18|50) runner=2; rhythm=35 ;;
         56) runner=1; rhythm=21 ;;
         68|95) runner=1; rhythm=33 ;;
-        69) runner=3; rhythm=5; partner=2 ;;
+        24|69) runner=3; rhythm=5; partner=2 ;;
         98) runner=3; rhythm=20; partner=2 ;;
-        81|87) runner=1; rhythm=17; partner=2 ;;
+        6|81|87) runner=1; rhythm=17; partner=2 ;;
         83) runner=0; rhythm=27; partner=2 ;;
         *) runner=0; rhythm=0 ;;
     esac

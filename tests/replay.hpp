@@ -18,9 +18,10 @@
 /// Script lines: completed-frame-count player1-byte player2-byte (decimal).
 /// The optional Trash Dash sprint takes just a ROM and script, prints the
 /// in-game splits and checks the ending without recording an entire campaign.
-static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
+static int replay_game(char** argv, bool roundtrip, bool sprint = false,
+                       bool completion = false) {
     const int rate = sprint ? 48000 : std::stoi(argv[4]);
-    const int limit = sprint ? 90000 : std::stoi(argv[5]);
+    const int limit = completion ? 300000 : sprint ? 90000 : std::stoi(argv[5]);
     assert((rate == 44100 || rate == 48000) && limit > 0 && (sprint || limit <= 36000));
     struct Input { int frame, p1, p2; };
     std::vector<Input> inputs;
@@ -50,6 +51,8 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
     bool started = false;
     std::size_t next_input = 0;
     unsigned phases = 0;
+    bool den_exits[99] = {};
+    int den_course = -1;
     uint64_t samples = 0;
     NES::CycleScheduler scheduler;
     json_t* saved = nullptr;
@@ -87,7 +90,41 @@ static int replay_game(char** argv, bool roundtrip, bool sprint = false) {
                     std::printf("Course %d  %02d-%02d-%02d  frame %d\n",
                                 ram[3] + 1, minutes, seconds, ticks, frame);
                 }
-                if (ram[0x63a]) {
+                if (completion) {
+                    // A den returns to section one. Count each street once,
+                    // even when both docks credit the same district rescue.
+                    if (ram[0] == 1 && ram[3] < 99) {
+                        if (ram[0x71] == 6) den_course = ram[3];
+                        if (ram[0x71] == 1 && den_course == ram[3]) {
+                            den_exits[den_course] = true;
+                            den_course = -1;
+                        }
+                        if (!ram[0x71]) den_course = -1;
+                    }
+                    const bool crown = ram[0] == 6 && ram[0x66c] == 11;
+                    const bool feast = !ram[0] && ram[0x48d] == 12 && !ram[0x66a];
+                    if (ram[0x63a] && (crown || feast)) {
+                        const int dens = std::count(den_exits, den_exits + 99, true);
+                        assert(!ram[0x63b] && ram[0x636] >= dens);
+                        if (crown) {
+                            assert(dens == 32 && ram[0x78] == 32 && clears == 32);
+                            assert(ram[3] == 31 && ram[0x637] == 9 &&
+                                   ram[10] && ram[105] == 1 && !ram[101]);
+                        } else {
+                            assert(dens == 16 && ram[0x78] == 8 && phases == 14);
+                            for (int i = 0; i < 99; ++i) {
+                                assert(ram[0x700 + i] == 1);  // Street cleared.
+                                assert(ram[0x790 + i] == 7);  // Three stars.
+                            }
+                            for (int i = 0; i < 8; ++i) {
+                                assert(ram[0x770 + i] && ram[0x778 + i] && ram[0x780 + i]);
+                            }
+                        }
+                        std::printf("%s in %d frames, %d clears, %d dens, %d losses\n",
+                                    crown ? "Crown" : "Feast", frame, clears, dens, ram[0x634]);
+                        return 0;
+                    }
+                } else if (ram[0x63a]) {
                     assert(!ram[0x634] && !ram[0x63b]);
                     assert((ram[0] == 6 && ram[3] == 31 && clears == 32 && ram[0x637] == 9 &&
                             ram[10] && ram[105] == 1 && !ram[101]) ||

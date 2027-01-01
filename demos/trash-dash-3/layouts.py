@@ -1,6 +1,7 @@
 """Pack three scrolling runs per bank. SPDX-License-Identifier: LicenseRef-RackNES-Cartridge"""
 from random import Random
 from campaign import FAMILIES
+from dens import DENS
 from coast import PLANS as COAST
 from heights import PLANS as HEIGHTS
 from finale import PLANS as FINALE
@@ -97,7 +98,10 @@ def layout(stage, street, room=0):
     ship=street.ship
     opening=stage<3
     springs=set()
-    if not room:
+    if room==1:
+        ledges,pads,treats=DENS[street.name]
+        springs=set(pads)
+    elif not room:
         plan=PLANS[stage+1]
         for x,n,y in plan['ground']:
             assert 0<x<x+n<=109 and (5<=y<=13 or y==15), (stage+1,x,n,y)
@@ -156,7 +160,14 @@ def layout(stage, street, room=0):
     if room==2:
         art(5,4,50,6,2,3)
     elif room==1:
-        for x,y in ((8,11),(10,10),(12,11),(22,9),(24,9),(32,11),(34,10),(36,11)):
+        for x,n,y in ledges:
+            assert 4<=x<x+n<=41 and 5<=y<=10
+            for j in range(x,x+n):
+                assert j not in springs and cells[j][y]!=5
+                put(j,y,5,3)
+        assert len(treats)==8
+        for x,y in treats:
+            assert 4<=x<=40
             spawn(x,y,1)
         flagpole(42)
     else:
@@ -270,17 +281,24 @@ def levels(streets):
     data=bytearray(40*8192)
     spots=[]
     courses=set()
-    for i,s in enumerate(streets+[streets[0],streets[-1]]):
+    # Keep the original arena at slot 100. Dens start on the next
+    # bank boundary in district and dock order.
+    dens=sorted((s for s in streets if s.dock),key=lambda s:(s.world,s.dock))
+    assert [2*s.world+s.dock for s in dens]==list(range(1,17))
+    assert {s.name for s in dens}==set(DENS)
+    rooms=list(enumerate(streets))+[(100,streets[-1])]+list(enumerate(dens,102))
+    for i,s in rooms:
         page,slot=divmod(i,3)
         base=page*8192
-        terrain,keys=layout(i,s,max(0,i-98))
+        terrain,keys=layout(i,s,0 if i<99 else 2 if i==100 else 1)
         assert len(terrain)==2560
-        if i<99:
+        if i!=100:
             # Compare playable tiles alone, without backdrop art or actor IDs.
             profile=bytes(t if t in (1,2,3,5,8) else 0 for j,t in enumerate(terrain[:2048])
                           if j%16!=15)
             assert profile not in courses, s.name
             courses.add(profile)
+        if i<99:
             spots.append(list(note_spots(terrain)))
             if s.ship:
                 for x in range(128):

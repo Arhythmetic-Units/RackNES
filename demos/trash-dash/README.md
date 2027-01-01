@@ -193,14 +193,24 @@ loading and results cost no ticks. Checkpoint retries keep the time
 already spent on the course. Starting a new course resets the clock.
 
 The [solo sprint](sprint.txt) clears all 32 courses and nine fights in
-22,125 video frames from boot in RackNES, including menus and transitions.
-The course times total 21,478 movement ticks. To check the run on macOS
+22,491 video frames from boot in RackNES, including menus and transitions.
+The course times total 21,844 movement ticks. To check the run on macOS
 from the repository root with Rack two directories above it, run
 
 ```shell
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --sprint \
     demos/trash-dash/TrashDash.nes demos/trash-dash/sprint.txt
+```
+
+The [crown run](completion.txt) takes every hidden door. Each den has
+a safe floor. Follow the cookies up the timber or use the springs to
+skip a climb. After the checkpoint, try the upper crossing in Quartz
+Mine or take the shorter jumps below it.
+
+```shell
+DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --completion \
+    demos/trash-dash/TrashDash.nes demos/trash-dash/completion.txt
 ```
 
 ## Secrets And Power-Ups
@@ -312,7 +322,7 @@ with a prepared Rack tree two directories above the plugin.
 make -C tests BUILD=.build/audio SANITIZERS= .build/audio/racknes
 mkdir -p build/trash-dash
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
-    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 27900 \
+    demos/trash-dash/TrashDash.nes build/trash-dash/run 48000 28260 \
     demos/trash-dash/clear.txt
 DYLD_LIBRARY_PATH=../.. tests/.build/audio/racknes --replay \
     demos/trash-dash/TrashDash.nes build/trash-dash/coop 48000 27240 \

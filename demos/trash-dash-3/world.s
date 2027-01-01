@@ -10,12 +10,15 @@ banks:
     lda section
     cmp #6
     bcc streetBank
+    bne :+
+    jmp selectDen
+:
     set $8001,33
-    lda #$80
-    ldx section
-    cpx #7
-    bne storeBase
     lda #$8a
+    ; Keep street code aligned for frame-exact replays.
+    nop
+    nop
+    nop
     bne storeBase
 streetBank:
     lda levelBanks,y
